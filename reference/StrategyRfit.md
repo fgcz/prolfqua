@@ -162,5 +162,5 @@ The objects of this class are cloneable with this method.
 strat <- StrategyRfit$new("Intensity ~ condition", model_name = "parallel design")
 strat$formula
 #> Intensity ~ condition
-#> <environment: 0x5f1aba86bcd0>
+#> <environment: 0x5c40fe5e2930>
 ```

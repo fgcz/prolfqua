@@ -82,8 +82,8 @@ Other configuration:
 - `weight_columns`:
 
   further protein x sample value columns usable as weights, included in
-  `value_vars()`. The medpolish and rlm aggregations set them to their
-  peptide consistency columns (`consistency_sigma2`,
+  `value_vars()`. The medpolish, rlm and lm aggregations set them to
+  their peptide consistency columns (`consistency_sigma2`,
   `consistency_factor`, `consistency_factor_rel`) and weight variants
   (`weight_count`, `weight_count_conf`, `weight_protein_ivw`,
   `weight_sample_ivw`, `weight_sample_ivw_conf`, `weight_sample_rel`,
@@ -92,8 +92,8 @@ Other configuration:
 - `consistency_factor`:
 
   column with the peptide consistency factor that the facades' default
-  weights multiply in: `"consistency_factor_rel"` after medpolish or rlm
-  aggregation, `NULL` otherwise
+  weights multiply in: `"consistency_factor_rel"` after medpolish, rlm
+  or lm aggregation, `NULL` otherwise
 
 - `use_peptide_consistency`:
 
