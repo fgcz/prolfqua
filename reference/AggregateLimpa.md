@@ -34,8 +34,8 @@ An R6 class generator.
 ## See also
 
 Other LFQData:
+[`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md),
 [`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md),
-[`AggregateRlm`](https://fgcz.github.io/prolfqua/reference/AggregateRlm.md),
 [`AggregateTopN`](https://fgcz.github.io/prolfqua/reference/AggregateTopN.md),
 [`AggregatorBase`](https://fgcz.github.io/prolfqua/reference/AggregatorBase.md),
 [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md),

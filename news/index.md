@@ -15,6 +15,11 @@
   `data_ionstar` carries `identification_confidence = 1 - pep`.
 - Top-N aggregation no longer writes an `ident_qValue` column; every
   aggregator carries `identification_confidence` instead.
+- `AggregateRlm` is replaced by `AggregateLinearModel`, which fits the
+  same linear model of sample and peptide effects with a `strategy`:
+  `AggregateRlm$new(lfq, prefix)` becomes
+  `AggregateLinearModel$new(lfq, prefix, strategy = "rlm")`;
+  `get_Aggregator("rlm")` is unchanged.
 - rlm aggregation (`AggregateRlm`) no longer writes its per-sample
   `weights` column (the inverse mean squared residual), which no model
   used; the consistency columns below replace it.
@@ -150,6 +155,13 @@
   configuration saved before the field existed uses it). Top-N and limpa
   aggregation write no consistency columns. `data_ionstar` carries
   configurations with these fields.
+
+- New aggregation `get_Aggregator("lm")` (`AggregateLinearModel` with
+  `strategy = "lm"`): the linear model of rlm aggregation, sample and
+  peptide effects with sum contrasts, fitted by least squares; the
+  protein estimate is the column `lm`. Like medpolish and rlm, it writes
+  the peptide consistency columns and weight variants from its
+  residuals.
 
 ### Documentation
 

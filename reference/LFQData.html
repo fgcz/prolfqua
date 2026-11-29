@@ -87,8 +87,8 @@ zero and non-finite intensities are treated is described in
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other LFQData:
 <code><a href="AggregateLimpa.html">AggregateLimpa</a></code>,
+<code><a href="AggregateLinearModel.html">AggregateLinearModel</a></code>,
 <code><a href="AggregateMedpolish.html">AggregateMedpolish</a></code>,
-<code><a href="AggregateRlm.html">AggregateRlm</a></code>,
 <code><a href="AggregateTopN.html">AggregateTopN</a></code>,
 <code><a href="AggregatorBase.html">AggregatorBase</a></code>,
 <code><a href="LFQDataPlotter.html">LFQDataPlotter</a></code>,
@@ -709,7 +709,8 @@ changes nothing; renaming to another existing column is an error.</p><div class=
 </div><p></p><div class="section">
 <h4 id="arguments-13">Arguments<a class="anchor" aria-label="anchor" href="#arguments-13"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>method</code></dt>
-<dd><p>aggregation method: "medpolish", "rlm", "topN", or "limpa"</p></dd>
+<dd><p>aggregation method: "medpolish", "rlm" or "lm" (<code><a href="AggregateLinearModel.html">AggregateLinearModel</a></code> with that
+strategy), "topN", or "limpa"</p></dd>
 
       <dt><code>...</code></dt>
 <dd><p>passed to aggregator constructor (e.g. prefix, N, func, dpc_slope)</p></dd>
@@ -718,7 +719,7 @@ changes nothing; renaming to another existing column is an error.</p><div class=
 </dl><p></p></div>
 </div><p></p><div class="section">
 <h4 id="returns-22">Returns<a class="anchor" aria-label="anchor" href="#returns-22"></a></h4>
-<p>AggregateMedpolish, AggregateRlm, AggregateTopN, or AggregateLimpa</p>
+<p>AggregateMedpolish, AggregateLinearModel, AggregateTopN, or AggregateLimpa</p>
 </div>
 
 </div>

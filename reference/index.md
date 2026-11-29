@@ -87,10 +87,11 @@ LFQData and the objects returned by its get\_ methods.
 
 - [`AggregateLimpa`](https://fgcz.github.io/prolfqua/reference/AggregateLimpa.md)
   : Aggregate or impute intensities with limpa's DPC quantification
+- [`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md)
+  : Aggregate peptide intensities by a linear model of sample and
+  peptide effects
 - [`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md)
   : Aggregate peptide intensities by median polish
-- [`AggregateRlm`](https://fgcz.github.io/prolfqua/reference/AggregateRlm.md)
-  : Aggregate peptide intensities by robust linear regression
 - [`AggregateTopN`](https://fgcz.github.io/prolfqua/reference/AggregateTopN.md)
   : Aggregate peptide intensities from the top N peptides
 - [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md) :
