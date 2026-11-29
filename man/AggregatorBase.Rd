@@ -8,14 +8,14 @@ An R6 class generator.
 }
 \description{
 Holds the fields, construction, and plotting shared by \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
+\code{\link{AggregateLinearModel}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
 Subclasses implement \code{aggregate()}.
 }
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregateTopN}},
 \code{\link{LFQData}},
 \code{\link{LFQDataPlotter}},

@@ -37,8 +37,8 @@ agg$lfq_agg$data_wide()
 }
 \seealso{
 Other LFQData:
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregateTopN}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQData}},

@@ -123,21 +123,33 @@ plot_hierarchies_line_default <- function(
   )
 }
 
-#' Estimate protein intensities by robust peptide regression
+#' Estimate protein intensities by a linear model of the peptides
 #'
-#' Base R per subject (the subject loop calls it thousands of times): `MASS::rlm()` of the response on sample and
-#' feature effects, feature effects with sum contrasts, so a sample effect is the mean over the features.
+#' Base R per subject (the subject loop calls it thousands of times): a linear model of the response on sample and
+#' feature effects, feature effects with sum contrasts, so a sample effect is the mean over the features; fitted by
+#' least squares (`strategy = "lm"`, `stats::lm.fit()`) or robust regression (`strategy = "rlm"`, `MASS::rlm()`).
 #' @param pdata long-format measurement table
 #' @param response name of the numeric response column
 #' @param feature child-feature identifier column(s); several columns are joined with `"_"`, as `tidyr::unite()`
 #' @param samples name of the sample identifier column
-#' @param control `maxit` and `acc` of \code{MASS::rlm}
-#' @return one row per sample of `pdata`, in order of appearance: `samples`, `mean.<response>`, `lmrob`, and the
+#' @param strategy "rlm" or "lm"
+#' @param control `maxit` and `acc` of \code{MASS::rlm}; none for "lm"
+#' @return one row per sample of `pdata`, in order of appearance: `samples`, `mean.<response>`, the estimate (column
+#'   `lmrob` for "rlm", `lm` for "lm"), and the
 #'   residual summaries of \code{.peptide_consistency()}: `n_observed` (observed features in the sample), `rss`
 #'   (their sum of squared residuals) and `n_features` (features observed in any sample); `NA` estimates and
 #'   `n_observed` 0 for samples without an observed response
 #' @noRd
-.rlm_estimate <- function(pdata, response, feature, samples = "samples", control = .aggregation_control("rlm")) {
+.linear_model_estimate <- function(
+  pdata,
+  response,
+  feature,
+  samples = "samples",
+  strategy = c("rlm", "lm"),
+  control = .aggregation_control(strategy)
+) {
+  strategy <- match.arg(strategy)
+  estimate_name <- .linear_model_column[[strategy]]
   sample_id <- pdata[[samples]]
   observed <- !is.na(pdata[[response]]) & !is.na(sample_id)
   data <- data.frame(
@@ -155,18 +167,18 @@ plot_hierarchies_line_default <- function(
   n_features <- length(unique(data$feature))
 
   ## All branches hand off here so the output schema is identical: a single, fixed column order
-  ## (samples, mean.<response>, lmrob, n_observed, rss, n_features) with one row per sample present in the input,
+  ## (samples, mean.<response>, estimate, n_observed, rss, n_features) with one row per sample present in the input,
   ## also for samples without an observed response, so downstream unnest()/.reestablish_condition() always bind the
   ## same columns.
   all_samples <- unique(sample_id)
-  finalize <- function(lmrob, residuals) {
+  finalize <- function(estimate, residuals) {
     idx <- match(all_samples, usamples)
     n_observed <- tabulate(sid, nbins = length(usamples))[idx]
     rss <- vapply(split(residuals^2, sid), sum, numeric(1), USE.NAMES = FALSE)[idx]
     tibble(
       !!samples := all_samples,
       !!paste0("mean.", response) := mean_y[idx],
-      lmrob = lmrob[idx],
+      !!estimate_name := estimate[idx],
       n_observed = ifelse(is.na(idx), 0L, n_observed),
       rss = ifelse(is.na(idx), 0, rss),
       n_features = n_features
@@ -182,18 +194,25 @@ plot_hierarchies_line_default <- function(
   ## sum contrast on peptide level so sample effect will be mean over all peptides instead of reference level
   formula <- as.formula(paste0("~ -1 + ", samples, " + feature"))
   X <- model.matrix(formula, data = data, contrasts.arg = list(feature = "contr.sum"))
-  ## MASS::rlm breaks on aliased columns: keep the columns of full rank found by the pivoted QR of the
-  ## least-squares fit. .lm.fit() reports coefficients in pivoted order, so select by pivot and rank; the sample
-  ## columns keep X of rank at least one.
+  ## Both fits drop aliased columns (MASS::rlm breaks on them): keep the columns of full rank found by the pivoted QR
+  ## of the least-squares fit. .lm.fit() reports coefficients in pivoted order, so select by pivot and rank; the
+  ## sample columns keep X of rank at least one.
   fit <- .lm.fit(X, y)
   X <- X[, sort(fit$pivot[seq_len(fit$rank)]), drop = FALSE]
-  fit <- MASS::rlm(X, y, maxit = control$maxit, acc = control$acc)
-  lmrob <- unname(fit$coefficients[paste0(samples, usamples)])
-  if (sum(is.na(mean_y)) < sum(is.na(lmrob))) {
-    lmrob <- mean_y
+  fit <- switch(
+    strategy,
+    rlm = MASS::rlm(X, y, maxit = control$maxit, acc = control$acc),
+    lm = stats::lm.fit(X, y)
+  )
+  estimate <- unname(fit$coefficients[paste0(samples, usamples)])
+  if (sum(is.na(mean_y)) < sum(is.na(estimate))) {
+    estimate <- mean_y
   }
-  finalize(lmrob, unname(fit$residuals))
+  finalize(estimate, unname(fit$residuals))
 }
+
+# Column of the protein estimate of each linear-model aggregation strategy
+.linear_model_column <- c(rlm = "lmrob", lm = "lm")
 
 #' Count measured children per parent and sample after aggregation
 #' @param data long-format measurement data frame
@@ -284,21 +303,22 @@ plot_hierarchies_line_default <- function(
 #' Aggregates e.g. protein abundances from peptide abundances
 #'
 #' @param lfqdata [LFQData] object with the data and its configuration
-#' @param method "medpolish" (Tukey's median polish, column `medpolish`) or "rlm" (robust regression with
-#'   `MASS::rlm`, column `lmrob`)
+#' @param method "medpolish" (Tukey's median polish, column `medpolish`), "rlm" (robust regression with
+#'   `MASS::rlm`, column `lmrob`) or "lm" (least squares, column `lm`); rlm and lm fit the same linear model of
+#'   sample and peptide effects
 #' @param control convergence controls merged over the defaults. medpolish: `maxiter` (default 10) and `eps`
 #'   (default 0.01; the polish stops when the sum of absolute residuals changes by less than `eps` times that sum,
 #'   a relative criterion independent of the input scale); rlm: `maxit` (default 20) and `acc` (default 1e-4,
-#'   relative change of the IRLS residuals).
+#'   relative change of the IRLS residuals); lm: none.
 #' @return returns list with data (data.frame), config (AnalysisConfiguration) and failures (tibble with the
 #'   subject `id` and `warning` text of every warning raised while estimating one subject; the warnings are not
 #'   re-raised)
 #' @importFrom MASS rlm
 #' @noRd
-.estimate_intensity <- function(lfqdata, method = c("medpolish", "rlm"), control = list()) {
+.estimate_intensity <- function(lfqdata, method = c("medpolish", "rlm", "lm"), control = list()) {
   method <- match.arg(method)
   control <- .aggregation_control(method, control)
-  make_name <- if (method == "medpolish") "medpolish" else "lmrob"
+  make_name <- if (method == "medpolish") "medpolish" else .linear_model_column[[method]]
   config <- lfqdata$get_config()$clone(deep = TRUE)
   data <- lfqdata$data_long()
 
@@ -314,7 +334,7 @@ plot_hierarchies_line_default <- function(
   estimate <- if (method == "medpolish") {
     function(d) .medpolish_estimate(d, response, feature, sname, control)
   } else {
-    function(d) .rlm_estimate(d, response, feature, sname, control)
+    function(d) .linear_model_estimate(d, response, feature, sname, method, control)
   }
 
   xnested <- data |>
@@ -749,6 +769,11 @@ nr_features_experiment <- function(data, hierarchy_keys, hierarchy_keys_depth, n
 #' @param control named list of user controls
 #' @noRd
 .aggregation_control <- function(method, control = list()) {
-  defaults <- switch(method, medpolish = list(maxiter = 10, eps = 0.01), rlm = list(maxit = 20, acc = 1e-4))
+  defaults <- switch(
+    method,
+    medpolish = list(maxiter = 10, eps = 0.01),
+    rlm = list(maxit = 20, acc = 1e-4),
+    lm = list()
+  )
   .merge_control(control, defaults)
 }

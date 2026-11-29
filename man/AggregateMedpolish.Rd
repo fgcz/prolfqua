@@ -33,7 +33,7 @@ p$plots[[1]]
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
-\code{\link{AggregateRlm}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateTopN}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQData}},

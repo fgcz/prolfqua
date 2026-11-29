@@ -57,8 +57,8 @@ stopifnot(nrow(tmp$hierarchy()) == 5)
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregateTopN}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQDataPlotter}},
@@ -778,13 +778,14 @@ changes nothing; renaming to another existing column is an error.
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{method}}{aggregation method: "medpolish", "rlm", "topN", or "limpa"}
+      \item{\code{method}}{aggregation method: "medpolish", "rlm" or "lm" (\code{\link{AggregateLinearModel}} with that
+strategy), "topN", or "limpa"}
       \item{\code{...}}{passed to aggregator constructor (e.g. prefix, N, func, dpc_slope)}
     }
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    AggregateMedpolish, AggregateRlm, AggregateTopN, or AggregateLimpa
+    AggregateMedpolish, AggregateLinearModel, AggregateTopN, or AggregateLimpa
   }
 }
 

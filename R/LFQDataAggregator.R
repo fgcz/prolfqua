@@ -28,7 +28,7 @@
 #' Base class of the peptide to protein aggregators
 #'
 #' Holds the fields, construction, and plotting shared by \code{\link{AggregateMedpolish}},
-#' \code{\link{AggregateRlm}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
+#' \code{\link{AggregateLinearModel}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
 #' Subclasses implement \code{aggregate()}.
 #'
 #' @return An R6 class generator.
@@ -179,13 +179,16 @@ AggregateMedpolish <- R6::R6Class(
 )
 
 
-#' Aggregate peptide intensities by robust linear regression
+#' Aggregate peptide intensities by a linear model of sample and peptide effects
 #'
-#' Aggregates peptide intensities to protein level using robust regression (rlm).
-#' Works best with variance-stabilized (log-transformed) intensities.
+#' Aggregates peptide intensities to protein level with one linear model per protein, the response on sample and
+#' peptide effects (peptide effects with sum contrasts, so a sample effect is the mean over the peptides). The
+#' \code{strategy} fits it by robust regression (\code{"rlm"}, \code{MASS::rlm}, column \code{lmrob}) or by least
+#' squares (\code{"lm"}, \code{stats::lm.fit}, column \code{lm}). Works best with variance-stabilized
+#' (log-transformed) intensities.
 #'
 #' The aggregated data carry the peptide consistency columns and weight variants of
-#' \code{\link{AggregateMedpolish}}, computed from the rlm residuals.
+#' \code{\link{AggregateMedpolish}}, computed from the residuals of the fit.
 #'
 #' @return An R6 class generator.
 #' @export
@@ -197,17 +200,22 @@ AggregateMedpolish <- R6::R6Class(
 #' lfqdata <- LFQData$new(data, istar$config)
 #' lfqTrans <- lfqdata$clone()$get_Transformer()$log2()$robscale()$lfq
 #'
-#' agg <- AggregateRlm$new(lfqTrans, "protein")
+#' agg <- AggregateLinearModel$new(lfqTrans, "protein", strategy = "rlm")
 #' agg$aggregate()
 #' p <- agg$plot()
 #' p$plots[[1]]
 #'
-AggregateRlm <- R6::R6Class(
-  "AggregateRlm",
+#' agg_lm <- AggregateLinearModel$new(lfqTrans, "protein", strategy = "lm")
+#' agg_lm$aggregate()
+#'
+AggregateLinearModel <- R6::R6Class(
+  "AggregateLinearModel",
   inherit = AggregatorBase,
   public = list(
-    #' @field control convergence controls of \code{MASS::rlm}: \code{maxit} (default 20) and \code{acc}
-    #'   (default 1e-4, relative change of the IRLS residuals)
+    #' @field strategy fit of the linear model: \code{"rlm"} (robust regression) or \code{"lm"} (least squares)
+    strategy = NULL,
+    #' @field control convergence controls: for \code{"rlm"}, \code{maxit} (default 20) and \code{acc} (default
+    #'   1e-4, relative change of the IRLS residuals) of \code{MASS::rlm}; none for \code{"lm"}
     control = NULL,
     #' @field consistency_priors prior df and variance of the peptide consistency, set by \code{aggregate()}; see
     #'   \code{\link{AggregateMedpolish}}
@@ -216,20 +224,22 @@ AggregateRlm <- R6::R6Class(
     #' initialize
     #' @param lfq LFQData
     #' @param prefix default protein
-    #' @param control named list merged over the defaults; convergence controls of \code{MASS::rlm}: \code{maxit}
-    #'   (default 20) and \code{acc}
-    #'   (default 1e-4, relative change of the IRLS residuals)
-    initialize = function(lfq, prefix = "protein", control = list()) {
-      self$control <- .aggregation_control("rlm", control)
+    #' @param strategy \code{"rlm"} (default) or \code{"lm"}
+    #' @param control named list merged over the defaults; for \code{"rlm"} the convergence controls of
+    #'   \code{MASS::rlm}: \code{maxit} (default 20) and \code{acc} (default 1e-4, relative change of the IRLS
+    #'   residuals); \code{"lm"} takes none
+    initialize = function(lfq, prefix = "protein", strategy = c("rlm", "lm"), control = list()) {
+      self$strategy <- .arg_match_prolfqua(strategy, c("rlm", "lm"), "strategy")
+      self$control <- .aggregation_control(self$strategy, control)
       super$initialize(lfq, prefix)
     },
     #' @description
-    #' run robust regression aggregation
+    #' run the linear model aggregation
     #' @return LFQData
     aggregate = function() {
-      res <- .estimate_intensity(self$lfq, method = "rlm", control = self$control)
+      res <- .estimate_intensity(self$lfq, method = self$strategy, control = self$control)
       self$consistency_priors <- res$priors
-      private$.set_result(.aggregated_with_failures(res, self$prefix, "rlm"))
+      private$.set_result(.aggregated_with_failures(res, self$prefix, self$strategy))
     }
   ),
   private = list(
@@ -237,7 +247,8 @@ AggregateRlm <- R6::R6Class(
       if (!lfq$is_transformed()) {
         warning(
           "You did not transform the intensities. ",
-          "Robust regression works best with already variance stabilized intensities. ",
+          if (self$strategy == "rlm") "Robust regression" else "Least-squares regression",
+          " works best with already variance stabilized intensities. ",
           "Use LFQData$get_Transformer to transform the data. ",
           lfq$get_config()$work_intensity
         )
