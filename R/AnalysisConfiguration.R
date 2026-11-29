@@ -57,13 +57,13 @@ AnalysisConfiguration <- R6::R6Class(
     #'   samples
     nr_children_feature = "nr_children_feature",
     #' @field weight_columns further protein x sample value columns usable as weights, included in
-    #'   \code{value_vars()}. The medpolish and rlm aggregations set them to their peptide consistency columns
+    #'   \code{value_vars()}. The medpolish, rlm and lm aggregations set them to their peptide consistency columns
     #'   (\code{consistency_sigma2}, \code{consistency_factor}, \code{consistency_factor_rel}) and weight variants
     #'   (\code{weight_count}, \code{weight_count_conf}, \code{weight_protein_ivw}, \code{weight_sample_ivw},
     #'   \code{weight_sample_ivw_conf}, \code{weight_sample_rel}, \code{weight_sample_rel_conf}).
     weight_columns = character(),
     #' @field consistency_factor column with the peptide consistency factor that the facades' default weights
-    #'   multiply in: \code{"consistency_factor_rel"} after medpolish or rlm aggregation, \code{NULL} otherwise
+    #'   multiply in: \code{"consistency_factor_rel"} after medpolish, rlm or lm aggregation, \code{NULL} otherwise
     consistency_factor = NULL,
     #' @field use_peptide_consistency do the facades' default weights use the peptide consistency factor (default
     #'   \code{TRUE})? \code{FALSE} leaves it out; the consistency columns stay in the data, and an explicit

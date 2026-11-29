@@ -389,11 +389,11 @@ plot_hierarchies_line_default <- function(
   result
 }
 
-# Peptide consistency columns of the medpolish and rlm aggregations: the protein residual variance and the
+# Peptide consistency columns of the medpolish, rlm and lm aggregations: the protein residual variance and the
 # per-sample consistency factor, absolute and relative to the protein's other samples
 .consistency_columns <- c("consistency_sigma2", "consistency_factor", "consistency_factor_rel")
 
-# Weight variants of the medpolish and rlm aggregations, one protein x sample column each
+# Weight variants of the medpolish, rlm and lm aggregations, one protein x sample column each
 .weight_columns <- c(
   "weight_count",
   "weight_count_conf",
