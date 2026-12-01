@@ -23,20 +23,15 @@ object.
 ## Usage
 
 ``` r
-strategy_logistf(
-  modelstr,
-  model_name = "logistf",
-  control = list(),
-  weights = NULL
-)
+strategy_logistf(modelstr, model_name = "logistf", control = list())
 
 strategy_rfit(modelstr, model_name = "rfit", control = list())
 
-strategy_lmer(modelstr, model_name = "Model", control = list(), weights = NULL)
+strategy_lmer(modelstr, model_name = "Model", control = list())
 
 strategy_lm(modelstr, model_name = "Model", weights = NULL)
 
-strategy_rlm(modelstr, model_name = "Model", control = list(), weights = NULL)
+strategy_rlm(modelstr, model_name = "Model", control = list())
 ```
 
 ## Arguments
@@ -59,9 +54,9 @@ strategy_rlm(modelstr, model_name = "Model", control = list(), weights = NULL)
 
 - weights:
 
-  optional character vector naming columns in the data; their product is
-  passed as per-observation weights to the fitting function. Default
-  `NULL` (unweighted).
+  optional character string naming a column in the data containing
+  per-observation weights, passed to
+  [`lm`](https://rdrr.io/r/stats/lm.html). Default `NULL` (unweighted).
 
 ## Value
 
@@ -165,7 +160,7 @@ Other modelling:
 tmp <- strategy_logistf("bin_resp ~ condition", model_name = "parallel design")
 tmp$formula
 #> bin_resp ~ condition
-#> <environment: 0x5c410be0dc98>
+#> <environment: 0x62b4276ae470>
 
 istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 10, with_missing = TRUE,
   weight_missing = 0.5, seed = 3)
@@ -222,22 +217,22 @@ modelFunction$model_fun(nestProtein$data[[4]])
 tmp <- strategy_rfit("Intensity ~ condition", model_name = "parallel design")
 tmp$formula
 #> Intensity ~ condition
-#> <environment: 0x5c41099c0770>
+#> <environment: 0x62b415ef33e0>
 modelFunction <- strategy_lmer("abundanceC ~ group_ + (1|peptide_Id)",
   model_name = "random_example")
 modelFunction$formula
 #> abundanceC ~ group_ + (1 | peptide_Id)
-#> <environment: 0x5c4109a47060>
+#> <environment: 0x62b413b3fc50>
 tmp <- strategy_lm("Intensity ~ condition", model_name = "parallel design")
 tmp$formula
 #> Intensity ~ condition
-#> <environment: 0x5c41093cafd0>
+#> <environment: 0x62b41283e870>
 tmp$weights
 #> NULL
 tmp <- strategy_rlm("Intensity ~ condition", model_name = "parallel design")
 tmp$formula
 #> Intensity ~ condition
-#> <environment: 0x5c410947d460>
+#> <environment: 0x62b426b8a780>
 strategy_rlm("Intensity ~ condition", control = list(maxit = 50))$control
 #> $maxit
 #> [1] 50

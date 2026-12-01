@@ -1,18 +1,8 @@
-# Aggregate peptide intensities by a linear model of sample and peptide effects
+# Aggregate peptide intensities by robust linear regression
 
-Aggregates peptide intensities to protein level with one linear model
-per protein, the response on sample and peptide effects (peptide effects
-with sum contrasts, so a sample effect is the mean over the peptides).
-The `strategy` fits it by robust regression (`"rlm"`,
-[`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html), column `lmrob`) or
-by least squares (`"lm"`,
-[`stats::lm.fit`](https://rdrr.io/r/stats/lmfit.html), column `lm`).
-Works best with variance-stabilized (log-transformed) intensities.
-
-The aggregated data carry the peptide consistency columns and weight
-variants of
-[`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md),
-computed from the residuals of the fit.
+Aggregates peptide intensities to protein level using robust regression
+(rlm). Works best with variance-stabilized (log-transformed)
+intensities.
 
 ## Value
 
@@ -36,36 +26,26 @@ Other LFQData:
 ## Super class
 
 [`AggregatorBase`](https://fgcz.github.io/prolfqua/reference/AggregatorBase.md)
--\> `AggregateLinearModel`
+-\> `AggregateRlm`
 
 ## Public fields
 
-- `strategy`:
-
-  fit of the linear model: `"rlm"` (robust regression) or `"lm"` (least
-  squares)
-
 - `control`:
 
-  convergence controls: for `"rlm"`, `maxit` (default 20) and `acc`
-  (default 1e-4, relative change of the IRLS residuals) of
-  [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html); none for `"lm"`
-
-- `consistency_priors`:
-
-  prior df and variance of the peptide consistency, set by
-  [`aggregate()`](https://rdrr.io/r/stats/aggregate.html); see
-  [`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md)
+  convergence controls of
+  [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html): `maxit`
+  (default 20) and `acc` (default 1e-4, relative change of the IRLS
+  residuals)
 
 ## Methods
 
 ### Public methods
 
-- [`AggregateLinearModel$new()`](#method-AggregateLinearModel-initialize)
+- [`AggregateRlm$new()`](#method-AggregateRlm-initialize)
 
-- [`AggregateLinearModel$aggregate()`](#method-AggregateLinearModel-aggregate)
+- [`AggregateRlm$aggregate()`](#method-AggregateRlm-aggregate)
 
-- [`AggregateLinearModel$clone()`](#method-AggregateLinearModel-clone)
+- [`AggregateRlm$clone()`](#method-AggregateRlm-clone)
 
 Inherited methods
 
@@ -74,18 +54,13 @@ Inherited methods
 
 ------------------------------------------------------------------------
 
-### `AggregateLinearModel$new()`
+### `AggregateRlm$new()`
 
 initialize
 
 #### Usage
 
-    AggregateLinearModel$new(
-      lfq,
-      prefix = "protein",
-      strategy = c("rlm", "lm"),
-      control = list()
-    )
+    AggregateRlm$new(lfq, prefix = "protein", control = list())
 
 #### Arguments
 
@@ -97,26 +72,22 @@ initialize
 
   default protein
 
-- `strategy`:
-
-  `"rlm"` (default) or `"lm"`
-
 - `control`:
 
-  named list merged over the defaults; for `"rlm"` the convergence
-  controls of [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html):
-  `maxit` (default 20) and `acc` (default 1e-4, relative change of the
-  IRLS residuals); `"lm"` takes none
+  named list merged over the defaults; convergence controls of
+  [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html): `maxit`
+  (default 20) and `acc` (default 1e-4, relative change of the IRLS
+  residuals)
 
 ------------------------------------------------------------------------
 
-### `AggregateLinearModel$aggregate()`
+### `AggregateRlm$aggregate()`
 
-run the linear model aggregation
+run robust regression aggregation
 
 #### Usage
 
-    AggregateLinearModel$aggregate()
+    AggregateRlm$aggregate()
 
 #### Returns
 
@@ -124,13 +95,13 @@ LFQData
 
 ------------------------------------------------------------------------
 
-### `AggregateLinearModel$clone()`
+### `AggregateRlm$clone()`
 
 The objects of this class are cloneable with this method.
 
 #### Usage
 
-    AggregateLinearModel$clone(deep = FALSE)
+    AggregateRlm$clone(deep = FALSE)
 
 #### Arguments
 
@@ -151,12 +122,9 @@ lfqdata <- LFQData$new(data, istar$config)
 lfqTrans <- lfqdata$clone()$get_Transformer()$log2()$robscale()$lfq
 #> Transformed response column added: log2_abundance
 
-agg <- AggregateLinearModel$new(lfqTrans, "protein", strategy = "rlm")
+agg <- AggregateRlm$new(lfqTrans, "protein")
 agg$aggregate()
 p <- agg$plot()
 p$plots[[1]]
 
-
-agg_lm <- AggregateLinearModel$new(lfqTrans, "protein", strategy = "lm")
-agg_lm$aggregate()
 ```

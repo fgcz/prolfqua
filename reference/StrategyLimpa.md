@@ -114,10 +114,6 @@ Other modelling:
 
   lowess smoother span for vooma trend (NULL = auto)
 
-- `weights`:
-
-  value column names whose product gives the prior weights, or NULL
-
 ## Methods
 
 ### Public methods
@@ -140,13 +136,12 @@ Create a new StrategyLimpa
       trend = FALSE,
       robust = FALSE,
       plot = FALSE,
-      span = NULL,
-      weights = NULL
+      span = NULL
     )
 
 #### Arguments
 
-- `modelstr, model_name, trend, robust, plot, span, weights`:
+- `modelstr, model_name, trend, robust, plot, span`:
 
   see
   [`strategy_limpa`](https://fgcz.github.io/prolfqua/reference/strategy_limpa.md)
@@ -173,7 +168,7 @@ The objects of this class are cloneable with this method.
 strat <- StrategyLimpa$new("abundance ~ group_")
 strat$formula
 #> abundance ~ group_
-#> <environment: 0x5c40fde45ac8>
+#> <environment: 0x62b3ee341558>
 strat$model_name
 #> [1] "limpa"
 ```

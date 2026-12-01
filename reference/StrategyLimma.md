@@ -105,7 +105,7 @@ Other modelling:
 
 - `weights`:
 
-  column names (several are multiplied) or a numeric matrix
+  either a character string (column name) or a numeric matrix
 
 ## Methods
 
@@ -160,7 +160,7 @@ The objects of this class are cloneable with this method.
 strat <- StrategyLimma$new("abundance ~ group_")
 strat$formula
 #> abundance ~ group_
-#> <environment: 0x5c41030b18a8>
+#> <environment: 0x62b400c8c6c0>
 strat$model_name
 #> [1] "limma"
 ```

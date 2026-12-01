@@ -149,8 +149,7 @@ initialize
       plot = FALSE,
       span = NULL,
       trend = FALSE,
-      robust = FALSE,
-      weights = .confidence_weights(lfqdata)
+      robust = FALSE
     )
 
 #### Arguments
@@ -182,11 +181,6 @@ initialize
 
   passed to [`eBayes`](https://rdrr.io/pkg/limma/man/ebayes.html), see
   [`strategy_limpa`](https://fgcz.github.io/prolfqua/reference/strategy_limpa.md)
-
-- `weights`:
-
-  column names whose product gives the per-observation weights (default:
-  the identification confidence). Pass `NULL` for unweighted.
 
 ------------------------------------------------------------------------
 

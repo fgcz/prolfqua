@@ -91,8 +91,8 @@ Other modelling:
 
 - `weights`:
 
-  optional character vector naming columns in the data; their product is
-  passed as per-observation weights to
+  optional character string naming a column in the data containing
+  per-observation weights, passed to
   [`lm`](https://rdrr.io/r/stats/lm.html).
 
 ## Methods
@@ -134,7 +134,8 @@ Create a new StrategyLM
 
 - `weights`:
 
-  optional character vector naming weight columns in the data
+  optional character string naming a column in the data containing
+  per-observation weights
 
 ------------------------------------------------------------------------
 
@@ -158,7 +159,7 @@ The objects of this class are cloneable with this method.
 strat <- StrategyLM$new("Intensity ~ condition", model_name = "parallel design")
 strat$formula
 #> Intensity ~ condition
-#> <environment: 0x5c40f35c8520>
+#> <environment: 0x62b405e75078>
 strat$weights
 #> NULL
 ```

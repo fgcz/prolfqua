@@ -136,13 +136,7 @@ initialize
 
 #### Usage
 
-    ContrastsLmerNestedFacade$new(
-      lfqdata,
-      modelstr,
-      contrasts,
-      control = list(),
-      weights = .confidence_weights(lfqdata)
-    )
+    ContrastsLmerNestedFacade$new(lfqdata, modelstr, contrasts, control = list())
 
 #### Arguments
 
@@ -165,11 +159,6 @@ initialize
 
   named list of convergence controls, see
   [`strategy_lmer`](https://fgcz.github.io/prolfqua/reference/strategy.md)
-
-- `weights`:
-
-  column names whose product gives the per-observation weights (default:
-  the identification confidence). Pass `NULL` for unweighted.
 
 ------------------------------------------------------------------------
 

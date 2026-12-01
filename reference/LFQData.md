@@ -31,8 +31,8 @@ section "Missing and non-finite values".
 
 Other LFQData:
 [`AggregateLimpa`](https://fgcz.github.io/prolfqua/reference/AggregateLimpa.md),
-[`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md),
 [`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md),
+[`AggregateRlm`](https://fgcz.github.io/prolfqua/reference/AggregateRlm.md),
 [`AggregateTopN`](https://fgcz.github.io/prolfqua/reference/AggregateTopN.md),
 [`AggregatorBase`](https://fgcz.github.io/prolfqua/reference/AggregatorBase.md),
 [`LFQDataPlotter`](https://fgcz.github.io/prolfqua/reference/LFQDataPlotter.md),
@@ -766,9 +766,7 @@ get Aggregator
 
 - `method`:
 
-  aggregation method: "medpolish", "rlm" or "lm"
-  ([`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md)
-  with that strategy), "topN", or "limpa"
+  aggregation method: "medpolish", "rlm", "topN", or "limpa"
 
 - `...`:
 
@@ -776,8 +774,7 @@ get Aggregator
 
 #### Returns
 
-AggregateMedpolish, AggregateLinearModel, AggregateTopN, or
-AggregateLimpa
+AggregateMedpolish, AggregateRlm, AggregateTopN, or AggregateLimpa
 
 ------------------------------------------------------------------------
 

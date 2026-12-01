@@ -34,8 +34,8 @@ An R6 class generator.
 ## See also
 
 Other LFQData:
-[`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md),
 [`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md),
+[`AggregateRlm`](https://fgcz.github.io/prolfqua/reference/AggregateRlm.md),
 [`AggregateTopN`](https://fgcz.github.io/prolfqua/reference/AggregateTopN.md),
 [`AggregatorBase`](https://fgcz.github.io/prolfqua/reference/AggregatorBase.md),
 [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md),
@@ -277,7 +277,6 @@ agg$lfq_agg$data_wide()
 #>     annotation_vars: function () 
 #>     bin_resp: 
 #>     clone: function (deep = FALSE) 
-#>     consistency_factor: NULL
 #>     factor_depth: 1
 #>     factor_keys: function () 
 #>     factor_keys_depth: function () 
@@ -289,14 +288,12 @@ agg$lfq_agg$data_wide()
 #>     hierarchy_keys: function () 
 #>     hierarchy_keys_depth: function (names = TRUE) 
 #>     id_vars: function () 
+#>     ident_q_value: qValue
 #>     ident_score: 
-#>     identification_confidence: identification_confidence
-#>     identification_confidence_feature: identification_confidence_feature
 #>     is_response_transformed: TRUE
 #>     min_peptides_protein: 2
 #>     norm_value: NULL
 #>     nr_children: nr_children_protein_Id
-#>     nr_children_feature: nr_children_feature
 #>     opt_mz: 
 #>     opt_rt: 
 #>     opt_se: limpa_se
@@ -306,10 +303,7 @@ agg$lfq_agg$data_wide()
 #>     sample_name: sampleName
 #>     sep: ~
 #>     set_response: function (col_name) 
-#>     use_identification_confidence: TRUE
-#>     use_peptide_consistency: TRUE
 #>     value_vars: function () 
-#>     weight_columns: 
 #>     work_intensity: limpa
 #> 
 ```

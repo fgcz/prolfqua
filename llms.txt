@@ -121,8 +121,7 @@ config$factors[["Group"]] <- "Group"
 # Build LFQData object
 analysis_data <- prolfqua::setup_analysis(table_long, config)
 #> creating sampleName from file_name column
-#> no identification_confidence column specified in the data, adding it and setting the identification confidence to 1.
-#> setup_analysis: derived identification_confidence_feature, nr_children_feature as the maximum over samples.
+#> no qValue column specified in the data. Creating column qValue and setting qValues to 0.
 lfqdata <- prolfqua::LFQData$new(analysis_data, config)
 lfqdata$hierarchy_counts()
 #> # A tibble: 1 × 1
@@ -425,11 +424,10 @@ LFQData and the objects returned by its get\_ methods.
 
 - [`AggregateLimpa`](https://fgcz.github.io/prolfqua/reference/AggregateLimpa.md)
   : Aggregate or impute intensities with limpa's DPC quantification
-- [`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md)
-  : Aggregate peptide intensities by a linear model of sample and
-  peptide effects
 - [`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md)
   : Aggregate peptide intensities by median polish
+- [`AggregateRlm`](https://fgcz.github.io/prolfqua/reference/AggregateRlm.md)
+  : Aggregate peptide intensities by robust linear regression
 - [`AggregateTopN`](https://fgcz.github.io/prolfqua/reference/AggregateTopN.md)
   : Aggregate peptide intensities from the top N peptides
 - [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md) :

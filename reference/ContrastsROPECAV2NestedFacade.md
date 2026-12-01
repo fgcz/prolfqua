@@ -141,12 +141,7 @@ initialize
 
 #### Usage
 
-    ContrastsROPECAV2NestedFacade$new(
-      lfqdata,
-      modelstr,
-      contrasts,
-      weights = .confidence_weights(lfqdata)
-    )
+    ContrastsROPECAV2NestedFacade$new(lfqdata, modelstr, contrasts)
 
 #### Arguments
 
@@ -161,12 +156,6 @@ initialize
 - `contrasts`:
 
   named character vector of contrasts
-
-- `weights`:
-
-  column names whose product weights the per-peptide fits (default: the
-  identification confidence). Pass `NULL` for unweighted fits. The
-  peptides are combined without weights.
 
 ------------------------------------------------------------------------
 

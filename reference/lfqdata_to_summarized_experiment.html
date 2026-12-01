@@ -86,8 +86,8 @@ column data, for use with Bioconductor packages.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other LFQData:
 <code><a href="AggregateLimpa.html">AggregateLimpa</a></code>,
-<code><a href="AggregateLinearModel.html">AggregateLinearModel</a></code>,
 <code><a href="AggregateMedpolish.html">AggregateMedpolish</a></code>,
+<code><a href="AggregateRlm.html">AggregateRlm</a></code>,
 <code><a href="AggregateTopN.html">AggregateTopN</a></code>,
 <code><a href="AggregatorBase.html">AggregatorBase</a></code>,
 <code><a href="LFQData.html">LFQData</a></code>,
@@ -165,7 +165,6 @@ column data, for use with Bioconductor packages.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     annotation_vars: function () </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     bin_resp: </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     clone: function (deep = FALSE) </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     consistency_factor: NULL</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     factor_depth: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     factor_keys: function () </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     factor_keys_depth: function () </span>
@@ -177,14 +176,12 @@ column data, for use with Bioconductor packages.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     hierarchy_keys: function () </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     hierarchy_keys_depth: function (names = TRUE) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     id_vars: function () </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     ident_q_value: qValue</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     ident_score: </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     identification_confidence: identification_confidence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     identification_confidence_feature: identification_confidence_feature</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     is_response_transformed: FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     min_peptides_protein: 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     norm_value: NULL</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     nr_children: nr_children</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     nr_children_feature: nr_children_feature</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     opt_mz: </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     opt_rt: </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     opt_se: </span>
@@ -194,10 +191,7 @@ column data, for use with Bioconductor packages.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     sample_name: sampleName</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     sep: ~</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     set_response: function (col_name) </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     use_identification_confidence: TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     use_peptide_consistency: TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     value_vars: function () </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     weight_columns: </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     work_intensity: abundance</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"SummarizedExperiment"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>

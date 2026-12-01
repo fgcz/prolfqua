@@ -124,8 +124,8 @@ head(aligned, 3)
     ## # A tibble: 3 × 10
     ##   protein_Id  contrast  method effect statistic    p.value     FDR estimate_type
     ##   <chr>       <chr>     <chr>   <dbl>     <dbl>      <dbl>   <dbl> <chr>        
-    ## 1 0CubNR~0890 A_vs_Ctrl lm      0.674      12.7    3.53e-8 5.54e-7 observed     
-    ## 2 0CubNR~0890 A_vs_Ctrl rlm     0.666      12.4    5.85e-8 9.12e-7 observed     
+    ## 1 0CubNR~0890 A_vs_Ctrl lm      0.674      12.8    4.14e-8 6.87e-7 observed     
+    ## 2 0CubNR~0890 A_vs_Ctrl rlm     0.666      14.6    4.08e-9 7.96e-8 observed     
     ## 3 0CubNR~0890 A_vs_Ctrl rfit    0.661      10.7    2.40e-7 2.84e-6 observed     
     ## # ℹ 2 more variables: status <chr>, family <chr>
 
@@ -329,7 +329,7 @@ lowest <- correlations |>
 The effects agree more closely than the statistics, which also depend on
 each method’s standard error and degrees of freedom. The lowest
 correlation of the effects is 0.90 (deqms_voom and ropeca_nested), that
-of the statistics 0.81 (rfit and limpa).
+of the statistics 0.80 (rlm and limpa).
 
 ``` r
 ggplot(correlations, aes(x = method_1, y = method_2, fill = r)) +
@@ -394,7 +394,7 @@ another), `significance_conflict` (significant in one, tested but not
 significant in another) and `coverage_conflict` (significant in one, not
 estimated by another). The detection models call no pair significant
 here, so with them nearly every pair significant in an intensity method
-would be a significance conflict (137 of 160 pairs). The conflicts are
+would be a significance conflict (138 of 160 pairs). The conflicts are
 therefore counted among the intensity methods only.
 
 ``` r
@@ -408,7 +408,7 @@ conflicts |>
 
 | sign_conflict | significance_conflict | coverage_conflict | pairs |
 |--------------:|----------------------:|------------------:|------:|
-|             3 |                    72 |                47 |   160 |
+|             2 |                    75 |                47 |   160 |
 
 Protein and contrast pairs with each kind of conflict among the
 intensity methods.
@@ -425,19 +425,16 @@ knitr::kable(sign_rows, digits = 3, caption = "Significant calls of the pairs th
 
 | protein_Id  | contrast  | method          | effect |   FDR | status |
 |:------------|:----------|:----------------|-------:|------:|:-------|
-| 2yQxtd~5083 | A_vs_Ctrl | rlm             |  0.095 | 0.089 | up     |
+| 2yQxtd~5083 | A_vs_Ctrl | rlm             |  0.098 | 0.075 | up     |
 | 2yQxtd~5083 | A_vs_Ctrl | ropecaV2_nested | -0.059 | 0.054 | down   |
 | l6ixC6~8472 | A_vs_Ctrl | limpa           |  0.081 | 0.000 | up     |
 | l6ixC6~8472 | A_vs_Ctrl | limpa_nested    |  0.081 | 0.000 | up     |
 | l6ixC6~8472 | A_vs_Ctrl | ropecaV2_nested | -0.039 | 0.097 | down   |
-| R5v1PE~0538 | A_vs_Ctrl | ropeca_nested   | -0.210 | 0.000 | down   |
-| R5v1PE~0538 | A_vs_Ctrl | ropecaV2_nested | -0.210 | 0.000 | down   |
-| R5v1PE~0538 | A_vs_Ctrl | hurdle_nested   |  0.086 | 0.096 | up     |
 
 Significant calls of the pairs that are up in one method and down in
 another.
 
-All of these calls have an absolute log2 fold change of at most 0.21.
+All of these calls have an absolute log2 fold change of at most 0.1.
 
 ### Significant in one method, not in another
 
@@ -455,25 +452,25 @@ intensity_aligned |>
 
 | method            | down | not significant |  up | not estimated |
 |:------------------|-----:|----------------:|----:|--------------:|
-| lm                |   24 |              22 |  26 |             0 |
-| rlm               |   23 |              26 |  23 |             0 |
-| rfit              |   18 |              39 |  15 |             0 |
-| limma             |   24 |              22 |  26 |             0 |
-| limma_voom        |   23 |              26 |  23 |             0 |
-| deqms             |   25 |              27 |  20 |             0 |
-| deqms_voom        |   24 |              27 |  21 |             0 |
-| limpa             |   26 |              26 |  20 |             0 |
-| limpa_nested      |   26 |              26 |  20 |             0 |
-| lm_impute         |   24 |              23 |  25 |             0 |
-| limma_impute      |   24 |              23 |  25 |             0 |
-| limma_voom_impute |   23 |              28 |  21 |             0 |
-| rfit_impute       |   19 |              39 |  14 |             0 |
-| lmer_nested       |    7 |              43 |   8 |            14 |
-| ropeca_nested     |   19 |              37 |  16 |             0 |
-| ropecaV2_nested   |   38 |               6 |  28 |             0 |
-| hurdle_nested     |   21 |              36 |  15 |             0 |
+| lm                |   25 |              27 |  23 |             0 |
+| rlm               |   25 |              30 |  20 |             0 |
+| rfit              |   20 |              40 |  15 |             0 |
+| limma             |   25 |              27 |  23 |             0 |
+| limma_voom        |   25 |              26 |  24 |             0 |
+| deqms             |   27 |              28 |  20 |             0 |
+| deqms_voom        |   26 |              28 |  21 |             0 |
+| limpa             |   28 |              27 |  20 |             0 |
+| limpa_nested      |   28 |              27 |  20 |             0 |
+| lm_impute         |   25 |              28 |  22 |             0 |
+| limma_impute      |   25 |              28 |  22 |             0 |
+| limma_voom_impute |   24 |              30 |  21 |             0 |
+| rfit_impute       |   21 |              40 |  14 |             0 |
+| lmer_nested       |    9 |              44 |   8 |            14 |
+| ropeca_nested     |   21 |              38 |  16 |             0 |
+| ropecaV2_nested   |   40 |               7 |  28 |             0 |
+| hurdle_nested     |   19 |              42 |  14 |             0 |
 
-Status in each method of the 72 pairs that are significant in some
+Status in each method of the 75 pairs that are significant in some
 intensity methods and tested but not significant in others.
 
 ### Significant in one method, not estimated by another
@@ -522,21 +519,21 @@ intensity_aligned |>
 | 8mS8sK~0150 | A_vs_Ctrl | limma_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
 | 8mS8sK~0150 | A_vs_Ctrl | limma_voom_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
 | 8mS8sK~0150 | A_vs_Ctrl | rfit_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | hurdle_nested | lod_imputed | 0.000 | 0.532 | 0.648 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | hurdle_nested | lod_imputed | 0.000 | 0.532 | 0.645 | not significant |
 | DTCi0N~0734 | A_vs_Ctrl | limpa | observed | -0.826 | 0.008 | 0.016 | down |
 | DTCi0N~0734 | A_vs_Ctrl | limpa_nested | observed | -0.826 | 0.008 | 0.016 | down |
-| DTCi0N~0734 | A_vs_Ctrl | lm_impute | lod_imputed | -0.253 | 0.006 | 0.015 | down |
-| DTCi0N~0734 | A_vs_Ctrl | limma_impute | lod_imputed | -0.253 | 0.006 | 0.016 | down |
-| DTCi0N~0734 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -0.253 | 0.005 | 0.014 | down |
+| DTCi0N~0734 | A_vs_Ctrl | lm_impute | lod_imputed | -0.253 | 0.006 | 0.017 | down |
+| DTCi0N~0734 | A_vs_Ctrl | limma_impute | lod_imputed | -0.253 | 0.006 | 0.017 | down |
+| DTCi0N~0734 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -0.253 | 0.006 | 0.016 | down |
 | DTCi0N~0734 | A_vs_Ctrl | rfit_impute | lod_imputed | -0.287 | 0.001 | 0.002 | down |
-| DTCi0N~0734 | A_vs_Ctrl | hurdle_nested | lod_imputed | -0.253 | 0.004 | 0.013 | down |
+| DTCi0N~0734 | A_vs_Ctrl | hurdle_nested | lod_imputed | -0.253 | 0.005 | 0.014 | down |
 | OrL0ux~1369 | B_vs_Ctrl | limpa | observed | -0.885 | 0.002 | 0.004 | down |
 | OrL0ux~1369 | B_vs_Ctrl | limpa_nested | observed | -0.885 | 0.002 | 0.004 | down |
-| OrL0ux~1369 | B_vs_Ctrl | lm_impute | lod_imputed | -0.207 | 0.023 | 0.035 | down |
-| OrL0ux~1369 | B_vs_Ctrl | limma_impute | lod_imputed | -0.207 | 0.024 | 0.035 | down |
-| OrL0ux~1369 | B_vs_Ctrl | limma_voom_impute | lod_imputed | -0.207 | 0.012 | 0.020 | down |
+| OrL0ux~1369 | B_vs_Ctrl | lm_impute | lod_imputed | -0.207 | 0.026 | 0.038 | down |
+| OrL0ux~1369 | B_vs_Ctrl | limma_impute | lod_imputed | -0.207 | 0.026 | 0.038 | down |
+| OrL0ux~1369 | B_vs_Ctrl | limma_voom_impute | lod_imputed | -0.207 | 0.013 | 0.022 | down |
 | OrL0ux~1369 | B_vs_Ctrl | rfit_impute | lod_imputed | -0.207 | 0.008 | 0.014 | down |
-| OrL0ux~1369 | B_vs_Ctrl | hurdle_nested | lod_imputed | -0.207 | 0.015 | 0.027 | down |
+| OrL0ux~1369 | B_vs_Ctrl | hurdle_nested | lod_imputed | -0.207 | 0.016 | 0.029 | down |
 
 Estimates of the pairs lm cannot estimate. estimate_type lod_imputed:
 the missing group set to the limit of detection.
@@ -618,7 +615,7 @@ difference is 4e-15 in the effect and 5e-14 in the p-value, and neither
 estimates the 3 pairs of proteins without observations in a group (plain
 limma warns about them and returns NA). By default prolfqua weights each
 protein intensity by the number of peptides behind it (`nr_children`);
-this shifts the estimates by up to 0.1, and 13 pairs are significant
+this shifts the estimates by up to 0.13, and 11 pairs are significant
 with one of the two and not with the other.
 
 ## Notes on single methods
@@ -678,35 +675,32 @@ sessionInfo()
     ## [1] ggplot2_4.0.4   dplyr_1.2.1     prolfqua_1.9.10
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] tidyselect_1.2.1       farver_2.1.2           S7_1.0.0              
-    ##  [4] fastmap_1.2.0          rpart_4.1.27           digest_0.6.39         
-    ##  [7] lifecycle_1.0.5        survival_3.8-12        Rfit_0.27.0           
-    ## [10] statmod_1.5.2          magrittr_2.0.5         compiler_4.6.2        
-    ## [13] rlang_1.3.0            sass_0.5.0             progress_1.2.3        
-    ## [16] tools_4.6.2            utf8_1.2.6             yaml_2.3.12           
-    ## [19] data.table_1.18.6.1    limpa_1.4.2            knitr_1.52            
-    ## [22] labeling_0.4.3         prettyunits_1.2.0      htmlwidgets_1.6.4     
-    ## [25] plyr_1.8.9             RColorBrewer_1.1-3     withr_3.0.3           
-    ## [28] purrr_1.2.2            numDeriv_2016.8-1.1    desc_1.4.3            
-    ## [31] nnet_7.3-21            grid_4.6.2             jomo_2.7-6            
-    ## [34] mice_3.19.0            scales_1.4.0           iterators_1.0.14      
-    ## [37] MASS_7.3-66            cli_3.6.6              UpSetR_1.4.1          
-    ## [40] rmarkdown_2.32         crayon_1.5.3           ragg_1.5.2            
-    ## [43] reformulas_0.4.4       generics_0.1.4         otel_0.3.0            
-    ## [46] minqa_1.2.8            cachem_1.1.0           stringr_1.6.0         
-    ## [49] splines_4.6.2          operator.tools_1.6.3.1 vctrs_0.7.3           
-    ## [52] boot_1.3-32            glmnet_5.2             Matrix_1.7-6          
-    ## [55] jsonlite_2.0.0         hms_1.1.4              mitml_0.4-5           
-    ## [58] ggrepel_0.9.8          systemfonts_1.3.4      foreach_1.5.2         
-    ## [61] limma_3.68.5           tidyr_1.3.2            jquerylib_0.1.4       
-    ## [64] glue_1.8.1             nloptr_2.2.1           pkgdown_2.2.1         
-    ## [67] pan_2.0                codetools_0.2-20       stringi_1.8.9         
-    ## [70] gtable_0.3.6           shape_1.4.6.1          lme4_2.1-0            
-    ## [73] lmerTest_3.2-1         tibble_3.3.1           pillar_1.11.1         
-    ## [76] htmltools_0.5.9        R6_2.6.1               textshaping_1.1.0     
-    ## [79] Rdpack_2.6.6           formula.tools_1.7.1    evaluate_1.0.5        
-    ## [82] lattice_0.23-1         rbibutils_2.4.1        backports_1.5.1       
-    ## [85] broom_1.0.13           bslib_0.12.0           Rcpp_1.1.2            
-    ## [88] gridExtra_2.3.1        nlme_3.1-171           mgcv_1.9-4            
-    ## [91] logistf_1.26.1         xfun_0.62              fs_2.1.0              
-    ## [94] pkgconfig_2.0.3
+    ##  [1] gtable_0.3.6           xfun_0.62              bslib_0.12.0          
+    ##  [4] formula.tools_1.7.1    htmlwidgets_1.6.4      ggrepel_0.9.8         
+    ##  [7] lattice_0.23-1         limpa_1.4.2            numDeriv_2016.8-1.1   
+    ## [10] vctrs_0.7.3            tools_4.6.2            Rdpack_2.6.6          
+    ## [13] generics_0.1.4         tibble_3.3.1           pkgconfig_2.0.3       
+    ## [16] Matrix_1.7-6           data.table_1.18.6.1    RColorBrewer_1.1-3    
+    ## [19] S7_1.0.0               desc_1.4.3             lifecycle_1.0.5       
+    ## [22] compiler_4.6.2         farver_2.1.2           stringr_1.6.0         
+    ## [25] textshaping_1.1.0      progress_1.2.3         statmod_1.5.2         
+    ## [28] lmerTest_3.2-1         htmltools_0.5.9        sass_0.5.0            
+    ## [31] yaml_2.3.12            mice_3.20.0            pillar_1.11.1         
+    ## [34] pkgdown_2.2.1          nloptr_2.2.1           crayon_1.5.3          
+    ## [37] jquerylib_0.1.4        tidyr_1.3.2            MASS_7.3-66           
+    ## [40] cachem_1.1.0           limma_3.68.5           reformulas_0.4.4      
+    ## [43] rpart_4.1.27           boot_1.3-32            nlme_3.1-171          
+    ## [46] tidyselect_1.2.1       digest_0.6.39          stringi_1.8.9         
+    ## [49] purrr_1.2.2            labeling_0.4.3         operator.tools_1.6.3.1
+    ## [52] splines_4.6.2          Rfit_0.27.0            fastmap_1.2.0         
+    ## [55] grid_4.6.2             cli_3.6.6              magrittr_2.0.5        
+    ## [58] utf8_1.2.6             broom_1.0.13           withr_3.0.3           
+    ## [61] backports_1.5.1        prettyunits_1.2.0      scales_1.4.0          
+    ## [64] logistf_1.26.1         rmarkdown_2.32         nnet_7.3-21           
+    ## [67] otel_0.3.0             lme4_2.1-0             gridExtra_2.3.1       
+    ## [70] ragg_1.5.2             hms_1.1.4              evaluate_1.0.5        
+    ## [73] UpSetR_1.4.1           knitr_1.52             rbibutils_2.4.1       
+    ## [76] mgcv_1.9-4             rlang_1.3.0            Rcpp_1.1.2            
+    ## [79] glue_1.8.1             minqa_1.2.8            jsonlite_2.0.0        
+    ## [82] plyr_1.8.9             R6_2.6.1               systemfonts_1.3.4     
+    ## [85] fs_2.1.0

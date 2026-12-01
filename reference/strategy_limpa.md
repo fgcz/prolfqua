@@ -13,8 +13,7 @@ strategy_limpa(
   trend = FALSE,
   robust = FALSE,
   plot = FALSE,
-  span = NULL,
-  weights = NULL
+  span = NULL
 )
 ```
 
@@ -46,18 +45,12 @@ strategy_limpa(
 
   lowess smoother span (NULL = auto)
 
-- weights:
-
-  value column names (e.g. the identification confidence) whose product
-  is passed as `prior.weights`; cells without a value (imputed) get
-  weight 1. Default `NULL` (no prior weights).
-
 ## Value
 
 a
 [StrategyLimpa](https://fgcz.github.io/prolfqua/reference/StrategyLimpa.md)
-object holding the formula, model name, `eBayes()` options, plot flag,
-span and weights.
+object holding the formula, model name, `eBayes()` options, plot flag
+and span.
 
 ## See also
 
@@ -139,7 +132,7 @@ Other modelling:
 strat <- strategy_limpa("abundance ~ group_")
 strat$formula
 #> abundance ~ group_
-#> <environment: 0x5c40f79b66c8>
+#> <environment: 0x62b40fa61e18>
 strat$model_name
 #> [1] "limpa"
 ```

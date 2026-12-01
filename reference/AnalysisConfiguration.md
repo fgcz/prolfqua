@@ -35,24 +35,9 @@ Other configuration:
 
   optional column with normalization values (e.g., Creatinine)
 
-- `identification_confidence`:
+- `ident_q_value`:
 
-  column with the identification confidence of each feature in each
-  sample, in \[0, 1\], larger is better (e.g. 1 - PEP); used as model
-  weight
-
-- `identification_confidence_feature`:
-
-  column with one identification confidence per feature, the maximum of
-  `identification_confidence` over samples
-
-- `use_identification_confidence`:
-
-  do the models use the identification confidence (default `TRUE`)?
-  `FALSE` leaves it out of the facades' default weights and lets the
-  detection models count every observation once, as in prolfqua 1.9.10;
-  the confidence columns stay in the data. An explicit `weights`
-  argument is still used.
+  column name with identification QValues (smaller better)
 
 - `ident_score`:
 
@@ -73,33 +58,6 @@ Other configuration:
 - `nr_children`:
 
   optional column containing for instance the number of peptides
-
-- `nr_children_feature`:
-
-  column with one child count per feature, the maximum of `nr_children`
-  over samples
-
-- `weight_columns`:
-
-  further protein x sample value columns usable as weights, included in
-  `value_vars()`. The medpolish, rlm and lm aggregations set them to
-  their peptide consistency columns (`consistency_sigma2`,
-  `consistency_factor`, `consistency_factor_rel`) and weight variants
-  (`weight_count`, `weight_count_conf`, `weight_protein_ivw`,
-  `weight_sample_ivw`, `weight_sample_ivw_conf`, `weight_sample_rel`,
-  `weight_sample_rel_conf`).
-
-- `consistency_factor`:
-
-  column with the peptide consistency factor that the facades' default
-  weights multiply in: `"consistency_factor_rel"` after medpolish, rlm
-  or lm aggregation, `NULL` otherwise
-
-- `use_peptide_consistency`:
-
-  do the facades' default weights use the peptide consistency factor
-  (default `TRUE`)? `FALSE` leaves it out; the consistency columns stay
-  in the data, and an explicit `weights` argument is still used.
 
 - `work_intensity`:
 
@@ -290,8 +248,8 @@ character array
 
 ### `AnalysisConfiguration$value_vars()`
 
-get names of columns containing observations e.g. (intensity,
-identification confidence, mz or rt)
+get names of columns containing observations e.g. (intensity, qValue, mz
+or rt)
 
 #### Usage
 

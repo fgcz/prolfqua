@@ -134,7 +134,7 @@ initialize
       contrasts,
       lod = NULL,
       df_method = c("observed", "borrowed"),
-      weights = .default_weights(lfqdata),
+      weights = lfqdata$nr_children_col(),
       span = 0.5,
       plot = FALSE,
       trend = FALSE,
@@ -166,11 +166,8 @@ initialize
 
 - `weights`:
 
-  column names whose product gives the per-observation weights (default:
-  the child count times the identification confidence times the peptide
-  consistency factor, see
-  `AnalysisConfiguration$use_peptide_consistency`). Pass `NULL` for
-  unweighted.
+  column name for per-observation weights (default:
+  `lfqdata$nr_children_col()`). Pass `NULL` for unweighted.
 
 - `span`:
 
