@@ -72,12 +72,10 @@ ContrastsLmerNestedFacade <- R6::R6Class(
     #'   unchanged.
     #' @param contrasts named character vector of contrasts
     #' @param control named list of convergence controls, see \code{\link{strategy_lmer}}
-    #' @param weights column names whose product gives the per-observation weights (default: the identification
-    #'   confidence). Pass \code{NULL} for unweighted.
-    initialize = function(lfqdata, modelstr, contrasts, control = list(), weights = .confidence_weights(lfqdata)) {
+    initialize = function(lfqdata, modelstr, contrasts, control = list()) {
       private$.setup(lfqdata, contrasts, "lmer_nested", modelstr)
       full_formula <- paste(lfqdata$response(), .augment_lmer_nested_modelstr(modelstr, lfqdata))
-      strat <- strategy_lmer(full_formula, control = control, weights = weights)
+      strat <- strategy_lmer(full_formula, control = control)
       self$model <- build_model(lfqdata, strat)
       self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "lmer_nested"))
     }
@@ -138,11 +136,9 @@ ContrastsROPECANestedFacade <- R6::R6Class(
     #' @param lfqdata nested LFQData (peptide-level)
     #' @param modelstr model formula string (e.g. "~ group_")
     #' @param contrasts named character vector of contrasts
-    #' @param weights column names whose product weights the per-peptide fits (default: the identification
-    #'   confidence). Pass \code{NULL} for unweighted fits. The peptides are combined without weights.
-    initialize = function(lfqdata, modelstr, contrasts, weights = .confidence_weights(lfqdata)) {
+    initialize = function(lfqdata, modelstr, contrasts) {
       full_formula <- private$.setup(lfqdata, contrasts, "ropeca_nested", modelstr)
-      strat <- strategy_lm(full_formula, weights = weights)
+      strat <- strategy_lm(full_formula)
       subject_id <- lfqdata$hierarchy_keys()
       self$model <- build_model(lfqdata, strat, subject_id = subject_id)
       self$contrast <- ContrastsROPECA$new(Contrasts$new(self$model, contrasts))
@@ -238,11 +234,9 @@ ContrastsROPECAV2NestedFacade <- R6::R6Class(
     #' @param lfqdata nested LFQData (peptide-level)
     #' @param modelstr model formula string (e.g. "~ group_")
     #' @param contrasts named character vector of contrasts
-    #' @param weights column names whose product weights the per-peptide fits (default: the identification
-    #'   confidence). Pass \code{NULL} for unweighted fits. The peptides are combined without weights.
-    initialize = function(lfqdata, modelstr, contrasts, weights = .confidence_weights(lfqdata)) {
+    initialize = function(lfqdata, modelstr, contrasts) {
       full_formula <- private$.setup(lfqdata, contrasts, "ropecaV2_nested", modelstr)
-      strat <- strategy_lm(full_formula, weights = weights)
+      strat <- strategy_lm(full_formula)
       subject_id <- lfqdata$hierarchy_keys()
       self$model <- build_model(lfqdata, strat, subject_id = subject_id)
       rho <- .ropeca_v2_rho(self$model$model_df, subject_id, lfqdata$sample_name())
@@ -455,8 +449,6 @@ ContrastsLimpaNestedFacade <- R6::R6Class(
     #' @param plot logical; if TRUE, plot the vooma mean-variance trend
     #' @param span lowess smoother span (NULL = auto)
     #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{\link{strategy_limpa}}
-    #' @param weights column names whose product gives the prior weights of the protein-level fit (default: the
-    #'   identification confidence, the maximum over the observed children). Pass \code{NULL} for unweighted.
     initialize = function(
       lfqdata,
       modelstr,
@@ -466,8 +458,7 @@ ContrastsLimpaNestedFacade <- R6::R6Class(
       plot = FALSE,
       span = NULL,
       trend = FALSE,
-      robust = FALSE,
-      weights = .confidence_weights(lfqdata)
+      robust = FALSE
     ) {
       private$.setup(lfqdata, contrasts, "limpa_nested", modelstr)
       lfq_agg <- AggregateLimpa$new(lfqdata, prefix = prefix, dpc_slope = dpc_slope)$aggregate()
@@ -478,8 +469,7 @@ ContrastsLimpaNestedFacade <- R6::R6Class(
         plot = plot,
         span = span,
         trend = trend,
-        robust = robust,
-        weights = weights
+        robust = robust
       )
       self$model <- build_model_limpa(lfq_agg, strat)
       self$contrast <- ContrastsLimma$new(self$model, contrasts, model_name = "limpa_nested")

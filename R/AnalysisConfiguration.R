@@ -31,17 +31,8 @@ AnalysisConfiguration <- R6::R6Class(
     #' @field norm_value optional column with normalization values (e.g., Creatinine)
     norm_value = NULL,
 
-    #' @field identification_confidence column with the identification confidence of each feature in each sample,
-    #'   in \[0, 1\], larger is better (e.g. 1 - PEP); used as model weight
-    identification_confidence = "identification_confidence",
-    #' @field identification_confidence_feature column with one identification confidence per feature, the maximum
-    #'   of \code{identification_confidence} over samples
-    identification_confidence_feature = "identification_confidence_feature",
-    #' @field use_identification_confidence do the models use the identification confidence (default \code{TRUE})?
-    #'   \code{FALSE} leaves it out of the facades' default weights and lets the detection models count every
-    #'   observation once, as in prolfqua 1.9.10; the confidence columns stay in the data. An explicit
-    #'   \code{weights} argument is still used.
-    use_identification_confidence = TRUE,
+    #' @field ident_q_value column name with identification QValues (smaller better)
+    ident_q_value = "qValue",
     #' @field ident_score column with identification score (larger better)
     ident_score = character(),
 
@@ -53,22 +44,6 @@ AnalysisConfiguration <- R6::R6Class(
     opt_se = character(),
     #' @field nr_children optional column containing for instance the number of peptides
     nr_children = "nr_children",
-    #' @field nr_children_feature column with one child count per feature, the maximum of \code{nr_children} over
-    #'   samples
-    nr_children_feature = "nr_children_feature",
-    #' @field weight_columns further protein x sample value columns usable as weights, included in
-    #'   \code{value_vars()}. The medpolish, rlm and lm aggregations set them to their peptide consistency columns
-    #'   (\code{consistency_sigma2}, \code{consistency_factor}, \code{consistency_factor_rel}) and weight variants
-    #'   (\code{weight_count}, \code{weight_count_conf}, \code{weight_protein_ivw}, \code{weight_sample_ivw},
-    #'   \code{weight_sample_ivw_conf}, \code{weight_sample_rel}, \code{weight_sample_rel_conf}).
-    weight_columns = character(),
-    #' @field consistency_factor column with the peptide consistency factor that the facades' default weights
-    #'   multiply in: \code{"consistency_factor_rel"} after medpolish, rlm or lm aggregation, \code{NULL} otherwise
-    consistency_factor = NULL,
-    #' @field use_peptide_consistency do the facades' default weights use the peptide consistency factor (default
-    #'   \code{TRUE})? \code{FALSE} leaves it out; the consistency columns stay in the data, and an explicit
-    #'   \code{weights} argument is still used.
-    use_peptide_consistency = TRUE,
 
     #' @field work_intensity column which contains the intensities
     work_intensity = NULL,
@@ -166,19 +141,16 @@ AnalysisConfiguration <- R6::R6Class(
       id_vars
     },
     #' @description
-    #' get names of columns containing observations e.g. (intensity, identification confidence, mz or rt)
+    #' get names of columns containing observations e.g. (intensity, qValue, mz or rt)
     value_vars = function() {
       value_vars <- c(
         self$get_response(),
-        self$identification_confidence,
-        self$identification_confidence_feature,
+        self$ident_q_value,
         self$ident_score,
         self$opt_mz,
         self$opt_rt,
         self$opt_se,
-        self$nr_children,
-        self$nr_children_feature,
-        self$weight_columns
+        self$nr_children
       )
       value_vars
     },
@@ -211,7 +183,7 @@ AnalysisConfiguration <- R6::R6Class(
 #'   "Peptide.Sequence", "Precursor.Charge",
 #'   "Fragment.Ion", "Product.Charge"
 #' )
-#' DEAconfig$identification_confidence <- "annotation_confidence"
+#' DEAconfig$ident_q_value <- "annotation_QValue"
 #' DEAconfig$set_response("Area")
 #' configList <- prolfqua::r6_extract_values(DEAconfig)
 #' stopifnot(class(configList) == "list")
@@ -283,14 +255,12 @@ list_to_analysis_configuration <- function(dd) {
 #' @param config AnalysisConfiguration
 #' @param work_intensity work intensity column
 #' @param hierarchy new reduced hierarchy
-#' @return AnalysisConfiguration with reduced hierarchy, without the weight columns of the input level
+#' @return AnalysisConfiguration with reduced hierarchy
 #' @noRd
 .make_reduced_hierarchy_config <- function(config, work_intensity, hierarchy) {
   new_config <- config$clone(deep = TRUE)
   new_config$hierarchy <- hierarchy
   new_config$work_intensity <- work_intensity
-  new_config$weight_columns <- character()
-  new_config$consistency_factor <- NULL
   new_config
 }
 

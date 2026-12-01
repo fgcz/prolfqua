@@ -155,12 +155,7 @@ Other modelling:
   initialize
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{ContrastsROPECANestedFacade$new(
-  lfqdata,
-  modelstr,
-  contrasts,
-  weights = .confidence_weights(lfqdata)
-)}
+    \preformatted{ContrastsROPECANestedFacade$new(lfqdata, modelstr, contrasts)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -169,8 +164,6 @@ Other modelling:
       \item{\code{lfqdata}}{nested LFQData (peptide-level)}
       \item{\code{modelstr}}{model formula string (e.g. "~ group_")}
       \item{\code{contrasts}}{named character vector of contrasts}
-      \item{\code{weights}}{column names whose product weights the per-peptide fits (default: the identification
-confidence). Pass \code{NULL} for unweighted fits. The peptides are combined without weights.}
     }
     \if{html}{\out{</div>}}
   }

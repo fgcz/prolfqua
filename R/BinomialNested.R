@@ -1,34 +1,24 @@
 # Binomial detection model ----
 
 #' Count detected and undetected child features per parent and sample
-#'
-#' Counts expected true detections: a detected child counts with its identification confidence in the sample, and
-#' every child counts towards the available children with its feature-level identification confidence. With
-#' confidence 1 everywhere, or \code{use_identification_confidence} FALSE, these are the numbers of detected and
-#' available children.
 #' @param lfqdata [LFQData] object with the data and its configuration
 #' @noRd
 .summarize_detection_counts <- function(lfqdata) {
   if (!inherits(lfqdata, "LFQData")) {
     abort_bad_argument("lfqdata", "be an LFQData object")
   }
-  config <- lfqdata$get_config()
-  bin_resp <- config$bin_resp
-  confidence <- .used_confidence(config)
-  data <- lfqdata$data_long()
-  data$.confidence <- if (is.null(confidence)) 1 else data[[confidence]]
-  data$.confidence_feature <- if (is.null(confidence)) 1 else data[[config$identification_confidence_feature]]
+  bin_resp <- lfqdata$get_config()$bin_resp
   grouping <- unique(c(
     lfqdata$subject_id(),
     lfqdata$sample_name(),
     lfqdata$factor_keys()
   ))
 
-  counts <- data |>
+  counts <- lfqdata$data_long() |>
     dplyr::group_by(dplyr::across(dplyr::all_of(grouping))) |>
     dplyr::summarise(
-      detected = sum(.data$.confidence[.data[[bin_resp]] == 1]),
-      available = sum(.data$.confidence_feature),
+      detected = sum(.data[[bin_resp]]),
+      available = dplyr::n(),
       .groups = "drop"
     ) |>
     dplyr::mutate(undetected = .data$available - .data$detected)

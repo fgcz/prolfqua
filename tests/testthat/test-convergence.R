@@ -66,7 +66,6 @@ test_that("aggregation iteration limits reach medpolish and rlm", {
   withr::local_options(prolfqua.verbose = FALSE)
   peptide <- conv_protein()$peptide
   expect_error(peptide$get_Aggregator("rlm", control = list(maxiter = 1)), class = "prolfqua_error_bad_argument")
-  expect_error(peptide$get_Aggregator("lm", control = list(maxit = 1)), class = "prolfqua_error_bad_argument")
   for (method in c("medpolish", "rlm")) {
     control <- if (method == "medpolish") list(maxiter = 1, eps = 0) else list(maxit = 1)
     messages <- character(0)

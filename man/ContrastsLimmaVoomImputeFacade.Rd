@@ -137,7 +137,7 @@ Other modelling:
   contrasts,
   lod = NULL,
   df_method = c("observed", "borrowed"),
-  weights = .default_weights(lfqdata),
+  weights = lfqdata$nr_children_col(),
   span = 0.5,
   plot = FALSE,
   trend = FALSE,
@@ -154,9 +154,8 @@ Other modelling:
       \item{\code{lod}}{numeric limit of detection; if NULL, auto-computed from data}
       \item{\code{df_method}}{"observed" uses max(n_observed - p, 1);
 "borrowed" uses median df from successful fits}
-      \item{\code{weights}}{column names whose product gives the per-observation weights (default: the child count
-times the identification confidence times the peptide consistency factor, see
-\code{AnalysisConfiguration$use_peptide_consistency}). Pass \code{NULL} for unweighted.}
+      \item{\code{weights}}{column name for per-observation weights (default:
+\code{lfqdata$nr_children_col()}). Pass \code{NULL} for unweighted.}
       \item{\code{span}}{lowess smoother span for vooma trend (default 0.5)}
       \item{\code{plot}}{logical; if TRUE, plot the mean-variance trend}
       \item{\code{trend, robust}}{passed to \code{\link[limma]{eBayes}}, see \code{\link{strategy_limma}}}

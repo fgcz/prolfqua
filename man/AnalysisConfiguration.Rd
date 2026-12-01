@@ -40,16 +40,7 @@ Other configuration:
 
     \item{\code{norm_value}}{optional column with normalization values (e.g., Creatinine)}
 
-    \item{\code{identification_confidence}}{column with the identification confidence of each feature in each sample,
-in [0, 1], larger is better (e.g. 1 - PEP); used as model weight}
-
-    \item{\code{identification_confidence_feature}}{column with one identification confidence per feature, the maximum
-of \code{identification_confidence} over samples}
-
-    \item{\code{use_identification_confidence}}{do the models use the identification confidence (default \code{TRUE})?
-\code{FALSE} leaves it out of the facades' default weights and lets the detection models count every
-observation once, as in prolfqua 1.9.10; the confidence columns stay in the data. An explicit
-\code{weights} argument is still used.}
+    \item{\code{ident_q_value}}{column name with identification QValues (smaller better)}
 
     \item{\code{ident_score}}{column with identification score (larger better)}
 
@@ -60,22 +51,6 @@ observation once, as in prolfqua 1.9.10; the confidence columns stay in the data
     \item{\code{opt_se}}{optional column with standard errors (e.g. from limpa aggregation)}
 
     \item{\code{nr_children}}{optional column containing for instance the number of peptides}
-
-    \item{\code{nr_children_feature}}{column with one child count per feature, the maximum of \code{nr_children} over
-samples}
-
-    \item{\code{weight_columns}}{further protein x sample value columns usable as weights, included in
-\code{value_vars()}. The medpolish, rlm and lm aggregations set them to their peptide consistency columns
-(\code{consistency_sigma2}, \code{consistency_factor}, \code{consistency_factor_rel}) and weight variants
-(\code{weight_count}, \code{weight_count_conf}, \code{weight_protein_ivw}, \code{weight_sample_ivw},
-\code{weight_sample_ivw_conf}, \code{weight_sample_rel}, \code{weight_sample_rel_conf}).}
-
-    \item{\code{consistency_factor}}{column with the peptide consistency factor that the facades' default weights
-multiply in: \code{"consistency_factor_rel"} after medpolish, rlm or lm aggregation, \code{NULL} otherwise}
-
-    \item{\code{use_peptide_consistency}}{do the facades' default weights use the peptide consistency factor (default
-\code{TRUE})? \code{FALSE} leaves it out; the consistency columns stay in the data, and an explicit
-\code{weights} argument is still used.}
 
     \item{\code{work_intensity}}{column which contains the intensities}
 
@@ -250,7 +225,7 @@ not flagged; set it to enable contaminant flagging / removal.}
 \if{html}{\out{<a id="method-AnalysisConfiguration-value_vars"></a>}}
 \if{latex}{\out{\hypertarget{method-AnalysisConfiguration-value_vars}{}}}
 \subsection{\code{AnalysisConfiguration$value_vars()}}{
-  get names of columns containing observations e.g. (intensity, identification confidence, mz or rt)
+  get names of columns containing observations e.g. (intensity, qValue, mz or rt)
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{AnalysisConfiguration$value_vars()}

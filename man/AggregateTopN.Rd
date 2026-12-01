@@ -31,8 +31,8 @@ agg_mean$write_plots(tempdir())
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
-\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
+\code{\link{AggregateRlm}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQData}},
 \code{\link{LFQDataPlotter}},

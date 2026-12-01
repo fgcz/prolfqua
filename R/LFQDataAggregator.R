@@ -28,7 +28,7 @@
 #' Base class of the peptide to protein aggregators
 #'
 #' Holds the fields, construction, and plotting shared by \code{\link{AggregateMedpolish}},
-#' \code{\link{AggregateLinearModel}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
+#' \code{\link{AggregateRlm}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
 #' Subclasses implement \code{aggregate()}.
 #'
 #' @return An R6 class generator.
@@ -107,14 +107,6 @@ AggregatorBase <- R6::R6Class(
 #' Aggregates peptide intensities to protein level using median polish.
 #' Works best with variance-stabilized (log-transformed) intensities.
 #'
-#' The aggregated data carry the peptide consistency of each protein in each sample, from the median polish
-#' residuals of its peptides: \code{consistency_sigma2} (the protein's residual variance, shrunk over proteins with
-#' \code{limma::squeezeVar()}), \code{consistency_factor} (the inverse of the sample's residual variance relative to
-#' the protein's, shrunk over all protein and sample cells; cells with one peptide get the prior) and
-#' \code{consistency_factor_rel} (the factor divided by its mean over the protein's samples). They also carry weight
-#' variants built from them (see \code{AnalysisConfiguration$weight_columns}). The facades' default weights multiply
-#' in \code{consistency_factor_rel} (see \code{AnalysisConfiguration$use_peptide_consistency}).
-#'
 #' @return An R6 class generator.
 #' @export
 #' @family LFQData
@@ -138,11 +130,6 @@ AggregateMedpolish <- R6::R6Class(
     #'   \code{eps} (default 0.01; the polish stops when the sum of absolute residuals changes by less than
     #'   \code{eps} times that sum)
     control = NULL,
-    #' @field consistency_priors prior df and variance of the peptide consistency, set by \code{aggregate()}: one
-    #'   row with \code{protein_df_prior}, \code{protein_var_prior} (protein level) and \code{cell_df_prior},
-    #'   \code{cell_var_prior} (protein and sample level); NA when fewer than three proteins or cells have residual
-    #'   df
-    consistency_priors = NULL,
     #' @description
     #' initialize
     #' @param lfq LFQData
@@ -160,7 +147,6 @@ AggregateMedpolish <- R6::R6Class(
     #' @return LFQData
     aggregate = function() {
       res <- .estimate_intensity(self$lfq, method = "medpolish", control = self$control)
-      self$consistency_priors <- res$priors
       private$.set_result(.aggregated_with_failures(res, self$prefix, "medpolish"))
     }
   ),
@@ -179,16 +165,10 @@ AggregateMedpolish <- R6::R6Class(
 )
 
 
-#' Aggregate peptide intensities by a linear model of sample and peptide effects
+#' Aggregate peptide intensities by robust linear regression
 #'
-#' Aggregates peptide intensities to protein level with one linear model per protein, the response on sample and
-#' peptide effects (peptide effects with sum contrasts, so a sample effect is the mean over the peptides). The
-#' \code{strategy} fits it by robust regression (\code{"rlm"}, \code{MASS::rlm}, column \code{lmrob}) or by least
-#' squares (\code{"lm"}, \code{stats::lm.fit}, column \code{lm}). Works best with variance-stabilized
-#' (log-transformed) intensities.
-#'
-#' The aggregated data carry the peptide consistency columns and weight variants of
-#' \code{\link{AggregateMedpolish}}, computed from the residuals of the fit.
+#' Aggregates peptide intensities to protein level using robust regression (rlm).
+#' Works best with variance-stabilized (log-transformed) intensities.
 #'
 #' @return An R6 class generator.
 #' @export
@@ -200,46 +180,35 @@ AggregateMedpolish <- R6::R6Class(
 #' lfqdata <- LFQData$new(data, istar$config)
 #' lfqTrans <- lfqdata$clone()$get_Transformer()$log2()$robscale()$lfq
 #'
-#' agg <- AggregateLinearModel$new(lfqTrans, "protein", strategy = "rlm")
+#' agg <- AggregateRlm$new(lfqTrans, "protein")
 #' agg$aggregate()
 #' p <- agg$plot()
 #' p$plots[[1]]
 #'
-#' agg_lm <- AggregateLinearModel$new(lfqTrans, "protein", strategy = "lm")
-#' agg_lm$aggregate()
-#'
-AggregateLinearModel <- R6::R6Class(
-  "AggregateLinearModel",
+AggregateRlm <- R6::R6Class(
+  "AggregateRlm",
   inherit = AggregatorBase,
   public = list(
-    #' @field strategy fit of the linear model: \code{"rlm"} (robust regression) or \code{"lm"} (least squares)
-    strategy = NULL,
-    #' @field control convergence controls: for \code{"rlm"}, \code{maxit} (default 20) and \code{acc} (default
-    #'   1e-4, relative change of the IRLS residuals) of \code{MASS::rlm}; none for \code{"lm"}
+    #' @field control convergence controls of \code{MASS::rlm}: \code{maxit} (default 20) and \code{acc}
+    #'   (default 1e-4, relative change of the IRLS residuals)
     control = NULL,
-    #' @field consistency_priors prior df and variance of the peptide consistency, set by \code{aggregate()}; see
-    #'   \code{\link{AggregateMedpolish}}
-    consistency_priors = NULL,
     #' @description
     #' initialize
     #' @param lfq LFQData
     #' @param prefix default protein
-    #' @param strategy \code{"rlm"} (default) or \code{"lm"}
-    #' @param control named list merged over the defaults; for \code{"rlm"} the convergence controls of
-    #'   \code{MASS::rlm}: \code{maxit} (default 20) and \code{acc} (default 1e-4, relative change of the IRLS
-    #'   residuals); \code{"lm"} takes none
-    initialize = function(lfq, prefix = "protein", strategy = c("rlm", "lm"), control = list()) {
-      self$strategy <- .arg_match_prolfqua(strategy, c("rlm", "lm"), "strategy")
-      self$control <- .aggregation_control(self$strategy, control)
+    #' @param control named list merged over the defaults; convergence controls of \code{MASS::rlm}: \code{maxit}
+    #'   (default 20) and \code{acc}
+    #'   (default 1e-4, relative change of the IRLS residuals)
+    initialize = function(lfq, prefix = "protein", control = list()) {
+      self$control <- .aggregation_control("rlm", control)
       super$initialize(lfq, prefix)
     },
     #' @description
-    #' run the linear model aggregation
+    #' run robust regression aggregation
     #' @return LFQData
     aggregate = function() {
-      res <- .estimate_intensity(self$lfq, method = self$strategy, control = self$control)
-      self$consistency_priors <- res$priors
-      private$.set_result(.aggregated_with_failures(res, self$prefix, self$strategy))
+      res <- .estimate_intensity(self$lfq, method = "rlm", control = self$control)
+      private$.set_result(.aggregated_with_failures(res, self$prefix, "rlm"))
     }
   ),
   private = list(
@@ -247,8 +216,7 @@ AggregateLinearModel <- R6::R6Class(
       if (!lfq$is_transformed()) {
         warning(
           "You did not transform the intensities. ",
-          if (self$strategy == "rlm") "Robust regression" else "Least-squares regression",
-          " works best with already variance stabilized intensities. ",
+          "Robust regression works best with already variance stabilized intensities. ",
           "Use LFQData$get_Transformer to transform the data. ",
           lfq$get_config()$work_intensity
         )
@@ -336,17 +304,13 @@ AggregateTopN <- R6::R6Class(
 #' @param elist limpa EList with expression and uncertainty
 #' @param wide wide-format data, row identifiers and sample annotations
 #' @param config AnalysisConfiguration defining the column roles
-#' @param data long-format input data; the identification confidence of an output feature in a sample is the
-#'   maximum over its observed input features
 #' @param prefix prefix identifying the output level
 #' @param impute_only return imputed input without protein rollup
 #' @noRd
-.elist_to_lfqdata <- function(elist, wide, config, data, prefix, impute_only) {
+.elist_to_lfqdata <- function(elist, wide, config, prefix, impute_only) {
   if (impute_only) {
     newconfig <- config$clone(deep = TRUE)
     newconfig$work_intensity <- "limpa"
-    newconfig$weight_columns <- character()
-    newconfig$consistency_factor <- NULL
   } else {
     newconfig <- .make_reduced_hierarchy_config(config, "limpa", config$hierarchy_keys_depth(names = FALSE))
   }
@@ -363,16 +327,6 @@ AggregateTopN <- R6::R6Class(
   newconfig$nr_children <- paste0("nr_children_", paste(newconfig$hierarchy_keys(), collapse = "_"))
   long_data[[newconfig$nr_children]] <- as.vector(t(elist$other$n.observations))
   newconfig$opt_se <- "limpa_se"
-  keys <- newconfig$hierarchy_keys()
-  confidence <- .aggregate_confidence(
-    data,
-    config$get_response(),
-    c(keys, config$sample_name),
-    config$identification_confidence,
-    newconfig$identification_confidence
-  )
-  long_data <- dplyr::left_join(long_data, confidence, by = c(keys, config$sample_name), relationship = "one-to-one")
-  long_data <- .add_feature_columns(long_data, keys, newconfig)
   LFQData$new(long_data, newconfig, prefix = prefix)
 }
 
@@ -482,14 +436,7 @@ AggregateLimpa <- R6::R6Class(
         )
       }
 
-      private$.set_result(.elist_to_lfqdata(
-        elist,
-        wide,
-        self$lfq$get_config(),
-        self$lfq$data_long(),
-        self$prefix,
-        self$impute_only
-      ))
+      private$.set_result(.elist_to_lfqdata(elist, wide, self$lfq$get_config(), self$prefix, self$impute_only))
     },
 
     #' @description

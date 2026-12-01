@@ -290,21 +290,15 @@ test_that("AggregateMedpolish", {
   expect_true("plots" %in% names(pl))
 })
 
-test_that("AggregateLinearModel with the rlm and the lm strategy", {
+test_that("AggregateRlm", {
   lfq_copy <- lfqdata$get_copy()
   tr <- lfq_copy$get_Transformer()
   tr$log2()
   tr$robscale()
 
-  for (strategy in c("rlm", "lm")) {
-    agg <- AggregateLinearModel$new(tr$lfq$get_copy(), "protein", strategy = strategy)
-    result <- suppressWarnings(agg$aggregate())
-    expect_s3_class(result, "LFQData")
-    expect_equal(result$response(), c(rlm = "lmrob", lm = "lm")[[strategy]])
-    expect_true("consistency_factor_rel" %in% colnames(result$data_long()), info = strategy)
-  }
-  expect_identical(tr$lfq$get_Aggregator("lm")$strategy, "lm")
-  expect_error(AggregateLinearModel$new(tr$lfq$get_copy(), strategy = "glm"), class = "prolfqua_error_bad_argument")
+  agg <- AggregateRlm$new(tr$lfq$get_copy(), "protein")
+  result <- agg$aggregate()
+  expect_s3_class(result, "LFQData")
 })
 
 test_that("AggregateTopN", {
