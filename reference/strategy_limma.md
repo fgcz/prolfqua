@@ -129,7 +129,7 @@ Other modelling:
 strat <- strategy_limma("abundance ~ group_")
 strat$formula
 #> abundance ~ group_
-#> <environment: 0x62b4012ffbf0>
+#> <environment: 0x5aa8b23c9fa0>
 strat$model_name
 #> [1] "limma"
 ```
