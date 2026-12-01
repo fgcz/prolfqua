@@ -207,5 +207,5 @@ The objects of this class are cloneable with this method.
 strat <- StrategyLogistf$new("bin_resp ~ condition")
 strat$formula
 #> bin_resp ~ condition
-#> <environment: 0x5aa8a9ff6d20>
+#> <environment: 0x5fb85f5678c8>
 ```

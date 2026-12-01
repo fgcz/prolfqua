@@ -1,5 +1,13 @@
 # Changelog
 
+## prolfqua 1.9.12
+
+### Documentation
+
+- The package title is “Differential Abundance Analysis for Proteomics”
+  (was “Proteomics Label Free Quantification”), and the description
+  opens with differential abundance analysis.
+
 ## prolfqua 1.9.11
 
 ### Withdrawn
