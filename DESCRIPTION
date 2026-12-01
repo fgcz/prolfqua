@@ -1,6 +1,6 @@
 Package: prolfqua
 Type: Package
-Title: Proteomics Label Free Quantification
+Title: Differential Abundance Analysis for Proteomics
 Version: 1.9.11
 Authors@R: c(
     person("Witold", "Wolski",
@@ -19,10 +19,10 @@ Authors@R: c(
     person("University of Zurich",
         role = "cph",
         comment = c(ROR = "02crff812")))
-Description: Covers the steps of a mass spectrometry based label-free
-    quantification (LFQ) analysis: quality control, normalization, aggregation
-    of peptides to proteins, modelling, hypothesis testing and sample size
-    estimation. A single function, build_contrast_analysis(), fits a model per
+Description: Differential abundance analysis of mass spectrometry based
+    proteomics data, with the steps around it: quality control, normalization,
+    aggregation of peptides to proteins, modelling, hypothesis testing and
+    sample size estimation. A single function, build_contrast_analysis(), fits a model per
     protein and computes contrasts with one of many methods: linear, robust and
     rank-based regression, 'limma' and 'limma'-voom, 'DEqMS' variance
     moderation, the detection probability model of 'limpa', Firth logistic and
