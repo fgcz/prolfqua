@@ -159,7 +159,7 @@ The objects of this class are cloneable with this method.
 strat <- StrategyLM$new("Intensity ~ condition", model_name = "parallel design")
 strat$formula
 #> Intensity ~ condition
-#> <environment: 0x63c054ec2b88>
+#> <environment: 0x58b5a4f76e20>
 strat$weights
 #> NULL
 ```
