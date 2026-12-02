@@ -352,7 +352,7 @@ theme_prolfqua <- function(grid = FALSE, base_size = 12) {
 
 #' Visualize correlation among samples
 #' @param matrix numeric matrix - wide-format intensity data (samples as columns)
-#' @param method correlation method, as for [plot_heatmap_cor()]
+#' @param method correlation method, as for `.plot_heatmap_cor()`
 #' @param ... passed to [corrplot::corrplot.mixed()], e.g. `tl.cex` and `number.cex` for text size (default 1)
 #' @return invisibly, the list returned by [corrplot::corrplot.mixed()] with the correlation matrix `corr` and the
 #'   cell positions `corrPos`; called for its side effect of drawing the plot
@@ -491,7 +491,7 @@ theme_prolfqua <- function(grid = FALSE, base_size = 12) {
 #' @param hierarchy e.g. protein_Id default relevant_hierarchy_keys
 #' @param facet_grid_on default NULL
 #' @return a tibble with one row per element of `hierarchy`, a column (named after the `hierarchy` columns joined
-#'   by `+`) identifying it, and a list column `boxplot` of ggplot objects made by [plot_hierarchies_boxplot()]
+#'   by `+`) identifying it, and a list column `boxplot` of ggplot objects made by `.plot_hierarchies_boxplot()`
 #' @noRd
 .plot_hierarchies_boxplot_df <- function(
   pdata,

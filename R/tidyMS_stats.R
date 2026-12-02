@@ -31,7 +31,7 @@
 #' pooled variance
 #'
 #' The values of `.compute_pooled()` for every feature, computed with grouped sums over all features at once.
-#' @param res1 per-group statistics from [summarize_stats()]
+#' @param res1 per-group statistics from `.summarize_stats()`
 #' @param config AnalysisConfiguration of the data
 #' @return one row per feature, in the order of first appearance in `res1`: the hierarchy keys, the pooled
 #'   statistics and the first factor key set to `"pooled"`

@@ -279,13 +279,6 @@ LFQDataPlotter <- R6::R6Class(
     missingness_histogram = function() {
       .missingness_histogram(self$lfq)
     },
-    #' @description
-    #' Deprecated; use `$missingness_histogram()`.
-    #' @return ggplot
-    missigness_histogram = function() {
-      .Deprecated(msg = "`missigness_histogram()` is deprecated; use `missingness_histogram()` instead.")
-      self$missingness_histogram()
-    },
 
     #' @description
     #' heatmap of features with missing values

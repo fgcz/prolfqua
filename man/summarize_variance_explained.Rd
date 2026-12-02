@@ -28,9 +28,9 @@ rises.
 }
 \details{
 One model is fitted per lowest-level feature (all hierarchy keys), the
-grouping of \code{\link[=summarize_stats]{summarize_stats()}}. Missing responses are
+grouping of \code{LFQData$get_Stats()$stats()}. Missing responses are
 omitted within each fit. Only full-rank fits with more than one residual
-degree of freedom are kept, the set returned by \code{\link[=get_complete_model_fit]{get_complete_model_fit()}},
+degree of freedom are kept,
 so all features share the same terms; a message reports how many features
 were left out.
 

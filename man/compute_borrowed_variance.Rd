@@ -31,7 +31,7 @@ list with sigma, df, method, and optionally vcov
 Compute borrowed variance from successful model fits
 }
 \examples{
-mod <- sim_build_models_lm(model = "parallel3", weight_missing = 1)
+mod <- prolfqua:::.sim_build_models_lm(model = "parallel3", weight_missing = 1)
 
 # Sigma method (default): returns median sigma and df from donors
 borrowed_s <- prolfqua:::compute_borrowed_variance(
@@ -42,7 +42,7 @@ stopifnot(is.numeric(borrowed_s$df) && borrowed_s$df > 0)
 
 # Vcov method: element-wise median vcov from donors.
 # Falls back to sigma if donor models have misaligned coefficient names.
-mod_no_missing <- sim_build_models_lm(model = "parallel3",
+mod_no_missing <- prolfqua:::.sim_build_models_lm(model = "parallel3",
   n_proteins = 10, with_missing = FALSE)
 borrowed_v <- prolfqua:::compute_borrowed_variance(
   mod_no_missing$model_df, method = "vcov")

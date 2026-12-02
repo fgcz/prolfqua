@@ -1,3 +1,9 @@
+# prolfqua 1.9.13
+
+## Removed
+
+- The 80 functions deprecated in 1.9.5 are removed: the old names (`R6_extract_values()`, `list_to_AnalysisConfiguration()`, `LR_test()` and others), the helpers whose public route is a method of `LFQData` or its plotter, stats, transformer, aggregator and summariser objects (`plot_pca()`, `summarize_stats()`, `robust_scale()`, `estimate_intensity()` and others), the modelling helpers replaced by `build_contrast_analysis()` and the `Model` and `Contrasts` classes (`contrasts_linfct()`, `moderated_p_limma()`, `multigroup_volcano()` and others), the `sim_build_models_*()` and `sim_make_model_*()` simulators, and `separate_hierarchy()`, `script_copy_helper_vec()`, `get_contrast()` and `matrix_to_tibble()`. The `prolfqua-deprecated` help page lists the deprecated arguments only. `LFQDataPlotter$missigness_histogram()` is removed; use `$missingness_histogram()`.
+
 # prolfqua 1.9.12
 
 ## Documentation

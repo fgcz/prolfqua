@@ -567,7 +567,7 @@ df.residual.imputed_model <- function(object, ...) {
 #' @keywords internal
 #' @family modelling
 #' @examples
-#' mod <- sim_build_models_lm(model = "parallel3", weight_missing = 1)
+#' mod <- prolfqua:::.sim_build_models_lm(model = "parallel3", weight_missing = 1)
 #'
 #' # Sigma method (default): returns median sigma and df from donors
 #' borrowed_s <- prolfqua:::compute_borrowed_variance(
@@ -578,7 +578,7 @@ df.residual.imputed_model <- function(object, ...) {
 #'
 #' # Vcov method: element-wise median vcov from donors.
 #' # Falls back to sigma if donor models have misaligned coefficient names.
-#' mod_no_missing <- sim_build_models_lm(model = "parallel3",
+#' mod_no_missing <- prolfqua:::.sim_build_models_lm(model = "parallel3",
 #'   n_proteins = 10, with_missing = FALSE)
 #' borrowed_v <- prolfqua:::compute_borrowed_variance(
 #'   mod_no_missing$model_df, method = "vcov")
@@ -850,7 +850,7 @@ impute_refit_singular <- function(
 # Fit the models to data ----
 
 #' Retrieve complete model fits
-#' @param complete_models model table, the `model_df` of [model_analyse()]
+#' @param complete_models model table, the `model_df` of `.model_analyse()`
 #' @return the rows of `complete_models` that have a model fit, the maximal number of estimated coefficients and
 #'   more than one residual degree of freedom
 #' @noRd

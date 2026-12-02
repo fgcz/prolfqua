@@ -75,7 +75,6 @@ Other LFQData:
     \item \href{#method-LFQDataPlotter-pca_plotly}{\code{LFQDataPlotter$pca_plotly()}}
     \item \href{#method-LFQDataPlotter-boxplots}{\code{LFQDataPlotter$boxplots()}}
     \item \href{#method-LFQDataPlotter-missingness_histogram}{\code{LFQDataPlotter$missingness_histogram()}}
-    \item \href{#method-LFQDataPlotter-missigness_histogram}{\code{LFQDataPlotter$missigness_histogram()}}
     \item \href{#method-LFQDataPlotter-na_heatmap}{\code{LFQDataPlotter$na_heatmap()}}
     \item \href{#method-LFQDataPlotter-intensity_distribution_density}{\code{LFQDataPlotter$intensity_distribution_density()}}
     \item \href{#method-LFQDataPlotter-intensity_distribution_violin}{\code{LFQDataPlotter$intensity_distribution_violin()}}
@@ -308,21 +307,6 @@ first, e.g. with \code{\link{AggregateLimpa}} in \code{impute_only} mode.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQDataPlotter$missingness_histogram()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    ggplot
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LFQDataPlotter-missigness_histogram"></a>}}
-\if{latex}{\out{\hypertarget{method-LFQDataPlotter-missigness_histogram}{}}}
-\subsection{\code{LFQDataPlotter$missigness_histogram()}}{
-  Deprecated; use \verb{$missingness_histogram()}.
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{LFQDataPlotter$missigness_histogram()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
