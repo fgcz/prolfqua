@@ -1,8 +1,6 @@
-# rOpenSci review checks: the tools the ropensci-review-bot runs on a submission (pkgcheck with srr, pkgstats and
-# goodpractice: covr, cyclocomp, lintr, R CMD check). `make check` runs them after R CMD check and fails when pkgcheck
-# reports a failing check; checks marked as optional (:eyes:) are printed but do not fail.
-PKGCHECK_CMD := Rscript -e "chk <- pkgcheck::pkgcheck('.'); print(chk); \
-  if (!attr(pkgcheck:::summarise_all_checks(chk), 'checks_okay')) quit(status = 1L)"
+# rOpenSci review checks: the tools the ropensci-review-bot runs on a submission (make/pkgcheck.R). `make check` runs
+# them after R CMD check and fails when pkgcheck reports a failing check.
+PKGCHECK_CMD := Rscript make/pkgcheck.R
 
 CHECK_CMD := Rscript -e "devtools::check()" && $(PKGCHECK_CMD)
 

@@ -13,10 +13,25 @@ on:
     branches:
       - main
 
+# Runs make/pkgcheck.R (as `make pkgcheck` does) in the image of ropensci-review-tools/pkgcheck-action, which has
+# pkgcheck and its tools installed. The action itself is not used: its summary step crashes on this package
+# (https://github.com/ropensci-review-tools/pkgcheck-action/issues/77).
 jobs:
   pkgcheck:
     runs-on: ubuntu-latest
-    permissions:
-      issues: write
+    container: ghcr.io/ropensci-review-tools/pkgcheck-action:latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      NOT_CRAN: "true"
     steps:
-      - uses: ropensci-review-tools/pkgcheck-action@main
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Mark the checkout as safe for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Install dependencies
+        run: Rscript -e 'pak::local_install_deps(dependencies = TRUE)'
+      - name: Install ctags for pkgstats
+        run: Rscript -e 'pkgstats::ctags_install(sudo = FALSE)'
+      - name: pkgcheck
+        run: Rscript make/pkgcheck.R
