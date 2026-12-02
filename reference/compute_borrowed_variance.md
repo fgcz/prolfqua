@@ -114,10 +114,7 @@ Other modelling:
 ## Examples
 
 ``` r
-mod <- sim_build_models_lm(model = "parallel3", weight_missing = 1)
-#> Warning: 'sim_build_models_lm' is deprecated.
-#> Use 'sim_lfq_data_protein_config() with build_contrast_analysis()' instead.
-#> See help("Deprecated") and help("prolfqua-deprecated").
+mod <- prolfqua:::.sim_build_models_lm(model = "parallel3", weight_missing = 1)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
@@ -135,11 +132,8 @@ stopifnot(is.numeric(borrowed_s$df) && borrowed_s$df > 0)
 
 # Vcov method: element-wise median vcov from donors.
 # Falls back to sigma if donor models have misaligned coefficient names.
-mod_no_missing <- sim_build_models_lm(model = "parallel3",
+mod_no_missing <- prolfqua:::.sim_build_models_lm(model = "parallel3",
   n_proteins = 10, with_missing = FALSE)
-#> Warning: 'sim_build_models_lm' is deprecated.
-#> Use 'sim_lfq_data_protein_config() with build_contrast_analysis()' instead.
-#> See help("Deprecated") and help("prolfqua-deprecated").
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.

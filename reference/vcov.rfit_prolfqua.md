@@ -1,10 +1,9 @@
 # Named variance-covariance matrix for an augmented rfit fit
 
 [`Rfit::vcov.rfit`](https://rdrr.io/pkg/Rfit/man/vcov.rfit.html) returns
-an unnamed matrix;
-[`compute_contrast()`](https://fgcz.github.io/prolfqua/reference/compute_contrast.md)
-indexes the covariance by coefficient name, so this method restores the
-dimnames from [`coef()`](https://rdrr.io/r/stats/coef.html).
+an unnamed matrix; `compute_contrast()` indexes the covariance by
+coefficient name, so this method restores the dimnames from
+[`coef()`](https://rdrr.io/r/stats/coef.html).
 
 ## Usage
 

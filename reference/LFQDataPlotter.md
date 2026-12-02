@@ -57,8 +57,6 @@ Other LFQData:
 
 - [`LFQDataPlotter$missingness_histogram()`](#method-LFQDataPlotter-missingness_histogram)
 
-- [`LFQDataPlotter$missigness_histogram()`](#method-LFQDataPlotter-missigness_histogram)
-
 - [`LFQDataPlotter$na_heatmap()`](#method-LFQDataPlotter-na_heatmap)
 
 - [`LFQDataPlotter$intensity_distribution_density()`](#method-LFQDataPlotter-intensity_distribution_density)
@@ -340,20 +338,6 @@ histogram of intensities given number of missing in conditions
 #### Usage
 
     LFQDataPlotter$missingness_histogram()
-
-#### Returns
-
-ggplot
-
-------------------------------------------------------------------------
-
-### `LFQDataPlotter$missigness_histogram()`
-
-Deprecated; use `$missingness_histogram()`.
-
-#### Usage
-
-    LFQDataPlotter$missigness_histogram()
 
 #### Returns
 

@@ -13,7 +13,7 @@ Create various visualization of the LFQData"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,7 +109,6 @@ Create various visualization of the LFQData</p>
 <li><p><a href="#method-LFQDataPlotter-pca_plotly"><code>LFQDataPlotter$pca_plotly()</code></a></p></li>
 <li><p><a href="#method-LFQDataPlotter-boxplots"><code>LFQDataPlotter$boxplots()</code></a></p></li>
 <li><p><a href="#method-LFQDataPlotter-missingness_histogram"><code>LFQDataPlotter$missingness_histogram()</code></a></p></li>
-<li><p><a href="#method-LFQDataPlotter-missigness_histogram"><code>LFQDataPlotter$missigness_histogram()</code></a></p></li>
 <li><p><a href="#method-LFQDataPlotter-na_heatmap"><code>LFQDataPlotter$na_heatmap()</code></a></p></li>
 <li><p><a href="#method-LFQDataPlotter-intensity_distribution_density"><code>LFQDataPlotter$intensity_distribution_density()</code></a></p></li>
 <li><p><a href="#method-LFQDataPlotter-intensity_distribution_violin"><code>LFQDataPlotter$intensity_distribution_violin()</code></a></p></li>
@@ -348,25 +347,13 @@ first, e.g. with <code><a href="AggregateLimpa.html">AggregateLimpa</a></code> i
 
 </div>
 
-<p></p><hr><a id="method-LFQDataPlotter-missigness_histogram"></a><div class="section">
-<h3 id="lfqdataplotter-missigness-histogram-"><code>LFQDataPlotter$missigness_histogram()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-missigness-histogram-"></a></h3>
-<p>Deprecated; use <code>$missingness_histogram()</code>.</p><div class="section">
-<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">missigness_histogram</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
-</div><p></p><div class="section">
-<h4 id="returns-7">Returns<a class="anchor" aria-label="anchor" href="#returns-7"></a></h4>
-<p>ggplot</p>
-</div>
-
-</div>
-
 <p></p><hr><a id="method-LFQDataPlotter-na_heatmap"></a><div class="section">
 <h3 id="lfqdataplotter-na-heatmap-"><code>LFQDataPlotter$na_heatmap()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-na-heatmap-"></a></h3>
 <p>heatmap of features with missing values</p><div class="section">
-<h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
+<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">na_heatmap</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
+<h4 id="returns-7">Returns<a class="anchor" aria-label="anchor" href="#returns-7"></a></h4>
 <p>ComplexHeatmap::Heatmap</p>
 </div>
 
@@ -375,7 +362,7 @@ first, e.g. with <code><a href="AggregateLimpa.html">AggregateLimpa</a></code> i
 <p></p><hr><a id="method-LFQDataPlotter-intensity_distribution_density"></a><div class="section">
 <h3 id="lfqdataplotter-intensity-distribution-density-"><code>LFQDataPlotter$intensity_distribution_density()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-intensity-distribution-density-"></a></h3>
 <p>density distribution of intensities</p><div class="section">
-<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
+<h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">intensity_distribution_density</span><span class="op">(</span></span>
 <span>  legend <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  max_legend_samples <span class="op">=</span> <span class="fl">16</span></span>
@@ -393,7 +380,7 @@ display.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
+<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
 <p>ggplot</p>
 </div>
 
@@ -402,10 +389,10 @@ display.</p></dd>
 <p></p><hr><a id="method-LFQDataPlotter-intensity_distribution_violin"></a><div class="section">
 <h3 id="lfqdataplotter-intensity-distribution-violin-"><code>LFQDataPlotter$intensity_distribution_violin()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-intensity-distribution-violin-"></a></h3>
 <p>Violinplot showing distribution of intensities in all samples</p><div class="section">
-<h4 id="usage-11">Usage<a class="anchor" aria-label="anchor" href="#usage-11"></a></h4>
+<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">intensity_distribution_violin</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-10">Returns<a class="anchor" aria-label="anchor" href="#returns-10"></a></h4>
+<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
 <p>ggplot</p>
 </div>
 
@@ -414,7 +401,7 @@ display.</p></dd>
 <p></p><hr><a id="method-LFQDataPlotter-pairs_smooth"></a><div class="section">
 <h3 id="lfqdataplotter-pairs-smooth-"><code>LFQDataPlotter$pairs_smooth()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-pairs-smooth-"></a></h3>
 <p>pairsplot of intensities</p><div class="section">
-<h4 id="usage-12">Usage<a class="anchor" aria-label="anchor" href="#usage-12"></a></h4>
+<h4 id="usage-11">Usage<a class="anchor" aria-label="anchor" href="#usage-11"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">pairs_smooth</span><span class="op">(</span>max <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-8">Arguments<a class="anchor" aria-label="anchor" href="#arguments-8"></a></h4>
@@ -424,7 +411,7 @@ display.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-11">Returns<a class="anchor" aria-label="anchor" href="#returns-11"></a></h4>
+<h4 id="returns-10">Returns<a class="anchor" aria-label="anchor" href="#returns-10"></a></h4>
 <p>NULL</p>
 </div>
 
@@ -433,7 +420,7 @@ display.</p></dd>
 <p></p><hr><a id="method-LFQDataPlotter-sample_correlation"></a><div class="section">
 <h3 id="lfqdataplotter-sample-correlation-"><code>LFQDataPlotter$sample_correlation()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-sample-correlation-"></a></h3>
 <p>plot of sample correlations</p><div class="section">
-<h4 id="usage-13">Usage<a class="anchor" aria-label="anchor" href="#usage-13"></a></h4>
+<h4 id="usage-12">Usage<a class="anchor" aria-label="anchor" href="#usage-12"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">sample_correlation</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"pearson"</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-9">Arguments<a class="anchor" aria-label="anchor" href="#arguments-9"></a></h4>
@@ -445,7 +432,7 @@ sample-by-sample correlation matrix</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-12">Returns<a class="anchor" aria-label="anchor" href="#returns-12"></a></h4>
+<h4 id="returns-11">Returns<a class="anchor" aria-label="anchor" href="#returns-11"></a></h4>
 <p>NULL</p>
 </div>
 
@@ -454,10 +441,10 @@ sample-by-sample correlation matrix</p></dd>
 <p></p><hr><a id="method-LFQDataPlotter-upset_missing"></a><div class="section">
 <h3 id="lfqdataplotter-upset-missing-"><code>LFQDataPlotter$upset_missing()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-upset-missing-"></a></h3>
 <p>upset plot based on presence absence information</p><div class="section">
-<h4 id="usage-14">Usage<a class="anchor" aria-label="anchor" href="#usage-14"></a></h4>
+<h4 id="usage-13">Usage<a class="anchor" aria-label="anchor" href="#usage-13"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">upset_missing</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-13">Returns<a class="anchor" aria-label="anchor" href="#returns-13"></a></h4>
+<h4 id="returns-12">Returns<a class="anchor" aria-label="anchor" href="#returns-12"></a></h4>
 <p>plot</p>
 </div>
 
@@ -466,7 +453,7 @@ sample-by-sample correlation matrix</p></dd>
 <p></p><hr><a id="method-LFQDataPlotter-write_boxplots"></a><div class="section">
 <h3 id="lfqdataplotter-write-boxplots-"><code>LFQDataPlotter$write_boxplots()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-write-boxplots-"></a></h3>
 <p>write boxplots to file</p><div class="section">
-<h4 id="usage-15">Usage<a class="anchor" aria-label="anchor" href="#usage-15"></a></h4>
+<h4 id="usage-14">Usage<a class="anchor" aria-label="anchor" href="#usage-14"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">write_boxplots</span><span class="op">(</span><span class="va">path_qc</span>, filename <span class="op">=</span> <span class="cn">NULL</span>, width <span class="op">=</span> <span class="fl">6</span>, height <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-10">Arguments<a class="anchor" aria-label="anchor" href="#arguments-10"></a></h4>
@@ -486,7 +473,7 @@ sample-by-sample correlation matrix</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-14">Returns<a class="anchor" aria-label="anchor" href="#returns-14"></a></h4>
+<h4 id="returns-13">Returns<a class="anchor" aria-label="anchor" href="#returns-13"></a></h4>
 <p>path the file was written to (invisible)</p>
 </div>
 
@@ -495,7 +482,7 @@ sample-by-sample correlation matrix</p></dd>
 <p></p><hr><a id="method-LFQDataPlotter-write_pdf"></a><div class="section">
 <h3 id="lfqdataplotter-write-pdf-"><code>LFQDataPlotter$write_pdf()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-write-pdf-"></a></h3>
 <p>write figure to pdf</p><div class="section">
-<h4 id="usage-16">Usage<a class="anchor" aria-label="anchor" href="#usage-16"></a></h4>
+<h4 id="usage-15">Usage<a class="anchor" aria-label="anchor" href="#usage-15"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">write_pdf</span><span class="op">(</span><span class="va">fig</span>, <span class="va">path_qc</span>, <span class="va">fig_name</span>, width <span class="op">=</span> <span class="fl">7</span>, height <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-11">Arguments<a class="anchor" aria-label="anchor" href="#arguments-11"></a></h4>
@@ -517,7 +504,7 @@ sample-by-sample correlation matrix</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-15">Returns<a class="anchor" aria-label="anchor" href="#returns-15"></a></h4>
+<h4 id="returns-14">Returns<a class="anchor" aria-label="anchor" href="#returns-14"></a></h4>
 <p>path the file was written to</p>
 </div>
 
@@ -526,7 +513,7 @@ sample-by-sample correlation matrix</p></dd>
 <p></p><hr><a id="method-LFQDataPlotter-clone"></a><div class="section">
 <h3 id="lfqdataplotter-clone-"><code>LFQDataPlotter$clone()</code><a class="anchor" aria-label="anchor" href="#lfqdataplotter-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-17">Usage<a class="anchor" aria-label="anchor" href="#usage-17"></a></h4>
+<h4 id="usage-16">Usage<a class="anchor" aria-label="anchor" href="#usage-16"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">LFQDataPlotter</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-12">Arguments<a class="anchor" aria-label="anchor" href="#arguments-12"></a></h4>

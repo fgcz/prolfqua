@@ -40,13 +40,10 @@ its rows).
 ## Details
 
 One model is fitted per lowest-level feature (all hierarchy keys), the
-grouping of
-[`summarize_stats()`](https://fgcz.github.io/prolfqua/reference/summarize_stats.md).
-Missing responses are omitted within each fit. Only full-rank fits with
-more than one residual degree of freedom are kept, the set returned by
-[`get_complete_model_fit()`](https://fgcz.github.io/prolfqua/reference/get_complete_model_fit.md),
-so all features share the same terms; a message reports how many
-features were left out.
+grouping of `LFQData$get_Stats()$stats()`. Missing responses are omitted
+within each fit. Only full-rank fits with more than one residual degree
+of freedom are kept, so all features share the same terms; a message
+reports how many features were left out.
 
 Read the model R^2 first. The ANOVA uses sequential (type I) sums of
 squares: when a feature is unbalanced, for example through missing

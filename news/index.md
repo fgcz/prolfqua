@@ -1,5 +1,24 @@
 # Changelog
 
+## prolfqua 1.9.13
+
+### Removed
+
+- The 80 functions deprecated in 1.9.5 are removed: the old names
+  (`R6_extract_values()`, `list_to_AnalysisConfiguration()`, `LR_test()`
+  and others), the helpers whose public route is a method of `LFQData`
+  or its plotter, stats, transformer, aggregator and summariser objects
+  (`plot_pca()`, `summarize_stats()`, `robust_scale()`,
+  `estimate_intensity()` and others), the modelling helpers replaced by
+  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+  and the `Model` and `Contrasts` classes (`contrasts_linfct()`,
+  `moderated_p_limma()`, `multigroup_volcano()` and others), the
+  `sim_build_models_*()` and `sim_make_model_*()` simulators, and
+  `separate_hierarchy()`, `script_copy_helper_vec()`, `get_contrast()`
+  and `matrix_to_tibble()`. The `prolfqua-deprecated` help page lists
+  the deprecated arguments only. `LFQDataPlotter$missigness_histogram()`
+  is removed; use `$missingness_histogram()`.
+
 ## prolfqua 1.9.12
 
 ### Documentation
@@ -148,23 +167,19 @@
 - prolfqua is label-free only: the isotope label is gone.
   [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
   no longer adds an `isotopeLabel` column, so `data_long()`, the wide
-  rowdata and annotation,
-  [`hierarchy_counts()`](https://fgcz.github.io/prolfqua/reference/hierarchy_counts.md),
-  [`summarize_stats()`](https://fgcz.github.io/prolfqua/reference/summarize_stats.md),
-  the missingness tables and every result table come without it, and
+  rowdata and annotation, `hierarchy_counts()`, `summarize_stats()`, the
+  missingness tables and every result table come without it, and
   `data_wide(as.matrix = TRUE)` row names are the united hierarchy keys
   (`P1`, not `P1~lfq~light`). An `isotopeLabel` column in the input is
   an unconfigured column and is dropped; input with two labels per
   feature and sample fails as duplicate observations.
-  [`hierarchy_counts()`](https://fgcz.github.io/prolfqua/reference/hierarchy_counts.md)
-  returns one row, also for empty input (counts of 0).
+  `hierarchy_counts()` returns one row, also for empty input (counts of
+  0).
 - Removed without deprecation, because no package used them: the
   `AnalysisConfiguration$isotope_label` field,
   `LFQData$isotope_label()`, and the `isotope_label` argument of
-  [`hierarchy_counts()`](https://fgcz.github.io/prolfqua/reference/hierarchy_counts.md)
-  and
-  [`summarize_hierarchy()`](https://fgcz.github.io/prolfqua/reference/summarize_hierarchy.md)
-  (pass `hierarchy` and `factors` by name).
+  `hierarchy_counts()` and `summarize_hierarchy()` (pass `hierarchy` and
+  `factors` by name).
   [`list_to_analysis_configuration()`](https://fgcz.github.io/prolfqua/reference/list_to_analysis_configuration.md)
   still loads stored configurations that carry the `isotope_label` key
   and ignores it.
@@ -174,12 +189,11 @@
 - `table_facade(kable = FALSE)` returns the data frame instead of
   `NULL`.
   [`table_facade()`](https://fgcz.github.io/prolfqua/reference/table_facade.md)
-  and
-  [`plot_sample_correlation()`](https://fgcz.github.io/prolfqua/reference/plot_sample_correlation.md)
-  (also `LFQDataPlotter$sample_correlation()`) name the Suggests package
-  to install (knitr, corrplot) instead of failing with “there is no
-  package called …”, and every help-page example runs without the
-  Suggests packages.
+  and `plot_sample_correlation()` (also
+  `LFQDataPlotter$sample_correlation()`) name the Suggests package to
+  install (knitr, corrplot) instead of failing with “there is no package
+  called …”, and every help-page example runs without the Suggests
+  packages.
 - [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
   refuses the names of built-in methods (`"lm"`, `"limma"`, …). Before,
   registering such a name silently replaced the built-in entry, and the
@@ -205,16 +219,16 @@
   (also method names such as `set_response`) are skipped, as other
   unknown keys there always were; before, a method name failed with
   “cannot change value of locked binding”.
-- [`moderated_p_deqms_long()`](https://fgcz.github.io/prolfqua/reference/moderated_p_deqms_long.md)
-  (used by the deqms methods) reports problems of its per-contrast
-  variance fits as a `prolfqua_fit_failed` warning, like the other
-  fitting steps; before, the warning had no class. In the limma methods,
-  limma’s warning about proteins without estimable coefficients is their
-  “singular fits” (or “refit at the limit of detection”) entry in
-  `$provenance()`, found from the coefficients, not from limma’s text;
-  any other limma warning while fitting is a `prolfqua_fit_failed`
-  warning with limma’s text as the reason, where before it was a message
-  hidden by `prolfqua.verbose = FALSE`. The variance moderation of
+- `moderated_p_deqms_long()` (used by the deqms methods) reports
+  problems of its per-contrast variance fits as a `prolfqua_fit_failed`
+  warning, like the other fitting steps; before, the warning had no
+  class. In the limma methods, limma’s warning about proteins without
+  estimable coefficients is their “singular fits” (or “refit at the
+  limit of detection”) entry in `$provenance()`, found from the
+  coefficients, not from limma’s text; any other limma warning while
+  fitting is a `prolfqua_fit_failed` warning with limma’s text as the
+  reason, where before it was a message hidden by
+  `prolfqua.verbose = FALSE`. The variance moderation of
   `binomial_firth_nested` and `hurdle_nested` reports zero dispersions
   as a message instead of limma’s unclassed “Zero sample variances
   detected” warning (a warning of class `prolfqua_fit_failed` when more
@@ -231,8 +245,7 @@
   `ContrastsPlotter$barplot_threshold()` fills bars with the
   colour-blind safe palette; score-plot reference lines are black and
   red regardless of the global
-  [`palette()`](https://rdrr.io/r/grDevices/palette.html).
-  [`plot_pca()`](https://fgcz.github.io/prolfqua/reference/plot_pca.md)
+  [`palette()`](https://rdrr.io/r/grDevices/palette.html). `plot_pca()`
   shapes the second factor with 19 distinguishable shapes and, when that
   factor has more levels, drops the shape mapping with a message;
   before, factors with more than 25 levels drew invalid shapes or no
@@ -307,13 +320,11 @@
 - Plots of data with expected missing values leave them out without
   ggplot2’s “Removed … rows” warning: the intensity density plot
   (`LFQDataPlotter$intensity_distribution_density()`), the aggregation
-  plots (`AggregatorBase$plot()`,
-  [`plot_estimate()`](https://fgcz.github.io/prolfqua/reference/plot_estimate.md);
-  lines still break at missing values), the plots of `LFQDataStats`
-  (`violin()`, [`density()`](https://rdrr.io/r/stats/density.html),
-  `stdv_vs_mean()`; sd and CV are `NA` for features with fewer than two
-  values) and
-  [`missingness_histogram()`](https://fgcz.github.io/prolfqua/reference/missingness_histogram.md).
+  plots (`AggregatorBase$plot()`, `plot_estimate()`; lines still break
+  at missing values), the plots of `LFQDataStats` (`violin()`,
+  [`density()`](https://rdrr.io/r/stats/density.html), `stdv_vs_mean()`;
+  sd and CV are `NA` for features with fewer than two values) and
+  `missingness_histogram()`.
 - Log transforms (`LFQDataTransformer$log2()`, `$intensity_array()`) of
   negative intensities give one warning of class
   `prolfqua_negative_intensity` and `NaN`; before, an unclassed warning
@@ -347,39 +358,33 @@
   Before, peptide-level input was refitted with one placeholder row per
   missing sample, and mixed models failed with “\$ operator not defined
   for this S4 class”.
-- [`missingness_histogram()`](https://fgcz.github.io/prolfqua/reference/missingness_histogram.md)
-  facets by the `factors` it is given; before, it summarised by
-  `factors` but faceted by all configured factors, and failed when
-  `factors` was a subset.
-- [`table_factors_size()`](https://fgcz.github.io/prolfqua/reference/table_factors_size.md)
-  returns an ungrouped tibble when the design has two or more factors.
-- [`summarize_stats_quantiles()`](https://fgcz.github.io/prolfqua/reference/summarize_stats.md)
-  (and `LFQDataStats$stats_quantiles()`) return `long` as an ungrouped
-  tibble.
-- [`summary_ropeca_median_p_scaled()`](https://fgcz.github.io/prolfqua/reference/summary_ropeca_median_p_scaled.md)
-  stops with an error when the `statistic` column is missing; before, it
-  filled the summary’s `statistic` column with the column name.
+- `missingness_histogram()` facets by the `factors` it is given; before,
+  it summarised by `factors` but faceted by all configured factors, and
+  failed when `factors` was a subset.
+- `table_factors_size()` returns an ungrouped tibble when the design has
+  two or more factors.
+- `summarize_stats_quantiles()` (and `LFQDataStats$stats_quantiles()`)
+  return `long` as an ungrouped tibble.
+- `summary_ropeca_median_p_scaled()` stops with an error when the
+  `statistic` column is missing; before, it filled the summary’s
+  `statistic` column with the column name.
 - Hierarchy counts per sample (`HierarchyCountsSample`,
   `LFQDataSummariser$hierarchy_counts_sample()` and its plot) work
   without an `nr_children` column, counting every feature once, and stop
   with an error when `nr_children > 1` is requested without that column.
 - `LFQDataPlotter$pca_plotly()` plots the principal components given in
   `PC`; before, it always plotted the first two.
-- [`plot_heatmap_cor()`](https://fgcz.github.io/prolfqua/reference/plot_heatmap_cor.md)
-  colours by its `color` argument, spread from the lowest to the highest
-  correlation (default white to red, as before); before, `color` was
-  ignored.
+- `plot_heatmap_cor()` colours by its `color` argument, spread from the
+  lowest to the highest correlation (default white to red, as before);
+  before, `color` was ignored.
 - `AggregatorBase$write_plots()` (and the aggregators’ `write_plots()`)
   uses its `show.legend` argument; before, the legend was never shown.
-- [`linfct_matrix_contrasts()`](https://fgcz.github.io/prolfqua/reference/linfct_matrix_contrasts.md)
-  names an unnamed contrast `contrast_<i>`; before, it dropped it with
-  the warning “LHS of `:=` must be a string”.
-- Aggregation plots from
-  [`plot_estimate()`](https://fgcz.github.io/prolfqua/reference/plot_estimate.md)
-  and `AggregatorBase$plot()`, and boxplots from
-  `LFQDataPlotter$boxplots()`, no longer carry the whole data set:
-  [`saveRDS()`](https://rdrr.io/r/base/readRDS.html) of one aggregation
-  plot of 300 proteins writes 11 MB instead of 2 GB.
+- `linfct_matrix_contrasts()` names an unnamed contrast `contrast_<i>`;
+  before, it dropped it with the warning “LHS of `:=` must be a string”.
+- Aggregation plots from `plot_estimate()` and `AggregatorBase$plot()`,
+  and boxplots from `LFQDataPlotter$boxplots()`, no longer carry the
+  whole data set: [`saveRDS()`](https://rdrr.io/r/base/readRDS.html) of
+  one aggregation plot of 300 proteins writes 11 MB instead of 2 GB.
 - `null_split_check(n_splits = 2.5)` stops with an error; before, it ran
   98 splits.
 - The packaged IonStar peptides (`prolfqua_data("data_ionstar")`) carry
@@ -401,10 +406,10 @@
   `LFQDataPlotter$write_boxplots()` build and write one protein at a
   time, so their memory use no longer grows with the number of proteins
   (300 proteins: peak 0.33 GB instead of 0.84 GB).
-- [`summarize_stats()`](https://fgcz.github.io/prolfqua/reference/summarize_stats.md),
-  and with it `get_Stats()`, the heatmap feature selection and the limit
-  of detection of the impute methods, computes all groups in one pass:
-  0.2 s instead of 10.5 s for 67,000 peptides in 12 samples.
+- `summarize_stats()`, and with it `get_Stats()`, the heatmap feature
+  selection and the limit of detection of the impute methods, computes
+  all groups in one pass: 0.2 s instead of 10.5 s for 67,000 peptides in
+  12 samples.
 - Median-polish aggregation is about 4.5 times faster (2,000 proteins:
   1.6 s instead of 7.4 s); rlm aggregation fits each protein in base R
   and is about 3.4 times faster than in the earlier development versions
@@ -432,25 +437,20 @@
 
 - Renamed to snake_case:
   [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md)
-  (was
-  [`LFQDataToSummarizedExperiment()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)),
+  (was `LFQDataToSummarizedExperiment()`),
   [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md)
-  ([`LR_test()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)),
-  [`lfq_power_t_test_quantiles()`](https://fgcz.github.io/prolfqua/reference/lfq_power_t_test_quantiles.md)
-  ([`lfq_power_t_test_quantiles_V2()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)),
+  (`LR_test()`), `lfq_power_t_test_quantiles()`
+  (`lfq_power_t_test_quantiles_V2()`),
   [`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md)
-  ([`R6_extract_values()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)),
+  (`R6_extract_values()`),
   [`list_to_analysis_configuration()`](https://fgcz.github.io/prolfqua/reference/list_to_analysis_configuration.md)
-  ([`list_to_AnalysisConfiguration()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)),
+  (`list_to_AnalysisConfiguration()`),
   [`list_to_contrast_configuration()`](https://fgcz.github.io/prolfqua/reference/list_to_contrast_configuration.md)
-  ([`list_to_ContrastConfiguration()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)),
-  [`summary_ropeca_median_p_scaled()`](https://fgcz.github.io/prolfqua/reference/summary_ropeca_median_p_scaled.md)
-  ([`summary_ROPECA_median_p_scaled()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)),
-  and the misspelt
-  [`missigness_histogram()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)
-  and `LFQDataPlotter$missigness_histogram()` to
-  [`missingness_histogram()`](https://fgcz.github.io/prolfqua/reference/missingness_histogram.md).
-  The old names still work and warn; see
+  (`list_to_ContrastConfiguration()`),
+  `summary_ropeca_median_p_scaled()`
+  (`summary_ROPECA_median_p_scaled()`), and the misspelt
+  `missigness_histogram()` and `LFQDataPlotter$missigness_histogram()`
+  to `missingness_histogram()`. The old names still work and warn; see
   [`?"prolfqua-deprecated"`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md).
 - Simulator arguments renamed: `Nprot` to `n_proteins`, `N` to
   `n_per_group`, `PEPTIDE` to `peptide`, `TWO` to `two_factor` in
@@ -458,14 +458,11 @@
   [`sim_lfq_data_peptide_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_peptide_config.md),
   [`sim_lfq_data_protein_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_protein_config.md),
   [`sim_lfq_data_2factor_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_2factor_config.md)
-  and
-  [`sim_build_models_lm()`](https://fgcz.github.io/prolfqua/reference/sim_build_models_lm.md),
-  `_lmer()`, `_logistf()`. The old arguments still work and warn.
+  and `sim_build_models_lm()`, `_lmer()`, `_logistf()`. The old
+  arguments still work and warn.
 - [`volcano_plotly()`](https://fgcz.github.io/prolfqua/reference/volcano_plotly.md)
-  and
-  [`multigroup_volcano()`](https://fgcz.github.io/prolfqua/reference/multigroup_volcano.md)
-  take their data as `data`; `.data`, which shadowed the tidy-eval
-  pronoun, still works and warns.
+  and `multigroup_volcano()` take their data as `data`; `.data`, which
+  shadowed the tidy-eval pronoun, still works and warns.
 - `merge_contrasts_results(model_name = )` is deprecated: it was never
   used, and the merged model keeps its name `<prefer>_<add>`. Passing it
   warns.
@@ -475,33 +472,21 @@
   [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md),
   `LFQData` with its `get_*()` objects, and the model and contrast
   classes. Each still works, warns, and names its public route,
-  e.g. [`summarize_stats()`](https://fgcz.github.io/prolfqua/reference/summarize_stats.md):
-  `LFQData$get_Stats()$stats()`;
-  [`plot_pca()`](https://fgcz.github.io/prolfqua/reference/plot_pca.md):
-  `LFQData$get_Plotter()$pca()`;
-  [`estimate_intensity()`](https://fgcz.github.io/prolfqua/reference/estimate_intensity.md):
+  e.g. `summarize_stats()`: `LFQData$get_Stats()$stats()`; `plot_pca()`:
+  `LFQData$get_Plotter()$pca()`; `estimate_intensity()`:
   `LFQData$get_Aggregator("medpolish")$aggregate()`;
-  [`compute_contrast()`](https://fgcz.github.io/prolfqua/reference/compute_contrast.md),
-  [`linfct_from_model()`](https://fgcz.github.io/prolfqua/reference/linfct_from_model.md):
+  `compute_contrast()`, `linfct_from_model()`:
   [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
   and `Contrasts$get_linfct()`. The full list, grouped by route, is in
   [`?"prolfqua-deprecated"`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md).
-  This includes
-  [`lfq_power_t_test_quantiles()`](https://fgcz.github.io/prolfqua/reference/lfq_power_t_test_quantiles.md),
-  [`summary_ropeca_median_p_scaled()`](https://fgcz.github.io/prolfqua/reference/summary_ropeca_median_p_scaled.md)
-  and
-  [`missingness_histogram()`](https://fgcz.github.io/prolfqua/reference/missingness_histogram.md),
-  the new names of three functions renamed above; their old names now
-  point to the R6 methods as well.
-- [`script_copy_helper_vec()`](https://fgcz.github.io/prolfqua/reference/script_copy_helper_vec.md)
-  and
-  [`separate_hierarchy()`](https://fgcz.github.io/prolfqua/reference/separate_hierarchy.md)
-  moved to prolfquapp;
-  [`get_contrast()`](https://fgcz.github.io/prolfqua/reference/get_contrast.md)
-  is deprecated without replacement (only prolfquatakeoutmissing used
-  it, which has its own copy); for
-  [`matrix_to_tibble()`](https://fgcz.github.io/prolfqua/reference/matrix_to_tibble.md)
-  use `tibble::as_tibble(x, rownames = )`.
+  This includes `lfq_power_t_test_quantiles()`,
+  `summary_ropeca_median_p_scaled()` and `missingness_histogram()`, the
+  new names of three functions renamed above; their old names now point
+  to the R6 methods as well.
+- `script_copy_helper_vec()` and `separate_hierarchy()` moved to
+  prolfquapp; `get_contrast()` is deprecated without replacement (only
+  prolfquatakeoutmissing used it, which has its own copy); for
+  `matrix_to_tibble()` use `tibble::as_tibble(x, rownames = )`.
 - `LFQDataPlotter$heatmap(top_n = )` is renamed `n_most_variable`, since
   it keeps the features with the largest sd (or CV); `top_n` still works
   and warns.
@@ -533,9 +518,8 @@
   its return value; titles are in sentence case and `lfqdata` arguments
   share one description.
 - Every argument of the exported functions is documented, and the
-  [`sim_build_models_logistf()`](https://fgcz.github.io/prolfqua/reference/sim_build_models_logistf.md)
-  example checks the fitted models instead of a field that does not
-  exist.
+  `sim_build_models_logistf()` example checks the fitted models instead
+  of a field that does not exist.
 - [`?prolfqua`](https://fgcz.github.io/prolfqua/reference/prolfqua-package.md)
   has a section “Input types and conversion”: which table classes are
   accepted, and how the response, factor and hierarchy columns are
@@ -614,10 +598,9 @@
 
 ### New features
 
-- [`plot_heatmap_cor()`](https://fgcz.github.io/prolfqua/reference/plot_heatmap_cor.md),
-  [`plot_sample_correlation()`](https://fgcz.github.io/prolfqua/reference/plot_sample_correlation.md)
-  and the plotter’s `$heatmap_cor()` and `$sample_correlation()` take
-  `method`: a [`stats::cor()`](https://rdrr.io/r/stats/cor.html) method
+- `plot_heatmap_cor()`, `plot_sample_correlation()` and the plotter’s
+  `$heatmap_cor()` and `$sample_correlation()` take `method`: a
+  [`stats::cor()`](https://rdrr.io/r/stats/cor.html) method
   (`"pearson"`, `"spearman"`, `"kendall"`) or a function returning a
   sample correlation matrix.
 
@@ -650,9 +633,8 @@
   [`strategy_logistf()`](https://fgcz.github.io/prolfqua/reference/strategy.md),
   [`strategy_rfit()`](https://fgcz.github.io/prolfqua/reference/strategy.md),
   the `medpolish` and `rlm` aggregators
-  (`get_Aggregator(method, control = )`) and
-  [`estimate_intensity()`](https://fgcz.github.io/prolfqua/reference/estimate_intensity.md)
-  take a `control` list (iteration limit, tolerance), which
+  (`get_Aggregator(method, control = )`) and `estimate_intensity()` take
+  a `control` list (iteration limit, tolerance), which
   `build_contrast_analysis(..., control = )` passes on, also for
   `firth`. Defaults are unchanged and documented with their reasons;
   unknown names raise `prolfqua_error_bad_argument`.
@@ -813,12 +795,9 @@
   use black, orange and blue instead of black, green and blue, and zero
   lines are grey instead of green.
 
-- Larger default text:
-  [`multigroup_volcano()`](https://fgcz.github.io/prolfqua/reference/multigroup_volcano.md)
-  labels default to `size = 3` (was 1);
-  [`plot_sample_correlation()`](https://fgcz.github.io/prolfqua/reference/plot_sample_correlation.md)
-  uses the corrplot text sizes and passes `...` (e.g. `tl.cex`,
-  `number.cex`) to
+- Larger default text: `multigroup_volcano()` labels default to
+  `size = 3` (was 1); `plot_sample_correlation()` uses the corrplot text
+  sizes and passes `...` (e.g. `tl.cex`, `number.cex`) to
   [`corrplot::corrplot.mixed()`](https://rdrr.io/pkg/corrplot/man/corrplot.mixed.html).
 
 - [`?prolfqua`](https://fgcz.github.io/prolfqua/reference/prolfqua-package.md)
@@ -904,10 +883,9 @@
   reasons, instead of one warning per protein; lmer contrast warnings
   join the single `contrasts_linfct` warning, and limma’s “Partial NA
   coefficients” warning becomes a “singular fits” provenance entry.
-  [`transform_work_intensity()`](https://fgcz.github.io/prolfqua/reference/transform_work_intensity.md)
-  returns the rows whose zeros became `NA` (`zeros`) and
-  [`estimate_intensity()`](https://fgcz.github.io/prolfqua/reference/estimate_intensity.md)
-  the per-subject warnings (`failures`) instead of signalling them.
+  `transform_work_intensity()` returns the rows whose zeros became `NA`
+  (`zeros`) and `estimate_intensity()` the per-subject warnings
+  (`failures`) instead of signalling them.
 
 - [`sim_lfq_data_2factor_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_2factor_config.md)
   no longer warns “Unknown or uninitialised column: `nrPeptides`”.
@@ -921,13 +899,12 @@
 ### Bug fixes
 
 - [`adjust_p_values()`](https://fgcz.github.io/prolfqua/reference/adjust_p_values.md),
-  [`summarize_hierarchy()`](https://fgcz.github.io/prolfqua/reference/summarize_hierarchy.md),
-  [`missingness_per_condition()`](https://fgcz.github.io/prolfqua/reference/missingness_per_condition.md),
-  [`missingness_per_condition_cumsum()`](https://fgcz.github.io/prolfqua/reference/missingness_per_condition_cumsum.md),
-  `HierarchyCountsSample` and the `summary` tables of
-  `ContrastsPlotter$barplot_threshold()` return ungrouped tibbles.
-  Before, they kept the grouping used inside, so a later `mutate()` or
-  `summarise()` on the result ran per group without asking for it.
+  `summarize_hierarchy()`, `missingness_per_condition()`,
+  `missingness_per_condition_cumsum()`, `HierarchyCountsSample` and the
+  `summary` tables of `ContrastsPlotter$barplot_threshold()` return
+  ungrouped tibbles. Before, they kept the grouping used inside, so a
+  later `mutate()` or `summarise()` on the result ran per group without
+  asking for it.
 
 - `LFQData$get_subset()` errors when `x` has none of the subject-id
   columns. Before, it joined on no columns and returned the whole
@@ -943,14 +920,11 @@
   median (before: the median over all contrasts, drawn once per row);
   volcano, MA and score plots accept a colour column with more than 4
   levels (before: “Insufficient values in manual scale”) and
-  [`multigroup_volcano()`](https://fgcz.github.io/prolfqua/reference/multigroup_volcano.md)
-  accepts significance column names that are not syntactic, such as
-  `adj p`;
-  [`plot_stat_violin_median()`](https://fgcz.github.io/prolfqua/reference/plot_stat_violin_median.md)
-  shows median and quartiles as one point range (before: three
-  unlabelled points per group); beeswarm points in
-  [`plot_hierarchies_boxplot()`](https://fgcz.github.io/prolfqua/reference/plot_hierarchies_boxplot.md)
-  are 1 to 4 mm (before: the child count in mm).
+  `multigroup_volcano()` accepts significance column names that are not
+  syntactic, such as `adj p`; `plot_stat_violin_median()` shows median
+  and quartiles as one point range (before: three unlabelled points per
+  group); beeswarm points in `plot_hierarchies_boxplot()` are 1 to 4 mm
+  (before: the child count in mm).
 
 - `medpolish` and `rlm` aggregation no longer report “Response
   `medpolish`: dropped attributes names” (or `lmrob`): the estimates are
@@ -967,18 +941,17 @@
 - `LFQDataPlotter$write_pdf()` and `$write_boxplots()` no longer append
   `.pdf` to a file name that already ends in `.pdf`.
 
-- [`get_complete_model_fit()`](https://fgcz.github.io/prolfqua/reference/get_complete_model_fit.md),
-  and with it `Model$get_anova()`, `Model$get_coefficients()` and the
-  coefficient and ANOVA plots, now leaves out fits with fewer
-  coefficients than the full design, for example a protein with one
-  group entirely missing. Before, every fit counted as complete, so
-  these tables also listed such proteins, whose coefficients referred to
-  another reference level. Limit-of-detection imputation is unchanged.
+- `get_complete_model_fit()`, and with it `Model$get_anova()`,
+  `Model$get_coefficients()` and the coefficient and ANOVA plots, now
+  leaves out fits with fewer coefficients than the full design, for
+  example a protein with one group entirely missing. Before, every fit
+  counted as complete, so these tables also listed such proteins, whose
+  coefficients referred to another reference level. Limit-of-detection
+  imputation is unchanged.
 
-- [`moderated_p_limma()`](https://fgcz.github.io/prolfqua/reference/moderated_p_limma.md):
-  when all variances are equal, one missing residual df no longer makes
-  the prior df, and with it every moderated p-value, `NA`; the fallback
-  prior df counts only rows with a variance.
+- `moderated_p_limma()`: when all variances are equal, one missing
+  residual df no longer makes the prior df, and with it every moderated
+  p-value, `NA`; the fallback prior df counts only rows with a variance.
 
 - [`sim_lfq_data_peptide_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_peptide_config.md),
   [`sim_lfq_data_protein_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_protein_config.md)
@@ -1005,10 +978,9 @@
 
 - ANOVA extractors again accept the supported `LRT`, `Rao` and `Cp`
   tests, with correct p-value column metadata. Direct construction
-  validates the same choices as
-  [`get_anova_df()`](https://fgcz.github.io/prolfqua/reference/get_anova_df.md).
-  Analysis, aggregation and ANOVA selectors reject multi-value arguments
-  instead of silently choosing the first value.
+  validates the same choices as `get_anova_df()`. Analysis, aggregation
+  and ANOVA selectors reject multi-value arguments instead of silently
+  choosing the first value.
 
 - Condition tests cover all-zero contrasts; covariance-borrowing
   documentation now describes selection of the largest matching donor
@@ -1018,40 +990,34 @@
 - The core R6 dependency is now declared explicitly, so subclass-based
   tests pass dependency checks in fresh environments.
 
-- `deqms` / `deqms_voom`
-  ([`moderated_p_deqms()`](https://fgcz.github.io/prolfqua/reference/moderated_p_deqms.md)):
-  proteins left out of the variance-on-count curve, e.g. with zero
-  residual variance, got the prior variance of the first fitted protein
-  instead of the curve’s value at their own peptide count, with the
-  warning “‘newdata’ had 1 row but variables found have N rows”. They
-  now get the curve’s value. Proteins without residual degrees of
-  freedom get NA moderated statistics without “NaNs produced” warnings;
-  the same holds for the unmoderated statistics of `limma`-based
-  methods.
+- `deqms` / `deqms_voom` (`moderated_p_deqms()`): proteins left out of
+  the variance-on-count curve, e.g. with zero residual variance, got the
+  prior variance of the first fitted protein instead of the curve’s
+  value at their own peptide count, with the warning “‘newdata’ had 1
+  row but variables found have N rows”. They now get the curve’s value.
+  Proteins without residual degrees of freedom get NA moderated
+  statistics without “NaNs produced” warnings; the same holds for the
+  unmoderated statistics of `limma`-based methods.
 
 - `ropeca_nested` / `ContrastsROPECA`: the protein p-value counted
   peptides without a p-value (failed or non-estimable peptide fits) in
   the number of peptides, which made those proteins too significant,
   e.g. p = 0.00067 instead of 0.0031 for two tested peptides and one
-  untested.
-  [`summary_ROPECA_median_p_scaled()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)
-  now counts only peptides with a p-value in `n_not_na`, as the original
-  ROPECA (PECA) does; `df` of `ropeca_nested` changes with it.
+  untested. `summary_ROPECA_median_p_scaled()` now counts only peptides
+  with a p-value in `n_not_na`, as the original ROPECA (PECA) does; `df`
+  of `ropeca_nested` changes with it.
 
 ## prolfqua 1.9.3
 
 ### Behaviour changes
 
-- The Firth backend fits one model per protein:
-  [`build_model_logistf()`](https://fgcz.github.io/prolfqua/reference/build_model_logistf.md)
+- The Firth backend fits one model per protein: `build_model_logistf()`
   requires aggregated data, one row per protein and sample, and stops on
-  peptide-level input. `ModelFirth$models` is the
-  [`model_analyse()`](https://fgcz.github.io/prolfqua/reference/model_analyse.md)
+  peptide-level input. `ModelFirth$models` is the `model_analyse()`
   result (`model_df`, `strategy`) instead of a list of `models1`,
   `models2` and `hkey`, and `ContrastsFirth$get_linfct()` returns that
-  one container.
-  [`sim_build_models_logistf()`](https://fgcz.github.io/prolfqua/reference/sim_build_models_logistf.md)
-  loses its `peptide` argument. `firth` results do not change.
+  one container. `sim_build_models_logistf()` loses its `peptide`
+  argument. `firth` results do not change.
 - `ContrastsFirth$get_contrasts()` no longer prints the debug messages
   “determine linear functions:” and “get_contrasts -\>
   contrasts_linfct”.
@@ -1075,12 +1041,10 @@
 
 - New
   [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
-  the inverse of
-  [`tidy_to_wide_config()`](https://fgcz.github.io/prolfqua/reference/tidy_to_wide_config.md):
-  one or more feature x sample matrices, their row annotation and their
-  sample annotation back to an `LFQData`. It replaces the matrix-to-long
-  conversions that downstream packages write by hand for AnnData and
-  SummarizedExperiment input.
+  the inverse of `tidy_to_wide_config()`: one or more feature x sample
+  matrices, their row annotation and their sample annotation back to an
+  `LFQData`. It replaces the matrix-to-long conversions that downstream
+  packages write by hand for AnnData and SummarizedExperiment input.
 - `LFQDataTransformer$intensity_array()` takes `transformed`;
   `intensity_array(exp, force = TRUE, transformed = FALSE)` marks a
   back-transformation as untransformed, so callers no longer reset
@@ -1104,7 +1068,7 @@
 - Requires tidyr \>= 1.3.0: identifier splitting uses
   [`tidyr::separate_wider_delim()`](https://tidyr.tidyverse.org/reference/separate_wider_delim.html)
   instead of the superseded `separate()`. Results are unchanged;
-  [`separate_hierarchy()`](https://fgcz.github.io/prolfqua/reference/separate_hierarchy.md),
+  `separate_hierarchy()`,
   [`get_uniprot_id_from_fasta_header()`](https://fgcz.github.io/prolfqua/reference/get_uniprot_id_from_fasta_header.md)
   and the contrast-side parser no longer warn about identifiers with too
   few or too many pieces.
@@ -1125,17 +1089,16 @@
 
 ### Bug fixes
 
-- [`LFQDataToSummarizedExperiment()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)
-  stops with an install hint when SummarizedExperiment or S4Vectors is
-  missing; before, it returned `NULL` silently.
+- `LFQDataToSummarizedExperiment()` stops with an install hint when
+  SummarizedExperiment or S4Vectors is missing; before, it returned
+  `NULL` silently.
 - `Contrasts$get_contrasts()` no longer prints the debug lines
   “determine linear functions:” and “get_contrasts -\>
   contrasts_linfct”.
 - `firth` and `firth_nested` work when the protein key is not called
-  `protein_Id`:
-  [`build_model_logistf()`](https://fgcz.github.io/prolfqua/reference/build_model_logistf.md)
-  passed no subject id to `ModelFirth`, so the contrasts looked for a
-  `protein_Id` column and failed.
+  `protein_Id`: `build_model_logistf()` passed no subject id to
+  `ModelFirth`, so the contrasts looked for a `protein_Id` column and
+  failed.
 - Building a contrast analysis
   ([`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
   and the facade classes) stops with `prolfqua_error_bad_argument` when
@@ -1164,10 +1127,10 @@
 - `LFQData$get_Aggregator(method = "limpa")` returns an
   `AggregateLimpa`, which was not reachable through `get_Aggregator()`
   before.
-- [`tidy_to_wide_config()`](https://fgcz.github.io/prolfqua/reference/tidy_to_wide_config.md)
-  takes `row_keys`, the columns that identify a row of the wide table;
-  the default is still the hierarchy keys plus the isotope label. Keys
-  that do not identify one value per sample are an error.
+- `tidy_to_wide_config()` takes `row_keys`, the columns that identify a
+  row of the wide table; the default is still the hierarchy keys plus
+  the isotope label. Keys that do not identify one value per sample are
+  an error.
 - `ContrastsTable$new()` takes an optional `config`, the
   `ContrastConfiguration` of the stored results.
 - `get_contrasts()` takes `all` in every contrast class:
@@ -1207,10 +1170,8 @@
 
 ### Documentation
 
-- The functions that count hierarchy entries
-  ([`hierarchy_counts()`](https://fgcz.github.io/prolfqua/reference/hierarchy_counts.md),
-  [`summarize_hierarchy()`](https://fgcz.github.io/prolfqua/reference/summarize_hierarchy.md),
-  `HierarchyCountsSample`,
+- The functions that count hierarchy entries (`hierarchy_counts()`,
+  `summarize_hierarchy()`, `HierarchyCountsSample`,
   [`nr_obs_sample()`](https://fgcz.github.io/prolfqua/reference/nr_obs_sample.md),
   [`nr_children_experiment()`](https://fgcz.github.io/prolfqua/reference/nr_children_experiment.md),
   [`nr_features_experiment()`](https://fgcz.github.io/prolfqua/reference/nr_features_experiment.md))
@@ -1346,11 +1307,11 @@ Changes for the Bioconductor review
 
 - prolfqua requires R 4.6 or later (was R 4.5.0), matching the
   Bioconductor release it targets.
-- [`script_copy_helper_vec()`](https://fgcz.github.io/prolfqua/reference/script_copy_helper_vec.md)
-  gains an `overwrite` argument (default `TRUE`, as before).
+- `script_copy_helper_vec()` gains an `overwrite` argument (default
+  `TRUE`, as before).
 - `summary_ROPECA_median_p.scaled()` is renamed to
-  [`summary_ROPECA_median_p_scaled()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)
-  (Bioconductor function names must not contain `.`). There is no alias.
+  `summary_ROPECA_median_p_scaled()` (Bioconductor function names must
+  not contain `.`). There is no alias.
 
 ### Removed
 
@@ -1416,28 +1377,25 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
   per-row path, which was already the default. Setting the option has no
   effect.
 - `ContrastsFirth`: proteins whose contrast fails are reported with the
-  [`contrasts_linfct()`](https://fgcz.github.io/prolfqua/reference/contrasts_linfct.md)
-  warning listing the dropped protein IDs, instead of a message.
+  `contrasts_linfct()` warning listing the dropped protein IDs, instead
+  of a message.
 - `ContrastsInterface` provides default `get_Plotter()` and `to_wide()`
   methods, so subclasses no longer need to implement them.
-- [`estimate_intensity()`](https://fgcz.github.io/prolfqua/reference/estimate_intensity.md)
-  takes `method = "medpolish"` or `"rlm"` instead of a function in
-  `.func`.
+- `estimate_intensity()` takes `method = "medpolish"` or `"rlm"` instead
+  of a function in `.func`.
 - A facade’s `config` field is filled on the first `get_config()` call;
   use `get_config()` rather than reading `$config`.
 - [`center_to_reference_cfg()`](https://fgcz.github.io/prolfqua/reference/center_to_reference_cfg.md)
   always returns a median-centred copy (`summary` and `copy` removed).
-  [`scale_with_subset()`](https://fgcz.github.io/prolfqua/reference/scale_with_subset.md)
-  gains `colname` and loses the unused `get_scales`.
-- [`plot_stat_violin_median()`](https://fgcz.github.io/prolfqua/reference/plot_stat_violin_median.md)
-  checks `stat` with
+  `scale_with_subset()` gains `colname` and loses the unused
+  `get_scales`.
+- `plot_stat_violin_median()` checks `stat` with
   [`match.arg()`](https://rdrr.io/r/base/match.arg.html), so the default
   `stat` now works (it used “CV” only when given explicitly).
-- [`get_p_values_pbeta()`](https://fgcz.github.io/prolfqua/reference/get_p_values_pbeta.md)
-  returns NA for an NA `n.obs` instead of stopping.
-- [`script_copy_helper_vec()`](https://fgcz.github.io/prolfqua/reference/script_copy_helper_vec.md)
-  reports the source path it actually copies from and warns once for a
-  missing file;
+- `get_p_values_pbeta()` returns NA for an NA `n.obs` instead of
+  stopping.
+- `script_copy_helper_vec()` reports the source path it actually copies
+  from and warns once for a missing file;
   [`find_package_file()`](https://fgcz.github.io/prolfqua/reference/find_package_file.md)
   returns `NULL` invisibly when the file is not found.
 - Class vectors of strategies and aggregators include `StrategyBase` and
@@ -1449,11 +1407,10 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
   `contrasts_linfct_firth()`, `effective_contaminant_pattern()`,
   `effective_decoy_pattern()`, `filter_difference()`,
   `hierarchy_counts_sample()`, `is_singular_lm()`,
-  [`lfq_power_t_test_quantiles()`](https://fgcz.github.io/prolfqua/reference/lfq_power_t_test_quantiles.md),
-  `linfct_all_possible_contrasts()`, `linfct_factors_contrasts()`,
-  `medpolish_estimate()`, `medpolish_estimate_df()`,
-  `medpolish_estimate_dfconfig()`, `moderated_p_limma_long()`,
-  `names_to_matrix()`,
+  `lfq_power_t_test_quantiles()`, `linfct_all_possible_contrasts()`,
+  `linfct_factors_contrasts()`, `medpolish_estimate()`,
+  `medpolish_estimate_df()`, `medpolish_estimate_dfconfig()`,
+  `moderated_p_limma_long()`, `names_to_matrix()`,
   [`nr_B_in_A()`](https://fgcz.github.io/prolfqua/reference/nr_B_in_A.md),
   `plot_hierarchies_add_quantline()`, `plot_hierarchies_line_df()`,
   `plot_lmer_peptide_predictions()`, `remove_na_rows()`,
@@ -1464,7 +1421,7 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
   names are unchanged). `unregister_facade()` is no longer exported.
 - Replacements where one exists: sample sizes via
   `LFQDataStats$power_t_test_quantiles()` or
-  [`lfq_power_t_test_quantiles_V2()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md);
+  `lfq_power_t_test_quantiles_V2()`;
   `summarize_stats(x, factor_key = NULL)` for `summarize_stats_all(x)`;
   the Summariser method `$hierarchy_counts_sample()`.
 - Datasets `data_checksummarizerobust` and `data_correlatedPeptideList`.
@@ -1547,13 +1504,11 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
   spellings. The `nr_peptides` *option* (minimum peptides per protein)
   is unchanged; only the data column is renamed.
 
-- New
-  [`list_to_ContrastConfiguration()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md)
-  rebuilds a `ContrastConfiguration` from the plain list produced by
-  [`R6_extract_values()`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md),
-  so a serialized column-role mapping (e.g. from `SummarizedExperiment`
-  metadata or an AnnData `uns` entry) can be restored with its methods,
-  such as `has_pvalue()`, intact.
+- New `list_to_ContrastConfiguration()` rebuilds a
+  `ContrastConfiguration` from the plain list produced by
+  `R6_extract_values()`, so a serialized column-role mapping (e.g. from
+  `SummarizedExperiment` metadata or an AnnData `uns` entry) can be
+  restored with its methods, such as `has_pvalue()`, intact.
 
 - Moderated t/Wald contrast tables now report the posterior contrast
   standard error in `std.error`, while `std.error.unmoderated` and
@@ -1579,11 +1534,10 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
 
 - **Variance moderation now uses
   [`limma::squeezeVar()`](https://rdrr.io/pkg/limma/man/squeezeVar.html)
-  directly.**
-  [`moderated_p_limma()`](https://fgcz.github.io/prolfqua/reference/moderated_p_limma.md)
-  — and therefore every moderated Wald-test facade (`lm`, `rlm`, `rfit`,
-  `lm_impute`, `lm_missing`, `rfit_impute`, `lmer_nested`) and the DEqMS
-  small-group fallback — now calls
+  directly.** `moderated_p_limma()` — and therefore every moderated
+  Wald-test facade (`lm`, `rlm`, `rfit`, `lm_impute`, `lm_missing`,
+  `rfit_impute`, `lmer_nested`) and the DEqMS small-group fallback — now
+  calls
   [`limma::squeezeVar()`](https://rdrr.io/pkg/limma/man/squeezeVar.html)
   instead of the vendored `squeezeVarRob()` fork (limma is already a
   dependency). Modern limma estimates the empirical-Bayes prior robustly
@@ -1698,16 +1652,16 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
   naming behavior instead of leaking an expression into the result row
   names.
 
-- [`get_contrast()`](https://fgcz.github.io/prolfqua/reference/get_contrast.md)
-  now derives `group_1`/`group_2` from the contrast’s left/right side
-  expressions, fixing mislabeled per-group columns for averaging
-  contrasts such as `(group_A + group_B)/2 - group_Ctrl` (previously it
-  used the first two group tokens). Simple `A - B` contrasts are
-  unaffected. A contrast that is not a difference `LHS - RHS` now errors
-  with a clear message instead of silently extracting the first two
-  group tokens. Nested contrasts that reference an earlier contrast by
-  name (e.g. `Interaction = "AvsB_gv_X - AvsB_gv_Z"`) remain supported
-  in the `ContrastsMissing` / `lm_missing` path.
+- `get_contrast()` now derives `group_1`/`group_2` from the contrast’s
+  left/right side expressions, fixing mislabeled per-group columns for
+  averaging contrasts such as `(group_A + group_B)/2 - group_Ctrl`
+  (previously it used the first two group tokens). Simple `A - B`
+  contrasts are unaffected. A contrast that is not a difference
+  `LHS - RHS` now errors with a clear message instead of silently
+  extracting the first two group tokens. Nested contrasts that reference
+  an earlier contrast by name
+  (e.g. `Interaction = "AvsB_gv_X - AvsB_gv_Z"`) remain supported in the
+  `ContrastsMissing` / `lm_missing` path.
 
 - [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
   now stops with an informative error (listing the offending keys) when
@@ -1721,18 +1675,15 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
   dependency). For missing-value imputation use
   `AggregateLimpa$new(lfqdata, impute_only = TRUE)$aggregate()`.
 
-- Hardened
-  [`plot_pca()`](https://fgcz.github.io/prolfqua/reference/plot_pca.md):
-  errors early on duplicated sample names, an all-missing matrix, or too
-  few samples instead of returning `NULL` (which broke `pca_plotly()`);
-  joins scores to annotation with an explicit `by`; makes
-  `prcomp(center = TRUE, scale. = FALSE)` explicit.
+- Hardened `plot_pca()`: errors early on duplicated sample names, an
+  all-missing matrix, or too few samples instead of returning `NULL`
+  (which broke `pca_plotly()`); joins scores to annotation with an
+  explicit `by`; makes `prcomp(center = TRUE, scale. = FALSE)` explicit.
 
 - Hardened abundance heatmaps for sparse significant-feature subsets:
   when row or column distances are non-finite because of missing values,
-  [`plot_heatmap()`](https://fgcz.github.io/prolfqua/reference/plot_heatmap.md)
-  now falls back to the input order instead of returning a
-  `ComplexHeatmap` object that fails during drawing.
+  `plot_heatmap()` now falls back to the input order instead of
+  returning a `ComplexHeatmap` object that fails during drawing.
 
 - Abundance heatmaps now retain every partially observed feature that
   can be meaningfully row z-scored by default, while automatically

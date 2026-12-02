@@ -15,7 +15,7 @@ rises."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,9 +96,9 @@ R^2, <code>1 - SS_residual / SS_total</code>, repeated on each of its rows).</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>One model is fitted per lowest-level feature (all hierarchy keys), the
-grouping of <code><a href="summarize_stats.html">summarize_stats()</a></code>. Missing responses are
+grouping of <code>LFQData$get_Stats()$stats()</code>. Missing responses are
 omitted within each fit. Only full-rank fits with more than one residual
-degree of freedom are kept, the set returned by <code><a href="get_complete_model_fit.html">get_complete_model_fit()</a></code>,
+degree of freedom are kept,
 so all features share the same terms; a message reports how many features
 were left out.</p>
 <p>Read the model R^2 first. The ANOVA uses sequential (type I) sums of squares:

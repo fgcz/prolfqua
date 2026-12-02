@@ -1,9 +1,8 @@
 # Build a progress reporter for the per-protein / per-contrast loops
 
-Internal factory used by
-[`model_analyse()`](https://fgcz.github.io/prolfqua/reference/model_analyse.md)
-and the contrast loops. The returned object exposes
-`$tick(len = 1, tokens = list())`, the same contract as
+Internal factory used by `model_analyse()` and the contrast loops. The
+returned object exposes `$tick(len = 1, tokens = list())`, the same
+contract as
 [`progress::progress_bar`](http://r-lib.github.io/progress/reference/progress_bar.md),
 so call sites are agnostic to which reporter they received.
 
