@@ -27,3 +27,4 @@
 ^vignettes/articles$
 ^srr$
 ^README\.Rmd$
+^\.pkgcheck$

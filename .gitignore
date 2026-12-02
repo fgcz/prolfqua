@@ -25,3 +25,4 @@ renv.lock
 
 # Generated local standards and assessment reports
 /srr/*.html
+.pkgcheck/

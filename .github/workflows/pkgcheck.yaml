@@ -32,6 +32,6 @@ jobs:
       - name: Install dependencies
         run: Rscript -e 'pak::local_install_deps(dependencies = TRUE)'
       - name: Install ctags for pkgstats
-        run: Rscript -e 'pkgstats::ctags_install(sudo = FALSE)'
+        run: Rscript -e 'pkgstats::ctags_install(sudo = TRUE)'
       - name: pkgcheck
         run: Rscript make/pkgcheck.R
