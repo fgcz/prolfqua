@@ -9,6 +9,7 @@
   [](https://orcid.org/0000-0003-1975-3064)
 
 - **Jonas Grossmann**. Contributor.
+  [](https://orcid.org/0000-0002-6899-9020)
 
 - **Functional Genomics Center Zurich**. Funder.
   [![ROR](https://raw.githubusercontent.com/ror-community/ror-logos/main/ror-icon-rgb.svg)](https://ror.org/04tgr1802)

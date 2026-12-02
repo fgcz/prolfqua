@@ -210,7 +210,7 @@ sessionInfo()
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         
-    ##  [4] rjson_0.2.23          xfun_0.62             bslib_0.12.0         
+    ##  [4] rjson_0.2.23          xfun_0.63             bslib_0.12.0         
     ##  [7] htmlwidgets_1.6.4     GlobalOptions_0.1.4   ggrepel_0.9.8        
     ## [10] vctrs_0.7.3           tools_4.6.2           generics_0.1.4       
     ## [13] stats4_4.6.2          parallel_4.6.2        tibble_3.3.1         

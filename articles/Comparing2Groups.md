@@ -441,7 +441,7 @@ sessionInfo()
     ## [79] circlize_0.4.18       R6_2.6.1              textshaping_1.1.0    
     ## [82] doParallel_1.0.17     evaluate_1.0.5        shiny_1.15.0         
     ## [85] png_0.1-9             httpuv_1.6.17         bslib_0.12.0         
-    ## [88] Rcpp_1.1.2            gridExtra_2.3.1       xfun_0.62            
+    ## [88] Rcpp_1.1.2            gridExtra_2.3.1       xfun_0.63            
     ## [91] fs_2.1.0              pkgconfig_2.0.3       GlobalOptions_0.1.4
 
 ## References

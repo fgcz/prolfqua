@@ -50,5 +50,5 @@ object.
 strategy <- strategy_binomial("~ group_", prior_count = 0.1)
 strategy$formula
 #> cbind(.detected, .undetected) ~ group_
-#> <environment: 0x5fb89c0920a8>
+#> <environment: 0x5f0f5e519268>
 ```

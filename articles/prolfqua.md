@@ -234,7 +234,7 @@ sessionInfo()
 #> [1] prolfqua_1.9.12  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6        xfun_0.62           bslib_0.12.0       
+#>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       
 #>  [4] ggplot2_4.0.4       htmlwidgets_1.6.4   ggrepel_0.9.8      
 #>  [7] vctrs_0.7.3         tools_4.6.2         crosstalk_1.2.2    
 #> [10] generics_0.1.4      tibble_3.3.1        pkgconfig_2.0.3    

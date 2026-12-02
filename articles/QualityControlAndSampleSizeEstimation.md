@@ -570,7 +570,7 @@ sessionInfo()
     ## [82] textshaping_1.1.0     doParallel_1.0.17     lattice_0.23-1       
     ## [85] evaluate_1.0.5        shiny_1.15.0          png_0.1-9            
     ## [88] httpuv_1.6.17         bslib_0.12.0          Rcpp_1.1.2           
-    ## [91] nlme_3.1-171          mgcv_1.9-4            xfun_0.62            
+    ## [91] nlme_3.1-171          mgcv_1.9-4            xfun_0.63            
     ## [94] fs_2.1.0              pkgconfig_2.0.3       GlobalOptions_0.1.4
 
 ## References

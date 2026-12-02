@@ -675,7 +675,7 @@ sessionInfo()
     ## [1] ggplot2_4.0.4   dplyr_1.2.1     prolfqua_1.9.12
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] gtable_0.3.6           xfun_0.62              bslib_0.12.0          
+    ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
     ##  [4] formula.tools_1.7.1    htmlwidgets_1.6.4      ggrepel_0.9.8         
     ##  [7] lattice_0.23-1         limpa_1.4.2            numDeriv_2016.8-1.1   
     ## [10] vctrs_0.7.3            tools_4.6.2            Rdpack_2.6.6          
