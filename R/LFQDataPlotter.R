@@ -51,7 +51,6 @@
 #' @export
 #'
 #' @family LFQData
-#' @import dplyr
 #' @examplesIf requireNamespace("ComplexHeatmap", quietly = TRUE) && requireNamespace("circlize", quietly = TRUE)
 #'
 #' istar <- sim_lfq_data_peptide_config()

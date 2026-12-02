@@ -379,7 +379,6 @@ plot_hierarchies_boxplot_df <- function(
 #' @return `plot_intensity_distribution_violin()`: a ggplot object with one violin of the intensities per sample
 #'   and the median marked.
 #'
-#' @import ggplot2
 #' @note Deprecated in prolfqua 1.9.5; use \code{LFQData$get_Plotter()$intensity_distribution_violin()}. See
 #'   \link{prolfqua-deprecated}.
 #' @keywords internal

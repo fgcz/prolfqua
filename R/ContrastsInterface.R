@@ -323,7 +323,7 @@ merge_contrasts_results <- function(prefer, add, model_name) {
   }
 
   c_a <- dplyr::filter(c_a, !is.na(.data$statistic))
-  more_id <- setdiff(
+  more_id <- dplyr::setdiff(
     distinct(select(c_b, dplyr::all_of(c(prefer$subject_id, "contrast")))),
     distinct(select(c_a, dplyr::all_of(c(add$subject_id, "contrast"))))
   )

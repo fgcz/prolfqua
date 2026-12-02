@@ -1,10 +1,14 @@
 #' @importFrom dplyr across all_of anti_join arrange bind_cols bind_rows case_when desc distinct filter group_by
 #' @importFrom dplyr inner_join left_join mutate nest_by
 #' @importFrom dplyr rename select starts_with summarize ungroup
+#' @importFrom dplyr any_of min_rank n n_distinct pull relocate row_number
 #'
 #' @importFrom ggplot2 aes element_text facet_grid ggplot ggtitle geom_boxplot
 #' @importFrom ggplot2 geom_line geom_violin guides
 #' @importFrom ggplot2 stat_summary scale_x_continuous scale_y_continuous theme
+#' @importFrom ggplot2 after_stat facet_wrap geom_col geom_histogram geom_hline geom_point geom_smooth geom_text
+#' @importFrom ggplot2 geom_vline labs position_dodge position_jitterdodge scale_colour_manual scale_fill_manual
+#' @importFrom ggplot2 scale_shape_manual scale_size_continuous scale_x_log10 scale_y_log10 vars
 #'
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom graphics par hist

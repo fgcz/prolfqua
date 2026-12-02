@@ -287,7 +287,6 @@ theme_prolfqua <- function(grid = FALSE, base_size = 12) {
 #' @return `plot_intensity_distribution_violin()`: a ggplot object with one violin of the intensities per sample
 #'   and the median marked.
 #'
-#' @import ggplot2
 #' @noRd
 .plot_intensity_distribution_violin <- function(pdata, sample_name, response, is_transformed = FALSE) {
   p <- ggplot(pdata, aes(x = .data[[sample_name]], y = .data[[response]])) +
