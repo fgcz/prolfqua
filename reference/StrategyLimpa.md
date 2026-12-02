@@ -168,7 +168,7 @@ The objects of this class are cloneable with this method.
 strat <- StrategyLimpa$new("abundance ~ group_")
 strat$formula
 #> abundance ~ group_
-#> <environment: 0x58b5a6c85db8>
+#> <environment: 0x61405779c060>
 strat$model_name
 #> [1] "limpa"
 ```
