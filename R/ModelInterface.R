@@ -2,21 +2,16 @@
 #' R6 interface class representing modelling result
 #'
 #' Defines the methods every model class provides: coefficients, ANOVA tables, their plots and the provenance log of
-#' the fit. [Model], [ModelFirth] and the limma-based models implement it.
+#' the fit. `Model`, `ModelFirth` and the limma-based models implement it.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @examples
-#'
-#' mi <- ModelInterface$new()
-#'
-#' abstract <- c("get_coefficients", "get_anova", "coef_histogram", "coef_volcano", "coef_pairs",
-#'   "anova_histogram")
-#' for (m in abstract) {
-#'   stopifnot(inherits(try(mi[[m]](), silent = TRUE), "try-error"))
-#' }
-#'
-#'
+#' istar <- sim_lfq_data(n_proteins = 10)
+#' lfqdata <- LFQData$new(istar$data, istar$config)
+#' mod <- build_model(lfqdata, "~ group_")
+#' stopifnot(inherits(mod, "ModelInterface"))
+#' head(mod$get_coefficients())
+#' @keywords internal
 ModelInterface <- R6::R6Class(
   "ModelInterface",
   public = list(

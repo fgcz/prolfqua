@@ -21,7 +21,7 @@ test_that(".call_limpa_dpc supports limpa versions with and without b1.upper", {
 
 test_that("strategy_limpa returns StrategyLimpa R6 object", {
   skip_if_not_installed("limpa")
-  strat <- prolfqua::strategy_limpa("abundance ~ group_")
+  strat <- strategy_limpa("abundance ~ group_")
   expect_true(inherits(strat, "StrategyLimpa"))
   expect_true(inherits(strat$formula, "formula"))
   expect_equal(strat$model_name, "limpa")
@@ -32,11 +32,11 @@ test_that("strategy_limpa returns StrategyLimpa R6 object", {
 
 test_that("AggregateLimpa produces protein-level LFQData with SE and n_obs", {
   skip_if_not_installed("limpa")
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- prolfqua::AggregateLimpa$new(lfqdata, "protein")
+  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
   # Should be protein-level (reduced hierarchy)
@@ -78,11 +78,11 @@ test_that("AggregateLimpa produces protein-level LFQData with SE and n_obs", {
 
 test_that("AggregateLimpa impute_only mode preserves hierarchy", {
   skip_if_not_installed("limpa")
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- prolfqua::AggregateLimpa$new(lfqdata, impute_only = TRUE)
+  agg <- lfqdata$get_Aggregator("limpa", impute_only = TRUE)
   lfq_imp <- agg$aggregate()
 
   # Hierarchy should be the same as input (not reduced)
@@ -101,15 +101,15 @@ test_that("AggregateLimpa impute_only mode preserves hierarchy", {
 
 test_that("build_model_limpa returns ModelLimma", {
   skip_if_not_installed("limpa")
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- prolfqua::AggregateLimpa$new(lfqdata, "protein")
+  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
-  strat <- prolfqua::strategy_limpa("limpa ~ group_")
-  mod <- prolfqua::build_model_limpa(lfq_agg, strat)
+  strat <- strategy_limpa("limpa ~ group_")
+  mod <- build_model_limpa(lfq_agg, strat)
 
   expect_true(inherits(mod, "ModelLimma"))
   expect_true(inherits(mod, "ModelInterface"))
@@ -129,18 +129,18 @@ test_that("build_model_limpa returns ModelLimma", {
 
 test_that("ContrastsLimma works with limpa ModelLimma", {
   skip_if_not_installed("limpa")
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 30)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- prolfqua::AggregateLimpa$new(lfqdata, "protein")
+  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
-  strat <- prolfqua::strategy_limpa("limpa ~ group_")
-  mod <- prolfqua::build_model_limpa(lfq_agg, strat)
+  strat <- strategy_limpa("limpa ~ group_")
+  mod <- build_model_limpa(lfq_agg, strat)
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  con <- prolfqua::ContrastsLimma$new(mod, contrasts)
+  con <- ContrastsLimma$new(mod, contrasts)
 
   res <- con$get_contrasts()
   expect_true(is.data.frame(res))
@@ -154,15 +154,15 @@ test_that("ContrastsLimma works with limpa ModelLimma", {
 
 test_that("ContrastsLimpaFacade end-to-end", {
   skip_if_not_installed("limpa")
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 30)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- prolfqua::AggregateLimpa$new(lfqdata, "protein")
+  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  fa <- prolfqua::ContrastsLimpaFacade$new(lfq_agg, "~ group_", contrasts)
+  fa <- ContrastsLimpaFacade$new(lfq_agg, "~ group_", contrasts)
 
   res <- fa$get_contrasts()
   expect_true(is.data.frame(res))
@@ -187,11 +187,11 @@ test_that("ContrastsLimpaFacade end-to-end", {
 
 test_that("build_contrast_analysis with method='limpa' works", {
   skip_if_not_installed("limpa")
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 30)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- prolfqua::AggregateLimpa$new(lfqdata, "protein")
+  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -206,12 +206,12 @@ test_that("build_contrast_analysis with method='limpa' works", {
 
 test_that("ContrastsLimpaNestedFacade end-to-end (precursor input)", {
   skip_if_not_installed("limpa")
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 30)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  fa <- prolfqua::ContrastsLimpaNestedFacade$new(lfqdata, "~ group_", contrasts)
+  fa <- ContrastsLimpaNestedFacade$new(lfqdata, "~ group_", contrasts)
 
   expect_true(inherits(fa, "ContrastsLimpaNestedFacade"))
   res <- fa$get_contrasts()
@@ -227,9 +227,9 @@ test_that("ContrastsLimpaNestedFacade end-to-end (precursor input)", {
 
 test_that("build_contrast_analysis with method='limpa_nested' works", {
   skip_if_not_installed("limpa")
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 30)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
   fa <- prolfqua::build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "limpa_nested")
@@ -245,14 +245,14 @@ test_that("ContrastsLimpaFacade accepts aggregated LFQData without opt_se", {
   # As an "aggregated"-level facade, limpa operates on whatever the normal
   # aggregation pipeline produced. opt_se is optional: when absent (e.g.
   # medpolish-aggregated input), vooma is fit without an SE predictor.
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- lfqdata$get_Transformer()$log2()$lfq
-  agg <- prolfqua::AggregateMedpolish$new(lfqdata, "protein")$aggregate()
+  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
+  agg <- lfqdata$get_Aggregator("medpolish", prefix = "protein")$aggregate()
   expect_true(length(agg$get_config()$opt_se) == 0 || nchar(agg$get_config()$opt_se) == 0)
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  fa <- prolfqua::ContrastsLimpaFacade$new(agg, "~ group_", contrasts)
+  fa <- ContrastsLimpaFacade$new(agg, "~ group_", contrasts)
   expect_true(inherits(fa, "ContrastsLimpaFacade"))
   res <- fa$get_contrasts()
   # every medpolish protein is observed in groups A and Ctrl
@@ -262,9 +262,9 @@ test_that("ContrastsLimpaFacade accepts aggregated LFQData without opt_se", {
 
 test_that("limpa and limpa_nested equal limpa's own dpcQuant + dpcDE pipeline", {
   skip_if_not_installed("limpa")
-  istar <- withr::with_seed(3, sim_lfq_data_peptide_config(n_proteins = 30))
+  istar <- withr::with_seed(3, sim_lfq_data(level = "peptide", n_proteins = 30))
   lfq <- LFQData$new(istar$data, istar$config)
-  lfq <- lfq$get_Transformer()$log2()$lfq
+  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
   contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl")
 
   # reference: limpa's documented workflow on the same peptide matrix (group A is the baseline level)
@@ -282,7 +282,7 @@ test_that("limpa and limpa_nested equal limpa's own dpcQuant + dpcDE pipeline", 
     sort.by = "none"
   )
 
-  lfq_agg <- AggregateLimpa$new(lfq, "protein")$aggregate()
+  lfq_agg <- lfq$get_Aggregator("limpa", prefix = "protein")$aggregate()
   aggregated <- ContrastsLimpaFacade$new(lfq_agg, "~ group_", contrasts)$get_contrasts()
   nested <- ContrastsLimpaNestedFacade$new(lfq, "~ group_", contrasts)$get_contrasts()
   for (ct in list(aggregated, nested)) {

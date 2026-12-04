@@ -4,7 +4,7 @@
 #' @noRd
 
 validation_fixture <- function() {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   list(
     data = x$data,
     config = x$config,
@@ -125,7 +125,7 @@ test_that("limma builders reject misspelled weights instead of silently fitting 
 test_that("per-protein strategies require their weights column", {
   x <- validation_fixture()
   expect_error(
-    build_model(x$lfq, strategy_lm("abundance ~ group_", weights = "misspelled")),
+    .build_model_strategy(x$lfq, strategy_lm("abundance ~ group_", weights = "misspelled")),
     class = "prolfqua_error_missing_column"
   )
 })
@@ -187,7 +187,7 @@ test_that("Contrasts requires a Model", {
 
 test_that("Contrasts requires named contrasts", {
   x <- validation_fixture()
-  model <- build_model(x$lfq, strategy_lm("abundance ~ group_"))
+  model <- .build_model_strategy(x$lfq, strategy_lm("abundance ~ group_"))
   expect_error(Contrasts$new(model, "group_A - group_B"), class = "prolfqua_error_bad_argument")
 })
 
@@ -195,8 +195,14 @@ test_that("moderation requires a contrast object", {
   expect_error(ContrastsModerated$new(list()), class = "prolfqua_error_bad_argument")
 })
 
+SIMULATORS <- list(
+  function(...) sim_lfq_data(...),
+  function(...) sim_lfq_data(level = "peptide", ...),
+  function(...) sim_lfq_data(design = "two_factor", ...)
+)
+
 test_that("simulators require a positive whole number of proteins", {
-  for (simulator in list(sim_lfq_data_protein_config, sim_lfq_data_peptide_config, sim_lfq_data_2factor_config)) {
+  for (simulator in SIMULATORS) {
     for (n in list(0, -1, 1.5, NA_real_, Inf, c(1, 2), "5")) {
       expect_error(simulator(n_proteins = n), class = "prolfqua_error_bad_argument")
     }
@@ -204,7 +210,7 @@ test_that("simulators require a positive whole number of proteins", {
 })
 
 test_that("simulators require a missingness weight in [0, 1]", {
-  for (simulator in list(sim_lfq_data_protein_config, sim_lfq_data_peptide_config, sim_lfq_data_2factor_config)) {
+  for (simulator in SIMULATORS) {
     for (weight in list(-0.1, 1.1, NA_real_, Inf, c(0, 1), "0.2")) {
       expect_error(simulator(weight_missing = weight), class = "prolfqua_error_bad_argument")
     }
@@ -259,16 +265,31 @@ test_that("Firth histogram choices match exactly", {
 
 test_that("robscale_subset aborts on mismatched transformation state", {
   x <- validation_fixture()
-  ref <- x$lfq$get_copy()$get_Transformer()$log2()$lfq
-  expect_error(x$lfq$get_Transformer()$robscale_subset(ref), class = "prolfqua_error_bad_argument")
+  ref <- LFQDataTransformer$new(x$lfq$get_copy())$log2()$lfq
+  expect_error(LFQDataTransformer$new(x$lfq)$robscale_subset(ref), class = "prolfqua_error_bad_argument")
 })
 
 test_that("robscale aborts on a sample without values and names it", {
-  sim <- sim_lfq_data_protein_config(n_proteins = 10, seed = 1)
+  sim <- sim_lfq_data(n_proteins = 10, seed = 1)
   samples <- unique(sim$data[[sim$config$sample_name]])
   sim$data[[sim$config$get_response()]][sim$data[[sim$config$sample_name]] == samples[2]] <- NA
   lfq <- LFQData$new(sim$data, sim$config)
-  expect_error(lfq$get_Transformer()$robscale(), samples[2], class = "prolfqua_error_bad_argument")
-  expect_error(lfq$get_Transformer()$robscale_subset(lfq), samples[2], class = "prolfqua_error_bad_argument")
+  expect_error(LFQDataTransformer$new(lfq)$robscale(), samples[2], class = "prolfqua_error_bad_argument")
+  expect_error(LFQDataTransformer$new(lfq)$robscale_subset(lfq), samples[2], class = "prolfqua_error_bad_argument")
   expect_error(.robust_scale(cbind(a = c(1, 2, 3), b = NA_real_)), "`b`", class = "prolfqua_error_bad_argument")
+})
+
+test_that("sim_lfq_data() configures every level and design", {
+  for (level in c("protein", "peptide")) {
+    one <- sim_lfq_data(level = level, n_proteins = 4, with_missing = FALSE)
+    two <- sim_lfq_data(level = level, design = "two_factor", n_proteins = 4, with_missing = FALSE)
+    paired <- sim_lfq_data(level = level, n_proteins = 4, with_missing = FALSE, paired = TRUE)
+    expect_identical(names(one$config$factors), "group_", info = level)
+    expect_identical(names(two$config$factors), c("Treatment", "Background"), info = level)
+    expect_identical(two$config$factor_depth, 2, info = level)
+    expect_identical(names(paired$config$factors), c("group_", "subject_"), info = level)
+    expect_identical(paired$config$factor_depth, 1, info = level)
+    expect_identical(length(one$config$hierarchy), if (level == "peptide") 2L else 1L, info = level)
+    expect_true(one$config$nr_children %in% colnames(one$data), info = level)
+  }
 })

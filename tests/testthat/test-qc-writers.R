@@ -1,9 +1,9 @@
 # Per-protein QC figures: plots that do not carry the whole data set, writers that render one plot at a time
 
 log2_peptide_lfqdata <- function(n_proteins) {
-  sim <- prolfqua::sim_lfq_data_peptide_config(n_proteins = n_proteins, seed = 5)
+  sim <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = n_proteins, seed = 5)
   lfq <- suppressMessages(prolfqua::LFQData$new(sim$data, sim$config))
-  suppressMessages(lfq$get_Transformer()$log2()$lfq)
+  suppressMessages(LFQDataTransformer$new(lfq)$log2()$lfq)
 }
 
 test_that("one aggregation plot and one boxplot do not grow with the number of proteins", {
@@ -24,7 +24,7 @@ test_that("one aggregation plot and one boxplot do not grow with the number of p
 
 test_that("write_plots renders one plot per protein and passes show.legend", {
   lfq <- log2_peptide_lfqdata(8)
-  agg <- suppressMessages(prolfqua::AggregateMedpolish$new(lfq, "protein"))
+  agg <- suppressMessages(lfq$get_Aggregator("medpolish", prefix = "protein"))
   suppressMessages(agg$aggregate())
   rendered <- list()
   local_mocked_bindings(.render_plot_to_device = function(fig) rendered[[length(rendered) + 1]] <<- fig)

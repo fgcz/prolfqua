@@ -31,16 +31,16 @@ NOISE_PACKAGES <- list(
 )
 
 noise_case_input <- function(method, perturb = FALSE) {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 20, seed = 42)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 20, seed = 42)
   data <- sim$data
   if (perturb) {
     response <- sim$config$get_response()
     noise <- withr::with_seed(7, stats::rnorm(nrow(data)))
     data[[response]] <- data[[response]] * (1 + .Machine$double.eps * noise)
   }
-  peptide <- LFQData$new(data, sim$config)$get_Transformer()$log2()$lfq
+  peptide <- LFQDataTransformer$new(LFQData$new(data, sim$config))$log2()$lfq
   if (method == "limpa") {
-    return(AggregateLimpa$new(peptide, "protein")$aggregate())
+    return(peptide$get_Aggregator("limpa", prefix = "protein")$aggregate())
   }
   if (lookup_facade(method)$needs == "nested") {
     return(peptide)

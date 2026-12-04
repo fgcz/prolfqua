@@ -10,7 +10,7 @@
 # Typed error conditions raised at prolfqua's public boundaries.
 
 test_that("setup_analysis aborts (typed) when the file_name column is missing", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   cfg <- istar$config$clone(deep = TRUE)
   cfg$file_name <- "column_that_does_not_exist"
 
@@ -67,7 +67,7 @@ test_that("setup_analysis aborts (typed) on duplicate hierarchy-key / sample com
 })
 
 test_that("LFQData$set_data rejects a non-data-frame (typed)", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
 
   expect_error(
@@ -77,7 +77,7 @@ test_that("LFQData$set_data rejects a non-data-frame (typed)", {
 })
 
 test_that("LFQData$set_data enforces the configured schema (typed)", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
 
   expect_error(
@@ -87,7 +87,7 @@ test_that("LFQData$set_data enforces the configured schema (typed)", {
 })
 
 test_that("build_contrast_analysis aborts (typed) on an unknown method", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
   lfq$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -99,7 +99,7 @@ test_that("build_contrast_analysis aborts (typed) on an unknown method", {
 })
 
 test_that("LFQData$get_Aggregator aborts (typed) on an unknown method", {
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
 
   expect_error(
@@ -109,7 +109,7 @@ test_that("LFQData$get_Aggregator aborts (typed) on an unknown method", {
 })
 
 test_that("aggregating single-level hierarchy aborts (typed)", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
 
   expect_error(
@@ -119,34 +119,34 @@ test_that("aggregating single-level hierarchy aborts (typed)", {
 })
 
 test_that("center_to_reference aborts (typed) on mismatched transformation state", {
-  istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
   ref <- lfq$get_copy()
-  ref <- ref$get_Transformer()$log2()$lfq
+  ref <- LFQDataTransformer$new(ref)$log2()$lfq
 
   expect_error(
-    lfq$get_Transformer()$center_to_reference(ref),
+    LFQDataTransformer$new(lfq)$center_to_reference(ref),
     class = "prolfqua_error_bad_argument"
   )
 })
 
 test_that("informative messages carry class prolfqua_message", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
 
   expect_message(
-    lfq$get_Transformer()$log2(),
+    LFQDataTransformer$new(lfq)$log2(),
     "Transformed response column added",
     class = "prolfqua_message"
   )
 })
 
 test_that("options(prolfqua.verbose = FALSE) silences informative messages", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
   withr::local_options(prolfqua.verbose = FALSE)
 
-  expect_no_message(lfq$get_Transformer()$log2())
+  expect_no_message(LFQDataTransformer$new(lfq)$log2())
 })
 
 test_that("errors carry class prolfqua_error", {
@@ -171,24 +171,24 @@ test_that("plot_pca rejects a PC argument of the wrong length", {
 })
 
 test_that("LFQData$data_wide rejects an unknown response value", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   expect_error(LFQData$new(x$data, x$config)$data_wide(value = "absent"), class = "prolfqua_error_bad_argument")
 })
 
 test_that("aggregators reject input at the deepest hierarchy level", {
-  x <- sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
   x$config$hierarchy_depth <- 2
   expect_error(LFQData$new(x$data, x$config)$get_Aggregator(), class = "prolfqua_error_bad_argument")
 })
 
 test_that("aggregator plotting requires an aggregation result", {
-  x <- sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
-  lfq <- LFQData$new(x$data, x$config)$get_Transformer()$log2()$lfq
+  x <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
+  lfq <- LFQDataTransformer$new(LFQData$new(x$data, x$config))$log2()$lfq
   expect_error(lfq$get_Aggregator()$plot(), class = "prolfqua_error_bad_argument")
 })
 
 test_that("setup requires a file-name configuration", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   x$config$file_name <- NULL
   expect_error(setup_analysis(x$data, x$config), class = "prolfqua_error_invalid_configuration")
 })
@@ -323,33 +323,33 @@ test_that("contrast calculation rejects an all-zero coefficient vector", {
 })
 
 test_that("imputation rejects different subject identifiers", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- LFQData$new(x$data, x$config)
-  model <- build_model(lfq, strategy_lm("abundance ~ group_"))
+  model <- .build_model_strategy(lfq, strategy_lm("abundance ~ group_"))
   model$subject_id <- "other"
   expect_error(impute_from_model(model, lfq), class = "prolfqua_error")
 })
 
 test_that("imputation rejects non-lm fits", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- LFQData$new(x$data, x$config)
-  model <- build_model(lfq, strategy_lm("abundance ~ group_"))
+  model <- .build_model_strategy(lfq, strategy_lm("abundance ~ group_"))
   model$model_df$linear_model[[1]] <- list(unsupported = TRUE)
   expect_error(impute_from_model(model, lfq), class = "prolfqua_error")
 })
 
 test_that("imputation rejects mismatched responses", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- LFQData$new(x$data, x$config)
-  model <- build_model(lfq, strategy_lm("abundance ~ group_"))
+  model <- .build_model_strategy(lfq, strategy_lm("abundance ~ group_"))
   lfq$rename_response("other")
   expect_error(impute_from_model(model, lfq), class = "prolfqua_error")
 })
 
 test_that("imputation requires one fitted-model row for every input subject", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- LFQData$new(x$data, x$config)
-  model <- build_model(lfq, strategy_lm("abundance ~ group_"))
+  model <- .build_model_strategy(lfq, strategy_lm("abundance ~ group_"))
   model$model_df <- model$model_df[-1, ]
   expect_error(impute_from_model(model, lfq), class = "prolfqua_error")
 })
@@ -359,7 +359,7 @@ test_that("unknown progress reporters carry the package error class", {
 })
 
 test_that("limma rejects unsupported weights specifications", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   expect_error(
     build_model_limma(LFQData$new(x$data, x$config), strategy_limma("abundance ~ group_", weights = list(1))),
     class = "prolfqua_error_bad_argument"
@@ -383,7 +383,7 @@ test_that("detection count summaries reject non-LFQData input", {
 })
 
 test_that("detection count summaries reject negative detection counts", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   x$data$bin_resp <- -1
   x$config$bin_resp <- "bin_resp"
   expect_error(.summarize_detection_counts(LFQData$new(x$data, x$config)), class = "prolfqua_error")
@@ -423,13 +423,13 @@ test_that("original ROPECA rejects aggregated contrasts", {
 })
 
 test_that("nested mixed models require a child hierarchy for automatic random effects", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   expect_error(.augment_lmer_nested_modelstr("~ group_", LFQData$new(x$data, x$config)), class = "prolfqua_error")
 })
 
 test_that("limpa requires a configured child count column", {
   skip_if_not_installed("limpa")
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   x$config$nr_children <- NULL
   expect_error(
     build_model_limpa(LFQData$new(x$data, x$config), strategy_limpa("abundance ~ group_")),
@@ -467,8 +467,8 @@ test_that("error helpers name the calling function in the header, not themselves
   # the values are listed once
   expect_length(gregexpr("\"limma\"", conditionMessage(cnd), fixed = TRUE)[[1]], 1L)
 
-  cnd <- rlang::catch_cnd(sim_lfq_data_peptide_config(n_proteins = -1))
-  expect_identical(rlang::call_name(cnd$call), "sim_lfq_data_peptide_config")
+  cnd <- rlang::catch_cnd(sim_lfq_data(level = "peptide", n_proteins = -1))
+  expect_identical(rlang::call_name(cnd$call), "sim_lfq_data")
 })
 
 test_that("a missing Suggests package stops the strategy before any subject is fitted", {
@@ -479,7 +479,7 @@ test_that("a missing Suggests package stops the strategy before any subject is f
   expect_error(strategy_logistf("~ group_"), "logistf", class = "test_package_missing")
   expect_error(strategy_lmer("~ group_ + (1 | peptide_Id)"), "lmerTest", class = "test_package_missing")
   expect_error(strategy_rfit("~ group_"), "Rfit", class = "test_package_missing")
-  sim <- sim_lfq_data_protein_config(n_proteins = 5, seed = 1)
+  sim <- sim_lfq_data(n_proteins = 5, seed = 1)
   lfq <- LFQData$new(sim$data, sim$config)
   # the error is the package check itself, not a per-protein failure
   expect_error(
@@ -494,10 +494,10 @@ test_that("each informative message is triggered by its condition", {
   dir <- withr::local_tempdir()
   informs <- function(expr, regexp) expect_message(expr, regexp, class = "prolfqua_message")
 
-  pep <- sim_lfq_data_peptide_config(n_proteins = 10, weight_missing = 0.4, seed = 3)
+  pep <- sim_lfq_data(level = "peptide", n_proteins = 10, weight_missing = 0.4, seed = 3)
   raw <- suppressMessages(LFQData$new(pep$data, pep$config))
   informs(raw$get_Aggregator("topN")$aggregate(), "Columns added")
-  peptides <- suppressMessages(raw$get_Transformer()$log2()$lfq)
+  peptides <- suppressMessages(LFQDataTransformer$new(raw)$log2()$lfq)
   informs(peptides$get_copy()$filter_proteins_by_peptide_count(), "filter_proteins_by_peptide_count: column added")
   informs(peptides$get_Plotter()$pca(), "PCA: removed [0-9]+ of [0-9]+ features with missing values")
 
@@ -525,12 +525,12 @@ test_that("each informative message is triggered by its condition", {
 test_that("write_boxplots and the PCA shape limit announce themselves", {
   withr::local_options(prolfqua.verbose = TRUE)
   dir <- withr::local_tempdir()
-  prot <- sim_lfq_data_protein_config(n_proteins = 2, with_missing = FALSE, seed = 1)
+  prot <- sim_lfq_data(n_proteins = 2, with_missing = FALSE, seed = 1)
   lfq <- suppressMessages(LFQData$new(prot$data, prot$config))
   expect_message(lfq$get_Plotter()$write_boxplots(dir), "write_boxplots: writing", class = "prolfqua_message")
 
   # a second factor with more levels than there are point shapes (21 samples, one level each) is not used for shapes
-  pep <- sim_lfq_data_peptide_config(n_proteins = 5, with_missing = FALSE, n_per_group = 7, seed = 1)
+  pep <- sim_lfq_data(level = "peptide", n_proteins = 5, with_missing = FALSE, n_per_group = 7, seed = 1)
   peptides <- suppressMessages(LFQData$new(pep$data, pep$config))
   data <- peptides$data_long()
   data$batch_ <- data[[peptides$sample_name()]]
@@ -576,9 +576,9 @@ test_that("an lmer contrast with more weights than fixed effects warns and gives
 test_that("limpa in impute_only mode says that it draws no aggregation plots", {
   skip_if_not_installed("limpa")
   withr::local_options(prolfqua.verbose = TRUE)
-  pep <- sim_lfq_data_peptide_config(n_proteins = 10, seed = 1)
-  lfq <- suppressMessages(LFQData$new(pep$data, pep$config)$get_Transformer()$log2()$lfq)
-  agg <- AggregateLimpa$new(lfq, impute_only = TRUE)
+  pep <- sim_lfq_data(level = "peptide", n_proteins = 10, seed = 1)
+  lfq <- suppressMessages(LFQDataTransformer$new(LFQData$new(pep$data, pep$config))$log2()$lfq)
+  agg <- lfq$get_Aggregator("limpa", impute_only = TRUE)
   expect_message(agg$plot(), "AggregateLimpa\\$plot: aggregation plots not available", class = "prolfqua_message")
   expect_message(
     agg$write_plots(withr::local_tempdir()),

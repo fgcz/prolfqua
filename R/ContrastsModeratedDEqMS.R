@@ -7,7 +7,7 @@
 #'
 #' @param mean_myfct mean of squared residuals minus trigamma correction
 #' @return scalar prior degrees of freedom (d0)
-#' @keywords internal
+#' @noRd
 find_d0_deqms <- function(mean_myfct) {
   if (is.na(mean_myfct) || mean_myfct <= 0) {
     return(Inf)
@@ -212,17 +212,15 @@ find_d0_deqms <- function(mean_myfct) {
 #' DEqMS count-dependent moderated contrasts
 #'
 #' Decorator that wraps any Contrasts object and applies count-dependent
-#' empirical Bayes variance shrinkage. Similar to \code{\link{ContrastsModerated}}
+#' empirical Bayes variance shrinkage. Similar to \code{ContrastsModerated}
 #' but the prior variance depends on the number of quantified peptides/PSMs
 #' per protein: proteins with many peptides get less shrinkage, proteins with
 #' few peptides get more.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
 #'
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50)
+#' istar <- sim_lfq_data(n_proteins = 50)
 #' protIntensity <- istar$data
 #' config <- istar$config
 #'
@@ -259,6 +257,7 @@ find_d0_deqms <- function(mean_myfct) {
 #' cp <- deqms$get_Plotter()
 #' cp$volcano()
 #'
+#' @noRd
 ContrastsModeratedDEqMS <- R6::R6Class(
   classname = "ContrastsModeratedDEqMS",
   inherit = ContrastsInterface,

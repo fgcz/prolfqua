@@ -2,18 +2,17 @@
 
 #' R6 class for limpa modelling strategy
 #'
-#' Consumed by \code{\link{build_model_limpa}}. Configures the
+#' Consumed by \code{build_model_limpa}. Configures the
 #' \code{limpa::voomaLmFitWithImputation} call: formula for the design matrix,
 #' trend/robust flags for \code{\link[limma]{eBayes}}, and optional vooma
 #' plotting parameters.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
 #' strat <- StrategyLimpa$new("abundance ~ group_")
 #' strat$formula
 #' strat$model_name
+#' @noRd
 StrategyLimpa <- R6::R6Class(
   "StrategyLimpa",
   public = list(
@@ -30,7 +29,7 @@ StrategyLimpa <- R6::R6Class(
     #' @field span lowess smoother span for vooma trend (NULL = auto)
     span = NULL,
     #' @description Create a new StrategyLimpa
-    #' @param modelstr,model_name,trend,robust,plot,span see \code{\link{strategy_limpa}}
+    #' @param modelstr,model_name,trend,robust,plot,span see \code{strategy_limpa}
     initialize = function(modelstr, model_name = "limpa", trend = FALSE, robust = FALSE, plot = FALSE, span = NULL) {
       self$formula <- .as_model_formula(modelstr)
       self$model_name <- .assert_string(model_name)
@@ -44,7 +43,7 @@ StrategyLimpa <- R6::R6Class(
 
 #' Create limpa modelling strategy
 #'
-#' Wrapper that returns a \code{\link{StrategyLimpa}} R6 object.
+#' Wrapper that returns a \code{StrategyLimpa} R6 object.
 #'
 #' @param modelstr model formula as string (e.g. "abundance ~ group_")
 #' @param model_name name of model
@@ -52,13 +51,12 @@ StrategyLimpa <- R6::R6Class(
 #' @param robust logical, passed to \code{\link[limma]{eBayes}}
 #' @param plot logical, plot the vooma mean-variance trend
 #' @param span lowess smoother span (NULL = auto)
-#' @return a [StrategyLimpa] object holding the formula, model name, `eBayes()` options, plot flag and span.
-#' @export
-#' @family modelling
+#' @return a `StrategyLimpa` object holding the formula, model name, `eBayes()` options, plot flag and span.
 #' @examples
 #' strat <- strategy_limpa("abundance ~ group_")
 #' strat$formula
 #' strat$model_name
+#' @noRd
 strategy_limpa <- function(modelstr, model_name = "limpa", trend = FALSE, robust = FALSE, plot = FALSE, span = NULL) {
   StrategyLimpa$new(modelstr, model_name = model_name, trend = trend, robust = robust, plot = plot, span = span)
 }
@@ -75,9 +73,9 @@ strategy_limpa <- function(modelstr, model_name = "limpa", trend = FALSE, robust
 #' vooma precision weights, and the observation counts identify imputed entries
 #' for degree-of-freedom correction.
 #'
-#' Returns a \code{\link{ModelLimma}} object (since the output is a standard
+#' Returns a \code{ModelLimma} object (since the output is a standard
 #' \code{MArrayLM}), which can be passed directly to
-#' \code{\link{ContrastsLimma}}.
+#' \code{ContrastsLimma}.
 #'
 #' @param lfqdata \code{\link{LFQData}} object. Must have
 #'   \code{config$nr_children} set (used to flag imputed observations via
@@ -85,21 +83,20 @@ strategy_limpa <- function(modelstr, model_name = "limpa", trend = FALSE, robust
 #'   (e.g. from \code{\link{AggregateLimpa}}), the SE column is used as a
 #'   vooma precision-weight predictor; otherwise vooma is fit without an
 #'   external predictor.
-#' @param strategy \code{\link{StrategyLimpa}} object
+#' @param strategy \code{StrategyLimpa} object
 #' @param model_name model name (default from strategy)
-#' @return \code{\link{ModelLimma}} object
-#' @export
-#' @family modelling
+#' @return \code{ModelLimma} object
 #' @examples
 #' if (requireNamespace("limpa", quietly = TRUE)) {
-#'   istar <- sim_lfq_data_peptide_config(n_proteins = 10)
+#'   istar <- sim_lfq_data(level = "peptide", n_proteins = 10)
 #'   lfq <- LFQData$new(istar$data, istar$config)
-#'   lfq <- lfq$get_Transformer()$log2()$lfq
-#'   lfq <- AggregateLimpa$new(lfq, "protein")$aggregate()
+#'   lfq <- transform_lfqdata(lfq, "log2")
+#'   lfq <- lfq$get_Aggregator("limpa", prefix = "protein")$aggregate()
 #'   strat <- strategy_limpa("limpa ~ group_")
 #'   mod <- build_model_limpa(lfq, strat)
 #'   mod$model_name
 #' }
+#' @noRd
 build_model_limpa <- function(lfqdata, strategy, model_name = strategy$model_name) {
   rlang::check_installed("limpa", reason = "for build_model_limpa().")
   .assert_model_input(lfqdata)

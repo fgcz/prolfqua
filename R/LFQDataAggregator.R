@@ -28,7 +28,7 @@
 #' Base class of the peptide to protein aggregators
 #'
 #' Holds the fields, construction, and plotting shared by \code{\link{AggregateMedpolish}},
-#' \code{\link{AggregateRlm}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
+#' \code{\link{AggregateLinearModel}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
 #' Subclasses implement \code{aggregate()}.
 #'
 #' @return An R6 class generator.
@@ -108,20 +108,20 @@ AggregatorBase <- R6::R6Class(
 #' Works best with variance-stabilized (log-transformed) intensities.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @family LFQData
 #'
 #' @examples
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' data <- istar$data |> dplyr::filter(protein_Id %in% sample(protein_Id, 100))
 #' lfqdata <- LFQData$new(data, istar$config)
-#' lfqTrans <- lfqdata$clone()$get_Transformer()$log2()$robscale()$lfq
+#' lfqTrans <- transform_lfqdata(lfqdata$clone(), "robscale")
 #'
-#' agg <- AggregateMedpolish$new(lfqTrans, "protein")
+#' agg <- lfqTrans$get_Aggregator("medpolish", prefix = "protein")
 #' agg$aggregate()
 #' p <- agg$plot()
 #' p$plots[[1]]
 #'
+#' @keywords internal
 AggregateMedpolish <- R6::R6Class(
   "AggregateMedpolish",
   inherit = AggregatorBase,
@@ -156,7 +156,7 @@ AggregateMedpolish <- R6::R6Class(
         warning(
           "You did not transform the intensities. ",
           "medpolish works best with already variance stabilized intensities. ",
-          "Use LFQData$get_Transformer to transform the data: ",
+          "Use transform_lfqdata() to transform the data: ",
           lfq$get_config()$work_intensity
         )
       }
@@ -165,50 +165,60 @@ AggregateMedpolish <- R6::R6Class(
 )
 
 
-#' Aggregate peptide intensities by robust linear regression
+#' Aggregate peptide intensities by a linear model of sample and peptide effects
 #'
-#' Aggregates peptide intensities to protein level using robust regression (rlm).
-#' Works best with variance-stabilized (log-transformed) intensities.
+#' Aggregates peptide intensities to protein level with one linear model per protein, the response on sample and
+#' peptide effects (peptide effects with sum contrasts, so a sample effect is the mean over the peptides). The
+#' \code{strategy} fits it by robust regression (\code{"rlm"}, \code{MASS::rlm}, column \code{lmrob}) or by least
+#' squares (\code{"lm"}, \code{stats::lm.fit}, column \code{lm}). Works best with variance-stabilized
+#' (log-transformed) intensities.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @family LFQData
 #'
 #' @examples
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' data <- istar$data |> dplyr::filter(protein_Id %in% sample(protein_Id, 100))
 #' lfqdata <- LFQData$new(data, istar$config)
-#' lfqTrans <- lfqdata$clone()$get_Transformer()$log2()$robscale()$lfq
+#' lfqTrans <- transform_lfqdata(lfqdata$clone(), "robscale")
 #'
-#' agg <- AggregateRlm$new(lfqTrans, "protein")
+#' agg <- lfqTrans$get_Aggregator("rlm", prefix = "protein")
 #' agg$aggregate()
 #' p <- agg$plot()
 #' p$plots[[1]]
 #'
-AggregateRlm <- R6::R6Class(
-  "AggregateRlm",
+#' agg_lm <- lfqTrans$get_Aggregator("lm", prefix = "protein")
+#' agg_lm$aggregate()
+#'
+#' @keywords internal
+AggregateLinearModel <- R6::R6Class(
+  "AggregateLinearModel",
   inherit = AggregatorBase,
   public = list(
-    #' @field control convergence controls of \code{MASS::rlm}: \code{maxit} (default 20) and \code{acc}
-    #'   (default 1e-4, relative change of the IRLS residuals)
+    #' @field strategy fit of the linear model: \code{"rlm"} (robust regression) or \code{"lm"} (least squares)
+    strategy = NULL,
+    #' @field control convergence controls: for \code{"rlm"}, \code{maxit} (default 20) and \code{acc} (default
+    #'   1e-4, relative change of the IRLS residuals) of \code{MASS::rlm}; none for \code{"lm"}
     control = NULL,
     #' @description
     #' initialize
     #' @param lfq LFQData
     #' @param prefix default protein
-    #' @param control named list merged over the defaults; convergence controls of \code{MASS::rlm}: \code{maxit}
-    #'   (default 20) and \code{acc}
-    #'   (default 1e-4, relative change of the IRLS residuals)
-    initialize = function(lfq, prefix = "protein", control = list()) {
-      self$control <- .aggregation_control("rlm", control)
+    #' @param strategy \code{"rlm"} (default) or \code{"lm"}
+    #' @param control named list merged over the defaults; for \code{"rlm"} the convergence controls of
+    #'   \code{MASS::rlm}: \code{maxit} (default 20) and \code{acc} (default 1e-4, relative change of the IRLS
+    #'   residuals); \code{"lm"} takes none
+    initialize = function(lfq, prefix = "protein", strategy = "rlm", control = list()) {
+      self$strategy <- .arg_match_prolfqua(strategy, c("rlm", "lm"), "strategy")
+      self$control <- .aggregation_control(self$strategy, control)
       super$initialize(lfq, prefix)
     },
     #' @description
-    #' run robust regression aggregation
+    #' run the linear model aggregation
     #' @return LFQData
     aggregate = function() {
-      res <- .estimate_intensity(self$lfq, method = "rlm", control = self$control)
-      private$.set_result(.aggregated_with_failures(res, self$prefix, "rlm"))
+      res <- .estimate_intensity(self$lfq, method = self$strategy, control = self$control)
+      private$.set_result(.aggregated_with_failures(res, self$prefix, self$strategy))
     }
   ),
   private = list(
@@ -216,8 +226,9 @@ AggregateRlm <- R6::R6Class(
       if (!lfq$is_transformed()) {
         warning(
           "You did not transform the intensities. ",
-          "Robust regression works best with already variance stabilized intensities. ",
-          "Use LFQData$get_Transformer to transform the data. ",
+          if (self$strategy == "rlm") "Robust regression" else "Least-squares regression",
+          " works best with already variance stabilized intensities. ",
+          "Use transform_lfqdata() to transform the data. ",
           lfq$get_config()$work_intensity
         )
       }
@@ -232,25 +243,25 @@ AggregateRlm <- R6::R6Class(
 #' Works with raw (untransformed) intensities.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @family LFQData
 #'
 #' @examplesIf requireNamespace("ComplexHeatmap", quietly = TRUE) && requireNamespace("circlize", quietly = TRUE)
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' data <- istar$data |> dplyr::filter(protein_Id %in% sample(protein_Id, 100))
 #' lfqdata <- LFQData$new(data, istar$config)
 #'
-#' agg <- AggregateTopN$new(lfqdata, "protein", N = 3, func = "sum")
+#' agg <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "sum")
 #' agg$aggregate()
 #' p <- agg$plot()
 #' p$plots[[1]]
 #'
-#' agg_mean <- AggregateTopN$new(lfqdata, "protein", N = 3, func = "mean")
+#' agg_mean <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "mean")
 #' agg_mean$aggregate()
 #' protPlotter <- agg_mean$lfq_agg$get_Plotter()
 #' protPlotter$heatmap()
 #' agg_mean$write_plots(tempdir())
 #'
+#' @keywords internal
 AggregateTopN <- R6::R6Class(
   "AggregateTopN",
   inherit = AggregatorBase,
@@ -364,17 +375,17 @@ AggregateTopN <- R6::R6Class(
 #' a changed setting could not be checked; the fit status of limpa analyses reports \code{not_converged} as NA.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @family LFQData
 #'
 #' @examplesIf requireNamespace("limpa", quietly = TRUE)
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+#' lfqdata <- transform_lfqdata(lfqdata, "log2")
 #'
-#' agg <- AggregateLimpa$new(lfqdata, "protein")
+#' agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
 #' agg$aggregate()
 #' agg$lfq_agg$data_wide()
+#' @keywords internal
 AggregateLimpa <- R6::R6Class(
   "AggregateLimpa",
   inherit = AggregatorBase,

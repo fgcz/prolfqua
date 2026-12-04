@@ -7,7 +7,7 @@ RFIT_MODELSTR <- "~ group_"
 
 test_that("strategy_rfit constructs a StrategyRfit", {
   skip_if_not_installed("Rfit")
-  strat <- prolfqua::strategy_rfit("Intensity ~ group_")
+  strat <- strategy_rfit("Intensity ~ group_")
   expect_true(inherits(strat, "StrategyRfit"))
   expect_equal(strat$formula, stats::as.formula("Intensity ~ group_"))
 })
@@ -22,7 +22,7 @@ test_that("rfit S3 glue: vcov is named, df.residual and sigma resolve", {
     Background = factor(rep(c("X", "Z"), times = 12))
   )
   fo <- y ~ Treatment * Background
-  strat <- prolfqua::strategy_rfit("y ~ Treatment * Background")
+  strat <- strategy_rfit("y ~ Treatment * Background")
   fit <- strat$model_fun(d)
 
   expect_true(inherits(fit, "rfit_prolfqua"))
@@ -43,7 +43,7 @@ test_that("linfct_from_model on an rfit fit matches the lm scaffold", {
     Background = factor(rep(c("X", "Z"), times = 12))
   )
   fo <- y ~ Treatment * Background
-  fit <- prolfqua::strategy_rfit("y ~ Treatment * Background")$model_fun(d)
+  fit <- strategy_rfit("y ~ Treatment * Background")$model_fun(d)
   m <- lm(fo, data = d)
 
   lf_rfit <- .linfct_from_model(fit, as_list = FALSE)
@@ -55,7 +55,7 @@ test_that("linfct_from_model on an rfit fit matches the lm scaffold", {
 test_that("ContrastsRfitFacade initialises and returns the standard schema", {
   skip_if_not_installed("Rfit")
   lfqdata <- protein_lfqdata_fixture()
-  fa <- prolfqua::ContrastsRfitFacade$new(lfqdata, RFIT_MODELSTR, RFIT_CONTRASTS)
+  fa <- ContrastsRfitFacade$new(lfqdata, RFIT_MODELSTR, RFIT_CONTRASTS)
 
   expect_true(inherits(fa, "ContrastsRfitFacade"))
   expect_r6_class(fa$model, "Model")
@@ -84,8 +84,8 @@ test_that("ContrastsRfitFacade initialises and returns the standard schema", {
 test_that("rfit fold-changes agree in sign and correlate with lm", {
   skip_if_not_installed("Rfit")
   lfqdata <- protein_lfqdata_fixture()
-  res_rfit <- prolfqua::ContrastsRfitFacade$new(lfqdata, RFIT_MODELSTR, RFIT_CONTRASTS)$get_contrasts()
-  res_lm <- prolfqua::ContrastsLMFacade$new(lfqdata, RFIT_MODELSTR, RFIT_CONTRASTS)$get_contrasts()
+  res_rfit <- ContrastsRfitFacade$new(lfqdata, RFIT_MODELSTR, RFIT_CONTRASTS)$get_contrasts()
+  res_lm <- ContrastsLMFacade$new(lfqdata, RFIT_MODELSTR, RFIT_CONTRASTS)$get_contrasts()
 
   mrg <- merge(
     res_rfit[, c("protein_Id", "contrast", "diff")],
@@ -118,7 +118,7 @@ test_that("rfit facade is registered as needs = 'same'", {
 
 test_that("rfit handles per-protein rank deficiency without crashing", {
   skip_if_not_installed("Rfit")
-  istar <- prolfqua::sim_lfq_data_2factor_config(n_proteins = 8, with_missing = FALSE)
+  istar <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 8, with_missing = FALSE)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   # Drop the Treatment=B / Background=Z cell for half the proteins. Those
   # proteins are rank-deficient on the interaction term - lm fills NA; rfit
@@ -139,7 +139,7 @@ test_that("rfit handles per-protein rank deficiency without crashing", {
   # the deficient proteins are the point of this test: Rfit warns about the collinear design,
   # the adapter about the rank deficiency
   fa <- muffle_warnings_matching(
-    prolfqua::ContrastsRfitFacade$new(lfqdata, "~ Treatment * Background", contrasts),
+    ContrastsRfitFacade$new(lfqdata, "~ Treatment * Background", contrasts),
     "'X' matrix was collinear|rank-deficient"
   )
   res <- fa$get_contrasts()
@@ -166,7 +166,7 @@ test_that("rfit restores names when it falls back to the null model", {
     y = c(13, 15, 17, 14, 15, 16),
     G_ = factor(rep(c("T", "CT"), each = 3))
   )
-  fit <- prolfqua::strategy_rfit("y ~ G_")$model_fun(d)
+  fit <- strategy_rfit("y ~ G_")$model_fun(d)
   expect_true(inherits(fit, "rfit_prolfqua"))
   # Names restored, and the slope was indeed zeroed by the fallback.
   expect_equal(names(stats::coef(fit)), c("(Intercept)", "G_T"))
@@ -180,10 +180,10 @@ test_that("rfit restores names when it falls back to the null model", {
 
 test_that("rfit handles a two-factor design with interactions", {
   skip_if_not_installed("Rfit")
-  istar <- prolfqua::sim_lfq_data_2factor_config(n_proteins = 12, with_missing = FALSE)
+  istar <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 12, with_missing = FALSE)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   contrasts <- c("TB_vs_A" = "TreatmentB - TreatmentA", "BgZ_vs_X" = "BackgroundZ - BackgroundX")
-  fa <- prolfqua::ContrastsRfitFacade$new(lfqdata, "~ Treatment * Background", contrasts)
+  fa <- ContrastsRfitFacade$new(lfqdata, "~ Treatment * Background", contrasts)
   res <- fa$get_contrasts()
   expect_setequal(unique(res$contrast), names(contrasts))
   expect_true(!any(is.na(res$statistic)))

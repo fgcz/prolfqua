@@ -1,5 +1,5 @@
 test_that("plot_hierarchies_boxplot", {
-  istar <- sim_lfq_data_peptide_config()
+  istar <- sim_lfq_data(level = "peptide")
   lfq <- LFQData$new(istar$data, istar$config)
 
   xnested <- lfq$data_long() |>
@@ -401,7 +401,7 @@ test_that("group colours are deterministic and shared across heatmap, na-heatmap
   # Regression: ComplexHeatmap assigned random colours to discrete annotations
   # (no `col` set), so the heatmap, na-heatmap, and PCA legends each used a
   # different colour for the same group. They must now share one palette.
-  istar <- sim_lfq_data_protein_config()
+  istar <- sim_lfq_data()
   lfq <- LFQData$new(istar$data, istar$config)
   wide <- lfq$data_wide(as.matrix = TRUE)
   fk <- lfq$factor_keys()
@@ -435,7 +435,7 @@ test_that("group colours are deterministic and shared across heatmap, na-heatmap
 test_that("write_pdf renders a ComplexHeatmap to a non-empty PDF", {
   skip_if_not_installed("ComplexHeatmap")
   skip_if_not_installed("circlize")
-  istar <- sim_lfq_data_peptide_config()
+  istar <- sim_lfq_data(level = "peptide")
   lfq <- LFQData$new(istar$data, istar$config)
   pl <- lfq$get_Plotter()
 
@@ -472,7 +472,7 @@ test_that("volcano_plotly does not cap small non-zero FDR values by default", {
 test_that("heatmap keeps only the top_n most variable features", {
   skip_if_not_installed("ComplexHeatmap")
   skip_if_not_installed("circlize")
-  istar <- sim_lfq_data_protein_config()
+  istar <- sim_lfq_data()
   lfq <- LFQData$new(istar$data, istar$config)
   wide <- lfq$data_wide(as.matrix = TRUE)
   n_all <- nrow(wide$data)
@@ -511,7 +511,7 @@ test_that("heatmap keeps only the top_n most variable features", {
 test_that("heatmap row_order shows exactly the given features in that order, without clustering", {
   skip_if_not_installed("ComplexHeatmap")
   skip_if_not_installed("circlize")
-  istar <- sim_lfq_data_protein_config(n_proteins = 20)
+  istar <- sim_lfq_data(n_proteins = 20)
   lfq <- LFQData$new(istar$data, istar$config)
   plotter <- lfq$get_Plotter()
   ids <- rownames(lfq$data_wide(as.matrix = TRUE)$data)
@@ -537,7 +537,7 @@ test_that("heatmap row_order shows exactly the given features in that order, wit
 }
 
 test_that("write_pdf keeps the caller's graphics devices", {
-  istar <- sim_lfq_data_peptide_config(n_proteins = 5)
+  istar <- sim_lfq_data(level = "peptide", n_proteins = 5)
   pl <- LFQData$new(istar$data, istar$config)$get_Plotter()
   out_dir <- withr::local_tempdir()
   before <- .open_caller_device()
@@ -549,10 +549,10 @@ test_that("write_pdf keeps the caller's graphics devices", {
 
 test_that("write_boxplots and write_plots close their device when rendering fails", {
   local_mocked_bindings(.render_plot_to_device = function(x) stop("boom"))
-  istar <- sim_lfq_data_peptide_config(n_proteins = 5)
+  istar <- sim_lfq_data(level = "peptide", n_proteins = 5)
   lfq <- LFQData$new(istar$data, istar$config)
   out_dir <- withr::local_tempdir()
-  agg <- lfq$get_Transformer()$log2()$lfq$get_Aggregator("medpolish")
+  agg <- LFQDataTransformer$new(lfq)$log2()$lfq$get_Aggregator("medpolish")
   agg$aggregate()
   before <- .open_caller_device()
 
@@ -566,10 +566,10 @@ test_that("write_boxplots and write_plots close their device when rendering fail
 })
 
 test_that("lr_test with a path keeps the caller's graphics devices", {
-  d <- sim_lfq_data_2factor_config(n_proteins = 10, with_missing = FALSE)
+  d <- sim_lfq_data(design = "two_factor", n_proteins = 10, with_missing = FALSE)
   lfq <- LFQData$new(d$data, d$config)
-  mod_full <- build_model(lfq, strategy_lm("abundance ~ Treatment + Background"))
-  mod_reduced <- build_model(lfq, strategy_lm("abundance ~ Treatment"))
+  mod_full <- .build_model_strategy(lfq, strategy_lm("abundance ~ Treatment + Background"))
+  mod_reduced <- .build_model_strategy(lfq, strategy_lm("abundance ~ Treatment"))
   out_dir <- withr::local_tempdir()
   before <- .open_caller_device()
   lr_test(mod_full$model_df, "full", mod_reduced$model_df, "reduced", path = out_dir)
@@ -589,7 +589,7 @@ test_that("plot_lrt_diagnostics closes its device when plotting fails", {
 
 test_that("default density and box plots work without plotly and ggbeeswarm", {
   local_mocked_bindings(.has_package = function(pkg) FALSE)
-  istar <- sim_lfq_data_peptide_config(n_proteins = 10, with_missing = FALSE, seed = 1)
+  istar <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 1)
   lfq <- LFQData$new(istar$data, istar$config)
   pl <- lfq$get_Plotter()
   density <- pl$intensity_distribution_density()
@@ -624,7 +624,7 @@ test_that("volcano labels and correlation plot text use readable default sizes",
 
 test_that("PDF writers append .pdf only when the name lacks it", {
   withr::local_options(prolfqua.verbose = FALSE)
-  istar <- sim_lfq_data_protein_config(n_proteins = 3, with_missing = FALSE)
+  istar <- sim_lfq_data(n_proteins = 3, with_missing = FALSE)
   pl <- LFQData$new(istar$data, istar$config)$get_Plotter()
   out_dir <- withr::local_tempdir()
   expect_identical(basename(pl$write_pdf(ggplot2::ggplot(), out_dir, "fig")), paste0(pl$prefix, "fig.pdf"))
@@ -645,7 +645,7 @@ test_that("sample correlations accept a cor() method or a function", {
   expect_error(prolfqua:::.sample_correlation(m, function(x) 1), class = "prolfqua_error_bad_argument")
   skip_if_not_installed("ComplexHeatmap")
   skip_if_not_installed("circlize")
-  istar <- sim_lfq_data_protein_config(n_proteins = 10, with_missing = FALSE)
+  istar <- sim_lfq_data(n_proteins = 10, with_missing = FALSE)
   pl <- LFQData$new(istar$data, istar$config)$get_Plotter()
   expect_true(methods::is(pl$heatmap_cor(method = "spearman"), "Heatmap"))
 })
@@ -701,7 +701,7 @@ test_that("plot_heatmap_cor(R2 = TRUE) shows squared correlations on a scale fro
 
 test_that("pca_plotly plots the requested principal components", {
   skip_if_not_installed("plotly")
-  istar <- sim_lfq_data_protein_config(with_missing = FALSE)
+  istar <- sim_lfq_data(with_missing = FALSE)
   lfq <- LFQData$new(istar$data, istar$config)
   layout <- plotly::plotly_build(lfq$get_Plotter()$pca_plotly(PC = c(2, 3)))$x$layout
   expect_match(layout$xaxis$title$text, "PC2")
@@ -709,8 +709,8 @@ test_that("pca_plotly plots the requested principal components", {
 })
 
 test_that("intensity density and aggregation plots drop missing intensities without a warning", {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 5, weight_missing = 0.5, seed = 1)
-  lfq <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 5, weight_missing = 0.5, seed = 1)
+  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   expect_true(anyNA(lfq$data_long()[[lfq$response()]]))
   expect_no_warning(ggplot2::ggplot_build(lfq$get_Plotter()$intensity_distribution_density()))
   aggregator <- lfq$get_Aggregator()
@@ -721,7 +721,7 @@ test_that("intensity density and aggregation plots drop missing intensities with
 test_that("the missing-value heatmap and the pairs plot select the same rows and samples on every call", {
   skip_if_not_installed("ComplexHeatmap")
   skip_if_not_installed("circlize")
-  sim <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.4, seed = 7)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.4, seed = 7)
   lfq <- LFQData$new(sim$data, sim$config)
   wide <- lfq$data_wide(as.matrix = TRUE)
   heatmap_rows <- function() {

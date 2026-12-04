@@ -35,17 +35,11 @@ Aggregates nr_children per sample (via nr_obs_sample), then takes the max per hi
 Counts experiment-wide, observed values only.
 }
 \examples{
-dd <- prolfqua::sim_lfq_data_peptide_config()
+dd <- prolfqua::sim_lfq_data(level = "peptide")
 lfq <- LFQData$new(dd$data, dd$config)
 xd <- nr_children_experiment(lfq$data_long(), lfq$response(),
   lfq$relevant_hierarchy_keys(), lfq$file_name(), lfq$nr_children_col())
 stopifnot(min(xd$nr_child_exp) == 1)
 
-}
-\seealso{
-Other hierarchy counting:
-\code{\link{HierarchyCountsSample}},
-\code{\link[=nr_features_experiment]{nr_features_experiment()}},
-\code{\link[=nr_obs_sample]{nr_obs_sample()}}
 }
 \concept{hierarchy counting}

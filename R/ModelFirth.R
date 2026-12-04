@@ -2,12 +2,10 @@
 #' Firth logistic regression models of detection
 #'
 #' Holds one Firth logistic regression fit (logistf) per subject, modelling whether a protein is detected in a sample,
-#' with the model table in `models$model_df`. Contrasts are computed from it with [ContrastsFirth].
+#' with the model table in `models$model_df`. Contrasts are computed from it with `ContrastsFirth`.
 #'
-#' @export
-#' @family modelling
 #' @examplesIf requireNamespace("logistf", quietly = TRUE)
-#' istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 10, with_missing = TRUE,
+#' istar <- prolfqua::sim_lfq_data(n_proteins = 10, with_missing = TRUE,
 #'   weight_missing = 0.5, seed = 3)
 #' mod <- build_model_glm_protein(LFQData$new(istar$data, istar$config), "~ group_")
 #' tmp <- mod$get_coefficients()
@@ -18,6 +16,7 @@
 #' mod$coef_volcano()
 #' mod$anova_histogram()
 #' @return An R6 class generator.
+#' @noRd
 
 ModelFirth <- R6::R6Class(
   "ModelFirth",

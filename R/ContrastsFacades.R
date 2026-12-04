@@ -146,20 +146,19 @@
 
 #' Limma contrast analysis facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_limma}} ->
-#' \code{\link{build_model_limma}} -> \code{\link{ContrastsLimma}}.
+#' Encapsulates the pipeline: \code{strategy_limma} ->
+#' \code{build_model_limma} -> \code{ContrastsLimma}.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_protein_config()
+#' istar <- sim_lfq_data()
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsLimmaFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsLimmaFacade <- R6::R6Class(
   "ContrastsLimmaFacade",
   inherit = ContrastsFacadeBase,
@@ -171,7 +170,7 @@ ContrastsLimmaFacade <- R6::R6Class(
     #' @param contrasts named character vector of contrasts
     #' @param weights column name for per-observation weights (default:
     #'   \code{lfqdata$nr_children_col()}). Pass \code{NULL} for unweighted.
-    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{\link{strategy_limma}}
+    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{strategy_limma}
     initialize = function(
       lfqdata,
       modelstr,
@@ -192,8 +191,8 @@ ContrastsLimmaFacade <- R6::R6Class(
 
 #' Limma contrast analysis with LOD imputation facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_limma}} ->
-#' \code{\link{build_model_limma_impute}} -> \code{\link{ContrastsLimma}}.
+#' Encapsulates the pipeline: \code{strategy_limma} ->
+#' \code{build_model_limma_impute} -> \code{ContrastsLimma}.
 #'
 #' Proteins whose limma fit produces NA coefficients (typically from entire
 #' missing groups) are recovered by imputing missing values with the limit of
@@ -202,16 +201,15 @@ ContrastsLimmaFacade <- R6::R6Class(
 #' precise from the constant imputation.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+#' istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsLimmaImputeFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsLimmaImputeFacade <- R6::R6Class(
   "ContrastsLimmaImputeFacade",
   inherit = ContrastsFacadeBase,
@@ -226,7 +224,7 @@ ContrastsLimmaImputeFacade <- R6::R6Class(
     #'   "borrowed" uses median df from successful fits
     #' @param weights column name for per-observation weights (default:
     #'   \code{lfqdata$nr_children_col()}). Pass \code{NULL} for unweighted.
-    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{\link{strategy_limma}}
+    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{strategy_limma}
     initialize = function(
       lfqdata,
       modelstr,
@@ -249,23 +247,22 @@ ContrastsLimmaImputeFacade <- R6::R6Class(
 
 #' Limma-voom contrast analysis facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_limma}} ->
-#' \code{\link{build_model_limma_voom}} -> \code{\link{ContrastsLimma}}.
+#' Encapsulates the pipeline: \code{strategy_limma} ->
+#' \code{build_model_limma_voom} -> \code{ContrastsLimma}.
 #'
 #' Uses vooma-style precision weights derived from a mean-variance trend,
 #' optionally combined with external weights (e.g. peptide/precursor counts).
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_protein_config()
+#' istar <- sim_lfq_data()
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsLimmaVoomFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsLimmaVoomFacade <- R6::R6Class(
   "ContrastsLimmaVoomFacade",
   inherit = ContrastsFacadeBase,
@@ -279,7 +276,7 @@ ContrastsLimmaVoomFacade <- R6::R6Class(
     #'   \code{lfqdata$nr_children_col()}). Pass \code{NULL} for unweighted.
     #' @param span lowess smoother span for vooma trend (default 0.5)
     #' @param plot logical; if TRUE, plot the mean-variance trend
-    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{\link{strategy_limma}}
+    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{strategy_limma}
     initialize = function(
       lfqdata,
       modelstr,
@@ -302,23 +299,22 @@ ContrastsLimmaVoomFacade <- R6::R6Class(
 
 #' Limma-voom contrast analysis with LOD imputation facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_limma}} ->
-#' \code{\link{build_model_limma_voom_impute}} -> \code{\link{ContrastsLimma}}.
+#' Encapsulates the pipeline: \code{strategy_limma} ->
+#' \code{build_model_limma_voom_impute} -> \code{ContrastsLimma}.
 #'
 #' Combines vooma precision weights with LOD imputation for proteins whose
 #' fit produces NA coefficients (typically from entire missing groups).
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+#' istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsLimmaVoomImputeFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsLimmaVoomImputeFacade <- R6::R6Class(
   "ContrastsLimmaVoomImputeFacade",
   inherit = ContrastsFacadeBase,
@@ -335,7 +331,7 @@ ContrastsLimmaVoomImputeFacade <- R6::R6Class(
     #'   \code{lfqdata$nr_children_col()}). Pass \code{NULL} for unweighted.
     #' @param span lowess smoother span for vooma trend (default 0.5)
     #' @param plot logical; if TRUE, plot the mean-variance trend
-    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{\link{strategy_limma}}
+    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{strategy_limma}
     initialize = function(
       lfqdata,
       modelstr,
@@ -367,8 +363,8 @@ ContrastsLimmaVoomImputeFacade <- R6::R6Class(
 
 #' Limpa contrast analysis facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_limpa}} ->
-#' \code{\link{build_model_limpa}} -> \code{\link{ContrastsLimma}}.
+#' Encapsulates the pipeline: \code{strategy_limpa} ->
+#' \code{build_model_limpa} -> \code{ContrastsLimma}.
 #'
 #' Operates as an \code{"aggregated"}-level facade: it consumes whatever aggregated
 #' LFQData prolfqua's normal aggregation pipeline produced and fits limpa at
@@ -380,21 +376,20 @@ ContrastsLimmaVoomImputeFacade <- R6::R6Class(
 #' imputation-aware DF correction.
 #'
 #' For nested (peptide/precursor) input that should be rolled up to proteins
-#' via limpa's DPC quantification, use \code{\link{ContrastsLimpaNestedFacade}}
+#' via limpa's DPC quantification, use \code{ContrastsLimpaNestedFacade}
 #' instead - that facade owns the \code{\link{AggregateLimpa}} pre-step.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examplesIf requireNamespace("limpa", quietly = TRUE)
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- lfqdata$get_Transformer()$log2()$lfq
-#' agg <- AggregateLimpa$new(lfqdata, "protein")
+#' lfqdata <- transform_lfqdata(lfqdata, "log2")
+#' agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
 #' lfq_agg <- agg$aggregate()
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsLimpaFacade$new(lfq_agg, "~ group_", contrasts)
 #' head(fa$get_contrasts())
+#' @noRd
 ContrastsLimpaFacade <- R6::R6Class(
   "ContrastsLimpaFacade",
   inherit = ContrastsFacadeBase,
@@ -409,7 +404,7 @@ ContrastsLimpaFacade <- R6::R6Class(
     #' @param contrasts named character vector of contrasts
     #' @param plot logical; if TRUE, plot the vooma mean-variance trend
     #' @param span lowess smoother span (NULL = auto)
-    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{\link{strategy_limpa}}
+    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{strategy_limpa}
     initialize = function(lfqdata, modelstr, contrasts, plot = FALSE, span = NULL, trend = FALSE, robust = FALSE) {
       full_formula <- private$.setup(lfqdata, contrasts, "limpa", modelstr)
       strat <- strategy_limpa(full_formula, plot = plot, span = span, trend = trend, robust = robust)
@@ -423,21 +418,20 @@ ContrastsLimpaFacade <- R6::R6Class(
 
 #' LM contrast analysis facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_lm}} ->
-#' \code{\link{build_model}} -> \code{\link{Contrasts}} ->
-#' \code{\link{ContrastsModerated}}.
+#' Encapsulates the pipeline: \code{strategy_lm} ->
+#' \code{\link{build_model}} -> \code{Contrasts} ->
+#' \code{ContrastsModerated}.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_protein_config()
+#' istar <- sim_lfq_data()
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsLMFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsLMFacade <- R6::R6Class(
   "ContrastsLMFacade",
   inherit = ContrastsFacadeBase,
@@ -452,7 +446,7 @@ ContrastsLMFacade <- R6::R6Class(
     initialize = function(lfqdata, modelstr, contrasts, weights = lfqdata$nr_children_col()) {
       full_formula <- private$.setup(lfqdata, contrasts, "lm", modelstr)
       strat <- strategy_lm(full_formula, weights = weights)
-      self$model <- build_model(lfqdata, strat)
+      self$model <- .build_model_strategy(lfqdata, strat)
       self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "lm"))
       self$.drop_na_diff <- TRUE
     }
@@ -462,21 +456,20 @@ ContrastsLMFacade <- R6::R6Class(
 
 #' RLM contrast analysis facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_rlm}} ->
-#' \code{\link{build_model}} -> \code{\link{Contrasts}} ->
-#' \code{\link{ContrastsModerated}}.
+#' Encapsulates the pipeline: \code{strategy_rlm} ->
+#' \code{\link{build_model}} -> \code{Contrasts} ->
+#' \code{ContrastsModerated}.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_protein_config()
+#' istar <- sim_lfq_data()
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsRLMFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsRLMFacade <- R6::R6Class(
   "ContrastsRLMFacade",
   inherit = ContrastsFacadeBase,
@@ -486,11 +479,11 @@ ContrastsRLMFacade <- R6::R6Class(
     #' @param lfqdata [LFQData] object with the data and its configuration
     #' @param modelstr model formula string (e.g. "~ group_")
     #' @param contrasts named character vector of contrasts
-    #' @param control named list of convergence controls, see \code{\link{strategy_rlm}}
+    #' @param control named list of convergence controls, see \code{strategy_rlm}
     initialize = function(lfqdata, modelstr, contrasts, control = list()) {
       full_formula <- private$.setup(lfqdata, contrasts, "rlm", modelstr)
       strat <- strategy_rlm(full_formula, control = control)
-      self$model <- build_model(lfqdata, strat)
+      self$model <- .build_model_strategy(lfqdata, strat)
       self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "rlm"))
     }
   )
@@ -499,27 +492,26 @@ ContrastsRLMFacade <- R6::R6Class(
 
 #' Rfit rank-based regression contrast analysis facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_rfit}} ->
-#' \code{\link{build_model}} -> \code{\link{Contrasts}} ->
-#' \code{\link{ContrastsModerated}}, using \code{\link[Rfit]{rfit}} rank-based
+#' Encapsulates the pipeline: \code{strategy_rfit} ->
+#' \code{\link{build_model}} -> \code{Contrasts} ->
+#' \code{ContrastsModerated}, using \code{\link[Rfit]{rfit}} rank-based
 #' linear regression. Output is the standard Wald contrast schema; the
 #' empirical-Bayes moderation shrinks the rank-based scale across proteins.
 #'
-#' Unlike \code{\link{ContrastsLMFacade}} this backend takes no observation
+#' Unlike \code{ContrastsLMFacade} this backend takes no observation
 #' weights (\code{rfit} has no \code{weights} argument), so \code{nr_children}
 #' weighting is not applied.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examplesIf requireNamespace("Rfit", quietly = TRUE)
-#' istar <- sim_lfq_data_protein_config()
+#' istar <- sim_lfq_data()
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsRfitFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsRfitFacade <- R6::R6Class(
   "ContrastsRfitFacade",
   inherit = ContrastsFacadeBase,
@@ -529,11 +521,11 @@ ContrastsRfitFacade <- R6::R6Class(
     #' @param lfqdata [LFQData] object with the data and its configuration
     #' @param modelstr model formula string (e.g. "~ group_")
     #' @param contrasts named character vector of contrasts
-    #' @param control named list of convergence controls, see \code{\link{strategy_rfit}}
+    #' @param control named list of convergence controls, see \code{strategy_rfit}
     initialize = function(lfqdata, modelstr, contrasts, control = list()) {
       full_formula <- private$.setup(lfqdata, contrasts, "rfit", modelstr)
       strat <- strategy_rfit(full_formula, control = control)
-      self$model <- build_model(lfqdata, strat)
+      self$model <- .build_model_strategy(lfqdata, strat)
       self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "rfit"))
     }
   )
@@ -542,9 +534,9 @@ ContrastsRfitFacade <- R6::R6Class(
 
 #' LM contrast analysis with LOD imputation facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_lm}} ->
+#' Encapsulates the pipeline: \code{strategy_lm} ->
 #' \code{\link{build_model}} (with \code{impute = TRUE}) ->
-#' \code{\link{Contrasts}} -> \code{\link{ContrastsModerated}}.
+#' \code{Contrasts} -> \code{ContrastsModerated}.
 #'
 #' Proteins whose initial lm fit fails or produces NA coefficients are
 #' re-fitted after imputing missing values with the limit of detection (LOD).
@@ -552,16 +544,15 @@ ContrastsRfitFacade <- R6::R6Class(
 #' variance is not underestimated by the constant imputation.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+#' istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsLMImputeFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsLMImputeFacade <- R6::R6Class(
   "ContrastsLMImputeFacade",
   inherit = ContrastsFacadeBase,
@@ -604,17 +595,17 @@ ContrastsLMImputeFacade <- R6::R6Class(
 
 #' Rfit rank-regression contrast analysis with LOD imputation facade
 #'
-#' The rank-based analogue of \code{\link{ContrastsLMImputeFacade}}.
-#' Encapsulates the pipeline: \code{\link{strategy_rfit}} ->
-#' \code{\link{build_model_impute}} -> \code{\link{Contrasts}} ->
-#' \code{\link{ContrastsModerated}}, using \code{\link[Rfit]{rfit}}.
+#' The rank-based analogue of \code{ContrastsLMImputeFacade}.
+#' Encapsulates the pipeline: \code{strategy_rfit} ->
+#' \code{build_model_impute} -> \code{Contrasts} ->
+#' \code{ContrastsModerated}, using \code{\link[Rfit]{rfit}}.
 #'
 #' Proteins whose initial \code{rfit} fit fails, is singular, or has an
 #' incomplete design are re-fitted after imputing missing values with the
 #' limit of detection (LOD). Uncertainty is borrowed from successful donor
 #' fits so it is not underestimated by the constant imputation.
 #'
-#' Differences from \code{\link{ContrastsLMImputeFacade}}:
+#' Differences from \code{ContrastsLMImputeFacade}:
 #' \itemize{
 #'   \item Covariance borrowing is \strong{vcov-only} (element-wise median of
 #'     the donors' full named covariance matrices). \code{rfit} exposes no
@@ -630,21 +621,20 @@ ContrastsLMImputeFacade <- R6::R6Class(
 #'
 #' \code{modelName} is the facade key \code{"rfit_impute"}; rescued rows are
 #' flagged in the \code{estimate_type} column as \code{"lod_imputed"}, the same
-#' convention used by \code{\link{ContrastsLMImputeFacade}}.
+#' convention used by \code{ContrastsLMImputeFacade}.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
-#' @seealso \code{\link{ContrastsLMImputeFacade}}, \code{\link{ContrastsRfitFacade}},
-#'   \code{\link{build_model_impute}}
+#' @seealso \code{ContrastsLMImputeFacade}, \code{ContrastsRfitFacade},
+#'   \code{build_model_impute}
 #' @examplesIf requireNamespace("Rfit", quietly = TRUE)
-#' istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+#' istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsRfitImputeFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsRfitImputeFacade <- R6::R6Class(
   "ContrastsRfitImputeFacade",
   inherit = ContrastsFacadeBase,
@@ -657,7 +647,7 @@ ContrastsRfitImputeFacade <- R6::R6Class(
     #' @param lod numeric limit of detection; if NULL, auto-computed from data
     #' @param df_method "observed" uses max(n_observed - p, 1);
     #'   "borrowed" uses median df from successful fits
-    #' @param control named list of convergence controls, see \code{\link{strategy_rfit}}
+    #' @param control named list of convergence controls, see \code{strategy_rfit}
     initialize = function(
       lfqdata,
       modelstr,
@@ -686,10 +676,10 @@ ContrastsRfitImputeFacade <- R6::R6Class(
 #' Firth logistic missingness contrast analysis facade
 #'
 #' Encapsulates the pipeline: encode missingness ->
-#' \code{\link{build_model_glm_protein}} -> \code{\link{ContrastsFirth}}.
+#' \code{build_model_glm_protein} -> \code{ContrastsFirth}.
 #'
 #' Requires aggregated (protein-level) LFQData. For nested peptide-level
-#' input use \code{\link{ContrastsBinomialFirthNestedFacade}}.
+#' input use \code{ContrastsBinomialFirthNestedFacade}.
 #'
 #' Contrasts are Wald tests on the log odds of detection with the normal reference distribution (z, `df = Inf`),
 #' as in the coefficient table, `confint()` and \code{\link[logistf]{logistf}} itself. With few samples the test
@@ -697,15 +687,14 @@ ContrastsRfitImputeFacade <- R6::R6Class(
 #' p-values fell below 0.05.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examplesIf requireNamespace("logistf", quietly = TRUE)
-#' istar <- sim_lfq_data_protein_config(n_proteins = 20, weight_missing = 0.5)
+#' istar <- sim_lfq_data(n_proteins = 20, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsFirthFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsFirthFacade <- R6::R6Class(
   "ContrastsFirthFacade",
   inherit = ContrastsFacadeBase,
@@ -715,7 +704,7 @@ ContrastsFirthFacade <- R6::R6Class(
     #' @param lfqdata [LFQData] object with the data and its configuration
     #' @param modelstr model formula string (e.g. "~ group_")
     #' @param contrasts named character vector of contrasts
-    #' @param control convergence controls of \code{\link[logistf]{logistf}}, see \code{\link{strategy_logistf}}
+    #' @param control convergence controls of \code{\link[logistf]{logistf}}, see \code{strategy_logistf}
     initialize = function(lfqdata, modelstr, contrasts, control = list()) {
       private$.setup(lfqdata, contrasts, "firth", modelstr)
       self$model <- build_model_glm_protein(lfqdata, modelstr, control = control)
@@ -727,21 +716,20 @@ ContrastsFirthFacade <- R6::R6Class(
 
 #' DEqMS contrast analysis facade
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_lm}} ->
-#' \code{\link{build_model}} -> \code{\link{Contrasts}} ->
-#' \code{\link{ContrastsModeratedDEqMS}}.
+#' Encapsulates the pipeline: \code{strategy_lm} ->
+#' \code{\link{build_model}} -> \code{Contrasts} ->
+#' \code{ContrastsModeratedDEqMS}.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50)
+#' istar <- sim_lfq_data(n_proteins = 50)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsDEqMSFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
+#' @noRd
 ContrastsDEqMSFacade <- R6::R6Class(
   "ContrastsDEqMSFacade",
   inherit = ContrastsFacadeBase,
@@ -756,7 +744,7 @@ ContrastsDEqMSFacade <- R6::R6Class(
     initialize = function(lfqdata, modelstr, contrasts, weights = lfqdata$nr_children_col()) {
       full_formula <- private$.setup(lfqdata, contrasts, "deqms", modelstr)
       strat <- strategy_lm(full_formula, weights = weights)
-      self$model <- build_model(lfqdata, strat)
+      self$model <- .build_model_strategy(lfqdata, strat)
       base_contrast <- Contrasts$new(self$model, contrasts, model_name = "deqms")
       count_column <- lfqdata$nr_children_col()
       count_df <- lfqdata$data_long() |>
@@ -775,20 +763,19 @@ ContrastsDEqMSFacade <- R6::R6Class(
 #' weights so it captures only the mean-variance relationship; the peptide
 #' count enters solely through DEqMS moderation, avoiding double-counting.
 #'
-#' Pipeline: \code{\link{strategy_limma}} (weights = NULL) ->
-#' \code{\link{build_model_limma_voom}} -> \code{\link{ContrastsLimma}}
-#' (eBayes = FALSE) -> \code{\link{ContrastsModeratedDEqMS}}.
+#' Pipeline: \code{strategy_limma} (weights = NULL) ->
+#' \code{build_model_limma_voom} -> \code{ContrastsLimma}
+#' (eBayes = FALSE) -> \code{ContrastsModeratedDEqMS}.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50)
+#' istar <- sim_lfq_data(n_proteins = 50)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsDEqMSVoomFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
+#' @noRd
 ContrastsDEqMSVoomFacade <- R6::R6Class(
   "ContrastsDEqMSVoomFacade",
   inherit = ContrastsFacadeBase,

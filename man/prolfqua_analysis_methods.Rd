@@ -112,7 +112,7 @@ without computing contrasts. Summaries evaluate the contrasts and report counts 
 FDR and absolute effect thresholds.
 }
 \examples{
-sim <- sim_lfq_data_protein_config(n_proteins = 10, weight_missing = 0, seed = 42)
+sim <- sim_lfq_data(n_proteins = 10, weight_missing = 0, seed = 42)
 lfq <- LFQData$new(sim$data, sim$config)
 analysis <- build_contrast_analysis(lfq, "~ group_", c(A_vs_Ctrl = "group_A - group_Ctrl"))
 print(analysis)
@@ -129,75 +129,18 @@ plot(analysis, type = "volcano")
 }
 \seealso{
 Other modelling:
-\code{\link{AnovaExtractor}},
-\code{\link{Contrasts}},
 \code{\link{ContrastsComparison}},
-\code{\link{ContrastsDEqMSFacade}},
-\code{\link{ContrastsDEqMSVoomFacade}},
 \code{\link{ContrastsFacadeBase}},
-\code{\link{ContrastsFirth}},
-\code{\link{ContrastsFirthFacade}},
-\code{\link{ContrastsHurdleFacade}},
-\code{\link{ContrastsHurdleNestedFacade}},
-\code{\link{ContrastsLMFacade}},
-\code{\link{ContrastsLMImputeFacade}},
-\code{\link{ContrastsLimma}},
-\code{\link{ContrastsLimmaFacade}},
-\code{\link{ContrastsLimmaImputeFacade}},
-\code{\link{ContrastsLimmaVoomFacade}},
-\code{\link{ContrastsLimmaVoomImputeFacade}},
-\code{\link{ContrastsLimpaFacade}},
-\code{\link{ContrastsLimpaNestedFacade}},
-\code{\link{ContrastsLmerNestedFacade}},
-\code{\link{ContrastsModerated}},
-\code{\link{ContrastsModeratedDEqMS}},
 \code{\link{ContrastsPlotter}},
-\code{\link{ContrastsRLMFacade}},
-\code{\link{ContrastsROPECA}},
-\code{\link{ContrastsROPECANestedFacade}},
-\code{\link{ContrastsROPECAV2}},
-\code{\link{ContrastsROPECAV2NestedFacade}},
-\code{\link{ContrastsRfitFacade}},
-\code{\link{ContrastsRfitImputeFacade}},
-\code{\link{ContrastsTable}},
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link{Model}},
-\code{\link{ModelFirth}},
-\code{\link{ModelLimma}},
-\code{\link{StrategyLM}},
-\code{\link{StrategyLimma}},
-\code{\link{StrategyLimpa}},
-\code{\link{StrategyLmer}},
-\code{\link{StrategyLogistf}},
-\code{\link{StrategyRLM}},
-\code{\link{StrategyRfit}},
 \code{\link[=build_contrast_analysis]{build_contrast_analysis()}},
 \code{\link[=build_model]{build_model()}},
-\code{\link[=build_model_glm_protein]{build_model_glm_protein()}},
-\code{\link[=build_model_impute]{build_model_impute()}},
-\code{\link[=build_model_limma]{build_model_limma()}},
-\code{\link[=build_model_limma_impute]{build_model_limma_impute()}},
-\code{\link[=build_model_limma_voom]{build_model_limma_voom()}},
-\code{\link[=build_model_limma_voom_impute]{build_model_limma_voom_impute()}},
-\code{\link[=build_model_limpa]{build_model_limpa()}},
-\code{\link[=compute_borrowed_variance]{compute_borrowed_variance()}},
-\code{\link[=compute_borrowed_variance_limma]{compute_borrowed_variance_limma()}},
-\code{\link[=df.residual.rfit_prolfqua]{df.residual.rfit_prolfqua()}},
-\code{\link[=group_label]{group_label()}},
+\code{\link[=contrasts_table]{contrasts_table()}},
 \code{\link[=impute_from_model]{impute_from_model()}},
-\code{\link[=impute_refit_singular]{impute_refit_singular()}},
 \code{\link[=list_facades]{list_facades()}},
 \code{\link[=lookup_facade]{lookup_facade()}},
-\code{\link[=lr_test]{lr_test()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
-\code{\link[=new_imputed_model]{new_imputed_model()}},
-\code{\link[=nobs.rfit_prolfqua]{nobs.rfit_prolfqua()}},
 \code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
-\code{\link[=register_facade]{register_facade()}},
-\code{\link[=sigma.rfit_prolfqua]{sigma.rfit_prolfqua()}},
-\code{\link[=strategy_limma]{strategy_limma()}},
-\code{\link[=strategy_limpa]{strategy_limpa()}},
-\code{\link[=strategy_logistf]{strategy_logistf()}},
-\code{\link[=vcov.rfit_prolfqua]{vcov.rfit_prolfqua()}}
+\code{\link[=register_facade]{register_facade()}}
 }
 \concept{modelling}

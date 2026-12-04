@@ -2,7 +2,7 @@
 
 test_that("coefficient tables use the borrowed covariance and df of imputed fits", {
   data <- transform(iris, protein_Id = "p1")
-  model <- build_model(data, strategy_lm("Sepal.Length ~ Species"), subject_id = "protein_Id")
+  model <- .build_model_strategy(data, strategy_lm("Sepal.Length ~ Species"), subject_id = "protein_Id")
   fit <- model$model_df$linear_model[[1]]
   covariance <- stats::vcov(fit) * 10
   model$model_df$linear_model[[1]] <- new_imputed_model(
@@ -42,14 +42,14 @@ test_that("imputed_model S3 dispatch works", {
 
 
 test_that("build_model_impute recovers singular proteins", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5, seed = 42)
+  istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
 
   response <- lfqdata$response()
   strat <- strategy_lm(paste(response, "~ group_"))
 
-  mod_no_impute <- build_model(lfqdata, strat)
+  mod_no_impute <- .build_model_strategy(lfqdata, strat)
   mod_impute <- build_model_impute(lfqdata, strat)
 
   n_good_no_impute <- sum(
@@ -68,7 +68,7 @@ test_that("build_model_impute recovers singular proteins", {
 
 
 test_that("Contrasts work on imputed model", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5, seed = 42)
+  istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
 
@@ -92,12 +92,12 @@ test_that("LOD-imputed proteins are flagged via estimate_type", {
     # leave those proteins with NA estimates; with build_model_impute,
     # they fit successfully but should be tagged so consumers can tell
     # rescued rows from clean ones.
-    istar <- sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.5, seed = 42)
+    istar <- sim_lfq_data(n_proteins = 50, weight_missing = 0.5, seed = 42)
     lfqdata <- LFQData$new(istar$data, istar$config)
     lfqdata$rename_response("transformedIntensity")
     strat <- strategy_lm(paste(lfqdata$response(), "~ group_"))
 
-    mod_plain <- build_model(lfqdata, strat)
+    mod_plain <- .build_model_strategy(lfqdata, strat)
     mod_impute <- build_model_impute(lfqdata, strat)
 
     # build_model_impute should add an imputed column flagging refit rows.
@@ -128,7 +128,7 @@ test_that("LOD-imputed proteins are flagged via estimate_type", {
 
 test_that("lm_impute facade surfaces LOD-rescued rows via estimate_type", {
   muffle_warnings_matching(one_group_warning, expr = {
-    istar <- sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.5, seed = 42)
+    istar <- sim_lfq_data(n_proteins = 50, weight_missing = 0.5, seed = 42)
     lfqdata <- LFQData$new(istar$data, istar$config)
     lfqdata$rename_response("transformedIntensity")
     contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -145,7 +145,7 @@ test_that("lm_impute facade surfaces LOD-rescued rows via estimate_type", {
 
 
 test_that("ContrastsLMImputeFacade works end-to-end", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5, seed = 42)
+  istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
 
@@ -171,7 +171,7 @@ test_that("ContrastsLMImputeFacade works end-to-end", {
 
 
 test_that("borrow_method vcov works", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5, seed = 42)
+  istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
 
@@ -195,10 +195,10 @@ test_that("borrow_method vcov works", {
 
 
 test_that("compute_borrowed_variance keeps fits missing a whole group as donors", {
-  bb <- sim_lfq_data_protein_config(n_proteins = 10, with_missing = FALSE)
+  bb <- sim_lfq_data(n_proteins = 10, with_missing = FALSE)
   first <- unique(bb$data$protein_Id)[1]
   bb$data$abundance[bb$data$protein_Id == first & bb$data$group_ == "A"] <- NA
-  mod <- build_model(bb$data, strategy_lm("abundance ~ group_"), subject_id = "protein_Id")
+  mod <- .build_model_strategy(bb$data, strategy_lm("abundance ~ group_"), subject_id = "protein_Id")
   md <- mod$model_df
   expect_false(md$isSingular[md$protein_Id == first])
   borrowed <- compute_borrowed_variance(md, method = "sigma")
@@ -207,7 +207,7 @@ test_that("compute_borrowed_variance keeps fits missing a whole group as donors"
 
 
 test_that("df_method borrowed works", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5, seed = 42)
+  istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
 
@@ -225,7 +225,7 @@ test_that("df_method borrowed works", {
 })
 
 test_that("imputed fits identify observed and completed rows", {
-  sim <- sim_lfq_data_protein_config(n_proteins = 12, weight_missing = 0, seed = 42)
+  sim <- sim_lfq_data(n_proteins = 12, weight_missing = 0, seed = 42)
   lfq <- LFQData$new(sim$data, sim$config)
   dat <- lfq$data_long()
   protein <- unique(dat$protein_Id)[1]
@@ -247,7 +247,7 @@ test_that("rfit reports its fitted observation count", {
 })
 
 test_that("build_model_impute rejects input and strategies outside its contract", {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 4, with_missing = FALSE, seed = 1)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 4, with_missing = FALSE, seed = 1)
   cfg <- sim$config$clone(deep = TRUE)
   cfg$hierarchy_depth <- 1
   peptide_level <- LFQData$new(sim$data, cfg)
@@ -259,7 +259,7 @@ test_that("build_model_impute rejects input and strategies outside its contract"
 
   skip_if_not_installed("lme4")
   skip_if_not_installed("lmerTest")
-  protein_sim <- sim_lfq_data_protein_config(n_proteins = 4, with_missing = FALSE, seed = 1, paired = TRUE)
+  protein_sim <- sim_lfq_data(n_proteins = 4, with_missing = FALSE, seed = 1, paired = TRUE)
   protein_level <- LFQData$new(protein_sim$data, protein_sim$config)
   expect_error(
     build_model_impute(protein_level, strategy_lmer(paste(protein_level$response(), "~ group_ + (1 | subject_)"))),
@@ -268,7 +268,7 @@ test_that("build_model_impute rejects input and strategies outside its contract"
 })
 
 test_that("build_model_impute returns the imputed column also when no fit needs a refit", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 10, weight_missing = 0, seed = 1)
+  istar <- sim_lfq_data(n_proteins = 10, weight_missing = 0, seed = 1)
   lfqdata <- LFQData$new(istar$data, istar$config)
   strategy <- strategy_lm(paste(lfqdata$response(), "~ group_"))
   model <- suppressMessages(build_model_impute(lfqdata, strategy))

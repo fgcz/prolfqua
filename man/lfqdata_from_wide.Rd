@@ -31,7 +31,7 @@ of every matrix belongs to row \code{i} of \code{rowdata}; matrix column names a
 sample names.
 }
 \examples{
-dd <- prolfqua::sim_lfq_data_peptide_config()
+dd <- prolfqua::sim_lfq_data(level = "peptide")
 lfqdata <- prolfqua::LFQData$new(dd$data, dd$config)
 wide <- lfqdata$data_wide(as.matrix = TRUE)
 back <- lfqdata_from_wide(wide$data, wide$rowdata, wide$annotation, lfqdata$get_config())
@@ -40,8 +40,8 @@ stopifnot(nrow(back$data_long()) == nrow(lfqdata$data_long()))
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregateTopN}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQData}},
@@ -49,6 +49,8 @@ Other LFQData:
 \code{\link{LFQDataStats}},
 \code{\link{LFQDataSummariser}},
 \code{\link[=lfqdata_to_summarized_experiment]{lfqdata_to_summarized_experiment()}},
-\code{\link[=plot.LFQData]{plot.LFQData()}}
+\code{\link[=plot.LFQData]{plot.LFQData()}},
+\code{\link[=transform_lfqdata]{transform_lfqdata()}},
+\code{\link[=transform_response]{transform_response()}}
 }
 \concept{LFQData}

@@ -44,15 +44,13 @@
 #' change; the protein p-value comes from the median of the signed peptide p-values, corrected with the beta
 #' distribution of the median of `n` uniform p-values (`n` peptides, at most 10). This follows the
 #' peptide-median method of PECA and ROPECA (Suomi and Elo 2017); unlike ROPECA, the peptide statistics are not
-#' reproducibility-optimized (no ROTS). [ContrastsROPECANestedFacade] lists the differences and compares the
+#' reproducibility-optimized (no ROTS). `ContrastsROPECANestedFacade` lists the differences and compares the
 #' result with PECA.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
 #'
-#' istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins=20)
+#' istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins=20)
 #' istar_data <- istar$data
 #' modelFunction <-
 #'   strategy_lm("abundance  ~ group_")
@@ -85,6 +83,7 @@
 #'  pl$histogram()
 #'  pl$ma_plot()
 #'
+#' @noRd
 ContrastsROPECA <- R6::R6Class(
   "ContrastsROPECA",
   inherit = ContrastsInterface,
@@ -426,12 +425,12 @@ ContrastsROPECA <- R6::R6Class(
 
 #' ROPECA V2: median peptide z-score with a correlation-aware null
 #'
-#' Summarises peptide-level contrasts per protein like \code{\link{ContrastsROPECA}},
+#' Summarises peptide-level contrasts per protein like \code{ContrastsROPECA},
 #' but tests the median peptide z-score against its exact null distribution: the
 #' median of n standard normal scores with pairwise correlation \code{rho}. The
 #' protein p-values are uniform under the null for any number of peptides, and
 #' correlated peptides do not make proteins with many peptides more significant.
-#' \code{\link{ContrastsROPECAV2NestedFacade}} estimates \code{rho} from the peptide
+#' \code{ContrastsROPECAV2NestedFacade} estimates \code{rho} from the peptide
 #' model residuals.
 #'
 #' Each peptide t-statistic is converted to the standard normal score with the
@@ -442,10 +441,8 @@ ContrastsROPECA <- R6::R6Class(
 #' \code{sigma} is the MAD of the peptide fold changes.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_peptide_config(n_proteins = 20)
+#' istar <- sim_lfq_data(level = "peptide", n_proteins = 20)
 #' config <- istar$config$clone(deep = TRUE)
 #' config$hierarchy_depth <- 2
 #' mod <- build_model(
@@ -460,6 +457,7 @@ ContrastsROPECA <- R6::R6Class(
 #' ropeca2$to_wide()
 #' pl <- ropeca2$get_Plotter()
 #' pl$volcano()
+#' @noRd
 ContrastsROPECAV2 <- R6::R6Class(
   "ContrastsROPECAV2",
   inherit = ContrastsInterface,

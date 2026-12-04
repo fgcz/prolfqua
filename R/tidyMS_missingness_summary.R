@@ -149,7 +149,7 @@
 #' @param lfqdata [LFQData] object with the data and its configuration
 #' @param tr if less than tr observations in condition then missing
 #' @examplesIf requireNamespace("UpSetR", quietly = TRUE)
-#' istar <- sim_lfq_data_peptide_config()
+#' istar <- sim_lfq_data(level = "peptide")
 #' lfq <- LFQData$new(istar$data, istar$config)
 #' pups <- upset_interaction_missing_stats(lfq)
 #' stopifnot(ncol(pups$data) == 5)

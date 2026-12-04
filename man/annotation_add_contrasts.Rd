@@ -34,10 +34,20 @@ A list with \code{annot}, the annotation with the \code{Group}, \code{ContrastNa
 columns are dropped), and \code{name}, a suggested file name \verb{DEA_<prefix>_<dataset_id>.csv}.
 }
 \description{
-Unites the two factor columns into a \code{Group} column and appends the contrasts of \code{\link[=generate_contrasts]{generate_contrasts()}} as the
-columns \code{ContrastName} and \code{Contrast}, in the layout of a prolfquapp dataset annotation. The shorter side is padded
-with \code{NA} rows: with fewer contrasts than samples the contrast columns, with more contrasts than samples the sample
+Unites the two factor columns into a \code{Group} column and appends the contrasts of the design as the columns
+\code{ContrastName} and \code{Contrast}, in the layout of a prolfquapp dataset annotation. The shorter side is padded with
+\code{NA} rows: with fewer contrasts than samples the contrast columns, with more contrasts than samples the sample
 columns, so the extra rows carry only a contrast. Nothing is written to disk.
+}
+\details{
+The contrast strings name the groups \verb{G_<primary>_<secondary>}, the coefficients of a model \code{~ G_} on a factor
+\code{G_} holding the \code{Group} column. For every pair of primary levels, ordered by \code{decreasing}:
+\describe{
+\item{main effect, \verb{<high>_vs_<low>}}{difference of the two means over all secondary levels}
+\item{level-specific, \verb{<high>_vs_<low>_at_<secondary>}}{difference within one secondary level}
+\item{interaction, \verb{interaction_<high>_vs_<low>_at_<s2>_vs_<s1>}}{change of that difference between two
+secondary levels; only with \code{interactions = TRUE}}
+}
 }
 \examples{
 
@@ -53,13 +63,5 @@ annotation <- data.frame(
 )
 annotation_add_contrasts(annotation, "factor_A", "factor_B", "primary")
 annotation_add_contrasts(annotation, "factor_B", "factor_A", "secondary")
-}
-\seealso{
-Other contrasts:
-\code{\link[=generate_contrasts]{generate_contrasts()}},
-\code{\link[=generate_contrasts_for_factor]{generate_contrasts_for_factor()}},
-\code{\link[=interaction_contrasts]{interaction_contrasts()}},
-\code{\link[=level_specific_contrasts]{level_specific_contrasts()}},
-\code{\link[=main_effect_contrasts]{main_effect_contrasts()}}
 }
 \concept{contrasts}

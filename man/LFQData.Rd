@@ -8,9 +8,9 @@ An R6 class generator.
 }
 \description{
 The data container of prolfqua: one table in long format, one row per feature (for example peptide) and sample,
-plus an \link{AnalysisConfiguration} that names the hierarchy, factor, sample and response columns. Its decorators
-(\code{get_Transformer()}, \code{get_Aggregator()}, \code{get_Stats()}, \code{get_Plotter()}, \code{get_Summariser()}) transform, aggregate,
-summarise and plot the data, and \code{\link[=build_contrast_analysis]{build_contrast_analysis()}} fits models to it.
+plus an \link{AnalysisConfiguration} that names the hierarchy, factor, sample and response columns.
+\code{\link[=transform_lfqdata]{transform_lfqdata()}} normalizes it; its decorators (\code{get_Aggregator()}, \code{get_Stats()}, \code{get_Plotter()},
+\code{get_Summariser()}) aggregate, summarise and plot the data, and \code{\link[=build_contrast_analysis]{build_contrast_analysis()}} fits models to it.
 }
 \section{Missing Data Assumptions}{
 
@@ -27,7 +27,7 @@ zero and non-finite intensities are treated is described in
 
 \examples{
 
-istar <- sim_lfq_data_peptide_config()
+istar <- sim_lfq_data(level = "peptide")
 lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata$filter_proteins_by_peptide_count()
 tmp <- lfqdata$data_wide()
@@ -44,7 +44,6 @@ lfqdata$response()
 lfqdata$rename_response("peptide.intensity")
 lfqdata$response()
 stopifnot("LFQData" \%in\% class(lfqdata$get_copy()))
-stopifnot("LFQDataTransformer" \%in\% class(lfqdata$get_Transformer()))
 stopifnot("LFQDataStats" \%in\% class(lfqdata$get_Stats()))
 stopifnot("LFQDataSummariser" \%in\% class(lfqdata$get_Summariser()))
 stopifnot("LFQDataPlotter" \%in\% class(lfqdata$get_Plotter()))
@@ -57,8 +56,8 @@ stopifnot(nrow(tmp$hierarchy()) == 5)
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregateTopN}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQDataPlotter}},
@@ -66,7 +65,9 @@ Other LFQData:
 \code{\link{LFQDataSummariser}},
 \code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
 \code{\link[=lfqdata_to_summarized_experiment]{lfqdata_to_summarized_experiment()}},
-\code{\link[=plot.LFQData]{plot.LFQData()}}
+\code{\link[=plot.LFQData]{plot.LFQData()}},
+\code{\link[=transform_lfqdata]{transform_lfqdata()}},
+\code{\link[=transform_response]{transform_response()}}
 }
 \concept{LFQData}
 \section{Public fields}{
@@ -116,7 +117,6 @@ Other LFQData:
     \item \href{#method-LFQData-get_Plotter}{\code{LFQData$get_Plotter()}}
     \item \href{#method-LFQData-get_Summariser}{\code{LFQData$get_Summariser()}}
     \item \href{#method-LFQData-get_Stats}{\code{LFQData$get_Stats()}}
-    \item \href{#method-LFQData-get_Transformer}{\code{LFQData$get_Transformer()}}
     \item \href{#method-LFQData-get_Aggregator}{\code{LFQData$get_Aggregator()}}
     \item \href{#method-LFQData-clone}{\code{LFQData$clone()}}
   }
@@ -751,21 +751,6 @@ changes nothing; renaming to another existing column is an error.
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LFQData-get_Transformer"></a>}}
-\if{latex}{\out{\hypertarget{method-LFQData-get_Transformer}{}}}
-\subsection{\code{LFQData$get_Transformer()}}{
-  get Stats
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$get_Transformer()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    LFQDataTransformer
-  }
-}
-
-\if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-LFQData-get_Aggregator"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-get_Aggregator}{}}}
 \subsection{\code{LFQData$get_Aggregator()}}{
@@ -778,13 +763,14 @@ changes nothing; renaming to another existing column is an error.
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{method}}{aggregation method: "medpolish", "rlm", "topN", or "limpa"}
+      \item{\code{method}}{aggregation method: "medpolish", "rlm" or "lm" (\code{\link{AggregateLinearModel}} with that
+strategy), "topN", or "limpa"}
       \item{\code{...}}{passed to aggregator constructor (e.g. prefix, N, func, dpc_slope)}
     }
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    AggregateMedpolish, AggregateRlm, AggregateTopN, or AggregateLimpa
+    AggregateMedpolish, AggregateLinearModel, AggregateTopN, or AggregateLimpa
   }
 }
 

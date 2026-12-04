@@ -59,13 +59,7 @@
 #' `nr_children` children).
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family summary
-#' @family hierarchy counting
-#' @examples
-#' bb <- sim_lfq_data_protein_config()
-#' counts <- HierarchyCountsSample$new(bb$data, bb$config)
-#' head(counts$wide())
+#' @noRd
 HierarchyCountsSample <- R6::R6Class(
   "HierarchyCountsSample",
   public = list(

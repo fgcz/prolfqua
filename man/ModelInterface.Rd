@@ -8,20 +8,16 @@ An R6 class generator.
 }
 \description{
 Defines the methods every model class provides: coefficients, ANOVA tables, their plots and the provenance log of
-the fit. \link{Model}, \link{ModelFirth} and the limma-based models implement it.
+the fit. \code{Model}, \code{ModelFirth} and the limma-based models implement it.
 }
 \examples{
-
-mi <- ModelInterface$new()
-
-abstract <- c("get_coefficients", "get_anova", "coef_histogram", "coef_volcano", "coef_pairs",
-  "anova_histogram")
-for (m in abstract) {
-  stopifnot(inherits(try(mi[[m]](), silent = TRUE), "try-error"))
+istar <- sim_lfq_data(n_proteins = 10)
+lfqdata <- LFQData$new(istar$data, istar$config)
+mod <- build_model(lfqdata, "~ group_")
+stopifnot(inherits(mod, "ModelInterface"))
+head(mod$get_coefficients())
 }
-
-
-}
+\keyword{internal}
 \section{Methods}{
 \subsection{Public methods}{
   \itemize{

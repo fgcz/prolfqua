@@ -146,8 +146,8 @@ test_that("small prior df quadrature agrees with integrated normal-mixture power
 })
 
 test_that("LFQData pilot planning pools observed within-group variances", {
-  sim <- sim_lfq_data_protein_config(n_proteins = 20, seed = 42)
-  lfq <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  sim <- sim_lfq_data(n_proteins = 20, seed = 42)
+  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   pooled <- .poolvar(.summarize_stats(lfq), lfq$get_config())
   expected <- power_fdr_prior_n(pooled$var, pooled$df, delta_mean = 0.1, max_n = 30)
   actual <- lfq$get_Stats(stats = "all")$power_fdr_pilot(delta_mean = 0.1, max_n = 30)
@@ -161,7 +161,7 @@ test_that("LFQData pilot planning pools observed within-group variances", {
 })
 
 test_that("pooled variances equal the per-feature computation, also without replicates or measurements", {
-  config <- sim_lfq_data_protein_config(n_proteins = 2, seed = 1)$config
+  config <- sim_lfq_data(n_proteins = 2, seed = 1)$config
   res1 <- tibble::tibble(
     protein_Id = c("P2", "P2", "P1", "P1", "P3", "P3", "P4", "P4"),
     group_ = rep(c("A", "B"), 4),
@@ -242,7 +242,7 @@ test_that("variance-prior FDR sample sizes agree with ssize.fdr on the full grid
 })
 
 test_that("power methods error on untransformed data", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   stats <- LFQData$new(x$data, x$config)$get_Stats()
   expect_error(stats$power_t_test_quantiles(), "power_t_test_quantiles", class = "prolfqua_error_bad_argument")
   expect_error(stats$power_t_test(), "power_t_test", class = "prolfqua_error_bad_argument")
@@ -263,9 +263,9 @@ test_that("lfq_power_t_test_proteins gives the power.t.test sample size, floored
 })
 
 test_that("LFQDataStats power methods equal power.t.test on the protein and quantile standard deviations", {
-  x <- sim_lfq_data_protein_config(n_proteins = 20, with_missing = FALSE, seed = 42)
+  x <- sim_lfq_data(n_proteins = 20, with_missing = FALSE, seed = 42)
   lfq <- LFQData$new(x$data, x$config)
-  lfq <- lfq$get_Transformer()$log2()$lfq
+  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
   stats <- lfq$get_Stats()
 
   per_protein <- stats$power_t_test(delta = 1)

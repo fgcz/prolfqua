@@ -1,32 +1,8 @@
 # ContrastsTable -----
 
+#' Contrast object around a ready-made contrast table
 #'
-#' Hold results when contrasts are added
-#'
-#' A contrast object around a ready-made contrast table, for example the result of [merge_contrasts_results()]. It
-#' provides the shared methods of [ContrastsInterface] (plots, wide format, ranking) but no linear functions, because
-#' no model stands behind it.
-#'
-#' @return An R6 class generator.
-#' @export
-#' @family modelling
-#' @examples
-#'
-#' istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30)
-#' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata$rename_response("transformedIntensity")
-#' Contrasts <- c("aC" = "group_A - group_Ctrl",
-#' "bC" = "group_B - group_Ctrl")
-#' fa <- ContrastsLMFacade$new(lfqdata, "~ group_", Contrasts)
-#' ctr <- fa$get_contrasts()
-#' fa$contrast$subject_id
-#' xcx <- ContrastsTable$new(ctr, subject_id = fa$contrast$subject_id, model_name = "TableTest")
-#' xcx$get_contrasts()
-#' xcx$get_Plotter()$volcano()
-#' stopifnot(is.null(xcx$get_contrast_sides()))
-#' stopifnot(is.null(xcx$get_linfct()))
-#' stopifnot(ncol(xcx$to_wide()) == 9)
-#'
+#' @noRd
 ContrastsTable <- R6::R6Class(
   "ContrastsTable",
   inherit = ContrastsInterface,
@@ -104,3 +80,35 @@ ContrastsTable <- R6::R6Class(
     }
   )
 )
+
+
+#' Contrast object from a ready-made contrast table
+#'
+#' Wraps a table of contrast results, for example the result of [merge_contrasts_results()] or of another tool, into a
+#' contrast object with the shared methods of [ContrastsInterface] (plots, wide format, ranking). It has no linear
+#' functions, because no model stands behind it.
+#'
+#' @param contrastsdf data.frame with one row per subject and contrast
+#' @param subject_id subject columns, default `"protein_Id"`
+#' @param model_name model name, default `"ContrastTable"`
+#' @param config optional [ContrastConfiguration] describing the result columns; default `NULL` builds an
+#'   LM-flavoured one on demand
+#' @return a contrast object; see [ContrastsInterface] for its methods
+#' @export
+#' @family modelling
+#' @examples
+#' istar <- sim_lfq_data(n_proteins = 30)
+#' lfqdata <- LFQData$new(istar$data, istar$config)
+#' lfqdata$rename_response("transformedIntensity")
+#' contrasts <- c(aC = "group_A - group_Ctrl", bC = "group_B - group_Ctrl")
+#' fa <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "lm")
+#' xcx <- contrasts_table(fa$get_contrasts(), subject_id = fa$contrast$subject_id,
+#'   model_name = "TableTest")
+#' xcx$get_contrasts()
+#' xcx$get_Plotter()$volcano()
+#' stopifnot(is.null(xcx$get_contrast_sides()))
+#' stopifnot(is.null(xcx$get_linfct()))
+#' stopifnot(ncol(xcx$to_wide()) == 9)
+contrasts_table <- function(contrastsdf, subject_id = "protein_Id", model_name = "ContrastTable", config = NULL) {
+  ContrastsTable$new(contrastsdf, subject_id = subject_id, model_name = model_name, config = config)
+}

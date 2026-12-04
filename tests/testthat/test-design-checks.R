@@ -11,14 +11,14 @@ aliased_data <- function(simulate) {
   data <- sim$data
   data$batch <- c(A = "x", B = "y", Ctrl = "z")[data$group_]
   sim$config$factors[["batch"]] <- "batch"
-  suppressMessages(LFQData$new(data, sim$config)$get_Transformer()$log2()$lfq)
+  suppressMessages(LFQDataTransformer$new(LFQData$new(data, sim$config))$log2()$lfq)
 }
 
 test_that("a factor aliased with another is rejected by every built-in method", {
   withr::local_options(prolfqua.verbose = FALSE)
   data <- list(
-    aggregated = aliased_data(sim_lfq_data_protein_config),
-    nested = aliased_data(sim_lfq_data_peptide_config)
+    aggregated = aliased_data(function(...) sim_lfq_data(...)),
+    nested = aliased_data(function(...) sim_lfq_data(level = "peptide", ...))
   )
   contrasts <- c(AvsC = "group_A - group_Ctrl")
   builtin <- Filter(function(facade) facade$package == "prolfqua", list_facades())
@@ -38,7 +38,7 @@ test_that("nested methods check the fixed effects only", {
   withr::local_options(prolfqua.verbose = FALSE)
   skip_if_not_installed("lme4")
   skip_if_not_installed("lmerTest")
-  peptide <- aliased_data(sim_lfq_data_peptide_config)
+  peptide <- aliased_data(function(...) sim_lfq_data(level = "peptide", ...))
   contrasts <- c(AvsC = "group_A - group_Ctrl")
   expect_error(
     build_contrast_analysis(peptide, "~ group_ + batch + (1 | peptide_Id)", contrasts, "lmer_nested"),
@@ -52,7 +52,7 @@ test_that("nested methods check the fixed effects only", {
 
 test_that("an interaction cell without samples is rejected; a complete two-factor design is accepted", {
   withr::local_options(prolfqua.verbose = FALSE)
-  sim <- sim_lfq_data_2factor_config(n_proteins = 5, with_missing = FALSE)
+  sim <- sim_lfq_data(design = "two_factor", n_proteins = 5, with_missing = FALSE)
   lfq <- LFQData$new(sim$data, sim$config)
   contrasts <- c(TB_vs_A = "TreatmentB - TreatmentA")
   expect_no_error(build_contrast_analysis(lfq, "~ Treatment * Background", contrasts, "lm"))

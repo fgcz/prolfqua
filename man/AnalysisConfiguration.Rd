@@ -12,7 +12,7 @@ definitions, factor definitions, and analysis parameters in a single
 flat object.
 }
 \examples{
-istar <- sim_lfq_data_peptide_config()
+istar <- sim_lfq_data(level = "peptide")
 config <- istar$config
 stopifnot("AnalysisConfiguration" \%in\% class(config))
 stopifnot(length(config$hierarchy_keys()) > 0)

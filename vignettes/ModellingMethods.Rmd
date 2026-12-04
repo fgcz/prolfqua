@@ -29,11 +29,11 @@ We simulate peptide intensities for 20 proteins in three groups and compare grou
 
 ```{r simulate}
 library(prolfqua)
-sim <- sim_lfq_data_peptide_config(n_proteins = 20, seed = 42)
+sim <- sim_lfq_data(level = "peptide", n_proteins = 20, seed = 42)
 lfq_peptide <- LFQData$new(sim$data, sim$config)
-lfq_peptide <- lfq_peptide$get_Transformer()$log2()$lfq
+lfq_peptide <- transform_lfqdata(lfq_peptide, "log2")
 lfq_protein <- lfq_peptide$get_Aggregator()$aggregate()
-lfq_limpa <- AggregateLimpa$new(lfq_peptide, "protein")$aggregate()
+lfq_limpa <- lfq_peptide$get_Aggregator("limpa", prefix = "protein")$aggregate()
 contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl")
 ```
 
@@ -131,7 +131,7 @@ knitr::kable(one, digits = 3)
 
 # Comparing methods
 
-`ContrastsComparison` aligns the results of several methods on protein and contrast. It shows which protein and contrast pairs each method estimates (`$coverage()`, `$upset()`) and where the methods contradict each other at an FDR threshold (`$conflicts()`): significant in opposite directions, significant in one method but not in another that tested the pair, or significant in one method and not estimated by another. Results of other tools can be compared too, as a `ContrastsTable` with a `ContrastConfiguration` that names their columns.
+`ContrastsComparison` aligns the results of several methods on protein and contrast. It shows which protein and contrast pairs each method estimates (`$coverage()`, `$upset()`) and where the methods contradict each other at an FDR threshold (`$conflicts()`): significant in opposite directions, significant in one method but not in another that tested the pair, or significant in one method and not estimated by another. Results of other tools can be compared too, as a `contrasts_table()` with a `ContrastConfiguration` that names their columns.
 
 Here one protein has no observations in group `A`: `lm` and `limma` cannot estimate its contrast, the `_impute` methods estimate it at the limit of detection.
 

@@ -35,7 +35,7 @@ authoritative list is \code{names(\link{list_facades}())}. Defaults to
 
 \item{...}{arguments of the method's facade constructor, e.g. \code{weights}, \code{trend} and \code{robust}
 for the limma methods or \code{control} for the iterative fits; each facade's help page lists them
-(\code{\link{ContrastsLimmaFacade}}, \code{\link{ContrastsRLMFacade}}, ...). An argument the facade does
+(\code{ContrastsLimmaFacade}, \code{ContrastsRLMFacade}, ...). An argument the facade does
 not take is an error.}
 }
 \value{
@@ -107,7 +107,7 @@ details are in \code{srr/benchmark-runtime.R} in the source repository.
 \code{firth} (logistf).
 \item Derivation of a published method: \code{ropeca_nested} follows the peptide-median method of PECA and
 ROPECA (Suomi and Elo 2017, Bioconductor package PECA) without its ROTS step, on per-peptide linear models
-of any design; \code{\link{ContrastsROPECANestedFacade}} lists what differs and compares it with PECA.
+of any design; \code{ContrastsROPECANestedFacade} lists what differs and compares it with PECA.
 \item First implementations of new methods: the \code{_impute} methods (\code{lm_impute},
 \code{rfit_impute}, \code{limma_impute}, \code{limma_voom_impute}), which refit groups without
 observations at the limit of detection with a borrowed variance (Wolski et al. 2023);
@@ -123,7 +123,7 @@ prolfquabenchmark.
 
 \examples{
 \dontshow{if (all(vapply(c("lme4", "lmerTest", "logistf"), requireNamespace, logical(1), quietly = TRUE))) withAutoprint(\{ # examplesIf}
-istar <- sim_lfq_data_protein_config(n_proteins = 20)
+istar <- sim_lfq_data(n_proteins = 20)
 lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata$rename_response("transformedIntensity")
 contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -137,9 +137,9 @@ head(fa_limma$get_contrasts())
 fa_deqms <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "deqms")
 head(fa_deqms$get_contrasts())
 
-istar_pep <- sim_lfq_data_peptide_config()
+istar_pep <- sim_lfq_data(level = "peptide")
 lfqdata_pep <- LFQData$new(istar_pep$data, istar_pep$config)
-lfqdata_pep <- lfqdata_pep$get_Transformer()$log2()$lfq
+lfqdata_pep <- transform_lfqdata(lfqdata_pep, "log2")
 
 fa_lmer <- build_contrast_analysis(
   lfqdata_pep,
@@ -158,75 +158,18 @@ head(fa_firth$get_contrasts())
 }
 \seealso{
 Other modelling:
-\code{\link{AnovaExtractor}},
-\code{\link{Contrasts}},
 \code{\link{ContrastsComparison}},
-\code{\link{ContrastsDEqMSFacade}},
-\code{\link{ContrastsDEqMSVoomFacade}},
 \code{\link{ContrastsFacadeBase}},
-\code{\link{ContrastsFirth}},
-\code{\link{ContrastsFirthFacade}},
-\code{\link{ContrastsHurdleFacade}},
-\code{\link{ContrastsHurdleNestedFacade}},
-\code{\link{ContrastsLMFacade}},
-\code{\link{ContrastsLMImputeFacade}},
-\code{\link{ContrastsLimma}},
-\code{\link{ContrastsLimmaFacade}},
-\code{\link{ContrastsLimmaImputeFacade}},
-\code{\link{ContrastsLimmaVoomFacade}},
-\code{\link{ContrastsLimmaVoomImputeFacade}},
-\code{\link{ContrastsLimpaFacade}},
-\code{\link{ContrastsLimpaNestedFacade}},
-\code{\link{ContrastsLmerNestedFacade}},
-\code{\link{ContrastsModerated}},
-\code{\link{ContrastsModeratedDEqMS}},
 \code{\link{ContrastsPlotter}},
-\code{\link{ContrastsRLMFacade}},
-\code{\link{ContrastsROPECA}},
-\code{\link{ContrastsROPECANestedFacade}},
-\code{\link{ContrastsROPECAV2}},
-\code{\link{ContrastsROPECAV2NestedFacade}},
-\code{\link{ContrastsRfitFacade}},
-\code{\link{ContrastsRfitImputeFacade}},
-\code{\link{ContrastsTable}},
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link{Model}},
-\code{\link{ModelFirth}},
-\code{\link{ModelLimma}},
-\code{\link{StrategyLM}},
-\code{\link{StrategyLimma}},
-\code{\link{StrategyLimpa}},
-\code{\link{StrategyLmer}},
-\code{\link{StrategyLogistf}},
-\code{\link{StrategyRLM}},
-\code{\link{StrategyRfit}},
 \code{\link[=build_model]{build_model()}},
-\code{\link[=build_model_glm_protein]{build_model_glm_protein()}},
-\code{\link[=build_model_impute]{build_model_impute()}},
-\code{\link[=build_model_limma]{build_model_limma()}},
-\code{\link[=build_model_limma_impute]{build_model_limma_impute()}},
-\code{\link[=build_model_limma_voom]{build_model_limma_voom()}},
-\code{\link[=build_model_limma_voom_impute]{build_model_limma_voom_impute()}},
-\code{\link[=build_model_limpa]{build_model_limpa()}},
-\code{\link[=compute_borrowed_variance]{compute_borrowed_variance()}},
-\code{\link[=compute_borrowed_variance_limma]{compute_borrowed_variance_limma()}},
-\code{\link[=df.residual.rfit_prolfqua]{df.residual.rfit_prolfqua()}},
-\code{\link[=group_label]{group_label()}},
+\code{\link[=contrasts_table]{contrasts_table()}},
 \code{\link[=impute_from_model]{impute_from_model()}},
-\code{\link[=impute_refit_singular]{impute_refit_singular()}},
 \code{\link[=list_facades]{list_facades()}},
 \code{\link[=lookup_facade]{lookup_facade()}},
-\code{\link[=lr_test]{lr_test()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
-\code{\link[=new_imputed_model]{new_imputed_model()}},
-\code{\link[=nobs.rfit_prolfqua]{nobs.rfit_prolfqua()}},
 \code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
-\code{\link[=register_facade]{register_facade()}},
-\code{\link[=sigma.rfit_prolfqua]{sigma.rfit_prolfqua()}},
-\code{\link[=strategy_limma]{strategy_limma()}},
-\code{\link[=strategy_limpa]{strategy_limpa()}},
-\code{\link[=strategy_logistf]{strategy_logistf()}},
-\code{\link[=vcov.rfit_prolfqua]{vcov.rfit_prolfqua()}}
+\code{\link[=register_facade]{register_facade()}}
 }
 \concept{modelling}

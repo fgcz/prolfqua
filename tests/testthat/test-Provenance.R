@@ -1,7 +1,7 @@
 # Provenance: each object records the problems and dropped items that happen in it; one summary per step.
 
 prov_peptide <- function(n_proteins = 10, seed = 42) {
-  sim <- sim_lfq_data_peptide_config(n_proteins = n_proteins, with_missing = FALSE, seed = seed)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = n_proteins, with_missing = FALSE, seed = seed)
   LFQData$new(sim$data, sim$config)
 }
 
@@ -82,7 +82,7 @@ test_that("a log transform records zeros set to NA; the log continues through tr
   data[[lfq$response()]][1:3] <- 0
   lfq <- LFQData$new(data, lfq$get_config())
   expect_message(
-    transformed <- lfq$get_Transformer()$log2()$robscale()$lfq,
+    transformed <- LFQDataTransformer$new(lfq)$log2()$robscale()$lfq,
     "log transform: 3 values set to NA",
     class = "prolfqua_message"
   )
@@ -101,14 +101,14 @@ test_that("prolfqua.verbose = FALSE silences the provenance message, not the rec
   data[[lfq$response()]][1] <- 0
   lfq <- LFQData$new(data, lfq$get_config())
   withr::local_options(prolfqua.verbose = FALSE)
-  expect_silent(transformed <- lfq$get_Transformer()$log2()$lfq)
+  expect_silent(transformed <- LFQDataTransformer$new(lfq)$log2()$lfq)
   expect_equal(nrow(transformed$provenance()), 1L)
 })
 
 test_that("rlm aggregation gives one warning naming the non-converged proteins and records them", {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 20, seed = 42)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 20, seed = 42)
   withr::local_options(prolfqua.verbose = FALSE)
-  lfq <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   n_warnings <- 0L
   protein <- withCallingHandlers(
     lfq$get_Aggregator("rlm")$aggregate(),
@@ -128,11 +128,11 @@ test_that("rlm aggregation gives one warning naming the non-converged proteins a
 
 # protein-level data where the first protein is observed in group Ctrl only
 prov_one_group <- function() {
-  sim <- sim_lfq_data_protein_config(n_proteins = 10, with_missing = FALSE, seed = 42)
+  sim <- sim_lfq_data(n_proteins = 10, with_missing = FALSE, seed = 42)
   data <- sim$data
   target <- unique(data$protein_Id)[1]
   data$abundance[data$protein_Id == target & data$group_ != "Ctrl"] <- NA
-  lfq <- LFQData$new(data, sim$config)$get_Transformer()$log2()$lfq
+  lfq <- LFQDataTransformer$new(LFQData$new(data, sim$config))$log2()$lfq
   list(lfq = lfq, target = target)
 }
 
@@ -151,7 +151,7 @@ prov_fit_warnings <- function(expr) {
 test_that("a failed fit gives one warning per step and a provenance entry with its reason", {
   withr::local_options(prolfqua.verbose = FALSE)
   fixture <- prov_one_group()
-  res <- prov_fit_warnings(build_model(fixture$lfq, strategy_lm(paste(fixture$lfq$response(), "~ group_"))))
+  res <- prov_fit_warnings(.build_model_strategy(fixture$lfq, strategy_lm(paste(fixture$lfq$response(), "~ group_"))))
   expect_length(res$messages, 1L)
   expect_match(res$messages, "contrasts can be applied only to factors with 2 or more levels")
   entries <- res$result$provenance()
@@ -204,7 +204,7 @@ test_that("limma records non-estimable coefficients as singular fits; lm_impute 
 
 test_that("a limma warning without singular rows is a fit failure with limma's text as the reason", {
   withr::local_options(prolfqua.verbose = FALSE)
-  sim <- sim_lfq_data_protein_config(n_proteins = 10, with_missing = FALSE, seed = 3)
+  sim <- sim_lfq_data(n_proteins = 10, with_missing = FALSE, seed = 3)
   lfq <- LFQData$new(sim$data, sim$config)
   fit_limma <- .fit_limma
   local_mocked_bindings(.fit_limma = function(...) {
@@ -226,8 +226,8 @@ test_that("a limma warning without singular rows is a fit failure with limma's t
 
 test_that("rlm non-convergence and lmer failures each give one warning for the fitting step", {
   withr::local_options(prolfqua.verbose = FALSE)
-  sim <- sim_lfq_data_peptide_config(n_proteins = 20, seed = 42)
-  peptide <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 20, seed = 42)
+  peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   protein <- suppressWarnings(peptide$get_Aggregator()$aggregate())
   rlm <- prov_fit_warnings(build_contrast_analysis(protein, "~ group_", c(AvsC = "group_A - group_Ctrl"), "rlm"))
   expect_length(rlm$messages, 1L)
@@ -261,10 +261,10 @@ test_that("an analysis lists a protein observed in one group only as absent, wit
 })
 
 test_that("an analysis reads the input data record, e.g. zeros set to NA by log2", {
-  sim <- sim_lfq_data_protein_config(n_proteins = 10, with_missing = FALSE, seed = 42)
+  sim <- sim_lfq_data(n_proteins = 10, with_missing = FALSE, seed = 42)
   sim$data$abundance[1:2] <- 0
   withr::local_options(prolfqua.verbose = FALSE)
-  lfq <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   facade <- build_contrast_analysis(lfq, "~ group_", c(AvsC = "group_A - group_Ctrl"), "lm")
   entries <- facade$provenance()
   zeros <- entries[entries$source == "input data", ]
@@ -274,9 +274,9 @@ test_that("an analysis reads the input data record, e.g. zeros set to NA by log2
 })
 
 test_that("hurdle_nested reads the input, the aggregated data and both component models", {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.4, seed = 42)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.4, seed = 42)
   withr::local_options(prolfqua.verbose = FALSE)
-  lfq <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   facade <- build_contrast_analysis(
     lfq,
     "~ group_",

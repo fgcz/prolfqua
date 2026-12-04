@@ -7,9 +7,9 @@
 An R6 class generator.
 }
 \description{
-Holds the fields, constructor and default methods shared by \code{\link{StrategyLM}},
-\code{\link{StrategyRLM}}, \code{\link{StrategyLmer}}, \code{\link{StrategyRfit}},
-\code{\link{StrategyLogistf}} and \code{\link{StrategyBinomial}}. A subclass implements the private
+Holds the fields, constructor and default methods shared by \code{StrategyLM},
+\code{StrategyRLM}, \code{StrategyLmer}, \code{StrategyRfit},
+\code{StrategyLogistf} and \code{StrategyBinomial}. A subclass implements the private
 \code{fit(x)} method and overrides only the methods that differ.
 }
 \keyword{internal}
@@ -20,7 +20,7 @@ Holds the fields, constructor and default methods shared by \code{\link{Strategy
 
     \item{\code{model_name}}{name of model}
 
-    \item{\code{anova_df}}{ANOVA extractor, see \code{\link{AnovaExtractor}}}
+    \item{\code{anova_df}}{ANOVA extractor, see \code{AnovaExtractor}}
 
     \item{\code{control}}{convergence controls passed to the fitting backend (empty for non-iterative fits)}
   }

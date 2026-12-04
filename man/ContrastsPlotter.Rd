@@ -11,30 +11,14 @@ Volcano plots, MA plots, histograms of p-values and fold changes, score plots an
 table of contrasts with one row per subject and contrast. Obtained from \verb{$get_Plotter()} of any contrast object.
 }
 \examples{
-\dontshow{if (requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-
-istar <- sim_lfq_data_peptide_config(n_proteins = 20)
-model_name <- "Model"
-modelFunction <-
-  strategy_lmer("abundance  ~ group_ + (1 | peptide_Id) + (1|sample)",
-   model_name = model_name)
-pepIntensity <- istar$data
-config <- istar$config
-
-mod <- build_model(
-  pepIntensity,
-  modelFunction,
-  model_name = model_name,
-  subject_id = config$hierarchy_keys_depth())
-
- Contr <- c("group_A_vs_Ctrl" = "group_A - group_Ctrl",
- "group_B_vs_Ctrl" = "group_B - group_Ctrl"
- )
-contrast <- prolfqua::Contrasts$new(mod,
-  Contr)
-contr <- contrast$get_contrasts()
+istar <- sim_lfq_data(n_proteins = 20)
+lfqdata <- LFQData$new(istar$data, istar$config)
+Contr <- c("group_A_vs_Ctrl" = "group_A - group_Ctrl",
+  "group_B_vs_Ctrl" = "group_B - group_Ctrl")
+fa <- build_contrast_analysis(lfqdata, "~ group_", Contr, method = "lm")
+contr <- fa$get_contrasts()
 cp <- ContrastsPlotter$new(contr,
-  contrast$subject_id,
+  fa$contrast$subject_id,
   volcano = list(list(score = "FDR", thresh = 0.1)),
   histogram = list(list(score = "p.value", breaks = seq(0, 1, by = 0.05)),
                  list(score = "FDR", breaks = seq(0, 1, by = 0.05))),
@@ -55,80 +39,23 @@ stopifnot("plotly" \%in\%   class(cp$ma_plotly(rank=TRUE)))
 res  <- cp$barplot_threshold()
 stopifnot("ggplot" \%in\% class(res$FDR$plot))
 stopifnot("ggplot" \%in\%  class(cp$histogram_diff()))
-\dontshow{\}) # examplesIf}
+
 }
 \seealso{
 Other modelling:
-\code{\link{AnovaExtractor}},
-\code{\link{Contrasts}},
 \code{\link{ContrastsComparison}},
-\code{\link{ContrastsDEqMSFacade}},
-\code{\link{ContrastsDEqMSVoomFacade}},
 \code{\link{ContrastsFacadeBase}},
-\code{\link{ContrastsFirth}},
-\code{\link{ContrastsFirthFacade}},
-\code{\link{ContrastsHurdleFacade}},
-\code{\link{ContrastsHurdleNestedFacade}},
-\code{\link{ContrastsLMFacade}},
-\code{\link{ContrastsLMImputeFacade}},
-\code{\link{ContrastsLimma}},
-\code{\link{ContrastsLimmaFacade}},
-\code{\link{ContrastsLimmaImputeFacade}},
-\code{\link{ContrastsLimmaVoomFacade}},
-\code{\link{ContrastsLimmaVoomImputeFacade}},
-\code{\link{ContrastsLimpaFacade}},
-\code{\link{ContrastsLimpaNestedFacade}},
-\code{\link{ContrastsLmerNestedFacade}},
-\code{\link{ContrastsModerated}},
-\code{\link{ContrastsModeratedDEqMS}},
-\code{\link{ContrastsRLMFacade}},
-\code{\link{ContrastsROPECA}},
-\code{\link{ContrastsROPECANestedFacade}},
-\code{\link{ContrastsROPECAV2}},
-\code{\link{ContrastsROPECAV2NestedFacade}},
-\code{\link{ContrastsRfitFacade}},
-\code{\link{ContrastsRfitImputeFacade}},
-\code{\link{ContrastsTable}},
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link{Model}},
-\code{\link{ModelFirth}},
-\code{\link{ModelLimma}},
-\code{\link{StrategyLM}},
-\code{\link{StrategyLimma}},
-\code{\link{StrategyLimpa}},
-\code{\link{StrategyLmer}},
-\code{\link{StrategyLogistf}},
-\code{\link{StrategyRLM}},
-\code{\link{StrategyRfit}},
 \code{\link[=build_contrast_analysis]{build_contrast_analysis()}},
 \code{\link[=build_model]{build_model()}},
-\code{\link[=build_model_glm_protein]{build_model_glm_protein()}},
-\code{\link[=build_model_impute]{build_model_impute()}},
-\code{\link[=build_model_limma]{build_model_limma()}},
-\code{\link[=build_model_limma_impute]{build_model_limma_impute()}},
-\code{\link[=build_model_limma_voom]{build_model_limma_voom()}},
-\code{\link[=build_model_limma_voom_impute]{build_model_limma_voom_impute()}},
-\code{\link[=build_model_limpa]{build_model_limpa()}},
-\code{\link[=compute_borrowed_variance]{compute_borrowed_variance()}},
-\code{\link[=compute_borrowed_variance_limma]{compute_borrowed_variance_limma()}},
-\code{\link[=df.residual.rfit_prolfqua]{df.residual.rfit_prolfqua()}},
-\code{\link[=group_label]{group_label()}},
+\code{\link[=contrasts_table]{contrasts_table()}},
 \code{\link[=impute_from_model]{impute_from_model()}},
-\code{\link[=impute_refit_singular]{impute_refit_singular()}},
 \code{\link[=list_facades]{list_facades()}},
 \code{\link[=lookup_facade]{lookup_facade()}},
-\code{\link[=lr_test]{lr_test()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
-\code{\link[=new_imputed_model]{new_imputed_model()}},
-\code{\link[=nobs.rfit_prolfqua]{nobs.rfit_prolfqua()}},
 \code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
-\code{\link[=register_facade]{register_facade()}},
-\code{\link[=sigma.rfit_prolfqua]{sigma.rfit_prolfqua()}},
-\code{\link[=strategy_limma]{strategy_limma()}},
-\code{\link[=strategy_limpa]{strategy_limpa()}},
-\code{\link[=strategy_logistf]{strategy_logistf()}},
-\code{\link[=vcov.rfit_prolfqua]{vcov.rfit_prolfqua()}}
+\code{\link[=register_facade]{register_facade()}}
 
 Other plotting:
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},

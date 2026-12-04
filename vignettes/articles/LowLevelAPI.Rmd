@@ -1,10 +1,10 @@
 ---
-title: "Under the hood: strategy, model and contrasts"
+title: "Per-protein models and coefficient weights"
 author: "Witold E. Wolski"
 date: "`r Sys.Date()`"
 output: html_document
 vignette: >
-  %\VignetteIndexEntry{Under the hood: strategy, model and contrasts}
+  %\VignetteIndexEntry{Per-protein models and coefficient weights}
   %\VignetteEncoding{UTF-8}
   %\VignetteEngine{knitr::rmarkdown}
 editor_options:
@@ -17,48 +17,26 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE)
 
 # Purpose
 
-`build_contrast_analysis()` chains three steps:
-
-1. a **strategy** says which model to fit per protein, e.g. `strategy_lm()`
-2. `build_model()` fits it to every protein and returns a `Model`
-3. `Contrasts` computes the contrasts from the models; `ContrastsModerated` shrinks their variances with the empirical Bayes method
-
-This article runs the steps by hand for the `lm` method. Use them to inspect the per-protein models, to change one step, or to add a new modelling backend. For analyses, use `build_contrast_analysis()`.
+`build_contrast_analysis()` fits one model per protein and computes the contrasts from it. `build_model()` fits the same per-protein models without contrasts, for their coefficients and analysis of variance. This article shows both, and how a contrast string becomes weights on the model coefficients. For analyses, use `build_contrast_analysis()`.
 
 ```{r data}
 library(prolfqua)
-sim <- sim_lfq_data_protein_config(n_proteins = 100, seed = 1234)
+sim <- sim_lfq_data(n_proteins = 100, seed = 1234)
 lfq <- LFQData$new(sim$data, sim$config)
 contrasts <- c(AvsC = "group_A - group_Ctrl", BvsC = "group_B - group_Ctrl")
 ```
 
-# The facade
+# The models behind a facade
+
+The `lm` method of `build_contrast_analysis()` weights each protein intensity by its number of peptides, the column `lfq$nr_children_col()`. `build_model()` with the same weights fits the same models:
 
 ```{r facade}
 fa <- build_contrast_analysis(lfq, "~ group_", contrasts, method = "lm")
+mod <- build_model(lfq, "~ group_", method = "lm", weights = lfq$nr_children_col())
+all.equal(fa$model$get_coefficients(), mod$get_coefficients())
 ```
 
-# The same, step by step
-
-The `lm` method weights each protein intensity by its number of peptides, the column `lfq$nr_children_col()`.
-
-```{r steps}
-strat <- strategy_lm(paste(lfq$response(), "~ group_"), weights = lfq$nr_children_col())
-mod <- build_model(lfq, strat)
-contr <- Contrasts$new(mod, contrasts, model_name = "lm")
-contr_mod <- ContrastsModerated$new(contr)
-```
-
-Both give the same result:
-
-```{r same}
-by_facade <- dplyr::arrange(fa$get_contrasts(), protein_Id, contrast)
-by_hand <- dplyr::arrange(contr_mod$get_contrasts(), protein_Id, contrast)
-all.equal(by_facade$diff, by_hand$diff)
-all.equal(by_facade$p.value, by_hand$p.value)
-```
-
-The facade keeps the intermediate objects, so you can also take them from there: `fa$model` is the `Model`, `fa$contrast` the moderated contrasts.
+The facade keeps its intermediate objects: `fa$model` is the model, `fa$contrast` the moderated contrasts.
 
 # Inspecting the models
 
@@ -83,6 +61,13 @@ The model coefficients:
 head(mod$get_coefficients())
 ```
 
+`build_model()` fits other models per protein with its `method` argument, e.g. a robust linear model:
+
+```{r rlm}
+mod_rlm <- build_model(lfq, "~ group_", method = "rlm")
+head(mod_rlm$get_coefficients())
+```
+
 # From a formula to coefficient weights
 
 `setup_analysis()` treats configured predictors as categorical labels. It converts numeric predictors and ordered factors to character too, so ordered levels and numeric slopes are not retained by that route. It builds the configured identifiers and retains the analysis columns; other columns and their attributes are discarded. The names in `config$factors` are the predictor names used in the formula. Method keys, predictor names and contrast names are case sensitive.
@@ -90,79 +75,54 @@ head(mod$get_coefficients())
 R normally uses treatment coding (`options("contrasts")`): an intercept for the reference group and one coefficient per other level. Character predictors are sorted, so here `group_A` is the reference. The design and the coefficients of the first protein:
 
 ```{r design-one-factor}
-fit <- mod$model_df$linear_model[[1]]
+fit <- fa$model$model_df$linear_model[[1]]
 unique(model.matrix(fit))
 coef(fit)
 ```
 
-A contrast string refers to group means, not to coefficients. `Contrasts$get_linfct()` shows the weights on the coefficients that each contrast becomes; the `avg_` rows are the mean of the two groups compared. Because A is the reference, `AvsC` is minus the `group_Ctrl` coefficient. The weights times the coefficients give the estimates in `get_contrasts()`:
+A contrast string refers to group means, not to coefficients. `fa$contrast$get_linfct()` shows the weights on the coefficients that each contrast becomes; the `avg_` rows are the mean of the two groups compared. Because A is the reference, `AvsC` is minus the `group_Ctrl` coefficient. The weights times the coefficients give the estimates in `get_contrasts()`:
 
 ```{r one-factor-weights}
-weights <- contr$get_linfct()
+weights <- fa$contrast$get_linfct()
 weights
 drop(weights %*% coef(fit))
-dplyr::filter(contr$get_contrasts(), protein_Id == mod$model_df$protein_Id[1])[, c("contrast", "diff")]
+dplyr::filter(fa$get_contrasts(), protein_Id == fa$model$model_df$protein_Id[1])[, c("contrast", "diff")]
 ```
 
 If another level were the reference, the coefficients and the weights would change, but each contrast of group means would estimate the same difference.
 
 ## Two factors and their interaction
 
-`~ Treatment * Background` expands to `~ Treatment + Background + Treatment:Background`. With two levels per factor its four columns are the intercept, the Treatment effect at the reference Background, the Background effect at the reference Treatment, and their interaction:
-
-```{r design-interaction}
-sim2 <- sim_lfq_data_2factor_config(n_proteins = 50, seed = 1234)
-lfq2 <- LFQData$new(sim2$data, sim2$config)
-mod2 <- build_model(lfq2, strategy_lm(paste(lfq2$response(), "~ Treatment * Background")))
-fit2 <- mod2$model_df$linear_model[[1]]
-unique(model.matrix(fit2))
-```
+`~ Treatment * Background` expands to `~ Treatment + Background + Treatment:Background`. With two levels per factor its four columns are the intercept, the Treatment effect at the reference Background, the Background effect at the reference Treatment, and their interaction.
 
 A factor level such as `TreatmentB` stands for the mean over the cells with that level, each cell weighted equally; a cell such as `` `TreatmentB:BackgroundX` `` stands for one cell (quote cell names with backticks because they contain a colon). A contrast may refer to earlier contrasts by name, here to give the interaction: the change of the B-vs-A difference between the two backgrounds.
 
-```{r interaction-weights}
+```{r design-interaction}
+sim2 <- sim_lfq_data(design = "two_factor", n_proteins = 50, seed = 1234)
+lfq2 <- LFQData$new(sim2$data, sim2$config)
 contrasts2 <- c(
   B_vs_A = "TreatmentB - TreatmentA",
   B_vs_A_at_X = "`TreatmentB:BackgroundX` - `TreatmentA:BackgroundX`",
   B_vs_A_at_Z = "`TreatmentB:BackgroundZ` - `TreatmentA:BackgroundZ`",
   interaction = "B_vs_A_at_Z - B_vs_A_at_X"
 )
-contr2 <- Contrasts$new(mod2, contrasts2, model_name = "lm")
-weights2 <- contr2$get_linfct()
+fa2 <- build_contrast_analysis(lfq2, "~ Treatment * Background", contrasts2, method = "lm")
+fit2 <- fa2$model$model_df$linear_model[[1]]
+unique(model.matrix(fit2))
+```
+
+```{r interaction-weights}
+weights2 <- fa2$contrast$get_linfct()
 weights2[!startsWith(rownames(weights2), "avg_"), ]
 drop(weights2 %*% coef(fit2))[names(contrasts2)]
-dplyr::filter(contr2$get_contrasts(), protein_Id == mod2$model_df$protein_Id[1])[, c("contrast", "diff")]
+dplyr::filter(fa2$get_contrasts(), protein_Id == fa2$model$model_df$protein_Id[1])[, c("contrast", "diff")]
 ```
 
 The weights assume categorical predictors and the usual intercept-based coding; they do not give marginal means for continuous covariates or other contrast codings. When a protein lacks a factor combination, a contrast that needs a coefficient the protein cannot estimate is `NA` for that protein; `build_contrast_analysis()` rejects a group that is absent from the whole dataset.
 
-# Without moderation
-
-`Contrasts` alone gives the unmoderated contrasts, which the facades do not expose. Moderation stabilises the variances estimated from few observations:
-
-```{r moderation}
-data.frame(
-  contrasts = c("Contrasts", "ContrastsModerated"),
-  FDR_lt_0.1 = c(
-    sum(contr$get_contrasts()$FDR < 0.1, na.rm = TRUE),
-    sum(contr_mod$get_contrasts()$FDR < 0.1, na.rm = TRUE)
-  )
-)
-```
-
-# Changing one step
-
-Replace the strategy to fit another model per protein, e.g. a robust linear model with `strategy_rlm()`; the other steps stay the same.
-
-```{r rlm}
-mod_rlm <- build_model(lfq, strategy_rlm(paste(lfq$response(), "~ group_")))
-contr_rlm <- ContrastsModerated$new(Contrasts$new(mod_rlm, contrasts, model_name = "rlm"))
-head(contr_rlm$get_contrasts()[, c("protein_Id", "contrast", "diff", "p.value", "FDR")])
-```
-
 # Adding a backend
 
-A facade class wraps the steps of one method. `register_facade()` adds it to the registry, after which `build_contrast_analysis(method = ...)` finds it. `list_facades()` shows the registry:
+A facade class wraps the model and contrasts of one method; the example of `ContrastsFacadeBase` shows one. `register_facade()` adds it to the registry, after which `build_contrast_analysis(method = ...)` finds it. `list_facades()` shows the registry:
 
 ```{r registry}
 names(list_facades())

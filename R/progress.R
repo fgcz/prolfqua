@@ -134,7 +134,7 @@
 #' @param reporter reporter selector; see Details. Defaults to
 #'   `getOption("prolfqua.progress", NULL)`.
 #' @return an object with a `$tick()` method.
-#' @keywords internal
+#' @noRd
 .make_progress <- function(total, label = NULL, reporter = getOption("prolfqua.progress", NULL)) {
   if (length(total) != 1 || is.na(total) || total <= 0) {
     return(.null_reporter())

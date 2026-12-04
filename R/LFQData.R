@@ -3,9 +3,9 @@
 #' LFQData R6 class
 #'
 #' The data container of prolfqua: one table in long format, one row per feature (for example peptide) and sample,
-#' plus an [AnalysisConfiguration] that names the hierarchy, factor, sample and response columns. Its decorators
-#' (`get_Transformer()`, `get_Aggregator()`, `get_Stats()`, `get_Plotter()`, `get_Summariser()`) transform, aggregate,
-#' summarise and plot the data, and [build_contrast_analysis()] fits models to it.
+#' plus an [AnalysisConfiguration] that names the hierarchy, factor, sample and response columns.
+#' [transform_lfqdata()] normalizes it; its decorators (`get_Aggregator()`, `get_Stats()`, `get_Plotter()`,
+#' `get_Summariser()`) aggregate, summarise and plot the data, and [build_contrast_analysis()] fits models to it.
 #'
 #' @section Missing Data Assumptions:
 #' The filtering and imputation methods in this package assume that
@@ -23,7 +23,7 @@
 #' @family LFQData
 #' @examples
 #'
-#' istar <- sim_lfq_data_peptide_config()
+#' istar <- sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$filter_proteins_by_peptide_count()
 #' tmp <- lfqdata$data_wide()
@@ -40,7 +40,6 @@
 #' lfqdata$rename_response("peptide.intensity")
 #' lfqdata$response()
 #' stopifnot("LFQData" %in% class(lfqdata$get_copy()))
-#' stopifnot("LFQDataTransformer" %in% class(lfqdata$get_Transformer()))
 #' stopifnot("LFQDataStats" %in% class(lfqdata$get_Stats()))
 #' stopifnot("LFQDataSummariser" %in% class(lfqdata$get_Summariser()))
 #' stopifnot("LFQDataPlotter" %in% class(lfqdata$get_Plotter()))
@@ -500,22 +499,18 @@ LFQData <- R6::R6Class(
       LFQDataStats$new(self, stats = stats)
     },
     #' @description
-    #' get Stats
-    #' @return LFQDataTransformer
-    get_Transformer = function() {
-      LFQDataTransformer$new(self)
-    },
-    #' @description
     #' get Aggregator
-    #' @param method aggregation method: "medpolish", "rlm", "topN", or "limpa"
+    #' @param method aggregation method: "medpolish", "rlm" or "lm" (\code{\link{AggregateLinearModel}} with that
+    #'   strategy), "topN", or "limpa"
     #' @param ... passed to aggregator constructor (e.g. prefix, N, func, dpc_slope)
-    #' @return AggregateMedpolish, AggregateRlm, AggregateTopN, or AggregateLimpa
+    #' @return AggregateMedpolish, AggregateLinearModel, AggregateTopN, or AggregateLimpa
     get_Aggregator = function(method = "medpolish", ...) {
-      method <- .arg_match_prolfqua(method, c("medpolish", "rlm", "topN", "limpa"), "method")
+      method <- .arg_match_prolfqua(method, c("medpolish", "rlm", "lm", "topN", "limpa"), "method")
       switch(
         method,
         "medpolish" = AggregateMedpolish$new(self, ...),
-        "rlm" = AggregateRlm$new(self, ...),
+        "rlm" = AggregateLinearModel$new(self, strategy = "rlm", ...),
+        "lm" = AggregateLinearModel$new(self, strategy = "lm", ...),
         "topN" = AggregateTopN$new(self, ...),
         "limpa" = AggregateLimpa$new(self, ...)
       )
@@ -563,7 +558,7 @@ LFQData <- R6::R6Class(
 #'   provenance) and `plot()` (response distribution per sample); fitted analyses have `print()`, `summary()` and
 #'   `plot()`.
 #' @examples
-#' istar <- sim_lfq_data_peptide_config()
+#' istar <- sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata
 #' plot(lfqdata)
@@ -584,7 +579,7 @@ plot.LFQData <- function(x, ...) {
 #' @export
 #' @examples
 #'
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' data <- istar$data
 #' lfqdata <- LFQData$new(data, istar$config)
 #' lfqdata$data_wide()

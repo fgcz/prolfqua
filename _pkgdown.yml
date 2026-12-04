@@ -35,13 +35,11 @@ reference:
     desc: LFQData and the objects returned by its get_ methods.
     contents:
       - has_concept("LFQData")
-      - LFQDataTransformer
       - MissingHelpers
   - title: Configuration
     contents:
       - has_concept("configuration")
       - list_to_analysis_configuration
-      - center_to_reference_cfg
   - title: Contrast definitions
     contents:
       - has_concept("contrasts")
@@ -59,8 +57,6 @@ reference:
       - has_concept("stats")
       - has_concept("hierarchy counting")
       - has_concept("summary")
-      - summarize_stats_factors
-      - which_missing
   - title: Plotting
     contents:
       - has_concept("plotting")

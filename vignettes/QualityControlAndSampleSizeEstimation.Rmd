@@ -31,7 +31,7 @@ Generate Simulated data. To learn how to create prolfqua LFQData objects see the
 
 
 ```{r filterdata}
-simdata <- prolfqua::sim_lfq_data_peptide_config()
+simdata <- prolfqua::sim_lfq_data(level = "peptide")
 lfqdata <- prolfqua::LFQData$new(simdata$data,simdata$config)
 lfqdata$remove_small_intensities()
 ```
@@ -111,8 +111,7 @@ Next, we want to normalize the data by first $\log_2$ transforming it and then z
 The $log_2$ stabilizes the variance, while the z-scaling removes systematic differences from the samples.
 
 ```{r normalizeData}
-lt <- lfqdata$get_Transformer()
-transformed <- lt$log2()$robscale()$lfq
+transformed <- prolfqua::transform_lfqdata(lfqdata, "robscale")
 transformed$is_transformed()
 ```
 

@@ -7,8 +7,8 @@
 NULL
 
 conv_protein <- function() {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 10, with_missing = FALSE, seed = 42)
-  peptide <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 42)
+  peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   list(peptide = peptide, protein = suppressWarnings(peptide$get_Aggregator()$aggregate()))
 }
 
@@ -66,6 +66,7 @@ test_that("aggregation iteration limits reach medpolish and rlm", {
   withr::local_options(prolfqua.verbose = FALSE)
   peptide <- conv_protein()$peptide
   expect_error(peptide$get_Aggregator("rlm", control = list(maxiter = 1)), class = "prolfqua_error_bad_argument")
+  expect_error(peptide$get_Aggregator("lm", control = list(maxit = 1)), class = "prolfqua_error_bad_argument")
   for (method in c("medpolish", "rlm")) {
     control <- if (method == "medpolish") list(maxiter = 1, eps = 0) else list(maxit = 1)
     messages <- character(0)
@@ -121,8 +122,8 @@ test_that("model tables record convergence and iterations per subject", {
 
 test_that("binomial and Firth detection models record glm and Firth iterations", {
   withr::local_options(prolfqua.verbose = FALSE)
-  sim <- sim_lfq_data_peptide_config(n_proteins = 10, weight_missing = 0.4, seed = 42)
-  peptide <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 10, weight_missing = 0.4, seed = 42)
+  peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   contrasts <- c(AvsC = "group_A - group_Ctrl")
   for (method in c("binomial_nested", "binomial_firth_nested")) {
     facade <- suppressWarnings(build_contrast_analysis(peptide, "~ group_", contrasts, method))
@@ -170,8 +171,8 @@ test_that("an lmer optimizer choice reaches lme4 through build_contrast_analysis
 test_that("a logistf iteration limit reaches logistf through build_contrast_analysis", {
   skip_if_not_installed("logistf")
   withr::local_options(prolfqua.verbose = FALSE)
-  sim <- sim_lfq_data_protein_config(n_proteins = 10, weight_missing = 0.4, seed = 42)
-  protein <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  sim <- sim_lfq_data(n_proteins = 10, weight_missing = 0.4, seed = 42)
+  protein <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   contrasts <- c(AvsC = "group_A - group_Ctrl")
 
   default <- suppressWarnings(build_contrast_analysis(protein, "~ group_", contrasts, "firth"))

@@ -5,7 +5,7 @@
 # The misread came from nr_obs_sample's default `new_child = nr_children_col` reusing the source name.
 
 .nr_child_fixture <- function() {
-  dd <- prolfqua::sim_lfq_data_peptide_config()
+  dd <- prolfqua::sim_lfq_data(level = "peptide")
   prolfqua::LFQData$new(dd$data, dd$config)
 }
 
@@ -14,7 +14,7 @@ test_that("nr_obs_sample sums nr_children per (hierarchy, sample) into the new_c
   d <- lfq$data_long()
   nr_col <- lfq$nr_children_col()
 
-  out <- prolfqua::nr_obs_sample(
+  out <- nr_obs_sample(
     d,
     lfq$response(),
     lfq$relevant_hierarchy_keys(),
@@ -77,7 +77,7 @@ test_that("the two experiment-level counters write distinct columns by default",
     lfq$file_name(),
     lfq$nr_children_col()
   )
-  features <- prolfqua::nr_features_experiment(lfq$data_long(), lfq$hierarchy_keys(), keys)
+  features <- nr_features_experiment(lfq$data_long(), lfq$hierarchy_keys(), keys)
   expect_true("nr_features_exp" %in% colnames(features))
   both <- dplyr::inner_join(observed, features, by = keys)
   expect_true(all(c("nr_child_exp", "nr_features_exp") %in% colnames(both)))
@@ -85,27 +85,27 @@ test_that("the two experiment-level counters write distinct columns by default",
   expect_true(all(both$nr_child_exp <= both$nr_features_exp))
 })
 
-# Regression tests for .rlm_estimate (TODO_prolfqua_prolfquapp_code_review.md).
+# Regression tests for .linear_model_estimate (TODO_prolfqua_prolfquapp_code_review.md).
 # The review flagged "three different column schemas". The column SET is in fact identical in all
 # three branches and the per-sample key is never dropped (consumers bind by name), so there were no
 # wrong results -- but column ORDER diverged and only the main branch re-established all samples.
 # These pin one consistent schema + full sample coverage across every branch.
 
-test_that(".rlm_estimate returns one consistent column schema across all three branches", {
+test_that(".linear_model_estimate returns one consistent column schema across all three branches", {
   expected <- c("samples", "mean.response", "lmrob", "weights")
 
   # branch 1: single feature, multiple samples
   df_feat1 <- data.frame(samples = letters[1:4], feature = "F1", response = c(10, 11, 12, 13))
-  res_feat1 <- prolfqua:::.rlm_estimate(df_feat1, "response", "feature", "samples")
+  res_feat1 <- prolfqua:::.linear_model_estimate(df_feat1, "response", "feature", "samples")
 
   # branch 2: multiple features, single sample
   df_samp1 <- data.frame(samples = "a", feature = c("F1", "F2", "F3"), response = c(10, 11, 12))
-  res_samp1 <- prolfqua:::.rlm_estimate(df_samp1, "response", "feature", "samples")
+  res_samp1 <- prolfqua:::.linear_model_estimate(df_samp1, "response", "feature", "samples")
 
   # main path: multiple features and samples
   withr::local_seed(42)
   xx <- data.frame(response = rnorm(20, 0, 10), feature = rep(LETTERS[1:5], 4), samples = rep(letters[1:4], 5))
-  res_main <- prolfqua:::.rlm_estimate(xx, "response", "feature", "samples")
+  res_main <- prolfqua:::.linear_model_estimate(xx, "response", "feature", "samples")
 
   # same column SET in every branch (always true -- documents the no-wrong-results finding)
   expect_setequal(colnames(res_feat1), expected)
@@ -118,17 +118,17 @@ test_that(".rlm_estimate returns one consistent column schema across all three b
   expect_identical(colnames(res_main), expected)
 })
 
-test_that(".rlm_estimate re-establishes every input sample in all branches", {
+test_that(".linear_model_estimate re-establishes every input sample in all branches", {
   # single-feature unit with explicit NA-response rows -- samples b and d must NOT be dropped
   df_na <- data.frame(samples = letters[1:4], feature = "F1", response = c(10, NA, 12, NA))
-  res_na <- prolfqua:::.rlm_estimate(df_na, "response", "feature", "samples")
+  res_na <- prolfqua:::.linear_model_estimate(df_na, "response", "feature", "samples")
   expect_setequal(res_na$samples, letters[1:4])
   expect_equal(nrow(res_na), 4L)
 
   # main path already re-establishes all samples -- pin that it stays true
   withr::local_seed(7)
   xx <- data.frame(response = rnorm(20, 0, 10), feature = rep(LETTERS[1:5], 4), samples = rep(letters[1:4], 5))
-  res_main <- prolfqua:::.rlm_estimate(xx, "response", "feature", "samples")
+  res_main <- prolfqua:::.linear_model_estimate(xx, "response", "feature", "samples")
   expect_setequal(res_main$samples, letters[1:4])
 
   # stored problem cases for the robust summary
@@ -137,11 +137,11 @@ test_that(".rlm_estimate re-establishes every input sample in all branches", {
     x <- prolfqua::prolfqua_data(ds)
     if (ds == "data_checksummarizerobust69") {
       expect_warning(
-        res <- prolfqua:::.rlm_estimate(x, "log2Area", "peptide_Id", "sampleName"),
+        res <- prolfqua:::.linear_model_estimate(x, "log2Area", "peptide_Id", "sampleName"),
         "failed to converge"
       )
     } else {
-      res <- prolfqua:::.rlm_estimate(x, "log2Area", "peptide_Id", "sampleName")
+      res <- prolfqua:::.linear_model_estimate(x, "log2Area", "peptide_Id", "sampleName")
     }
     expect_setequal(res$sampleName, unique(x$sampleName))
   }
@@ -149,9 +149,9 @@ test_that(".rlm_estimate re-establishes every input sample in all branches", {
 
 test_that("rlm and medpolish aggregation produce the same (protein, sample) rows (boundary invariant)", {
   muffle_warnings_matching(rlm_convergence_warning, expr = {
-    dd <- prolfqua::sim_lfq_data_peptide_config()
+    dd <- prolfqua::sim_lfq_data(level = "peptide")
     lfq <- prolfqua::LFQData$new(dd$data, dd$config)
-    lfq <- lfq$get_Transformer()$log2()$lfq
+    lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
 
     bbMed <- suppressMessages(.estimate_intensity(lfq, method = "medpolish"))
     bbRob <- suppressMessages(.estimate_intensity(lfq, method = "rlm"))
@@ -177,8 +177,8 @@ test_that("rlm aggregation removes only aliased columns (factor sample with an u
     rnorm(nrow(grid), sd = 0.1)
   as_factor <- grid
   as_factor$samples <- factor(as_factor$samples, levels = c("a", "b", "unused", "c"))
-  expected <- prolfqua:::.rlm_estimate(grid, "response", "feature", "samples")
-  estimated <- prolfqua:::.rlm_estimate(as_factor, "response", "feature", "samples")
+  expected <- prolfqua:::.linear_model_estimate(grid, "response", "feature", "samples")
+  estimated <- prolfqua:::.linear_model_estimate(as_factor, "response", "feature", "samples")
   expect_equal(
     unname(estimated$lmrob),
     unname(expected$lmrob[match(as.character(estimated$samples), expected$samples)])
@@ -196,16 +196,29 @@ test_that("rlm aggregation ignores an unused level of a factor feature column", 
     rnorm(nrow(grid), sd = 0.1)
   as_factor <- grid
   as_factor$feature <- factor(as_factor$feature, levels = c("p1", "unused", "p2", "p3", "p4"))
-  expected <- prolfqua:::.rlm_estimate(grid, "response", "feature", "samples")
-  estimated <- prolfqua:::.rlm_estimate(as_factor, "response", "feature", "samples")
+  expected <- prolfqua:::.linear_model_estimate(grid, "response", "feature", "samples")
+  estimated <- prolfqua:::.linear_model_estimate(as_factor, "response", "feature", "samples")
   expect_equal(unname(estimated$lmrob), unname(expected$lmrob))
 })
 
-test_that("medpolish and rlm aggregation return unnamed estimates, so LFQData drops no attributes", {
-  dd <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 10)
+test_that("lm aggregation is the least-squares fit of sample and peptide effects with sum contrasts", {
+  withr::local_seed(5)
+  grid <- expand.grid(feature = paste0("p", 1:4), samples = c("a", "b", "c"), stringsAsFactors = FALSE)
+  grid$response <- 10 + match(grid$samples, c("a", "b", "c")) + rnorm(nrow(grid), sd = 0.3)
+  grid <- grid[-2, ]
+  estimated <- prolfqua:::.linear_model_estimate(grid, "response", "feature", "samples", strategy = "lm")
+  expect_identical(colnames(estimated), c("samples", "mean.response", "lm", "weights"))
+  fit <- stats::lm(response ~ -1 + samples + feature, data = grid, contrasts = list(feature = "contr.sum"))
+  expect_equal(estimated$lm, unname(coef(fit)[paste0("samples", estimated$samples)]))
+  mean_sq <- tapply(residuals(fit)^2, grid$samples, mean)
+  expect_equal(estimated$weights, as.vector(1 / mean_sq[estimated$samples]))
+})
+
+test_that("medpolish, rlm and lm aggregation return unnamed estimates, so LFQData drops no attributes", {
+  dd <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 10)
   lfq <- prolfqua::LFQData$new(dd$data, dd$config)
-  lfq <- suppressMessages(lfq$get_Transformer()$log2()$lfq)
-  for (method in c("medpolish", "rlm")) {
+  lfq <- suppressMessages(LFQDataTransformer$new(lfq)$log2()$lfq)
+  for (method in c("medpolish", "rlm", "lm")) {
     res <- suppressWarnings(suppressMessages(.estimate_intensity(lfq, method = method)))
     response <- res$config$get_response()
     expect_null(attributes(res$data[[response]]), info = method)
@@ -213,9 +226,9 @@ test_that("medpolish and rlm aggregation return unnamed estimates, so LFQData dr
 })
 
 test_that("estimate_intensity medpolish equals stats::medpolish on the pivoted feature x sample matrix", {
-  sim <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 6, weight_missing = 0.3, seed = 11)
+  sim <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 6, weight_missing = 0.3, seed = 11)
   lfq <- suppressMessages(prolfqua::LFQData$new(sim$data, sim$config))
-  lfq <- suppressMessages(lfq$get_Transformer()$log2()$lfq)
+  lfq <- suppressMessages(LFQDataTransformer$new(lfq)$log2()$lfq)
   res <- .estimate_intensity(lfq, method = "medpolish")
   expect_identical(
     colnames(res$data)[1:4],

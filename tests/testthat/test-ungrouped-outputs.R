@@ -2,7 +2,7 @@
 # per group without asking for it.
 
 .ungrouped_lfq <- function() {
-  istar <- sim_lfq_data_peptide_config(n_proteins = 10, with_missing = TRUE, seed = 1)
+  istar <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = TRUE, seed = 1)
   LFQData$new(istar$data, istar$config)
 }
 
@@ -31,7 +31,7 @@ test_that("missingness_per_condition() and _cumsum() return ungrouped data", {
 
 test_that("barplot_threshold() summaries and duplicate counts are ungrouped", {
   lfq <- .ungrouped_lfq()
-  lfq <- lfq$get_Transformer()$log2()$lfq
+  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
   agg <- lfq$get_Aggregator()
   agg$aggregate()
   facade <- build_contrast_analysis(
@@ -46,7 +46,7 @@ test_that("barplot_threshold() summaries and duplicate counts are ungrouped", {
 })
 
 test_that("table_factors_size returns an ungrouped tibble for two factors", {
-  sim <- sim_lfq_data_2factor_config(n_proteins = 5)
+  sim <- sim_lfq_data(design = "two_factor", n_proteins = 5)
   lfq <- LFQData$new(sim$data, sim$config)
   res <- .table_factors_size(
     lfq$data_long(),
@@ -60,7 +60,7 @@ test_that("table_factors_size returns an ungrouped tibble for two factors", {
 })
 
 test_that("summarize_stats_quantiles returns ungrouped quantiles per factor level (review D4)", {
-  sim <- sim_lfq_data_2factor_config(n_proteins = 20)
+  sim <- sim_lfq_data(design = "two_factor", n_proteins = 20)
   lfq <- LFQData$new(sim$data, sim$config)
   stats <- .summarize_stats(lfq)
   probs <- c(0.25, 0.5, 0.9)

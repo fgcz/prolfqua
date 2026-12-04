@@ -4,7 +4,6 @@
 #'
 #' compute stdv, mean and CV per peptide or protein and condition.
 #'
-#' @export
 #' @family LFQData
 #' @examples
 #'
@@ -27,7 +26,7 @@
 #'     stopifnot(is.list(x$power_fdr_pilot(delta_mean = 0.1, max_n = 20)))
 #'   }
 #' }
-#' bb <- prolfqua::sim_lfq_data_peptide_config()
+#' bb <- prolfqua::sim_lfq_data(level = "peptide")
 #'
 #'
 #'
@@ -59,7 +58,7 @@
 #' runallfuncs(lfqstats)
 #'
 #' # Group size 1
-#' bb <- prolfqua::sim_lfq_data_peptide_config(n_per_group = 1)
+#' bb <- prolfqua::sim_lfq_data(level = "peptide", n_per_group = 1)
 #' lfq1 <- LFQData$new(bb$data, bb$config)
 #' lfq1$factors()
 #' lfqdata <- LFQData$new(bb$data, bb$config)
@@ -69,6 +68,7 @@
 #' lfqstats$violin()
 #' runallfuncs(lfqstats)
 #' @return An R6 class generator.
+#' @keywords internal
 
 LFQDataStats <- R6::R6Class(
   "LFQDataStats",
@@ -215,7 +215,7 @@ LFQDataStats <- R6::R6Class(
       if (!self$lfq$is_transformed()) {
         abort_bad_argument(
           "lfqdata",
-          "be transformed, e.g. with `get_Transformer()$log2()`, before `power_t_test_quantiles()`"
+          "be transformed, e.g. with `transform_lfqdata()`, before `power_t_test_quantiles()`"
         )
       }
       res <- self$stats_quantiles(probs)
@@ -233,7 +233,7 @@ LFQDataStats <- R6::R6Class(
       sig.level = 0.05
     ) {
       if (!self$lfq$is_transformed()) {
-        abort_bad_argument("lfqdata", "be transformed, e.g. with `get_Transformer()$log2()`, before `power_t_test()`")
+        abort_bad_argument("lfqdata", "be transformed, e.g. with `transform_lfqdata()`, before `power_t_test()`")
       }
 
       res <- .lfq_power_t_test_proteins(
@@ -262,7 +262,7 @@ LFQDataStats <- R6::R6Class(
       if (!self$lfq$is_transformed()) {
         abort_bad_argument(
           "lfqdata",
-          "be transformed, e.g. with `get_Transformer()$log2()`, before `power_fdr_pilot()`"
+          "be transformed, e.g. with `transform_lfqdata()`, before `power_fdr_pilot()`"
         )
       }
       pooled <- .poolvar(.summarize_stats(self$lfq), self$lfq$get_config())

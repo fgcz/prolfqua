@@ -5,10 +5,9 @@
 #' per protein and group, and the percentage abundance of proteins. Obtained with `LFQData$get_Summariser()`.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @family LFQData
 #' @examplesIf requireNamespace("UpSetR", quietly = TRUE)
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #'
 #' data <- istar$data
 #' lfqdata <- LFQData$new(data, istar$config)
@@ -27,6 +26,7 @@
 #' sum$plot_missingness_per_group_cumsum()
 #' sum$upset_interaction_missing_stats()
 #' sum$percentage_abundance()
+#' @keywords internal
 LFQDataSummariser <- R6::R6Class(
   "LFQDataSummariser",
   public = list(
@@ -63,7 +63,7 @@ LFQDataSummariser <- R6::R6Class(
     #' @description
     #' missing per condition and protein
     interaction_missing_stats = function() {
-      x2 <- prolfqua::summarize_stats_factors(self$lfq)
+      x2 <- summarize_stats_factors(self$lfq)
       x2
     },
     #' @description
@@ -103,7 +103,7 @@ LFQDataSummariser <- R6::R6Class(
     #' @return data frame
     percentage_abundance = function() {
       dall <- .summarize_stats(self$lfq, factor_key = NULL)
-      dfac <- prolfqua::summarize_stats_factors(self$lfq)
+      dfac <- summarize_stats_factors(self$lfq)
       all <- dplyr::bind_rows(dfac, dall)
       res <- all |>
         dplyr::arrange(.data$interaction, .data$meanAbundance) |>

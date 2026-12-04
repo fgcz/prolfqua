@@ -12,13 +12,11 @@
 }
 
 
-#' Simulate protein-level data with two groups
+#' Simulate raw protein- or peptide-level data
 #'
 #' Draws protein abundances from a log-normal distribution and multiplies them by group-specific fold changes for
 #' down-, up- and not-regulated proteins; with `peptide = TRUE`, each protein gets a geometric number of peptides.
-#' The `_config` variants add an [AnalysisConfiguration] and missing values.
 #' @return A data frame containing simulated LFQ data.
-#' @export
 #' @param n_proteins one positive whole number of proteins
 #' @param n_per_group one positive whole number of samples per group
 #' @param fc named list with one named numeric vector per group: fold changes of the down (D), up (U) and not (N)
@@ -30,14 +28,8 @@
 #' @param probability_of_success one number in (0, 1], the probability of success of the geometric distribution of
 #'   peptide counts
 #' @param peptide one TRUE/FALSE: TRUE simulates peptide-level data, FALSE protein-level data
-#' @param Nprot,N,PEPTIDE deprecated; use `n_proteins`, `n_per_group` and `peptide`
-#' @examples
-#'
-#' res <- sim_lfq_data(n_proteins = 10)
-#' res <- sim_lfq_data(n_proteins = 10, peptide = TRUE)
-#' res <- sim_lfq_data(n_proteins = 10, n_per_group = 4)
-#'
-sim_lfq_data <- function(
+#' @noRd
+.sim_lfq_data_raw <- function(
   n_proteins = 20,
   n_per_group = 4,
   fc = list(A = c(D = -2, U = 2, N = 0), B = c(D = 1, U = -4)),
@@ -45,20 +37,8 @@ sim_lfq_data <- function(
   mean_prot = 20,
   sdlog = log(1.2),
   probability_of_success = 0.3,
-  peptide = FALSE,
-  Nprot,
-  N,
-  PEPTIDE
+  peptide = FALSE
 ) {
-  if (!missing(Nprot)) {
-    n_proteins <- .deprecate_arg("Nprot", "n_proteins", Nprot)
-  }
-  if (!missing(N)) {
-    n_per_group <- .deprecate_arg("N", "n_per_group", N)
-  }
-  if (!missing(PEPTIDE)) {
-    peptide <- .deprecate_arg("PEPTIDE", "peptide", PEPTIDE)
-  }
   n_proteins <- .assert_count(n_proteins)
   n_per_group <- .assert_count(n_per_group)
   .assert_number(mean_prot, "be one positive number", function(v) v > 0)
@@ -142,17 +122,119 @@ sim_lfq_data <- function(
 }
 
 
+#' Simulate LFQ data with its configuration
+#'
+#' Simulated protein or peptide intensities with missing values that are more likely at low intensity, returned with
+#' a matching [AnalysisConfiguration], ready for `LFQData$new()`. Protein abundances are log-normal and multiplied by
+#' group-specific fold changes for down-, up- and not-regulated proteins; at peptide level each protein gets a
+#' geometric number of peptides.
+#'
+#' @param level one of `"protein"` (default) or `"peptide"`
+#' @param design `"one_factor"` (default): one factor `group_` with the groups A, B and Ctrl; `"two_factor"`: a 2 x 2
+#'   design of `Treatment` and `Background`
+#' @param n_proteins one positive whole number of proteins to simulate
+#' @param n_per_group one positive whole number of samples per group
+#' @param with_missing one TRUE/FALSE: add missing values (default TRUE)
+#' @param weight_missing one number in \[0, 1\]; greater weight means more missingness
+#' @param paired one TRUE/FALSE: add a factor `subject_` pairing the samples across groups; `"one_factor"` only
+#' @param seed NULL or one whole number; NULL sets no seed
+#' @return A list with the simulated `data` and its analysis `config`.
+#' @export
+#' @examples
+#' x <- sim_lfq_data()
+#' stopifnot("data.frame" %in% class(x$data))
+#' stopifnot("AnalysisConfiguration" %in% class(x$config))
+#' x <- sim_lfq_data(with_missing = FALSE)
+#' stopifnot(sum(is.na(x$data$abundance)) == 0)
+#' xp <- sim_lfq_data(with_missing = FALSE, paired = TRUE)
+#' stopifnot(length(xp$config$factors) == 2)
+#' stopifnot(nrow(xp$data) == nrow(x$data))
+#' pep <- sim_lfq_data(level = "peptide", n_proteins = 5)
+#' head(pep$data)
+#' two <- sim_lfq_data(design = "two_factor")
+#' table(two$data$Treatment, two$data$Background)
+#' @srrstats {G2.0a} The help pages state the expected length of every vector input of the simulators,
+#'   `LFQData$new()`, `null_split_check()`, the sample-size methods and the strategies ("one TRUE/FALSE", "one positive
+#'   whole number", "numeric vector").
+#' @srrstats {G2.4a} Counts (`n_proteins`, `n_per_group`, `n_splits`, `n_features`) must be whole numbers and are
+#'   converted with `as.integer()` (`.assert_count()`, test-input-types.R).
+#' @srrstats {G5.1} Documented simulators and bundled datasets are publicly available for tests and examples.
+#' @srrstats {G5.5} `sim_lfq_data()` takes a seed (default 1234) and restores the calling RNG state; the
+#'   internal raw generator draws from the caller's RNG, and the tests seed it with `withr::with_seed()`.
+sim_lfq_data <- function(
+  level = "protein",
+  design = "one_factor",
+  n_proteins = 10,
+  n_per_group = 4,
+  with_missing = TRUE,
+  weight_missing = 0.2,
+  paired = FALSE,
+  seed = 1234
+) {
+  level <- .arg_match_prolfqua(level, c("protein", "peptide"), "level")
+  design <- .arg_match_prolfqua(design, c("one_factor", "two_factor"), "design")
+  .assert_simulation_args(n_proteins, weight_missing)
+  n_per_group <- .assert_count(n_per_group)
+  .assert_flag(with_missing)
+  .assert_flag(paired)
+  .assert_seed(seed)
+  if (paired && design == "two_factor") {
+    abort_bad_argument("paired", "be FALSE for `design = \"two_factor\"`")
+  }
+  peptide <- level == "peptide"
+  .with_sim_seed(seed, {
+    if (design == "one_factor") {
+      data <- .sim_lfq_data_raw(n_proteins = n_proteins, n_per_group = n_per_group, peptide = peptide)
+      factors <- list(group_ = "group")
+    } else {
+      data <- .sim_lfq_data_raw(
+        n_proteins = n_proteins,
+        n_per_group = n_per_group,
+        peptide = peptide,
+        fc = list(A = c(D = -2, U = 2, N = 0), B = c(D = 1, U = -4), C = c(D = -1, U = -4)),
+        prop = list(A = c(D = 10, U = 10), B = c(D = 5, U = 20), C = c(D = 15, U = 25))
+      )
+      data <- data |>
+        mutate(
+          Treatment = case_when(group %in% c("Ctrl", "A") ~ "A", TRUE ~ "B"),
+          Background = case_when(group %in% c("Ctrl", "C") ~ "Z", TRUE ~ "X")
+        )
+      factors <- list(Treatment = "Treatment", Background = "Background")
+    }
+    if (paired) {
+      annot <- data |> select(sample, group) |> distinct()
+      annot <- annot |> mutate(subject = paste0("P", row_number()), .by = "group")
+      data <- inner_join(annot, data, by = c("group", "sample"), relationship = "one-to-many")
+      factors <- c(factors, list(subject_ = "subject"))
+    }
+    if (peptide) {
+      data$nr_children <- 1
+    }
+    if (with_missing) {
+      data <- data[!which_missing(data$abundance, weight_missing = weight_missing), ]
+    }
+    .sim_setup(
+      data,
+      factors,
+      peptide = peptide,
+      nr_children = if (peptide) "nr_children" else "nrPeptides",
+      factor_depth = if (design == "two_factor") 2 else 1
+    )
+  })
+}
+
+
 #' Draw missing values for an intensity vector based on its values
 #'
 #' Each value goes missing at random with a probability that falls with its intensity (through its normal
 #' quantile), so low intensities go missing more often, as in LFQ data.
 #' @return A logical vector indicating which values are missing.
-#' @export
 #' @param x numeric vector of intensities without NA
 #' @param weight_missing one number in \[0, 1\]; greater weight means more missing values
 #' @examples
 #' which_missing(2**rnorm(10,2,0.4))
 #'
+#' @noRd
 which_missing <- function(x, weight_missing = 0.2) {
   if (!is.numeric(x) || anyNA(x)) {
     abort_bad_argument("x", "be a numeric vector without NA")
@@ -178,7 +260,7 @@ which_missing <- function(x, weight_missing = 0.2) {
   if (is.null(seed)) code else withr::with_seed(seed, code)
 }
 
-#' Shared tail of the sim_lfq_data_*_config() simulators: configuration of the simulated columns and setup_analysis().
+#' Shared tail of sim_lfq_data(): configuration of the simulated columns and setup_analysis().
 #' @param data long-format measurement data frame
 #' @param factors named list of explanatory-variable columns
 #' @param peptide whether the input contains peptide-level measurements
@@ -201,194 +283,6 @@ which_missing <- function(x, weight_missing = 0.2) {
 }
 
 
-#' Simulate peptide-level data with its configuration
-#'
-#' Simulated peptide intensities of proteins in three groups (A, B, Ctrl), with missing values that are more likely
-#' at low intensity (see [which_missing()]), returned with a matching [AnalysisConfiguration], ready for
-#' `LFQData$new()`.
-#' @param n_proteins one positive whole number of proteins to simulate
-#' @param with_missing one TRUE/FALSE: add missing values (default TRUE)
-#' @param weight_missing one number in \[0, 1\]; greater weight means more missingness
-#' @param seed NULL or one whole number; NULL sets no seed
-#' @param n_per_group one positive whole number of replicates per group
-#' @param Nprot,N deprecated; use `n_proteins` and `n_per_group`
-#' @return A list containing simulated data and an analysis configuration.
-#' @export
-#' @examples
-#'
-#' x <- sim_lfq_data_peptide_config()
-#' stopifnot("data.frame" %in% class(x$data))
-#' stopifnot("AnalysisConfiguration" %in% class(x$config))
-sim_lfq_data_peptide_config <- function(
-  n_proteins = 10,
-  with_missing = TRUE,
-  weight_missing = 0.2,
-  seed = 1234,
-  n_per_group = 4,
-  Nprot,
-  N
-) {
-  if (!missing(Nprot)) {
-    n_proteins <- .deprecate_arg("Nprot", "n_proteins", Nprot)
-  }
-  if (!missing(N)) {
-    n_per_group <- .deprecate_arg("N", "n_per_group", N)
-  }
-  .assert_simulation_args(n_proteins, weight_missing)
-  .assert_flag(with_missing)
-  .assert_seed(seed)
-  n_per_group <- .assert_count(n_per_group)
-  .with_sim_seed(seed, {
-    data <- sim_lfq_data(n_proteins = n_proteins, peptide = TRUE, n_per_group = n_per_group)
-
-    data$nr_children <- 1
-    if (with_missing) {
-      data <- data[!which_missing(data$abundance, weight_missing = weight_missing), ]
-    }
-    .sim_setup(data, list(group_ = "group"), peptide = TRUE)
-  })
-}
-#' Simulate protein-level data with its configuration
-#'
-#' Simulated protein intensities in three groups (A, B, Ctrl), with missing values that are more likely at low
-#' intensity (see [which_missing()]), returned with a matching [AnalysisConfiguration], ready for `LFQData$new()`.
-#' @param n_proteins one positive whole number of proteins to simulate
-#' @param with_missing one TRUE/FALSE: add missing values (default TRUE)
-#' @param weight_missing one number in \[0, 1\]; greater weight means more missingness
-#' @param seed NULL or one whole number; NULL sets no seed
-#' @param paired one TRUE/FALSE: add a paired subject factor to the design
-#' @param Nprot deprecated; use `n_proteins`
-#' @return A list containing simulated data and an analysis configuration.
-#' @export
-#' @examples
-#'
-#' x <- sim_lfq_data_protein_config()
-#' stopifnot("data.frame" %in% class(x$data))
-#' stopifnot("AnalysisConfiguration" %in% class(x$config))
-#' x <- sim_lfq_data_protein_config(with_missing = FALSE)
-#'
-#' stopifnot(sum(is.na(x$data$abundance)) == 0)
-#' xp <- sim_lfq_data_protein_config(with_missing = FALSE, paired = TRUE)
-#' stopifnot(length(xp$config$factors) == 2)
-#' stopifnot(nrow(xp$data) == nrow(x$data))
-#' @srrstats {G2.0a} The help pages state the expected length of every vector input of the simulators,
-#'   `LFQData$new()`, `null_split_check()`, the sample-size methods and the strategies ("one TRUE/FALSE", "one positive
-#'   whole number", "numeric vector").
-#' @srrstats {G2.4a} Counts (`n_proteins`, `n_per_group`, `n_splits`, `n_features`) must be whole numbers and are
-#'   converted with `as.integer()` (`.assert_count()`, test-input-types.R).
-#' @srrstats {G5.1} Documented simulators and bundled datasets are publicly available for tests and examples.
-#' @srrstats {G5.5} The `_config` simulators take a seed (default 1234) and restore the calling RNG state; the
-#'   low-level `sim_lfq_data()` draws from the caller's RNG, and the tests seed it with `withr::with_seed()`.
-sim_lfq_data_protein_config <- function(
-  n_proteins = 10,
-  with_missing = TRUE,
-  weight_missing = 0.2,
-  seed = 1234,
-  paired = FALSE,
-  Nprot
-) {
-  if (!missing(Nprot)) {
-    n_proteins <- .deprecate_arg("Nprot", "n_proteins", Nprot)
-  }
-  .assert_simulation_args(n_proteins, weight_missing)
-  .assert_flag(with_missing)
-  .assert_seed(seed)
-  .assert_flag(paired)
-  .with_sim_seed(seed, {
-    data <- sim_lfq_data(n_proteins = n_proteins, peptide = FALSE)
-    if (paired) {
-      annot <- data |> select(sample, group) |> distinct()
-      annot <- annot |>
-        mutate(subject = paste0("P", row_number()), .by = "group")
-      data <- inner_join(annot, data, by = c("group", "sample"), relationship = "one-to-many")
-    }
-    if (with_missing) {
-      data <- data[!which_missing(data$abundance, weight_missing = weight_missing), ]
-    }
-    factors <- if (paired) list(group_ = "group", subject_ = "subject") else list(group_ = "group")
-    .sim_setup(data, factors, peptide = FALSE, nr_children = "nrPeptides")
-  })
-}
-
-
-#' Simulate a two-factor design with its configuration
-#'
-#' Simulated protein (or peptide) intensities for a 2 x 2 design of `Treatment` and `Background` with four samples
-#' per cell, returned with a matching [AnalysisConfiguration], ready for `LFQData$new()`.
-#' @param n_proteins one positive whole number of proteins to simulate
-#' @param with_missing one TRUE/FALSE: add missing values (default TRUE)
-#' @param weight_missing one number in \[0, 1\]; greater weight means more missingness
-#' @param peptide one TRUE/FALSE: TRUE simulates peptide-level data, FALSE protein-level data
-#' @param seed NULL or one whole number; NULL sets no seed
-#' @param two_factor one TRUE/FALSE: TRUE models `Treatment` and `Background` as two factors, FALSE as one combined
-#'   factor
-#' @param Nprot,PEPTIDE,TWO deprecated; use `n_proteins`, `peptide` and `two_factor`
-#' @return A list containing simulated data and an analysis configuration.
-#' @export
-#' @examples
-#' x <- sim_lfq_data_2factor_config(peptide = FALSE)
-#' dim(x$data)
-#' stopifnot("data.frame" %in% class(x$data))
-#' stopifnot("AnalysisConfiguration" %in% class(x$config))
-#' x <- sim_lfq_data_2factor_config(peptide = TRUE)
-#'
-#' head(x$data)
-#' x <- sim_lfq_data_2factor_config(peptide = TRUE, two_factor = TRUE)
-#' names(x)
-#' nrow(x$data) > 10
-#' x$data$Treatment |> table()
-sim_lfq_data_2factor_config <- function(
-  n_proteins = 10,
-  with_missing = TRUE,
-  weight_missing = 0.2,
-  peptide = FALSE,
-  seed = 1234,
-  two_factor = TRUE,
-  Nprot,
-  PEPTIDE,
-  TWO
-) {
-  if (!missing(Nprot)) {
-    n_proteins <- .deprecate_arg("Nprot", "n_proteins", Nprot)
-  }
-  if (!missing(PEPTIDE)) {
-    peptide <- .deprecate_arg("PEPTIDE", "peptide", PEPTIDE)
-  }
-  if (!missing(TWO)) {
-    two_factor <- .deprecate_arg("TWO", "two_factor", TWO)
-  }
-  .assert_simulation_args(n_proteins, weight_missing)
-  .assert_flag(with_missing)
-  .assert_flag(peptide)
-  .assert_seed(seed)
-  .assert_flag(two_factor)
-  .with_sim_seed(seed, {
-    res <- sim_lfq_data(
-      n_proteins = n_proteins,
-      peptide = peptide,
-      fc = list(A = c(D = -2, U = 2, N = 0), B = c(D = 1, U = -4), C = c(D = -1, U = -4)),
-      prop = list(A = c(D = 10, U = 10), B = c(D = 5, U = 20), C = c(D = 15, U = 25))
-    )
-    res <- res |> mutate(Treatment = case_when(group %in% c("Ctrl", "A") ~ "A", TRUE ~ "B"))
-    data <- res |> mutate(Background = case_when(group %in% c("Ctrl", "C") ~ "Z", TRUE ~ "X"))
-
-    if (!"nrPeptides" %in% colnames(data)) {
-      data$nrPeptides <- 1
-    }
-    if (with_missing) {
-      data <- data[!which_missing(data$abundance, weight_missing = weight_missing), ]
-    }
-    if (two_factor) {
-      factors <- list(Treatment = "Treatment", Background = "Background")
-    } else {
-      data <- data |> tidyr::unite(Group, c("Treatment", "Background"))
-      factors <- list(Group = "Group")
-    }
-    .sim_setup(data, factors, peptide = peptide, nr_children = "nrPeptides", factor_depth = if (two_factor) 2 else 1)
-  })
-}
-
-
 #' Shared body of sim_build_models_lm() and sim_build_models_lmer(). mixed = TRUE simulates peptides, adds the random
 #'
 #' effects (1|peptide_Id) + (1|sampleName) and fits with strategy_lmer(); its "parallel3" data ignores n_proteins,
@@ -401,20 +295,17 @@ sim_lfq_data_2factor_config <- function(
 #' @noRd
 .sim_build_models <- function(model, n_proteins, with_missing, weight_missing, mixed) {
   if (model != "parallel3") {
-    istar <- prolfqua::sim_lfq_data_2factor_config(
+    istar <- sim_lfq_data(
+      level = if (mixed) "peptide" else "protein",
+      design = "two_factor",
       n_proteins = n_proteins,
       with_missing = with_missing,
-      peptide = mixed,
       weight_missing = weight_missing
     )
   } else if (mixed) {
-    istar <- prolfqua::sim_lfq_data_peptide_config()
+    istar <- sim_lfq_data(level = "peptide")
   } else {
-    istar <- prolfqua::sim_lfq_data_protein_config(
-      n_proteins = n_proteins,
-      with_missing = with_missing,
-      weight_missing = weight_missing
-    )
+    istar <- sim_lfq_data(n_proteins = n_proteins, with_missing = with_missing, weight_missing = weight_missing)
   }
   istar <- prolfqua::LFQData$new(istar$data, istar$config)
   rhs <- c(
@@ -427,7 +318,7 @@ sim_lfq_data_2factor_config <- function(
     rhs <- paste0(rhs, " + (1|peptide_Id) + (1|sampleName)")
   }
   strategy <- if (mixed) strategy_lmer else strategy_lm
-  build_model(istar, strategy(paste0(istar$response(), rhs)))
+  .build_model_strategy(istar, strategy(paste0(istar$response(), rhs)))
 }
 
 #' Build linear models on simulated data for testing
@@ -435,35 +326,26 @@ sim_lfq_data_2factor_config <- function(
 #' @param n_proteins number of simulated proteins
 #' @param with_missing include simulated missing measurements
 #' @param weight_missing weight controlling simulated missingness
-#' @param Nprot deprecated; use `n_proteins`
-#' @return a [Model] object with one linear model per simulated protein, fitted with [build_model()]
+#' @return a `Model` object with one linear model per simulated protein, fitted with [build_model()]
 #' @noRd
 .sim_build_models_lm <- function(
   model = c("parallel2", "parallel3", "factors", "interaction"),
   n_proteins = 10,
   with_missing = TRUE,
-  weight_missing = 1,
-  Nprot
+  weight_missing = 1
 ) {
-  if (!missing(Nprot)) {
-    n_proteins <- .deprecate_arg("Nprot", "n_proteins", Nprot)
-  }
   .sim_build_models(match.arg(model), n_proteins, with_missing, weight_missing, mixed = FALSE)
 }
 
 #' Build mixed-effects models on simulated data for testing
-#' @return a [Model] object with one mixed-effects model per simulated protein, fitted with [build_model()]
+#' @return a `Model` object with one mixed-effects model per simulated protein, fitted with [build_model()]
 #' @noRd
 .sim_build_models_lmer <- function(
   model = c("parallel2", "parallel3", "factors", "interaction"),
   n_proteins = 10,
   with_missing = TRUE,
-  weight_missing = 1,
-  Nprot
+  weight_missing = 1
 ) {
-  if (!missing(Nprot)) {
-    n_proteins <- .deprecate_arg("Nprot", "n_proteins", Nprot)
-  }
   .sim_build_models(match.arg(model), n_proteins, with_missing, weight_missing, mixed = TRUE)
 }
 

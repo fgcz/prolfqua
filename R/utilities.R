@@ -25,58 +25,6 @@
   invisible(x)
 }
 
-#' Extract UniProt accessions from FASTA headers
-#'
-#' Parses UniProt FASTA headers such as `sp|P12345|PROT1_HUMAN` in `idcolumn` and adds the accession as the
-#' column `UniprotID`; identifiers that are not FASTA headers get `NA`.
-#'
-#' @export
-#' @family utilities
-#' @return data.frame
-#' @param df data.frame
-#' @param idcolumn character, column name to extract uniprot IDs from
-#'
-#' @examples
-#'
-#' df <- data.frame(
-#'   protein_Id = c("sp|P12345|PROT1_HUMAN", "sp|Q67890|PROT2_HUMAN",
-#'                  "tr|A0A0A0|PROT3_HUMAN", "NOFASTA_ID"),
-#'   value = 1:4
-#' )
-#' result <- get_uniprot_id_from_fasta_header(df, idcolumn = "protein_Id")
-#' stopifnot("UniprotID" %in% colnames(result))
-#' stopifnot(sum(!is.na(result$UniprotID)) == 3)
-#'
-get_uniprot_id_from_fasta_header <- function(df, idcolumn = "protein_Id") {
-  map <- df |>
-    dplyr::select(dplyr::all_of(idcolumn)) |>
-    distinct() |>
-    dplyr::filter(grepl(pattern = "^[a-z_]{2,7}\\|", .data[[idcolumn]])) |>
-    tidyr::separate_wider_delim(
-      dplyr::all_of(idcolumn),
-      delim = "_",
-      names = c("begin", "end"),
-      too_few = "align_start",
-      too_many = "drop",
-      cols_remove = FALSE
-    ) |>
-    tidyr::separate_wider_delim(
-      "begin",
-      delim = "|",
-      names = c("prefix", "UniprotID", "Symbol"),
-      too_few = "align_start",
-      too_many = "drop"
-    ) |>
-    dplyr::select(dplyr::all_of(c(idcolumn, "UniprotID")))
-  if (nrow(map) > 0) {
-    res <- dplyr::right_join(map, df, by = idcolumn, relationship = "one-to-many")
-  } else {
-    warning("No SwissProt (sp) or TrEMBL (tr) IDs were extracted.")
-    res <- df
-  }
-  res
-}
-
 #' Volcano plot for multiple contrasts
 #' @param data data in long format
 #' @param effect column containing effect sizes

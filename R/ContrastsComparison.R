@@ -2,7 +2,7 @@
 
 #' Compare the contrasts of several methods on their subject and contrast pairs
 #'
-#' Aligns the contrast results of several methods, e.g. facades of [build_contrast_analysis()] or [ContrastsTable]s
+#' Aligns the contrast results of several methods, e.g. facades of [build_contrast_analysis()] or `ContrastsTable`s
 #' holding another tool's results, on the subject (e.g. protein) and the contrast, and reports which pairs each method
 #' estimates and where their inferences contradict each other. The columns of each result are read through its
 #' [ContrastConfiguration], so tables with other column names can be compared too.
@@ -14,7 +14,7 @@
 #' @export
 #' @family modelling
 #' @examples
-#' sim <- sim_lfq_data_protein_config(n_proteins = 20, weight_missing = 0.5, seed = 3)
+#' sim <- sim_lfq_data(n_proteins = 20, weight_missing = 0.5, seed = 3)
 #' lfqdata <- LFQData$new(sim$data, sim$config)
 #' contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl")
 #' methods <- c("lm", "limma", "lm_impute")
@@ -37,7 +37,7 @@ ContrastsComparison <- R6::R6Class(
     fdr_threshold = 0.05,
     #' @description
     #' align the contrast results of the methods
-    #' @param contrasts named list of contrast objects (facades, [ContrastsInterface] objects, [ContrastsTable]s); the
+    #' @param contrasts named list of contrast objects (facades, [ContrastsInterface] objects, `ContrastsTable`s); the
     #'   names label the methods
     #' @param fdr_threshold FDR below which a contrast is significant
     initialize = function(contrasts, fdr_threshold = 0.05) {

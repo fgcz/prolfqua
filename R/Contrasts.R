@@ -115,12 +115,10 @@
 #' these coefficient weights.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
 #'
 #' # Fitting mixed effects model to peptide data
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #'
 #' modelFunction <-
 #'   strategy_lmer("abundance  ~ group_ + (1 | peptide_Id) + (1 | sample)")
@@ -168,6 +166,7 @@
 #' y <- contrastX$get_linfct(avg = FALSE)
 #' stopifnot(all(ref_lfc == y))
 #'
+#' @noRd
 Contrasts <- R6::R6Class(
   "Contrast",
   inherit = ContrastsInterface,

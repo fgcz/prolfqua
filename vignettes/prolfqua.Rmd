@@ -39,7 +39,7 @@ The package website <https://fgcz.github.io/prolfqua/> has three more articles:
 
 - [Comparing modelling methods on one dataset](https://fgcz.github.io/prolfqua/articles/ComparingMethods.html): all `build_contrast_analysis()` methods compared with `ContrastsComparison`: the pairs each estimates, their estimates, significant calls and conflicts
 - [Simulating peptide-level data](https://fgcz.github.io/prolfqua/articles/SimulateData.html)
-- [Under the hood: strategy, model and contrasts](https://fgcz.github.io/prolfqua/articles/LowLevelAPI.html): the classes behind `build_contrast_analysis()`
+- [Per-protein models and coefficient weights](https://fgcz.github.io/prolfqua/articles/LowLevelAPI.html): `build_model()` and the coefficient weights of contrasts
 
 # Introduction
 
@@ -58,7 +58,7 @@ Every method returns an object with the same interface: `get_contrasts()`, `get_
 `build_contrast_analysis()` takes its data as an `LFQData` object. The package works with data in long format, one row per measured feature (protein, peptide, precursor) and sample:
 
 - `AnalysisConfiguration` maps the columns of the table to their roles: the feature hierarchy (protein, peptide, ...), the explanatory factors, the sample and the intensity column.
-- `LFQData` holds the data together with its configuration. Its methods return helpers for transformation (`get_Transformer()`), aggregation (`get_Aggregator()`), summary statistics (`get_Stats()`), missing-value summaries (`get_Summariser()`) and plots (`get_Plotter()`).
+- `LFQData` holds the data together with its configuration. `transform_lfqdata()` normalizes it; its methods return helpers for aggregation (`get_Aggregator()`), summary statistics (`get_Stats()`), missing-value summaries (`get_Summariser()`) and plots (`get_Plotter()`).
 
 # Installation
 
@@ -80,11 +80,11 @@ BiocManager::install("fgcz/prolfqua")
 
 # Quick start
 
-We simulate peptide-level intensities for 100 proteins measured in three groups (`A`, `B` and `Ctrl`). `sim_lfq_data_peptide_config()` returns the data together with a matching `AnalysisConfiguration`.
+We simulate peptide-level intensities for 100 proteins measured in three groups (`A`, `B` and `Ctrl`). `sim_lfq_data(level = "peptide")` returns the data together with a matching `AnalysisConfiguration`.
 
 ```{r simulate}
 library(prolfqua)
-istar <- sim_lfq_data_peptide_config(n_proteins = 100, seed = 1234)
+istar <- sim_lfq_data(level = "peptide", n_proteins = 100, seed = 1234)
 lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata$factors() |> head()
 ```
@@ -92,7 +92,7 @@ lfqdata$factors() |> head()
 We $\log_2$ transform the intensities, scale them robustly, and aggregate the peptides to proteins with Tukey's median polish.
 
 ```{r transform}
-lfqdata <- lfqdata$get_Transformer()$log2()$robscale()$lfq
+lfqdata <- transform_lfqdata(lfqdata, "robscale")
 lfqprot <- lfqdata$get_Aggregator()$aggregate()
 ```
 

@@ -4,13 +4,13 @@ test_that("Contrasts (Wald test)", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("lmerTest")
   muffle_warnings_matching(single_peptide_warning, expr = {
-    istar <- sim_lfq_data_peptide_config(n_proteins = 20)
+    istar <- sim_lfq_data(level = "peptide", n_proteins = 20)
     config <- istar$config
 
     modelFunction <-
       strategy_lmer("abundance ~ group_ + (1 | peptide_Id) + (1 | sample)")
 
-    mod <- build_model(
+    mod <- .build_model_strategy(
       istar$data,
       modelFunction,
       subject_id = config$hierarchy_keys_depth()
@@ -56,12 +56,12 @@ test_that("Contrasts (Wald test)", {
 })
 
 test_that("ContrastsModerated", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 20)
+  istar <- sim_lfq_data(n_proteins = 20)
   lProt <- LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
-  mod <- build_model(lProt, modelFunction)
+  mod <- .build_model_strategy(lProt, modelFunction)
 
   Contr <- c("AvsCtrl" = "group_A - group_Ctrl")
   contrast <- Contrasts$new(mod, Contr)
@@ -93,12 +93,12 @@ test_that("ContrastsModerated", {
 })
 
 test_that("ContrastsROPECA", {
-  istar <- sim_lfq_data_peptide_config(n_proteins = 20)
+  istar <- sim_lfq_data(level = "peptide", n_proteins = 20)
   config <- istar$config$clone(deep = TRUE)
   config$hierarchy_depth <- 2
 
   modelFunction <- strategy_lm("abundance ~ group_")
-  mod <- build_model(
+  mod <- .build_model_strategy(
     istar$data,
     modelFunction,
     subject_id = config$hierarchy_keys_depth()
@@ -176,9 +176,9 @@ test_that("summary_ropeca_median_p_scaled is conservative for uniform p-values w
 })
 
 test_that("ropeca_nested equals per-peptide lm fits summarised by median and beta p-value", {
-  istar <- sim_lfq_data_peptide_config(n_proteins = 15, with_missing = FALSE, seed = 4)
+  istar <- sim_lfq_data(level = "peptide", n_proteins = 15, with_missing = FALSE, seed = 4)
   lfq <- LFQData$new(istar$data, istar$config)
-  lfq <- lfq$get_Transformer()$log2()$lfq
+  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
   ct <- ContrastsROPECANestedFacade$new(lfq, "~ group_", c(A_vs_Ctrl = "group_A - group_Ctrl"))$get_contrasts()
 
   # reference: one stats::lm per peptide; group A is the baseline level, so A - Ctrl is minus group_Ctrl
@@ -208,7 +208,7 @@ test_that("ropeca_nested equals per-peptide lm fits summarised by median and bet
 
 test_that("ContrastsTable (passive container)", {
   # Build a contrast result to feed into ContrastsTable
-  istar <- sim_lfq_data_protein_config(n_proteins = 20, weight_missing = 0.4)
+  istar <- sim_lfq_data(n_proteins = 20, weight_missing = 0.4)
   lProt <- LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
@@ -229,6 +229,18 @@ test_that("ContrastsTable (passive container)", {
 
   pl <- ct$get_Plotter()
   expect_s3_class(pl, "ContrastsPlotter")
+})
+
+test_that("contrasts_table() returns the ContrastsTable for a result table", {
+  istar <- sim_lfq_data(n_proteins = 20)
+  lProt <- LFQData$new(istar$data, istar$config)
+  fa <- build_contrast_analysis(lProt, "~ group_", c("AvsCtrl" = "group_A - group_Ctrl"), method = "lm")
+  ctr <- fa$get_contrasts()
+  ct <- contrasts_table(ctr, subject_id = fa$contrast$subject_id, model_name = "TableTest")
+  expect_s3_class(ct, "ContrastsTable")
+  expect_s3_class(ct, "ContrastsInterface")
+  expect_identical(ct$model_name, "TableTest")
+  expect_equal(ct$get_contrasts()$diff, ctr$diff)
 })
 
 test_that("ContrastsTable plotter uses available score columns", {
@@ -303,7 +315,7 @@ test_that("merge_contrasts_results labels rows when both inputs share a model na
 
 test_that("ContrastsFirth and ContrastsFirthFacade", {
   skip_if_not_installed("logistf")
-  istar <- sim_lfq_data_protein_config(n_proteins = 20, with_missing = TRUE, weight_missing = 0.5, seed = 9)
+  istar <- sim_lfq_data(n_proteins = 20, with_missing = TRUE, weight_missing = 0.5, seed = 9)
   lfqdata <- LFQData$new(istar$data, istar$config)
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
@@ -330,7 +342,7 @@ test_that("ContrastsFirth and ContrastsFirthFacade", {
 
 test_that("ContrastsFirth$get_linfct does not mutate the shared model", {
   skip_if_not_installed("logistf")
-  istar <- sim_lfq_data_protein_config(n_proteins = 20, with_missing = TRUE, weight_missing = 0.5, seed = 9)
+  istar <- sim_lfq_data(n_proteins = 20, with_missing = TRUE, weight_missing = 0.5, seed = 9)
   lfqdata <- LFQData$new(istar$data, istar$config)
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
   mod <- build_model_glm_protein(lfqdata, "~ group_")
@@ -351,7 +363,7 @@ test_that("ContrastsFirth$get_linfct does not mutate the shared model", {
 
 test_that("ContrastsFirth drops failed logistf fits before contrasts", {
   skip_if_not_installed("logistf")
-  istar <- sim_lfq_data_protein_config(n_proteins = 20, with_missing = TRUE, weight_missing = 0.5, seed = 9)
+  istar <- sim_lfq_data(n_proteins = 20, with_missing = TRUE, weight_missing = 0.5, seed = 9)
   lfqdata <- LFQData$new(istar$data, istar$config)
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 

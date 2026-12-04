@@ -13,11 +13,11 @@ test_that("new_imputed_model wraps an rfit fit, overriding vcov/sigma/df.residua
     y = rnorm(12),
     group_ = factor(rep(c("A", "Ctrl"), each = 6))
   )
-  fit <- prolfqua::strategy_rfit("y ~ group_")$model_fun(d)
+  fit <- strategy_rfit("y ~ group_")$model_fun(d)
   expect_true(inherits(fit, "rfit_prolfqua"))
 
   borrowed_vcov <- stats::vcov(fit) * 2
-  wrapped <- prolfqua:::new_imputed_model(
+  wrapped <- new_imputed_model(
     fit,
     borrowed_vcov = borrowed_vcov,
     borrowed_sigma = 0.99,
@@ -44,10 +44,10 @@ test_that("build_model_impute rescues failed/singular rfit fits (vcov, fail-hard
   muffle_warnings_matching(one_group_warning, expr = {
     skip_if_not_installed("Rfit")
     lfqdata <- protein_lfqdata_fixture(n_proteins = 50, weight_missing = 0.5)
-    strat <- prolfqua::strategy_rfit(paste(lfqdata$response(), RFITIMP_MODELSTR))
+    strat <- strategy_rfit(paste(lfqdata$response(), RFITIMP_MODELSTR))
 
-    mod_plain <- prolfqua::build_model(lfqdata, strat)
-    mod_impute <- prolfqua::build_model_impute(
+    mod_plain <- .build_model_strategy(lfqdata, strat)
+    mod_impute <- build_model_impute(
       lfqdata,
       strat,
       borrow_method = "vcov",
@@ -79,7 +79,7 @@ test_that("ContrastsRfitImputeFacade returns the standard schema with facade tag
   muffle_warnings_matching(one_group_warning, expr = {
     skip_if_not_installed("Rfit")
     lfqdata <- protein_lfqdata_fixture(n_proteins = 50, weight_missing = 0.5)
-    fa <- prolfqua::ContrastsRfitImputeFacade$new(lfqdata, RFITIMP_MODELSTR, RFITIMP_CONTRASTS)
+    fa <- ContrastsRfitImputeFacade$new(lfqdata, RFITIMP_MODELSTR, RFITIMP_CONTRASTS)
 
     expect_true(inherits(fa, "ContrastsRfitImputeFacade"))
     res <- fa$get_contrasts()
@@ -120,7 +120,7 @@ test_that("rfit_impute flags rescued rows via estimate_type", {
   muffle_warnings_matching(one_group_warning, expr = {
     skip_if_not_installed("Rfit")
     lfqdata <- protein_lfqdata_fixture(n_proteins = 50, weight_missing = 0.5)
-    fa <- prolfqua::ContrastsRfitImputeFacade$new(lfqdata, RFITIMP_MODELSTR, RFITIMP_CONTRASTS)
+    fa <- ContrastsRfitImputeFacade$new(lfqdata, RFITIMP_MODELSTR, RFITIMP_CONTRASTS)
     res <- fa$get_contrasts()
     # modelName is the facade key; rescued rows are tagged in estimate_type.
     expect_setequal(unique(res$modelName), "rfit_impute")
@@ -134,8 +134,8 @@ test_that("rfit_impute has fewer or equal missing than plain rfit", {
   muffle_warnings_matching(one_group_warning, expr = {
     skip_if_not_installed("Rfit")
     lfqdata <- protein_lfqdata_fixture(n_proteins = 50, weight_missing = 0.5)
-    fa_impute <- prolfqua::ContrastsRfitImputeFacade$new(lfqdata, RFITIMP_MODELSTR, RFITIMP_CONTRASTS)
-    fa_rfit <- prolfqua::ContrastsRfitFacade$new(lfqdata, RFITIMP_MODELSTR, RFITIMP_CONTRASTS)
+    fa_impute <- ContrastsRfitImputeFacade$new(lfqdata, RFITIMP_MODELSTR, RFITIMP_CONTRASTS)
+    fa_rfit <- ContrastsRfitFacade$new(lfqdata, RFITIMP_MODELSTR, RFITIMP_CONTRASTS)
 
     expect_gte(nrow(fa_impute$get_contrasts()), nrow(fa_rfit$get_contrasts()))
     expect_lte(nrow(fa_impute$get_missing()), nrow(fa_rfit$get_missing()))
@@ -151,12 +151,12 @@ test_that("rfit_impute is stable under LOD-created ties", {
     # ties.method = "first". Deterministic sample-row ordering must make the
     # facade reproducible across runs.
     lfqdata <- protein_lfqdata_fixture(n_proteins = 40, weight_missing = 1, seed = 7)
-    res1 <- prolfqua::ContrastsRfitImputeFacade$new(
+    res1 <- ContrastsRfitImputeFacade$new(
       lfqdata,
       RFITIMP_MODELSTR,
       RFITIMP_CONTRASTS
     )$get_contrasts()
-    res2 <- prolfqua::ContrastsRfitImputeFacade$new(
+    res2 <- ContrastsRfitImputeFacade$new(
       lfqdata,
       RFITIMP_MODELSTR,
       RFITIMP_CONTRASTS
@@ -176,10 +176,10 @@ test_that("rfit null-model fallback names survive the imputed wrapper", {
     group_ = factor(rep(c("A", "Ctrl"), each = 3))
   )
   # Factor levels c("A", "Ctrl") -> reference "A" -> coefficient "group_Ctrl".
-  fit <- prolfqua::strategy_rfit("y ~ group_")$model_fun(d)
+  fit <- strategy_rfit("y ~ group_")$model_fun(d)
   expect_equal(names(stats::coef(fit)), c("(Intercept)", "group_Ctrl"))
 
-  wrapped <- prolfqua:::new_imputed_model(
+  wrapped <- new_imputed_model(
     fit,
     borrowed_vcov = stats::vcov(fit),
     borrowed_sigma = stats::sigma(fit),

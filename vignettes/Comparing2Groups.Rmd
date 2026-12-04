@@ -30,10 +30,10 @@ This vignette demonstrates how two conditions, e.g., treatment vs. control, can 
 library(prolfqua)
 ```
 
-`sim_lfq_data_protein_config()` simulates protein abundances in long format, one row per protein and sample, and returns them together with a matching `AnalysisConfiguration`. To read your own data, see the article [Importing your data](https://fgcz.github.io/prolfqua/articles/CreatingConfigurations.html).
+`sim_lfq_data()` simulates protein abundances in long format, one row per protein and sample, and returns them together with a matching `AnalysisConfiguration`. To read your own data, see the article [Importing your data](https://fgcz.github.io/prolfqua/articles/CreatingConfigurations.html).
 
 ```{r LoadDataAndConfigure}
-xx <- prolfqua::sim_lfq_data_protein_config(n_proteins = 100, weight_missing = 0.5)
+xx <- prolfqua::sim_lfq_data(n_proteins = 100, weight_missing = 0.5)
 xx
 ```
 
@@ -96,8 +96,7 @@ stats$density_median()
 We normalize the data by $\log_2$ transforming and then $z-scaling$.
 
 ```{r normalizedata}
-lt <- lfqdata$get_Transformer()
-transformed <- lt$log2()$robscale()$lfq
+transformed <- transform_lfqdata(lfqdata, "robscale")
 transformed$is_transformed()
 
 ```
@@ -182,7 +181,7 @@ fa$get_missing()
 
 After computing contrasts, proteins can be ranked by log2 fold change or t-statistic and subjected to gene set enrichment analysis. The typical workflow is:
 
-1. Extract UniProt IDs from the contrast results using `prolfqua::get_uniprot_id_from_fasta_header()`
+1. Extract UniProt IDs from the protein identifiers of the contrast results; a UniProt FASTA header such as `sp|P12345|PROT1_HUMAN` carries the accession between the first two `|`
 2. Map UniProt IDs to Entrez Gene IDs using `AnnotationDbi::mapIds()` with a species-specific annotation package
 3. Create a named ranked list (statistic values named by gene IDs)
 4. Run GSEA using `clusterProfiler::gseGO()` or `clusterProfiler::gseKEGG()`

@@ -8,14 +8,14 @@ An R6 class generator.
 }
 \description{
 Holds the fields, construction, and plotting shared by \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
+\code{\link{AggregateLinearModel}}, \code{\link{AggregateTopN}} and \code{\link{AggregateLimpa}}.
 Subclasses implement \code{aggregate()}.
 }
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregateTopN}},
 \code{\link{LFQData}},
 \code{\link{LFQDataPlotter}},
@@ -23,7 +23,9 @@ Other LFQData:
 \code{\link{LFQDataSummariser}},
 \code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
 \code{\link[=lfqdata_to_summarized_experiment]{lfqdata_to_summarized_experiment()}},
-\code{\link[=plot.LFQData]{plot.LFQData()}}
+\code{\link[=plot.LFQData]{plot.LFQData()}},
+\code{\link[=transform_lfqdata]{transform_lfqdata()}},
+\code{\link[=transform_response]{transform_response()}}
 }
 \concept{LFQData}
 \keyword{internal}

@@ -1,3 +1,27 @@
+# prolfqua 1.10.0
+
+## New features
+
+- New aggregation `get_Aggregator("lm")`: the linear model of rlm aggregation, sample and peptide effects with sum contrasts, fitted by least squares; the protein estimate is the column `lm`. `AggregateRlm` is replaced by `AggregateLinearModel` with a `strategy` argument (`"rlm"` or `"lm"`); `get_Aggregator("rlm")` is unchanged.
+- New `contrasts_table()` wraps a ready-made contrast table, for example another tool's results or the result of `merge_contrasts_results()`, into a contrast object with the methods of `ContrastsInterface`.
+- New `transform_lfqdata(lfqdata, method, reference, offsets)` normalizes the response, moved from prolfquapp: `"robscale"` (optionally with the scales of a `reference` subset), `"vsn"`, `"log2"`, `"none"`, `"center_to_reference"` and `"subtract_offsets"`. New `transform_response(lfqdata, fun, transformed)` applies a function such as `log`, `exp` or `sqrt` to every response value. Both return a new `LFQData`.
+
+## Changed
+
+- `build_model()` is a factory like `build_contrast_analysis()`: `build_model(lfqdata, modelstr, method = "lm", ...)` takes an `LFQData`, the right-hand side of the model formula and one of the methods `"lm"`, `"lmer"`, `"rlm"` or `"rfit"`; `...` goes to the method (`model_name`, `weights` for lm, `control` for the others). It no longer takes a strategy object.
+- `sim_lfq_data()` returns simulated data with its `AnalysisConfiguration` and replaces `sim_lfq_data_protein_config()`, `sim_lfq_data_peptide_config()` and `sim_lfq_data_2factor_config()`: `level` is `"protein"` (default) or `"peptide"`, `design` is `"one_factor"` (default) or `"two_factor"`, and `paired` adds a subject factor to a one-factor design at both levels. With the same arguments it returns the same data as the function it replaces, except that two-factor peptide data counts the children in `nr_children` instead of `nrPeptides`. The previous `sim_lfq_data()`, which returned the unconfigured table, is internal, and the deprecated arguments `Nprot`, `N`, `PEPTIDE` and `TWO` are removed.
+- Centring to a reference stops and names the samples without a finite reference value, instead of setting their intensities to `NA`.
+
+## Removed
+
+- 63 functions and classes that are reached through an entry point are no longer exported: the 19 facade classes behind `build_contrast_analysis()` (use its `method` argument), the `Strategy*` classes and `strategy_binomial()`, `strategy_binomial_firth()`, `strategy_limpa()`, `strategy_logistf()`, `strategy_rfit()`, `strategy_rlm()`, the `build_model_*()` variants other than `build_model_limma()`, `AnovaExtractor`, `ContrastsFirth`, `ContrastsModeratedDEqMS`, `ContrastsROPECAV2`, `ModelFirth`, `ModelLimma`, `ModelInterface`, the classes returned by the `LFQData` getters (`AggregateTopN`, `LFQDataPlotter`, `LFQDataStats`, `LFQDataSummariser`, `LFQDataTransformer`; their help pages stay), `HierarchyCountsSample`, and `center_to_reference_cfg()`, `lr_test()`, `nr_features_experiment()`, `nr_obs_sample()`, `null_split_check()`, `pooled_variance_explained()`, `summarize_stats_factors()`, `summarize_variance_explained()`, `which_missing()`.
+- `Contrasts`, `ContrastsModerated`, `ContrastsLimma`, `ContrastsROPECA` and `ContrastsTable` are no longer exported; contrasts come from `build_contrast_analysis()`, whose results keep the methods documented on `ContrastsInterface` and `ContrastsFacadeBase`. Use `contrasts_table()` instead of `ContrastsTable$new()`.
+- `strategy_lm()`, `strategy_lmer()`, `strategy_limma()` and `build_model_limma()` are no longer exported; use `build_model(method = )` or `build_contrast_analysis()`.
+- `get_uniprot_id_from_fasta_header()` is removed.
+- `AggregateMedpolish`, `AggregateLimpa`, `ContrastsLMFacade`, `ContrastsLMImputeFacade` and `Model` are no longer exported: aggregators come from `LFQData$get_Aggregator()` (help pages stay), the facades from `build_contrast_analysis(method = "lm")` and `"lm_impute"`, models from `build_model()`.
+- `LFQData$get_Transformer()` is removed and `LFQDataTransformer` is no longer exported; use `transform_lfqdata()` and `transform_response()`.
+- `generate_contrasts()`, `main_effect_contrasts()`, `level_specific_contrasts()`, `interaction_contrasts()` and `group_label()` are no longer exported and `generate_contrasts_for_factor()` is removed; `annotation_add_contrasts()` generates the contrasts of a two-factor design. The vignette "Contrasts from factors" fits them with `build_contrast_analysis()`.
+
 # prolfqua 1.9.13
 
 ## Removed

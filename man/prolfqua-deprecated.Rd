@@ -8,15 +8,6 @@ These arguments were renamed or retired. The old names still work and warn; foll
 \link{prolfqua-package}, they call \code{.Defunct()} in a later release.
 }
 \details{
-Simulator arguments of \code{\link[=sim_lfq_data]{sim_lfq_data()}}, \code{\link[=sim_lfq_data_peptide_config]{sim_lfq_data_peptide_config()}}, \code{\link[=sim_lfq_data_protein_config]{sim_lfq_data_protein_config()}} and
-\code{\link[=sim_lfq_data_2factor_config]{sim_lfq_data_2factor_config()}}:
-\itemize{
-\item \code{Nprot}: use \code{n_proteins}
-\item \code{N}: use \code{n_per_group}
-\item \code{PEPTIDE}: use \code{peptide}
-\item \code{TWO}: use \code{two_factor}
-}
-
 Argument of \code{\link[=volcano_plotly]{volcano_plotly()}}:
 \itemize{
 \item \code{.data}: use \code{data}

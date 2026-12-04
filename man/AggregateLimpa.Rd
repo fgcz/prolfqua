@@ -26,19 +26,19 @@ a changed setting could not be checked; the fit status of limpa analyses reports
 }
 \examples{
 \dontshow{if (requireNamespace("limpa", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-istar <- prolfqua::sim_lfq_data_peptide_config()
+istar <- prolfqua::sim_lfq_data(level = "peptide")
 lfqdata <- LFQData$new(istar$data, istar$config)
-lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+lfqdata <- transform_lfqdata(lfqdata, "log2")
 
-agg <- AggregateLimpa$new(lfqdata, "protein")
+agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
 agg$aggregate()
 agg$lfq_agg$data_wide()
 \dontshow{\}) # examplesIf}
 }
 \seealso{
 Other LFQData:
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregateTopN}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQData}},
@@ -47,9 +47,12 @@ Other LFQData:
 \code{\link{LFQDataSummariser}},
 \code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
 \code{\link[=lfqdata_to_summarized_experiment]{lfqdata_to_summarized_experiment()}},
-\code{\link[=plot.LFQData]{plot.LFQData()}}
+\code{\link[=plot.LFQData]{plot.LFQData()}},
+\code{\link[=transform_lfqdata]{transform_lfqdata()}},
+\code{\link[=transform_response]{transform_response()}}
 }
 \concept{LFQData}
+\keyword{internal}
 \section{Super class}{
 \code{\link[prolfqua:AggregatorBase]{AggregatorBase}} -> \code{AggregateLimpa}
 }

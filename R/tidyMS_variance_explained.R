@@ -7,7 +7,7 @@
 #' rises.
 #'
 #' @param lfqdata a log-transformed [LFQData] object.
-#' @param modelstr model formula string, as in [strategy_lm()]. `NULL` (default)
+#' @param modelstr model formula string, as in `strategy_lm()`. `NULL` (default)
 #'   uses the full factorial of `lfqdata$relevant_factor_keys()`, for example
 #'   `"log2_abundance ~ Treatment * Background"`.
 #' @return A tibble with one row per feature and ANOVA term, residuals included:
@@ -36,17 +36,16 @@
 #' differences tested afterwards.
 #' @srrstats {RE4.11} summarize_variance_explained returns per-feature model R^2 and per-term eta^2 as goodness-of-fit
 #'   statistics.
-#' @seealso [pooled_variance_explained()]
-#' @family stats
-#' @export
+#' @seealso `pooled_variance_explained()`
 #' @examples
-#' bb <- prolfqua::sim_lfq_data_protein_config(n_proteins = 20)
+#' bb <- prolfqua::sim_lfq_data(n_proteins = 20)
 #' lfqdata <- LFQData$new(bb$data, bb$config)
 #' # the simulated intensities are already on the log2 scale
 #' lfqdata$is_transformed(TRUE)
 #' ve <- summarize_variance_explained(lfqdata)
 #' head(ve)
 #' pooled_variance_explained(ve)
+#' @noRd
 summarize_variance_explained <- function(lfqdata, modelstr = NULL) {
   if (!lfqdata$is_transformed()) {
     abort_bad_argument(
@@ -58,7 +57,7 @@ summarize_variance_explained <- function(lfqdata, modelstr = NULL) {
     modelstr <- paste0(lfqdata$response(), " ~ ", paste(lfqdata$relevant_factor_keys(), collapse = " * "))
   }
   subject_id <- lfqdata$hierarchy_keys()
-  model <- build_model(lfqdata, strategy_lm(modelstr), subject_id = subject_id)
+  model <- .build_model_strategy(lfqdata, strategy_lm(modelstr), subject_id = subject_id)
   fits <- .get_complete_model_fit(model$model_df)
   n_features <- nrow(model$model_df)
   if (nrow(fits) == 0L) {
@@ -106,21 +105,19 @@ summarize_variance_explained <- function(lfqdata, modelstr = NULL) {
 
 #' Variance explained by each term, pooled over features
 #'
-#' Sums the sums of squares of [summarize_variance_explained()] over features.
+#' Sums the sums of squares of `summarize_variance_explained()` over features.
 #' For each term the result is `sum(Sum.Sq) / sum(SS_total)`; one minus the
 #' share of the residuals is the pooled R^2. On features without missing values
 #' the pooled R^2 equals the PERMANOVA R^2 with Euclidean distances between
 #' samples. Features with a large total variance weigh more than in the median
 #' of the per-feature `R2`.
 #'
-#' @param x the tibble returned by [summarize_variance_explained()].
+#' @param x the tibble returned by `summarize_variance_explained()`.
 #' @return A data.frame with columns `factor` and `eta2`, one row per term in
 #'   the order of the ANOVA table, residuals included.
-#' @seealso [summarize_variance_explained()]
-#' @family stats
-#' @export
+#' @seealso `summarize_variance_explained()`
 #' @examples
-#' bb <- prolfqua::sim_lfq_data_2factor_config(n_proteins = 20)
+#' bb <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 20)
 #' bb$config$factor_depth <- 2
 #' lfqdata <- LFQData$new(bb$data, bb$config)
 #' lfqdata$is_transformed(TRUE)
@@ -128,6 +125,7 @@ summarize_variance_explained <- function(lfqdata, modelstr = NULL) {
 #' pooled
 #' # pooled R^2
 #' 1 - pooled$eta2[pooled$factor == "Residuals"]
+#' @noRd
 pooled_variance_explained <- function(x) {
   missing_cols <- setdiff(c("factor", "Sum.Sq", "SS_total"), names(x))
   if (length(missing_cols) > 0L) {

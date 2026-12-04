@@ -22,7 +22,7 @@ For compatibility with Bioconductor
 }
 \examples{
 
-istar <- prolfqua::sim_lfq_data_peptide_config()
+istar <- prolfqua::sim_lfq_data(level = "peptide")
 data <- istar$data
 lfqdata <- LFQData$new(data, istar$config)
 lfqdata$data_wide()
@@ -34,8 +34,8 @@ if (requireNamespace("SummarizedExperiment", quietly = TRUE)) {
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregateTopN}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQData}},
@@ -43,6 +43,8 @@ Other LFQData:
 \code{\link{LFQDataStats}},
 \code{\link{LFQDataSummariser}},
 \code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
-\code{\link[=plot.LFQData]{plot.LFQData()}}
+\code{\link[=plot.LFQData]{plot.LFQData()}},
+\code{\link[=transform_lfqdata]{transform_lfqdata()}},
+\code{\link[=transform_response]{transform_response()}}
 }
 \concept{LFQData}

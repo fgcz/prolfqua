@@ -29,12 +29,10 @@
 #' (\code{both}, \code{intensity} or \code{detection}: the p-values combined).
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.5, seed = 3)
+#' istar <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.5, seed = 3)
 #' lfq_peptide <- LFQData$new(istar$data, istar$config)
-#' lfq_peptide <- lfq_peptide$get_Transformer()$log2()$lfq
+#' lfq_peptide <- transform_lfqdata(lfq_peptide, "log2")
 #' lfq_protein <- lfq_peptide$get_Aggregator()$aggregate()
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' intensity <- build_contrast_analysis(lfq_protein, "~ group_", contrasts, method = "lm_impute")
@@ -44,6 +42,7 @@
 #' table(res$hurdle_components)
 #' head(res)
 #' hurdle$to_wide()
+#' @noRd
 ContrastsHurdleFacade <- R6::R6Class(
   "ContrastsHurdleFacade",
   inherit = ContrastsInterface,
@@ -171,7 +170,7 @@ ContrastsHurdleFacade <- R6::R6Class(
 #' Takes nested (peptide-level) LFQData and builds both hurdle components
 #' internally: median polish to protein level and \code{lm_impute} on the protein
 #' intensities, \code{binomial_firth_nested} on the peptide detection. The two are
-#' combined with \code{\link{ContrastsHurdleFacade}}. Use
+#' combined with \code{ContrastsHurdleFacade}. Use
 #' \code{ContrastsHurdleFacade} directly to pair other intensity or detection
 #' facades.
 #'
@@ -180,15 +179,14 @@ ContrastsHurdleFacade <- R6::R6Class(
 #' \code{facade$contrast$detection$model}.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.5, seed = 3)
+#' istar <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.5, seed = 3)
 #' lfq_peptide <- LFQData$new(istar$data, istar$config)
-#' lfq_peptide <- lfq_peptide$get_Transformer()$log2()$lfq
+#' lfq_peptide <- transform_lfqdata(lfq_peptide, "log2")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' facade <- build_contrast_analysis(lfq_peptide, "~ group_", contrasts, method = "hurdle_nested")
 #' head(facade$get_contrasts())
+#' @noRd
 ContrastsHurdleNestedFacade <- R6::R6Class(
   "ContrastsHurdleNestedFacade",
   inherit = ContrastsFacadeBase,

@@ -40,14 +40,13 @@
 #' moderation and imputation behave differently than in the real comparison;
 #' calibration carries over, power does not.
 #' @seealso [build_contrast_analysis()]
-#' @family stats
-#' @export
 #' @examples
-#' bb <- sim_lfq_data_protein_config(n_proteins = 50, with_missing = FALSE)
+#' bb <- sim_lfq_data(n_proteins = 50, with_missing = FALSE)
 #' lfqdata <- LFQData$new(bb$data, bb$config)
 #' lfqdata$is_transformed(TRUE)
 #' res <- null_split_check(lfqdata, method = "limma", n_splits = 5, seed = 1)
 #' res[, c("split", "n", "p_below_0.05", "n_FDR_below_0.05", "ks_D")]
+#' @noRd
 null_split_check <- function(
   lfqdata,
   method = "lm",

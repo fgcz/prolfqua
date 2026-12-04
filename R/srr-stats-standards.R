@@ -14,8 +14,8 @@
 #'   or imputed, and `impute_from_model()` generates values for missing responses from models fitted without them.
 #' @srrstats {RE3.2} Convergence defaults are documented with their reasons in strategy_rlm(), strategy_lmer(),
 #'   strategy_binomial(), strategy_binomial_firth(), strategy_logistf(), strategy_rfit(), AggregateMedpolish and
-#'   AggregateRlm: the criteria are relative (rlm, glm, rfit, and medpolish, which stops on a relative change of the
-#'   sum of absolute residuals) or in log odds (Firth). limpa's iterative
+#'   AggregateLinearModel: the criteria are relative (rlm, glm, rfit, and medpolish, which stops on a relative change
+#'   of the sum of absolute residuals) or in log odds (Firth). limpa's iterative
 #'   steps (dpc(), dpcQuant()) keep limpa's defaults, documented on AggregateLimpa; limpa reports no convergence
 #'   status, so the fit status of limpa analyses gives `not_converged` NA.
 #' @noRd

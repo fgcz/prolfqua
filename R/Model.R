@@ -3,26 +3,19 @@
 #'
 #' Holds one fitted model per subject (for example protein) from [build_model()], together with the model table
 #' (`model_df`: fit, residual degrees of freedom, sigma, convergence) and accessors for coefficients, ANOVA tables and
-#' their plots. Contrasts are computed from it with [Contrasts].
+#' their plots. Contrasts are computed from it with `Contrasts`.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
 #'
 #'
 #'
-#' istar <- sim_lfq_data_peptide_config(n_proteins = 20)
+#' istar <- sim_lfq_data(level = "peptide", n_proteins = 20)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+#' lfqdata <- transform_lfqdata(lfqdata, "log2")
 #' model_name <- "f_condtion_r_peptide"
-#' formula_randomPeptide <-
-#'   strategy_lmer(paste0(lfqdata$response(), " ~ group_ + (1 | peptide_Id)"),
-#'    model_name = model_name)
-#' mod <- prolfqua::build_model(
-#'  lfqdata,
-#'  formula_randomPeptide,
-#'  model_name = model_name)
+#' mod <- build_model(lfqdata, "~ group_ + (1 | peptide_Id)", method = "lmer",
+#'   model_name = model_name)
 #'
 #' mod$model_df
 #' aovtable  <- mod$get_anova()
@@ -35,6 +28,7 @@
 #' @srrstats {RE4.0} Model, ModelLimma and ModelFirth retain inspectable fitted-model results.
 #' @srrstats {RE4.2} Model and other backends expose coefficient tables through get_coefficients.
 #' @srrstats {RE4.11} Model exposes ANOVA, and contrast results include estimates, errors, df and statistics.
+#' @noRd
 Model <- R6::R6Class(
   "Model",
   inherit = ModelInterface,
@@ -52,7 +46,7 @@ Model <- R6::R6Class(
     #' @description
     #' initialize
     #' @param model_df dataframe with modelling results
-    #' @param model_strategy model_strategy see \code{\link{strategy_lmer}}
+    #' @param model_strategy model_strategy see \code{strategy_lmer}
     #' @param model_name name of model
     #' @param subject_id subject column name
     #' @param p.adjust method to adjust p-values

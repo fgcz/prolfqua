@@ -2,16 +2,15 @@
 
 #' R6 class for limma modelling strategy
 #'
-#' Analogous to \code{\link{strategy_lm}} but for limma's matrix-based pipeline.
-#' Consumed by \code{\link{build_model_limma}}.
+#' Analogous to \code{strategy_lm} but for limma's matrix-based pipeline.
+#' Consumed by \code{build_model_limma}.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
 #' strat <- StrategyLimma$new("abundance ~ group_")
 #' strat$formula
 #' strat$model_name
+#' @noRd
 StrategyLimma <- R6::R6Class(
   "StrategyLimma",
   public = list(
@@ -26,7 +25,7 @@ StrategyLimma <- R6::R6Class(
     #' @field weights either a character string (column name) or a numeric matrix
     weights = NULL,
     #' @description Create a new StrategyLimma
-    #' @param modelstr,model_name,trend,robust,weights see \code{\link{strategy_limma}}
+    #' @param modelstr,model_name,trend,robust,weights see \code{strategy_limma}
     initialize = function(modelstr, model_name = "limma", trend = FALSE, robust = FALSE, weights = NULL) {
       self$formula <- .as_model_formula(modelstr)
       self$model_name <- .assert_string(model_name)
@@ -39,7 +38,7 @@ StrategyLimma <- R6::R6Class(
 
 #' Create limma modelling strategy
 #'
-#' Wrapper that returns a \code{\link{StrategyLimma}} R6 object.
+#' Wrapper that returns a \code{StrategyLimma} R6 object.
 #'
 #' @param modelstr model formula as string (e.g. "abundance ~ group_")
 #' @param model_name name of model
@@ -48,13 +47,12 @@ StrategyLimma <- R6::R6Class(
 #' @param weights either a character string (column name in annotation for
 #'   per-sample weights) or a numeric matrix (proteins x samples) passed to
 #'   \code{\link[limma]{lmFit}}. Default \code{NULL} (no weights).
-#' @return a [StrategyLimma] object holding the formula, model name, `eBayes()` options and weights.
-#' @export
-#' @family modelling
+#' @return a `StrategyLimma` object holding the formula, model name, `eBayes()` options and weights.
 #' @examples
 #' strat <- strategy_limma("abundance ~ group_")
 #' strat$formula
 #' strat$model_name
+#' @noRd
 strategy_limma <- function(modelstr, model_name = "limma", trend = FALSE, robust = FALSE, weights = NULL) {
   StrategyLimma$new(modelstr, model_name = model_name, trend = trend, robust = robust, weights = weights)
 }
@@ -65,14 +63,13 @@ strategy_limma <- function(modelstr, model_name = "limma", trend = FALSE, robust
 #' Compute borrowed variance from successful limma fits
 #'
 #' Extracts median sigma and df from proteins that fitted successfully
-#' (no NA coefficients). Used by \code{\link{build_model_limma_impute}} to
+#' (no NA coefficients). Used by \code{build_model_limma_impute} to
 #' replace the artificially low variance of LOD-imputed proteins.
 #'
 #' @param fit MArrayLM object from \code{\link[limma]{lmFit}}
 #' @return list with \code{sigma} (median residual SD) and \code{df} (median
 #'   residual df) from successful proteins
-#' @keywords internal
-#' @family modelling
+#' @noRd
 compute_borrowed_variance_limma <- function(fit) {
   good <- which(
     rowSums(is.na(fit$coefficients)) == 0 &
@@ -114,7 +111,7 @@ compute_borrowed_variance_limma <- function(fit) {
 #'   \item{dummy_model}{a dummy \code{lm} fitted on one complete row}
 #' }
 #' @importFrom methods new
-#' @keywords internal
+#' @noRd
 .lfqdata_to_elist <- function(lfqdata, formula) {
   if (length(formula) != 3 || !identical(formula[[2]], as.name(lfqdata$response()))) {
     abort_bad_argument("modelstr", "use the configured LFQData response on the left of `~`")
@@ -161,7 +158,7 @@ compute_borrowed_variance_limma <- function(fit) {
 #' @param strategy a strategy object with a \code{weights} field
 #' @param annotation the sample-level annotation data.frame
 #' @return a weight matrix, vector, or NULL
-#' @keywords internal
+#' @noRd
 .resolve_weights <- function(lfqdata, strategy, annotation) {
   if (is.null(strategy$weights)) {
     return(NULL)
@@ -489,19 +486,17 @@ compute_borrowed_variance_limma <- function(fit) {
 #' Build limma model from LFQData
 #'
 #' Analogous to \code{\link{build_model}} but uses limma's matrix-based pipeline.
-#' Takes an LFQData object and a strategy from \code{\link{strategy_limma}},
+#' Takes an LFQData object and a strategy from \code{strategy_limma},
 #' pivots data to wide format, fits with \code{\link[limma]{lmFit}}, and returns
-#' a \code{\link{ModelLimma}} object.
+#' a \code{ModelLimma} object.
 #'
 #' @param lfqdata [LFQData] object with the data and its configuration
-#' @param strategy output of \code{\link{strategy_limma}}
+#' @param strategy output of \code{strategy_limma}
 #' @param model_name name of model (default from strategy)
-#' @return a \code{\link{ModelLimma}} object
-#' @export
-#' @family modelling
+#' @return a \code{ModelLimma} object
 #' @examples
 #'
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50)
+#' istar <- sim_lfq_data(n_proteins = 50)
 #' lProt <- LFQData$new(istar$data, istar$config)
 #' lProt$rename_response("transformedIntensity")
 #'
@@ -510,6 +505,7 @@ compute_borrowed_variance_limma <- function(fit) {
 #' mod_limma$get_coefficients()
 #' mod_limma$get_anova()
 #'
+#' @noRd
 build_model_limma <- function(lfqdata, strategy, model_name = strategy$model_name) {
   .build_model_limma_core(lfqdata, strategy, model_name, .fit_limma)
 }
@@ -519,7 +515,7 @@ build_model_limma <- function(lfqdata, strategy, model_name = strategy$model_nam
 
 #' Build limma model with LOD imputation for failed proteins
 #'
-#' Analogous to \code{\link{build_model_impute}} but for limma's matrix-based
+#' Analogous to \code{build_model_impute} but for limma's matrix-based
 #' pipeline. Fits all proteins with \code{\link[limma]{lmFit}}, identifies
 #' proteins with NA coefficients (typically from entire missing groups), imputes
 #' their missing values with the limit of detection (LOD), refits, and replaces
@@ -530,7 +526,7 @@ build_model_limma <- function(lfqdata, strategy, model_name = strategy$model_nam
 #' inference is not artificially precise from the constant imputation.
 #'
 #' @param lfqdata an \code{\link{LFQData}} object (aggregated to protein level)
-#' @param strategy output of \code{\link{strategy_limma}}
+#' @param strategy output of \code{strategy_limma}
 #' @param model_name name of model (default: strategy name + "Imputed")
 #' @param lod numeric limit of detection; if NULL, auto-computed from data
 #'   via \code{\link{MissingHelpers}}
@@ -538,11 +534,9 @@ build_model_limma <- function(lfqdata, strategy, model_name = strategy$model_nam
 #'   \code{"observed"} (default) uses \code{max(n_observed - p, 1)} where
 #'   \code{n_observed} counts only non-missing values;
 #'   \code{"borrowed"} uses the median df from successful fits
-#' @return a \code{\link{ModelLimma}} object with a hybrid fit
-#' @export
-#' @family modelling
+#' @return a \code{ModelLimma} object with a hybrid fit
 #' @examples
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.5)
+#' istar <- sim_lfq_data(n_proteins = 50, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #'
@@ -550,6 +544,7 @@ build_model_limma <- function(lfqdata, strategy, model_name = strategy$model_nam
 #' mod <- build_model_limma_impute(lfqdata, strat)
 #' mod$get_coefficients()
 #'
+#' @noRd
 build_model_limma_impute <- function(
   lfqdata,
   strategy,
@@ -592,16 +587,14 @@ build_model_limma_impute <- function(
 #' none. \code{deqms_voom} uses no external weights, because DEqMS already moderates by the peptide count.
 #'
 #' @param lfqdata an \code{\link{LFQData}} object (aggregated to protein level)
-#' @param strategy output of \code{\link{strategy_limma}}
+#' @param strategy output of \code{strategy_limma}
 #' @param model_name name of model (default from strategy)
 #' @param span lowess smoother span for mean-variance trend (default 0.5)
 #' @param plot logical; if TRUE, plot the mean-variance trend
-#' @return a \code{\link{ModelLimma}} object
-#' @export
-#' @family modelling
+#' @return a \code{ModelLimma} object
 #' @examples
 #'
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50)
+#' istar <- sim_lfq_data(n_proteins = 50)
 #' lProt <- LFQData$new(istar$data, istar$config)
 #' lProt$rename_response("transformedIntensity")
 #'
@@ -609,6 +602,7 @@ build_model_limma_impute <- function(
 #' mod <- build_model_limma_voom(lProt, strat)
 #' mod$get_coefficients()
 #'
+#' @noRd
 build_model_limma_voom <- function(
   lfqdata,
   strategy,
@@ -627,10 +621,10 @@ build_model_limma_voom <- function(
 #'
 #' Combines vooma precision weights with LOD imputation for proteins that have
 #' entire missing groups (NA coefficients). Mirrors
-#' \code{\link{build_model_limma_impute}} but uses vooma weights.
+#' \code{build_model_limma_impute} but uses vooma weights.
 #'
 #' @param lfqdata an \code{\link{LFQData}} object (aggregated to protein level)
-#' @param strategy output of \code{\link{strategy_limma}}
+#' @param strategy output of \code{strategy_limma}
 #' @param model_name name of model (default: strategy name + "Imputed")
 #' @param lod numeric limit of detection; if NULL, auto-computed from data
 #' @param df_method how to set degrees of freedom for imputed proteins:
@@ -638,11 +632,9 @@ build_model_limma_voom <- function(
 #'   \code{"borrowed"} uses the median df from successful fits
 #' @param span lowess smoother span for vooma trend (default 0.5)
 #' @param plot logical; if TRUE, plot the mean-variance trend
-#' @return a \code{\link{ModelLimma}} object with a hybrid fit
-#' @export
-#' @family modelling
+#' @return a \code{ModelLimma} object with a hybrid fit
 #' @examples
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.5)
+#' istar <- sim_lfq_data(n_proteins = 50, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #'
@@ -650,6 +642,7 @@ build_model_limma_voom <- function(
 #' mod <- build_model_limma_voom_impute(lfqdata, strat)
 #' mod$get_coefficients()
 #'
+#' @noRd
 build_model_limma_voom_impute <- function(
   lfqdata,
   strategy,
@@ -669,15 +662,13 @@ build_model_limma_voom_impute <- function(
 
 #' R6 class representing a limma modelling result
 #'
-#' Same API as \code{\link{Model}}: \code{get_anova()}, \code{get_coefficients()},
+#' Same API as \code{Model}: \code{get_anova()}, \code{get_coefficients()},
 #' \code{coef_histogram()}, \code{coef_volcano()}, \code{anova_histogram()}.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
 #'
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50)
+#' istar <- sim_lfq_data(n_proteins = 50)
 #' lProt <- LFQData$new(istar$data, istar$config)
 #' lProt$rename_response("transformedIntensity")
 #' strat <- strategy_limma("transformedIntensity ~ group_")
@@ -691,6 +682,7 @@ build_model_limma_voom_impute <- function(
 #' mod$coef_volcano()
 #' mod$anova_histogram()
 #'
+#' @noRd
 ModelLimma <- R6::R6Class(
   "ModelLimma",
   inherit = ModelInterface,
@@ -873,7 +865,7 @@ ModelLimma <- R6::R6Class(
 #' Uses limma's \code{contrasts.fit} + \code{eBayes} pipeline directly,
 #' rather than fitting per-protein lm models and then moderating.
 #' Inherits from \code{\link{ContrastsInterface}} with the same API as
-#' \code{\link{Contrasts}}.
+#' \code{Contrasts}.
 #'
 #' Each protein's contrasts and their unscaled standard errors are computed from the design rows of its own fit
 #' (observed samples, with their weights), where \code{contrasts.fit} uses one approximation for all proteins.
@@ -881,11 +873,9 @@ ModelLimma <- R6::R6Class(
 #' its fitted group means.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
 #'
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50)
+#' istar <- sim_lfq_data(n_proteins = 50)
 #' lProt <- LFQData$new(istar$data, istar$config)
 #' lProt$rename_response("transformedIntensity")
 #'
@@ -923,6 +913,7 @@ ModelLimma <- R6::R6Class(
 #' imp <- ContrastsLMImputeFacade$new(lProt, "~ group_", Contr2)$contrast
 #' merged_res <- merge_contrasts_results(contr_limma, imp)
 #'
+#' @noRd
 ContrastsLimma <- R6::R6Class(
   "ContrastsLimma",
   inherit = ContrastsInterface,
@@ -941,17 +932,17 @@ ContrastsLimma <- R6::R6Class(
     contrast_result = NULL,
     #' @field eBayes logical, apply limma eBayes moderation (default TRUE).
     #'   Set to FALSE to return raw/unmoderated statistics, e.g. for downstream
-    #'   DEqMS moderation via \code{\link{ContrastsModeratedDEqMS}}.
+    #'   DEqMS moderation via \code{ContrastsModeratedDEqMS}.
     eBayes = TRUE,
     #' @description
     #' initialize ContrastsLimma
-    #' @param model a \code{\link{ModelLimma}} object
+    #' @param model a \code{ModelLimma} object
     #' @param contrasts named character vector of contrasts
     #' @param p.adjust function to adjust p-values
     #' @param model_name name of the contrast method
     #' @param eBayes logical, apply limma eBayes moderation (default TRUE).
     #'   Set to FALSE to return raw/unmoderated statistics suitable for
-    #'   wrapping with \code{\link{ContrastsModeratedDEqMS}}.
+    #'   wrapping with \code{ContrastsModeratedDEqMS}.
     initialize = function(model, contrasts, p.adjust = prolfqua::adjust_p_values, model_name = NULL, eBayes = TRUE) {
       self$model <- model
       self$contrasts <- contrasts

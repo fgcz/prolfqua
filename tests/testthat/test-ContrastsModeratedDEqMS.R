@@ -20,12 +20,12 @@ test_that("find_d0_deqms returns sensible values", {
 })
 
 test_that("moderated_p_deqms works on simulated data", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 50)
+  istar <- sim_lfq_data(n_proteins = 50)
   lProt <- LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
-  mod <- build_model(lProt, modelFunction)
+  mod <- .build_model_strategy(lProt, modelFunction)
 
   Contr <- c("AvsCtrl" = "group_A - group_Ctrl")
   contrast <- Contrasts$new(mod, Contr)
@@ -68,12 +68,12 @@ test_that("moderated_p_deqms works on simulated data", {
 
 # lm contrasts of 50 simulated proteins and their DEqMS moderation with the peptide counts
 deqms_fixture <- function() {
-  istar <- sim_lfq_data_protein_config(n_proteins = 50)
+  istar <- sim_lfq_data(n_proteins = 50)
   lProt <- LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
-  mod <- build_model(lProt, modelFunction)
+  mod <- .build_model_strategy(lProt, modelFunction)
 
   Contr <- c("AvsCtrl" = "group_A - group_Ctrl")
   contrast <- Contrasts$new(mod, Contr)
@@ -145,12 +145,12 @@ test_that("ContrastsModeratedDEqMS delegates to the wrapped contrasts", {
 })
 
 test_that("ContrastsModeratedDEqMS works with multiple contrasts", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30)
+  istar <- sim_lfq_data(n_proteins = 30)
   lProt <- LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
-  mod <- build_model(lProt, modelFunction)
+  mod <- .build_model_strategy(lProt, modelFunction)
 
   Contr <- c(
     "AvsCtrl" = "group_A - group_Ctrl",
@@ -172,14 +172,14 @@ test_that("ContrastsModeratedDEqMS works with multiple contrasts", {
 })
 
 test_that("merge_contrasts_results works with ContrastsModeratedDEqMS", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.4)
+  istar <- sim_lfq_data(n_proteins = 50, weight_missing = 0.4)
   lProt <- LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
   Contr <- c("AvsCtrl" = "group_A - group_Ctrl")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
-  mod <- build_model(lProt, modelFunction)
+  mod <- .build_model_strategy(lProt, modelFunction)
   contrast <- Contrasts$new(mod, Contr)
 
   count_df <- dplyr::select(istar$data, dplyr::all_of(c(istar$config$hierarchy_keys_depth(), "nrPeptides"))) |>
@@ -203,12 +203,12 @@ test_that("merge_contrasts_results works with ContrastsModeratedDEqMS", {
 })
 
 test_that("ContrastsModeratedDEqMS volcano renders", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30)
+  istar <- sim_lfq_data(n_proteins = 30)
   lProt <- LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
-  mod <- build_model(lProt, modelFunction)
+  mod <- .build_model_strategy(lProt, modelFunction)
 
   Contr <- c("AvsCtrl" = "group_A - group_Ctrl")
   contrast <- Contrasts$new(mod, Contr)
@@ -263,7 +263,7 @@ test_that("moderated_p_deqms stops with a classed error when all counts are equa
 })
 
 test_that("the deqms method refuses protein data without peptide counts", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30)
+  istar <- sim_lfq_data(n_proteins = 30)
   istar$data$nrPeptides <- 1
   lfqdata <- LFQData$new(istar$data, istar$config)
   fa <- build_contrast_analysis(lfqdata, "~ group_", c("A_vs_Ctrl" = "group_A - group_Ctrl"), method = "deqms")

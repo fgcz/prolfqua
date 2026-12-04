@@ -11,12 +11,12 @@ Aggregates peptide intensities to protein level using median polish.
 Works best with variance-stabilized (log-transformed) intensities.
 }
 \examples{
-istar <- prolfqua::sim_lfq_data_peptide_config()
+istar <- prolfqua::sim_lfq_data(level = "peptide")
 data <- istar$data |> dplyr::filter(protein_Id \%in\% sample(protein_Id, 100))
 lfqdata <- LFQData$new(data, istar$config)
-lfqTrans <- lfqdata$clone()$get_Transformer()$log2()$robscale()$lfq
+lfqTrans <- transform_lfqdata(lfqdata$clone(), "robscale")
 
-agg <- AggregateMedpolish$new(lfqTrans, "protein")
+agg <- lfqTrans$get_Aggregator("medpolish", prefix = "protein")
 agg$aggregate()
 p <- agg$plot()
 p$plots[[1]]
@@ -25,7 +25,7 @@ p$plots[[1]]
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
-\code{\link{AggregateRlm}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateTopN}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQData}},
@@ -34,9 +34,12 @@ Other LFQData:
 \code{\link{LFQDataSummariser}},
 \code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
 \code{\link[=lfqdata_to_summarized_experiment]{lfqdata_to_summarized_experiment()}},
-\code{\link[=plot.LFQData]{plot.LFQData()}}
+\code{\link[=plot.LFQData]{plot.LFQData()}},
+\code{\link[=transform_lfqdata]{transform_lfqdata()}},
+\code{\link[=transform_response]{transform_response()}}
 }
 \concept{LFQData}
+\keyword{internal}
 \section{Super class}{
 \code{\link[prolfqua:AggregatorBase]{AggregatorBase}} -> \code{AggregateMedpolish}
 }

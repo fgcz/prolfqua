@@ -23,10 +23,6 @@ test_that("generated contrasts give the intended differences of group means", {
 
 test_that("contrast generators cover every pair of levels", {
   expect_identical(
-    generate_contrasts_for_factor(c("a", "b", "c")),
-    list(b_vs_a = "b - a", c_vs_a = "c - a", c_vs_b = "c - b")
-  )
-  expect_identical(
     level_specific_contrasts(c("A", "B"), c("x", "y")),
     list(B_vs_A_at_x = "G_B_x - G_A_x", B_vs_A_at_y = "G_B_y - G_A_y")
   )

@@ -25,7 +25,7 @@ one_subject_lfq <- function(data, factors, response, factor_depth = 1) {
 }
 
 lm_contrasts <- function(lfq, modelstr, contrasts) {
-  Contrasts$new(build_model(lfq, strategy_lm(modelstr)), contrasts)$get_contrasts()
+  Contrasts$new(.build_model_strategy(lfq, strategy_lm(modelstr)), contrasts)$get_contrasts()
 }
 
 # Wald t test of the linear function L of an lm fit
@@ -101,7 +101,10 @@ test_that("lmer contrasts equal lmerTest::contest on a directly fitted model", {
   one <- long[long$protein_Id == protein, ]
   lfq <- LFQData$new(one, sim$lfqdata$get_config())
   modelstr <- "abundance ~ group_ + (1 | peptide_Id) + (1 | sampleName)"
-  res <- Contrasts$new(build_model(lfq, strategy_lmer(modelstr)), c(A_vs_Ctrl = "group_A - group_Ctrl"))$get_contrasts()
+  res <- Contrasts$new(
+    .build_model_strategy(lfq, strategy_lmer(modelstr)),
+    c(A_vs_Ctrl = "group_A - group_Ctrl")
+  )$get_contrasts()
   fit <- lmerTest::lmer(stats::as.formula(modelstr), data = one)
   L <- matrix(-(names(lme4::fixef(fit)) == "group_Ctrl"), nrow = 1)
   reference <- lmerTest::contest(fit, L, joint = FALSE)
@@ -114,7 +117,7 @@ test_that("lmer contrasts equal lmerTest::contest on a directly fitted model", {
 test_that("rlm and rfit coefficients equal MASS::rlm and Rfit::rfit", {
   sim <- sim_with_truth(n_proteins = 10, seed = 3)
   rlm_model <- muffle_warnings_matching(
-    build_model(sim$lfqdata, strategy_rlm("abundance ~ group_")),
+    .build_model_strategy(sim$lfqdata, strategy_rlm("abundance ~ group_")),
     rlm_convergence_warning
   )
   coefficients <- rlm_model$get_coefficients()
@@ -129,7 +132,7 @@ test_that("rlm and rfit coefficients equal MASS::rlm and Rfit::rfit", {
     expect_equal(got$Std..Error, unname(summary(fit)$coefficients[, "Std. Error"]), tolerance = 1e-8)
   }
   skip_if_not_installed("Rfit")
-  rfit_model <- build_model(sim$lfqdata, strategy_rfit("abundance ~ group_"))
+  rfit_model <- .build_model_strategy(sim$lfqdata, strategy_rfit("abundance ~ group_"))
   rfit_coefficients <- rfit_model$get_coefficients()
   for (i in seq_len(nrow(rfit_model$model_df))) {
     row <- rfit_model$model_df[i, ]
@@ -158,7 +161,7 @@ test_that("IonStar spike-in fold changes are recovered by lm and limma", {
   ionstar <- prolfqua_data("data_ionstar")$filtered()
   config <- ionstar$config$clone(deep = TRUE)
   config$factor_depth <- 1
-  peptides <- LFQData$new(ionstar$data, config)$get_Transformer()$log2()$robscale()$lfq
+  peptides <- LFQDataTransformer$new(LFQData$new(ionstar$data, config))$log2()$robscale()$lfq
   proteins <- muffle_warnings_matching(peptides$get_Aggregator()$aggregate(), "medpolish")
   contrasts <- c(
     b_vs_a = "dilution.b - dilution.a",

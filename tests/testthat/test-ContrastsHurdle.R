@@ -1,5 +1,5 @@
 hurdle_components_fixture <- function() {
-  istar <- sim_lfq_data_peptide_config(n_proteins = 60, weight_missing = 0.6, seed = 7)
+  istar <- sim_lfq_data(level = "peptide", n_proteins = 60, weight_missing = 0.6, seed = 7)
   # Keep complete proteins for the intensity-only test, and make three partially
   # detected proteins absent from A regardless of the simulator's random draw.
   candidates <- istar$data |>
@@ -19,7 +19,7 @@ hurdle_components_fixture <- function() {
     dplyr::pull("protein_Id")
   stopifnot(length(absent_A) == 3L)
   istar$data <- istar$data[!(istar$data$protein_Id %in% absent_A & istar$data$group_ == "A"), ]
-  lfq_peptide <- LFQData$new(istar$data, istar$config)$get_Transformer()$log2()$lfq
+  lfq_peptide <- LFQDataTransformer$new(LFQData$new(istar$data, istar$config))$log2()$lfq
   lfq_protein <- suppressWarnings(lfq_peptide$get_Aggregator()$aggregate())
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl", "B_vs_Ctrl" = "group_B - group_Ctrl")
   fit <- function(lfqdata, method) {
@@ -143,7 +143,7 @@ test_that("all intensity x detection pairings return the contrast schema", {
 })
 
 test_that("hurdle supports a two-factor design", {
-  istar <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.8, seed = 11)
+  istar <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.8, seed = 11)
   istar$data <- istar$data |>
     dplyr::mutate(
       Treatment = dplyr::if_else(.data$group_ == "B", "B", "A"),
@@ -151,7 +151,7 @@ test_that("hurdle supports a two-factor design", {
     )
   istar$config$factors <- list(Treatment = "Treatment", Background = "Background")
   istar$config$factor_depth <- 2
-  lfq_peptide <- LFQData$new(istar$data, istar$config)$get_Transformer()$log2()$lfq
+  lfq_peptide <- LFQDataTransformer$new(LFQData$new(istar$data, istar$config))$log2()$lfq
   lfq_protein <- suppressWarnings(lfq_peptide$get_Aggregator()$aggregate())
   contrasts <- c(
     "treatment" = "TreatmentB - TreatmentA",

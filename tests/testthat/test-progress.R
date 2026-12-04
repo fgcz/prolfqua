@@ -19,7 +19,7 @@ make_recorder <- function() {
 
 test_that(".make_progress yields a safe no-op reporter for empty loops", {
   for (total in list(0, -1, NA_integer_, integer(0))) {
-    pb <- prolfqua:::.make_progress(total)
+    pb <- .make_progress(total)
     expect_silent(pb$tick())
     expect_null(pb$tick(2))
   }
@@ -27,7 +27,7 @@ test_that(".make_progress yields a safe no-op reporter for empty loops", {
 
 test_that(".make_progress (NULL reporter) returns the legacy progress_bar", {
   skip_if_not_installed("progress")
-  pb <- prolfqua:::.make_progress(3, reporter = NULL)
+  pb <- .make_progress(3, reporter = NULL)
   expect_s3_class(pb, "progress_bar")
 })
 
@@ -35,7 +35,7 @@ test_that("function reporter gets monotonic ticks reaching total with the label"
   rec <- make_recorder()
   is_seen <- integer(0)
   cb <- function(i, total, label) is_seen[[length(is_seen) + 1]] <<- i
-  pb <- prolfqua:::.make_progress(5, label = "unit", reporter = cb)
+  pb <- .make_progress(5, label = "unit", reporter = cb)
   for (k in 1:5) {
     pb$tick()
   }
@@ -43,7 +43,7 @@ test_that("function reporter gets monotonic ticks reaching total with the label"
   expect_equal(is_seen[length(is_seen)], 5) # final i == total
 
   rec2 <- make_recorder()
-  pb2 <- prolfqua:::.make_progress(4, label = "unit2", reporter = rec2$callback)
+  pb2 <- .make_progress(4, label = "unit2", reporter = rec2$callback)
   for (k in 1:4) {
     pb2$tick()
   }
@@ -52,11 +52,11 @@ test_that("function reporter gets monotonic ticks reaching total with the label"
 })
 
 test_that("unknown reporter is rejected", {
-  expect_error(prolfqua:::.make_progress(3, reporter = "nope"), "prolfqua.progress")
+  expect_error(.make_progress(3, reporter = "nope"), "prolfqua.progress")
 })
 
 test_that("'message' reporter emits a heartbeat in a non-interactive session", {
-  pb <- prolfqua:::.make_progress(3, label = "msg", reporter = "message")
+  pb <- .make_progress(3, label = "msg", reporter = "message")
   expect_message(pb$tick(), "msg: 1/3")
 })
 
@@ -80,7 +80,7 @@ test_that("prolfqua.progress callback fires through build_contrast_analysis (lm)
 
 test_that("firth pass labels appear in progress output (firth)", {
   skip_if_not_installed("logistf")
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, with_missing = TRUE, weight_missing = 0.5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, with_missing = TRUE, weight_missing = 0.5, seed = 42)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   rec <- make_recorder()
   withr::local_options(prolfqua.progress = rec$callback)

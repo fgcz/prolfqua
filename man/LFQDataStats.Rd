@@ -30,7 +30,7 @@ runallfuncs <- function(x){
     stopifnot(is.list(x$power_fdr_pilot(delta_mean = 0.1, max_n = 20)))
   }
 }
-bb <- prolfqua::sim_lfq_data_peptide_config()
+bb <- prolfqua::sim_lfq_data(level = "peptide")
 
 
 
@@ -62,7 +62,7 @@ stopifnot(ncol(lfqstats$stats_wide()) == 20)
 runallfuncs(lfqstats)
 
 # Group size 1
-bb <- prolfqua::sim_lfq_data_peptide_config(n_per_group = 1)
+bb <- prolfqua::sim_lfq_data(level = "peptide", n_per_group = 1)
 lfq1 <- LFQData$new(bb$data, bb$config)
 lfq1$factors()
 lfqdata <- LFQData$new(bb$data, bb$config)
@@ -75,8 +75,8 @@ runallfuncs(lfqstats)
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregateTopN}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQData}},
@@ -84,9 +84,12 @@ Other LFQData:
 \code{\link{LFQDataSummariser}},
 \code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
 \code{\link[=lfqdata_to_summarized_experiment]{lfqdata_to_summarized_experiment()}},
-\code{\link[=plot.LFQData]{plot.LFQData()}}
+\code{\link[=plot.LFQData]{plot.LFQData()}},
+\code{\link[=transform_lfqdata]{transform_lfqdata()}},
+\code{\link[=transform_response]{transform_response()}}
 }
 \concept{LFQData}
+\keyword{internal}
 \section{Public fields}{
   \if{html}{\out{<div class="r6-fields">}}
   \describe{

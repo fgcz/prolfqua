@@ -1,8 +1,8 @@
 # Simulated LFQ data together with the true group differences, for parameter-recovery tests.
 #
-# sim_lfq_data() stores each protein's true group mean in `average_prot_abundance` and, for
-# peptide data, each peptide's true group mean in `avg_peptide_abd`; the sim_lfq_data_*_config()
-# wrappers drop both. The truth is taken from these means, not from the `fc` argument (whose
+# .sim_lfq_data_raw() stores each protein's true group mean in `average_prot_abundance` and, for
+# peptide data, each peptide's true group mean in `avg_peptide_abd`; sim_lfq_data() drops
+# both. The truth is taken from these means, not from the `fc` argument (whose
 # sign is the reverse of group - Ctrl).
 #
 # Truth columns per protein and contrast:
@@ -23,7 +23,10 @@ RECOVERY_CONTRASTS <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B
 }
 
 sim_with_truth <- function(n_proteins = 200, n_per_group = 4, seed = 1, peptide = FALSE, counts = FALSE) {
-  raw <- withr::with_seed(seed, sim_lfq_data(n_proteins = n_proteins, n_per_group = n_per_group, peptide = peptide))
+  raw <- withr::with_seed(
+    seed,
+    .sim_lfq_data_raw(n_proteins = n_proteins, n_per_group = n_per_group, peptide = peptide)
+  )
   protein_id <- paste(raw$proteinID, raw$idtype2, sep = "~")
   # counts = TRUE uses the simulated peptide counts as child counts (needed by deqms)
   raw$nr_children <- if (counts) raw$nrPeptides else 1

@@ -10,7 +10,7 @@
 #' @return An R6 class generator.
 #' @export
 #' @examples
-#' istar <- sim_lfq_data_peptide_config()
+#' istar <- sim_lfq_data(level = "peptide")
 #' config <- istar$config
 #' stopifnot("AnalysisConfiguration" %in% class(config))
 #' stopifnot(length(config$hierarchy_keys()) > 0)
@@ -276,7 +276,7 @@ list_to_analysis_configuration <- function(dd) {
 #'   lists, functions and environments are dropped.
 #' @export
 #' @examples
-#' bb <- sim_lfq_data_peptide_config()
+#' bb <- sim_lfq_data(level = "peptide")
 #' values <- r6_extract_values(bb$config)
 #' names(values)
 r6_extract_values <- function(r6class) {

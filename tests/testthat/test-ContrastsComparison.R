@@ -82,7 +82,7 @@ test_that("ContrastsComparison reads other column names through the ContrastConf
 })
 
 test_that("ContrastsComparison finds the pairs an imputing method adds to those of lm", {
-  sim <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0, seed = 1)
+  sim <- sim_lfq_data(n_proteins = 30, weight_missing = 0, seed = 1)
   protein <- sort(unique(sim$data$protein_Id))[1]
   data <- sim$data[!(sim$data$protein_Id == protein & sim$data$group_ == "A"), ]
   lfqdata <- LFQData$new(data, sim$config)

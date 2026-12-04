@@ -24,8 +24,8 @@ test_that("log transforms give one classed warning when negative values become N
 })
 
 test_that("repeated log transformation warns", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
-  trans <- LFQData$new(x$data, x$config)$get_Transformer()$log2()
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
+  trans <- LFQDataTransformer$new(LFQData$new(x$data, x$config))$log2()
   expect_warning(trans$log2(), "already transformed")
 })
 
@@ -35,24 +35,24 @@ test_that("zero MAD warns and skips division by zero", {
 })
 
 test_that("centering raw data warns about the required log scale", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- LFQData$new(x$data, x$config)
-  expect_warning(lfq$get_Transformer()$center_to_reference(lfq), "should be log2-transformed")
+  expect_warning(LFQDataTransformer$new(lfq)$center_to_reference(lfq), "should be log2-transformed")
 })
 
 test_that("median polish warns on raw intensities", {
-  x <- sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
   expect_warning(LFQData$new(x$data, x$config)$get_Aggregator("medpolish"), "medpolish works best")
 })
 
 test_that("robust aggregation warns on raw intensities", {
-  x <- sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
   expect_warning(LFQData$new(x$data, x$config)$get_Aggregator("rlm"), "Robust regression works best")
 })
 
 test_that("top-N aggregation warns on transformed intensities", {
-  x <- sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
-  lfq <- LFQData$new(x$data, x$config)$get_Transformer()$log2()$lfq
+  x <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
+  lfq <- LFQDataTransformer$new(LFQData$new(x$data, x$config))$log2()$lfq
   expect_warning(lfq$get_Aggregator("topN"), "top N works with raw data")
 })
 
@@ -106,10 +106,6 @@ test_that("empty mixed-model contrasts warn", {
   expect_warning(.compute_lmer_contrast(model, matrix(numeric(), 0, 2)), "No estimable contrast")
 })
 
-test_that("accession parsing warns when no accessions match", {
-  expect_warning(get_uniprot_id_from_fasta_header(data.frame(protein_Id = "not-an-accession")), "No SwissProt")
-})
-
 test_that("heatmaps warn when every feature has zero variation", {
   skip_if_not_installed("ComplexHeatmap")
   skip_if_not_installed("circlize")
@@ -126,7 +122,7 @@ test_that("MA plots warn when average abundance is unavailable", {
 })
 
 test_that("limma ANOVA warns for an intercept-only model", {
-  x <- sim_lfq_data_protein_config(n_proteins = 5, seed = 42)
+  x <- sim_lfq_data(n_proteins = 5, seed = 42)
   model <- build_model_limma(LFQData$new(x$data, x$config), strategy_limma("abundance ~ 1"))
   expect_warning(model$get_anova(), "No non-intercept coefficients for ANOVA")
 })

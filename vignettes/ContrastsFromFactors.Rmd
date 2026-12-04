@@ -20,100 +20,20 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE)
 
 # Purpose
 
-When working with factorial experimental designs (e.g. two conditions crossed with three time points), specifying all the relevant contrasts by hand is tedious and error-prone. The `generate_contrasts` family of functions in prolfqua automates this by generating contrast specifications from factor levels. These contrast strings can then be passed directly to the `Contrasts` class for statistical testing.
+When working with factorial experimental designs (e.g. two conditions crossed with three time points), specifying all the relevant contrasts by hand is tedious and error-prone. `annotation_add_contrasts()` generates them from the two factor columns of a sample annotation. The contrast strings can then be passed directly to `build_contrast_analysis()`.
 
 This vignette demonstrates how to:
 
 - Generate main effect, level-specific, and interaction contrasts for a two-factor design
-- Use `annotation_add_contrasts` to produce a combined annotation and contrast table ready for analysis
+- Fit them with `build_contrast_analysis()`
 
-# Group labelling convention
+# Contrasts of a two-factor design
 
-All contrast generation functions assume that the group levels in the fitted model follow the naming convention `G_<primary>_<secondary>`, which is produced by `group_label()`:
-
-```{r group_label}
-library(prolfqua)
-
-group_label("WT", "T0")
-group_label("KO", "T300")
-```
-
-This means that before fitting a model, the data must contain a grouping column with levels in this format. The `annotation_add_contrasts` function creates such a column automatically using `tidyr::unite`.
-
-# Building contrasts step by step
-
-Consider a two-factor design with genotype (WT, KO) and time point (T0, T150, T300):
-
-```{r define_levels}
-primary_levels <- c("WT", "KO")
-secondary_levels <- c("T0", "T150", "T300")
-```
-
-## Main effect contrasts
-
-Main effects average across all levels of the secondary factor. For example, the main effect of KO vs WT is the average difference across all time points:
-
-```{r main_effects}
-me <- main_effect_contrasts(primary_levels, secondary_levels)
-data.frame(ContrastName = names(me), Contrast = unlist(me))
-```
-
-Swapping the roles of primary and secondary gives main effects for time points averaged across genotypes:
-
-```{r main_effects_swapped}
-me2 <- main_effect_contrasts(secondary_levels, primary_levels)
-data.frame(ContrastName = names(me2), Contrast = unlist(me2))
-```
-
-## Level-specific contrasts
-
-These compare primary factor levels at each individual level of the secondary factor:
-
-```{r level_specific}
-ls <- level_specific_contrasts(primary_levels, secondary_levels)
-data.frame(ContrastName = names(ls), Contrast = unlist(ls))
-```
-
-## Interaction contrasts
-
-Interaction contrasts test whether the difference between primary levels changes across secondary levels (difference of differences):
-
-```{r interactions}
-ic <- interaction_contrasts(primary_levels, secondary_levels)
-data.frame(ContrastName = names(ic), Contrast = unlist(ic))
-```
-
-## Single-factor contrasts
-
-For a one-factor design, `generate_contrasts_for_factor` generates all pairwise comparisons:
-
-```{r single_factor}
-group_levels <- c("CondA", "CondB", "CondC")
-sf <- generate_contrasts_for_factor(group_levels)
-data.frame(ContrastName = names(sf), Contrast = unlist(sf))
-```
-
-# Generating all contrasts at once
-
-`generate_contrasts` combines main effects, level-specific, and interaction contrasts into a single data frame:
-
-```{r generate_all}
-all_contrasts <- generate_contrasts(primary_levels, secondary_levels)
-knitr::kable(all_contrasts, row.names = FALSE)
-```
-
-To exclude interaction contrasts:
-
-```{r generate_no_interactions}
-no_int <- generate_contrasts(primary_levels, secondary_levels, interactions = FALSE)
-knitr::kable(no_int, row.names = FALSE)
-```
-
-# Working with annotation tables
-
-In a typical prolfquapp workflow, you start with a sample annotation table that has columns for the two factors. `annotation_add_contrasts` creates a united Group column, generates all contrasts, and binds them alongside the annotation:
+In a typical prolfquapp workflow, you start with a sample annotation table that has columns for the two factors. Consider a design with genotype (WT, KO) and time point (T0, T150, T300):
 
 ```{r annotation_example}
+library(prolfqua)
+
 # an annotation table of 36 samples: factor_A (genotype WT / KO),
 # factor_B (time T0 / T150 / T300), 6 replicates each
 design <- expand.grid(
@@ -127,6 +47,8 @@ annotation <- data.frame(
 )
 head(annotation)
 ```
+
+`annotation_add_contrasts()` unites the two factors into a `Group` column, generates all contrasts, and binds them alongside the annotation:
 
 ```{r annotation_add_contrasts}
 result <- annotation_add_contrasts(
@@ -144,7 +66,41 @@ knitr::kable(head(result$annot[, c("Name", "Group", "ContrastName", "Contrast")]
 result$name
 ```
 
-Swapping primary and secondary factors gives contrasts from the other perspective:
+The contrast strings name each cell of the design `G_<primary>_<secondary>`, for example `G_KO_T300`. These are the coefficients of a model `~ G_` fitted on a factor `G_` that holds the `Group` column; prolfquapp builds this factor from the `Group` column of the annotation.
+
+```{r contrast_table}
+contrasts <- result$annot[!is.na(result$annot$ContrastName), c("ContrastName", "Contrast")]
+```
+
+## Main effect contrasts
+
+Main effects average across all levels of the secondary factor. For example, the main effect of KO vs WT is the average difference across all time points:
+
+```{r main_effects}
+knitr::kable(contrasts[contrasts$ContrastName == "KO_vs_WT", ], row.names = FALSE)
+```
+
+## Level-specific contrasts
+
+These compare primary factor levels at each individual level of the secondary factor:
+
+```{r level_specific}
+knitr::kable(contrasts[grepl("^KO_vs_WT_at_", contrasts$ContrastName), ], row.names = FALSE)
+```
+
+## Interaction contrasts
+
+Interaction contrasts test whether the difference between primary levels changes across secondary levels (difference of differences):
+
+```{r interactions}
+knitr::kable(contrasts[startsWith(contrasts$ContrastName, "interaction_"), ], row.names = FALSE)
+```
+
+`interactions = FALSE` leaves them out.
+
+## The other perspective
+
+Swapping primary and secondary factors gives main effects for time points averaged across genotypes, and time differences within each genotype:
 
 ```{r annotation_swapped}
 result2 <- annotation_add_contrasts(
@@ -153,8 +109,33 @@ result2 <- annotation_add_contrasts(
   secondary_col = "factor_A",
   prefix = "secondary"
 )
-knitr::kable(head(result2$annot[, c("Name", "Group", "ContrastName", "Contrast")], 10),
-             row.names = FALSE)
+contrasts2 <- result2$annot[!is.na(result2$annot$ContrastName), c("ContrastName", "Contrast")]
+knitr::kable(head(contrasts2, 9), row.names = FALSE)
+```
+
+# Fitting the contrasts
+
+On simulated data with the two factors `Treatment` (A, B) and `Background` (X, Z), the contrasts of `annotation_add_contrasts()` go to `build_contrast_analysis()` as a named vector. The data get a factor `G_` holding the `Group` column:
+
+```{r fit_contrasts}
+sim <- sim_lfq_data(design = "two_factor", n_proteins = 30, with_missing = FALSE)
+samples <- unique(as.data.frame(sim$data)[c("sampleName", "Treatment", "Background")])
+annot <- annotation_add_contrasts(samples, "Treatment", "Background")$annot
+
+contr <- annot[!is.na(annot$ContrastName), ]
+contrasts_ab <- setNames(contr$Contrast, contr$ContrastName)
+contrasts_ab
+
+groups <- annot[!is.na(annot$sampleName), c("sampleName", "Group")]
+data <- merge(as.data.frame(sim$data), groups, by = "sampleName")
+data$G_ <- data$Group
+config <- sim$config$clone(deep = TRUE)
+config$factors <- list(G_ = "Group")
+config$factor_depth <- 1
+lfq <- LFQData$new(data, config)
+
+fa <- build_contrast_analysis(lfq, "~ G_", contrasts_ab, method = "lm")
+head(fa$get_contrasts()[, c("protein_Id", "contrast", "diff", "p.value", "FDR")])
 ```
 
 # Session Info

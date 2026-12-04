@@ -21,7 +21,7 @@ Marks, for each protein and factor level, whether it has at least \code{tr} obse
 }
 \examples{
 \dontshow{if (requireNamespace("UpSetR", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-istar <- sim_lfq_data_peptide_config()
+istar <- sim_lfq_data(level = "peptide")
 lfq <- LFQData$new(istar$data, istar$config)
 pups <- upset_interaction_missing_stats(lfq)
 stopifnot(ncol(pups$data) == 5)

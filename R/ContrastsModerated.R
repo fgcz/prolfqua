@@ -2,15 +2,13 @@
 
 #' Limma moderated contrasts
 #'
-#' Wraps a contrast object such as [Contrasts] and replaces its standard errors and p-values with limma's empirical
+#' Wraps a contrast object such as `Contrasts` and replaces its standard errors and p-values with limma's empirical
 #' Bayes moderation: per-subject residual variances are shrunk towards a common prior (`limma::squeezeVar()`), which
 #' adds prior degrees of freedom. Fold changes are unchanged.
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
 #'
-#' istar <- sim_lfq_data_protein_config(n_proteins = 50)
+#' istar <- sim_lfq_data(n_proteins = 50)
 #' protIntensity <- istar$data
 #' config <- istar$config
 #'
@@ -53,6 +51,7 @@
 #'
 #'
 #'
+#' @noRd
 ContrastsModerated <- R6::R6Class(
   classname = "ContrastsModerated",
   inherit = ContrastsInterface,

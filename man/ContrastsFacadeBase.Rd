@@ -18,7 +18,7 @@ A subclass implements \code{initialize(lfqdata, modelstr, contrasts, ...)}:
 \item call the private \code{.setup(lfqdata, contrasts, key, modelstr)} first; it checks the input shape,
 the contrasts and the design, stores a copy of the input, and returns the full model formula string
 \item set \code{self$model} to the fitted model and \code{self$contrast} to the contrast object the facade
-delegates to (e.g. \code{\link{ContrastsModerated}})
+delegates to (e.g. \code{ContrastsModerated})
 \item set the private field \code{.needs} to \code{"nested"} if the facade takes child-level input
 (e.g. peptides) and reports parent-level contrasts; the default is \code{"aggregated"}
 }
@@ -26,19 +26,20 @@ The limma family, \code{lm}, \code{deqms} and \code{deqms_voom} additionally set
 to drop rows whose fold change could not be estimated; \code{get_missing()} lists them.
 }
 \examples{
-# a facade: unweighted linear model per protein, moderated contrasts
+# a facade: unweighted linear model per protein, built on the lm method of build_contrast_analysis()
 ContrastsUnweightedLMFacade <- R6::R6Class(
   "ContrastsUnweightedLMFacade",
   inherit = ContrastsFacadeBase,
   public = list(
     initialize = function(lfqdata, modelstr, contrasts) {
-      full_formula <- private$.setup(lfqdata, contrasts, "lm_unweighted", modelstr)
-      self$model <- build_model(lfqdata, strategy_lm(full_formula))
-      self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts))
+      private$.setup(lfqdata, contrasts, "lm_unweighted", modelstr)
+      lm_fa <- build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", weights = NULL)
+      self$model <- lm_fa$model
+      self$contrast <- lm_fa$contrast
     }
   )
 )
-istar <- sim_lfq_data_protein_config(n_proteins = 10)
+istar <- sim_lfq_data(n_proteins = 10)
 lfqdata <- LFQData$new(istar$data, istar$config)
 facade <- ContrastsUnweightedLMFacade$new(lfqdata, "~ group_", c(AvsCtrl = "group_A - group_Ctrl"))
 head(facade$get_contrasts())
@@ -50,76 +51,19 @@ head(facade$get_contrasts())
 \code{\link{register_facade}}, \code{\link{list_facades}}
 
 Other modelling:
-\code{\link{AnovaExtractor}},
-\code{\link{Contrasts}},
 \code{\link{ContrastsComparison}},
-\code{\link{ContrastsDEqMSFacade}},
-\code{\link{ContrastsDEqMSVoomFacade}},
-\code{\link{ContrastsFirth}},
-\code{\link{ContrastsFirthFacade}},
-\code{\link{ContrastsHurdleFacade}},
-\code{\link{ContrastsHurdleNestedFacade}},
-\code{\link{ContrastsLMFacade}},
-\code{\link{ContrastsLMImputeFacade}},
-\code{\link{ContrastsLimma}},
-\code{\link{ContrastsLimmaFacade}},
-\code{\link{ContrastsLimmaImputeFacade}},
-\code{\link{ContrastsLimmaVoomFacade}},
-\code{\link{ContrastsLimmaVoomImputeFacade}},
-\code{\link{ContrastsLimpaFacade}},
-\code{\link{ContrastsLimpaNestedFacade}},
-\code{\link{ContrastsLmerNestedFacade}},
-\code{\link{ContrastsModerated}},
-\code{\link{ContrastsModeratedDEqMS}},
 \code{\link{ContrastsPlotter}},
-\code{\link{ContrastsRLMFacade}},
-\code{\link{ContrastsROPECA}},
-\code{\link{ContrastsROPECANestedFacade}},
-\code{\link{ContrastsROPECAV2}},
-\code{\link{ContrastsROPECAV2NestedFacade}},
-\code{\link{ContrastsRfitFacade}},
-\code{\link{ContrastsRfitImputeFacade}},
-\code{\link{ContrastsTable}},
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link{Model}},
-\code{\link{ModelFirth}},
-\code{\link{ModelLimma}},
-\code{\link{StrategyLM}},
-\code{\link{StrategyLimma}},
-\code{\link{StrategyLimpa}},
-\code{\link{StrategyLmer}},
-\code{\link{StrategyLogistf}},
-\code{\link{StrategyRLM}},
-\code{\link{StrategyRfit}},
 \code{\link[=build_contrast_analysis]{build_contrast_analysis()}},
 \code{\link[=build_model]{build_model()}},
-\code{\link[=build_model_glm_protein]{build_model_glm_protein()}},
-\code{\link[=build_model_impute]{build_model_impute()}},
-\code{\link[=build_model_limma]{build_model_limma()}},
-\code{\link[=build_model_limma_impute]{build_model_limma_impute()}},
-\code{\link[=build_model_limma_voom]{build_model_limma_voom()}},
-\code{\link[=build_model_limma_voom_impute]{build_model_limma_voom_impute()}},
-\code{\link[=build_model_limpa]{build_model_limpa()}},
-\code{\link[=compute_borrowed_variance]{compute_borrowed_variance()}},
-\code{\link[=compute_borrowed_variance_limma]{compute_borrowed_variance_limma()}},
-\code{\link[=df.residual.rfit_prolfqua]{df.residual.rfit_prolfqua()}},
-\code{\link[=group_label]{group_label()}},
+\code{\link[=contrasts_table]{contrasts_table()}},
 \code{\link[=impute_from_model]{impute_from_model()}},
-\code{\link[=impute_refit_singular]{impute_refit_singular()}},
 \code{\link[=list_facades]{list_facades()}},
 \code{\link[=lookup_facade]{lookup_facade()}},
-\code{\link[=lr_test]{lr_test()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
-\code{\link[=new_imputed_model]{new_imputed_model()}},
-\code{\link[=nobs.rfit_prolfqua]{nobs.rfit_prolfqua()}},
 \code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
-\code{\link[=register_facade]{register_facade()}},
-\code{\link[=sigma.rfit_prolfqua]{sigma.rfit_prolfqua()}},
-\code{\link[=strategy_limma]{strategy_limma()}},
-\code{\link[=strategy_limpa]{strategy_limpa()}},
-\code{\link[=strategy_logistf]{strategy_logistf()}},
-\code{\link[=vcov.rfit_prolfqua]{vcov.rfit_prolfqua()}}
+\code{\link[=register_facade]{register_facade()}}
 }
 \concept{modelling}
 \section{Super class}{

@@ -1,7 +1,7 @@
 # Input types, lengths and conversions at the input boundary (srr G2.0-G2.12)
 
 types_input <- function(factor_column = "group") {
-  raw <- withr::with_seed(1, sim_lfq_data(n_proteins = 6, n_per_group = 3))
+  raw <- withr::with_seed(1, .sim_lfq_data_raw(n_proteins = 6, n_per_group = 3))
   raw$nr_children <- 1
   config <- AnalysisConfiguration$new()
   config$file_name <- "sample"
@@ -20,16 +20,18 @@ test_that("single-valued arguments reject vectors, NA, wrong types and non-whole
   bad(LFQData$new(x$data, x$config, prefix = 1:3), "prefix")
   bad(LFQData$new(x$data, x$config, setup = NA), "setup")
   bad(setup_analysis(x$data, x$config, debug = "no"), "debug")
-  bad(sim_lfq_data(n_per_group = 2.5), "n_per_group")
-  bad(sim_lfq_data(n_proteins = c(5, 6)), "n_proteins")
-  bad(sim_lfq_data(probability_of_success = 2), "probability_of_success")
-  bad(sim_lfq_data(mean_prot = -1), "mean_prot")
-  bad(sim_lfq_data(peptide = "yes"), "peptide")
-  bad(sim_lfq_data_peptide_config(seed = c(1, 2)), "seed")
-  bad(sim_lfq_data_peptide_config(n_per_group = 0), "n_per_group")
-  bad(sim_lfq_data_protein_config(with_missing = c(TRUE, FALSE)), "with_missing")
-  bad(sim_lfq_data_protein_config(paired = NA), "paired")
-  bad(sim_lfq_data_2factor_config(two_factor = NA), "two_factor")
+  bad(.sim_lfq_data_raw(n_per_group = 2.5), "n_per_group")
+  bad(.sim_lfq_data_raw(n_proteins = c(5, 6)), "n_proteins")
+  bad(.sim_lfq_data_raw(probability_of_success = 2), "probability_of_success")
+  bad(.sim_lfq_data_raw(mean_prot = -1), "mean_prot")
+  bad(.sim_lfq_data_raw(peptide = "yes"), "peptide")
+  bad(sim_lfq_data(level = "peptide", seed = c(1, 2)), "seed")
+  bad(sim_lfq_data(level = "peptide", n_per_group = 0), "n_per_group")
+  bad(sim_lfq_data(with_missing = c(TRUE, FALSE)), "with_missing")
+  bad(sim_lfq_data(paired = NA), "paired")
+  bad(sim_lfq_data(level = "fragment"), "level")
+  bad(sim_lfq_data(design = "three_factor"), "design")
+  bad(sim_lfq_data(design = "two_factor", paired = TRUE), "paired")
   bad(which_missing(c(1.5, 2.5, 3.5), weight_missing = c(0.1, 0.2)), "weight_missing")
   bad(strategy_limma("~ group_", trend = NA), "trend")
   bad(strategy_limpa("~ group_", robust = "no"), "robust")
@@ -41,7 +43,7 @@ test_that("single-valued arguments reject vectors, NA, wrong types and non-whole
 
 test_that("null_split_check takes whole split and feature counts and one seed", {
   withr::local_options(prolfqua.verbose = FALSE)
-  sim <- sim_lfq_data_protein_config(n_proteins = 10, seed = 1)
+  sim <- sim_lfq_data(n_proteins = 10, seed = 1)
   lfq <- LFQData$new(sim$data, sim$config)
   # 2.5 splits used to give 98 splits: the loop stopped only when the count matched exactly
   expect_error(null_split_check(lfq, n_splits = 2.5), "`n_splits`", class = "prolfqua_error_bad_argument")
@@ -51,8 +53,8 @@ test_that("null_split_check takes whole split and feature counts and one seed", 
 
 test_that("sample size planning checks delta, power, significance level and quantiles", {
   withr::local_options(prolfqua.verbose = FALSE)
-  sim <- sim_lfq_data_protein_config(n_proteins = 10, seed = 1)
-  stats <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq$get_Stats()
+  sim <- sim_lfq_data(n_proteins = 10, seed = 1)
+  stats <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq$get_Stats()
   bad <- function(expr, arg) {
     expect_error(expr, paste0("`", arg, "`"), class = "prolfqua_error_bad_argument")
   }

@@ -127,7 +127,8 @@ from_wide$hierarchy_counts()
 Long tables, such as the reports of Spectronaut, Skyline or DIA-NN, need only a configuration. Here a simulated peptide table stands in for such a report:
 
 ```{r readInData}
-dataLongFormat <- prolfqua::sim_lfq_data(n_proteins = 20, peptide = TRUE)
+dataLongFormat <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20, with_missing = FALSE)$data
+dataLongFormat <- dataLongFormat[, c("sample", "group_", "protein_Id", "peptide_Id", "abundance")]
 head(dataLongFormat)
 ```
 
@@ -143,9 +144,9 @@ config$work_intensity <- "abundance"
 The hierarchy has two levels here, protein and peptide. The names of `factors` are the names used in model formulas, figures and legends; they can differ from the column names, for example `config$factors[["Condition"]] <- "R.Condition"` for a Spectronaut report. A table can hold several factors.
 
 ```{r defineHierarchyAndFactors}
-config$hierarchy[["proteinID"]] <- "proteinID"
-config$hierarchy[["peptideID"]] <- "peptideID"
-config$factors[["group"]] <- "group"
+config$hierarchy[["protein_Id"]] <- "protein_Id"
+config$hierarchy[["peptide_Id"]] <- "peptide_Id"
+config$factors[["group"]] <- "group_"
 ```
 
 `setup_analysis()` creates from the long table a table that matches the configuration, and `LFQData$new()` the data object, which is the start of every further analysis.

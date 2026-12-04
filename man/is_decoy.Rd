@@ -27,7 +27,6 @@ is_decoy(c("shuffled_1", "P2"), pattern = "^shuffled_")
 \seealso{
 Other utilities:
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link[=get_uniprot_id_from_fasta_header]{get_uniprot_id_from_fasta_header()}},
 \code{\link[=is_contaminant]{is_contaminant()}},
 \code{\link[=table_facade]{table_facade()}}
 }

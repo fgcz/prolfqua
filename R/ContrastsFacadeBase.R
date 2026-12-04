@@ -13,7 +13,7 @@
 #'   \item call the private \code{.setup(lfqdata, contrasts, key, modelstr)} first; it checks the input shape,
 #'     the contrasts and the design, stores a copy of the input, and returns the full model formula string
 #'   \item set \code{self$model} to the fitted model and \code{self$contrast} to the contrast object the facade
-#'     delegates to (e.g. \code{\link{ContrastsModerated}})
+#'     delegates to (e.g. \code{ContrastsModerated})
 #'   \item set the private field \code{.needs} to \code{"nested"} if the facade takes child-level input
 #'     (e.g. peptides) and reports parent-level contrasts; the default is \code{"aggregated"}
 #' }
@@ -25,19 +25,20 @@
 #' @family modelling
 #' @seealso \code{\link{register_facade}}, \code{\link{list_facades}}
 #' @examples
-#' # a facade: unweighted linear model per protein, moderated contrasts
+#' # a facade: unweighted linear model per protein, built on the lm method of build_contrast_analysis()
 #' ContrastsUnweightedLMFacade <- R6::R6Class(
 #'   "ContrastsUnweightedLMFacade",
 #'   inherit = ContrastsFacadeBase,
 #'   public = list(
 #'     initialize = function(lfqdata, modelstr, contrasts) {
-#'       full_formula <- private$.setup(lfqdata, contrasts, "lm_unweighted", modelstr)
-#'       self$model <- build_model(lfqdata, strategy_lm(full_formula))
-#'       self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts))
+#'       private$.setup(lfqdata, contrasts, "lm_unweighted", modelstr)
+#'       lm_fa <- build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", weights = NULL)
+#'       self$model <- lm_fa$model
+#'       self$contrast <- lm_fa$contrast
 #'     }
 #'   )
 #' )
-#' istar <- sim_lfq_data_protein_config(n_proteins = 10)
+#' istar <- sim_lfq_data(n_proteins = 10)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' facade <- ContrastsUnweightedLMFacade$new(lfqdata, "~ group_", c(AvsCtrl = "group_A - group_Ctrl"))
 #' head(facade$get_contrasts())

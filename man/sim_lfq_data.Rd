@@ -2,56 +2,57 @@
 % Please edit documentation in R/simulate_LFQ_data.R
 \name{sim_lfq_data}
 \alias{sim_lfq_data}
-\title{Simulate protein-level data with two groups}
+\title{Simulate LFQ data with its configuration}
 \usage{
 sim_lfq_data(
-  n_proteins = 20,
+  level = "protein",
+  design = "one_factor",
+  n_proteins = 10,
   n_per_group = 4,
-  fc = list(A = c(D = -2, U = 2, N = 0), B = c(D = 1, U = -4)),
-  prop = list(A = c(D = 10, U = 10), B = c(D = 5, U = 20)),
-  mean_prot = 20,
-  sdlog = log(1.2),
-  probability_of_success = 0.3,
-  peptide = FALSE,
-  Nprot,
-  N,
-  PEPTIDE
+  with_missing = TRUE,
+  weight_missing = 0.2,
+  paired = FALSE,
+  seed = 1234
 )
 }
 \arguments{
-\item{n_proteins}{one positive whole number of proteins}
+\item{level}{one of \code{"protein"} (default) or \code{"peptide"}}
+
+\item{design}{\code{"one_factor"} (default): one factor \code{group_} with the groups A, B and Ctrl; \code{"two_factor"}: a 2 x 2
+design of \code{Treatment} and \code{Background}}
+
+\item{n_proteins}{one positive whole number of proteins to simulate}
 
 \item{n_per_group}{one positive whole number of samples per group}
 
-\item{fc}{named list with one named numeric vector per group: fold changes of the down (D), up (U) and not (N)
-regulated proteins}
+\item{with_missing}{one TRUE/FALSE: add missing values (default TRUE)}
 
-\item{prop}{named list with one named numeric vector per group: percentages of down (D), up (U) and not (N)
-regulated proteins}
+\item{weight_missing}{one number in [0, 1]; greater weight means more missingness}
 
-\item{mean_prot}{one positive number, the mean protein abundance on the natural scale}
+\item{paired}{one TRUE/FALSE: add a factor \code{subject_} pairing the samples across groups; \code{"one_factor"} only}
 
-\item{sdlog}{one non-negative number, the standard deviation of the log-normal abundance distribution}
-
-\item{probability_of_success}{one number in (0, 1], the probability of success of the geometric distribution of
-peptide counts}
-
-\item{peptide}{one TRUE/FALSE: TRUE simulates peptide-level data, FALSE protein-level data}
-
-\item{Nprot, N, PEPTIDE}{deprecated; use \code{n_proteins}, \code{n_per_group} and \code{peptide}}
+\item{seed}{NULL or one whole number; NULL sets no seed}
 }
 \value{
-A data frame containing simulated LFQ data.
+A list with the simulated \code{data} and its analysis \code{config}.
 }
 \description{
-Draws protein abundances from a log-normal distribution and multiplies them by group-specific fold changes for
-down-, up- and not-regulated proteins; with \code{peptide = TRUE}, each protein gets a geometric number of peptides.
-The \verb{_config} variants add an \link{AnalysisConfiguration} and missing values.
+Simulated protein or peptide intensities with missing values that are more likely at low intensity, returned with
+a matching \link{AnalysisConfiguration}, ready for \code{LFQData$new()}. Protein abundances are log-normal and multiplied by
+group-specific fold changes for down-, up- and not-regulated proteins; at peptide level each protein gets a
+geometric number of peptides.
 }
 \examples{
-
-res <- sim_lfq_data(n_proteins = 10)
-res <- sim_lfq_data(n_proteins = 10, peptide = TRUE)
-res <- sim_lfq_data(n_proteins = 10, n_per_group = 4)
-
+x <- sim_lfq_data()
+stopifnot("data.frame" \%in\% class(x$data))
+stopifnot("AnalysisConfiguration" \%in\% class(x$config))
+x <- sim_lfq_data(with_missing = FALSE)
+stopifnot(sum(is.na(x$data$abundance)) == 0)
+xp <- sim_lfq_data(with_missing = FALSE, paired = TRUE)
+stopifnot(length(xp$config$factors) == 2)
+stopifnot(nrow(xp$data) == nrow(x$data))
+pep <- sim_lfq_data(level = "peptide", n_proteins = 5)
+head(pep$data)
+two <- sim_lfq_data(design = "two_factor")
+table(two$data$Treatment, two$data$Background)
 }

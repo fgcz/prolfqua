@@ -270,14 +270,14 @@ ContrastsInterface <- R6::R6Class(
 # Merge contrasts ----
 #' Merge contrast results coming from two different model.
 #'
-#' Typically used to fill proteins missing from \code{\link{Contrasts}} with
-#' estimates from another model, e.g. the LOD-imputed refits of \code{\link{ContrastsLMImputeFacade}}
+#' Typically used to fill proteins missing from \code{Contrasts} with
+#' estimates from another model, e.g. the LOD-imputed refits of \code{ContrastsLMImputeFacade}
 #'
 #' @param prefer contrasts to use preferentially
 #' @param add contrasts to add from if missing in prefer
 #' @param model_name deprecated and ignored; the merged model is named `<prefer>_<add>` after the model names of
 #'   `prefer` and `add`
-#' @return A list of three [ContrastsTable] objects: `merged`, all contrasts of `prefer` plus those of `add` for
+#' @return A list of three `ContrastsTable` objects: `merged`, all contrasts of `prefer` plus those of `add` for
 #'   subjects missing from `prefer`; `more`, only the added contrasts; `same`, the contrasts of `add` for subjects
 #'   that `prefer` already has.
 #' @export
@@ -302,8 +302,8 @@ ContrastsInterface <- R6::R6Class(
 #'   FDR = c(0.03, 0.04),
 #'   statistic = c(2.8, 2.5)
 #' )
-#' prefer <- ContrastsTable$new(prefer_df, subject_id = "protein_Id", model_name = "prefer")
-#' add <- ContrastsTable$new(add_df, subject_id = "protein_Id", model_name = "add")
+#' prefer <- contrasts_table(prefer_df, subject_id = "protein_Id", model_name = "prefer")
+#' add <- contrasts_table(add_df, subject_id = "protein_Id", model_name = "add")
 #' merged <- merge_contrasts_results(prefer, add)
 #' merged$merged$get_contrasts()
 merge_contrasts_results <- function(prefer, add, model_name) {

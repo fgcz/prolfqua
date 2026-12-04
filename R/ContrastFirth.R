@@ -14,15 +14,13 @@
 
 #' Contrasts of Firth logistic regression models
 #'
-#' Wald tests of contrasts of [ModelFirth] fits, one per subject and contrast, on the log-odds scale of
+#' Wald tests of contrasts of `ModelFirth` fits, one per subject and contrast, on the log-odds scale of
 #' protein detection. The reference distribution is normal (`df = Inf`), as in the coefficient table of logistf
 #' and `confint()`. Used by the `firth` method of [build_contrast_analysis()].
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examplesIf requireNamespace("logistf", quietly = TRUE)
 #'
-#' istar <- sim_lfq_data_protein_config(n_proteins = 10, weight_missing = 1, seed = 3)
+#' istar <- sim_lfq_data(n_proteins = 10, weight_missing = 1, seed = 3)
 #' modi <- build_model_glm_protein(LFQData$new(istar$data, istar$config), "~ group_")
 #' contrasts <- c(Avs = "group_A - group_B", AvsCtrl = "group_A - group_Ctrl")
 #'
@@ -32,6 +30,7 @@
 #' ctr$get_contrasts()
 #' pl <- ctr$get_Plotter()
 #'
+#' @noRd
 ContrastsFirth <- R6::R6Class(
   "ContrastsFirth",
   inherit = ContrastsInterface,

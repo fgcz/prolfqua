@@ -1,0 +1,140 @@
+#' Normalize the response of LFQData
+#'
+#' Log2-transforms untransformed intensities and normalizes them. The result is a new [LFQData] whose response is
+#' the normalized column; `lfqdata` is not changed.
+#'
+#' \describe{
+#'   \item{`"robscale"`}{log2, then each sample is centred at its median and scaled by its MAD, with the overall mean
+#'     added back; with `reference`, the medians and MADs come from the reference features}
+#'   \item{`"vsn"`}{variance-stabilizing normalization of the intensity matrix, `vsn::justvsn()`; with fewer than 2
+#'     samples log2 only, with a warning}
+#'   \item{`"log2"`, `"none"`}{log2 only, no normalization}
+#'   \item{`"center_to_reference"`}{subtracts from each sample the median of the `reference` features in that
+#'     sample; stops if a sample has no finite reference value}
+#'   \item{`"subtract_offsets"`}{subtracts one given log2 offset per sample, e.g. from external calibrants}
+#' }
+#'
+#' `"robscale"`, `"vsn"`, `"log2"` and `"none"` expect untransformed intensities and warn on transformed ones.
+#' `"center_to_reference"` and `"subtract_offsets"` work on log2 data: untransformed data are log2-transformed first,
+#' transformed data (for example after `"robscale"`) are shifted as they are.
+#'
+#' @section Centring and contrasts:
+#' Centring is an explicit transformation step, never applied by a model. `"robscale"` centres each sample at its
+#' median (and scales it by its MAD) and adds the overall mean back, so abundances stay on the original level.
+#' `"center_to_reference"` and `"subtract_offsets"` shift each sample by one offset. A per-sample shift moves every
+#' feature of that sample by the same amount: a contrast between groups changes by the difference of the mean offsets
+#' of the groups, and a shift common to all samples changes the average abundance (`avgAbd`) but not the contrast
+#' estimates, standard errors or p-values.
+#' @srrstats {RE2.3} Centring is an explicit step of `transform_lfqdata()` (robust scaling, reference subsets, sample
+#'   offsets); its effect on contrasts is documented in the section "Centring and contrasts" and tested in
+#'   test-centring.R.
+#'
+#' @param lfqdata [LFQData] object with the data and its configuration
+#' @param method one of `"robscale"` (default), `"vsn"`, `"log2"`, `"none"`, `"center_to_reference"`,
+#'   `"subtract_offsets"`
+#' @param reference [LFQData] subset of `lfqdata` (same transformation state), e.g. from `lfqdata$get_subset()`;
+#'   required for `"center_to_reference"`, optional for `"robscale"`
+#' @param offsets named numeric vector with one finite log2 offset per sample, named by the sample IDs; required for
+#'   `"subtract_offsets"`
+#' @return a new [LFQData] with the normalized response
+#' @family LFQData
+#' @export
+#' @examples
+#' sim <- sim_lfq_data(level = "peptide", n_proteins = 20)
+#' lfqdata <- LFQData$new(sim$data, sim$config)
+#' normalized <- transform_lfqdata(lfqdata, "robscale")
+#' normalized$response()
+#' logged <- transform_lfqdata(lfqdata, "log2")
+#' reference <- lfqdata$get_subset(head(lfqdata$hierarchy(), 5))
+#' centred <- transform_lfqdata(lfqdata, "center_to_reference", reference = reference)
+#' samples <- unique(logged$data_long()[[logged$sample_name()]])
+#' offsets <- setNames(numeric(length(samples)), samples)
+#' offsets[1] <- 1
+#' shifted <- transform_lfqdata(lfqdata, "subtract_offsets", offsets = offsets)
+transform_lfqdata <- function(lfqdata, method = "robscale", reference = NULL, offsets = NULL) {
+  method <- .arg_match_prolfqua(
+    method,
+    c("robscale", "vsn", "log2", "none", "center_to_reference", "subtract_offsets"),
+    "method"
+  )
+  if (method == "center_to_reference" && is.null(reference)) {
+    abort_bad_argument("reference", "be an LFQData subset for `method = \"center_to_reference\"`")
+  }
+  if (!is.null(reference) && !method %in% c("robscale", "center_to_reference")) {
+    abort_bad_argument("reference", "be NULL unless `method` is \"robscale\" or \"center_to_reference\"")
+  }
+  if (method == "subtract_offsets" && is.null(offsets)) {
+    abort_bad_argument("offsets", "be a named numeric vector for `method = \"subtract_offsets\"`")
+  }
+  if (!is.null(offsets) && method != "subtract_offsets") {
+    abort_bad_argument("offsets", "be NULL unless `method` is \"subtract_offsets\"")
+  }
+  log2_tr <- function(x) LFQDataTransformer$new(x)$log2()
+  log2_unless_transformed <- function(x) {
+    tr <- LFQDataTransformer$new(x)
+    if (!x$is_transformed()) {
+      tr$log2()
+    }
+    tr
+  }
+  switch(
+    method,
+    robscale = if (is.null(reference)) {
+      log2_tr(lfqdata)$robscale()$lfq
+    } else {
+      log2_tr(lfqdata)$robscale_subset(log2_tr(reference)$lfq, colname = "transformedIntensity")$lfq
+    },
+    vsn = .transform_vsn(lfqdata),
+    log2 = ,
+    none = log2_tr(lfqdata)$lfq,
+    center_to_reference = log2_unless_transformed(lfqdata)$center_to_reference(
+      log2_unless_transformed(reference)$lfq
+    )$lfq,
+    subtract_offsets = log2_unless_transformed(lfqdata)$subtract_sample_offsets(offsets)$lfq
+  )
+}
+
+#' vsn normalization of the response matrix, log2 only with fewer than 2 samples
+#' @param lfqdata [LFQData]
+#' @return LFQData
+#' @noRd
+.transform_vsn <- function(lfqdata) {
+  rlang::check_installed("vsn", reason = "for `transform_lfqdata(method = \"vsn\")`.")
+  n_samples <- length(unique(lfqdata$data_long()[[lfqdata$sample_name()]]))
+  if (n_samples < 2) {
+    warning("vsn requires at least 2 samples; the data are log2-transformed only.")
+    return(LFQDataTransformer$new(lfqdata)$log2()$lfq)
+  }
+  LFQDataTransformer$new(lfqdata)$intensity_matrix(.func = vsn::justvsn)$lfq
+}
+
+#' Apply a function to every response value of LFQData
+#'
+#' Applies `fun` elementwise to the response and returns a new [LFQData] whose response is the new column
+#' `<fun>_<response>`; `lfqdata` is not changed. Use it for transformations that are not a normalization, e.g. `log`
+#' and `exp` around an aggregation, or `sqrt` for counts. For normalization use [transform_lfqdata()].
+#'
+#' @param lfqdata [LFQData] object with the data and its configuration
+#' @param fun function taking and returning a numeric vector, e.g. `log2`, `log`, `exp`, `sqrt`, `asinh`
+#' @param transformed whether the result counts as transformed (`lfqdata$is_transformed()`); `FALSE` for a
+#'   back-transformation such as `exp`
+#' @return a new [LFQData] with the transformed response
+#' @family LFQData
+#' @export
+#' @examples
+#' sim <- sim_lfq_data(n_proteins = 10)
+#' lfqdata <- LFQData$new(sim$data, sim$config)
+#' logged <- transform_response(lfqdata, log)
+#' logged$response()
+#' back <- transform_response(logged, exp, transformed = FALSE)
+#' stopifnot(isFALSE(back$is_transformed()))
+transform_response <- function(lfqdata, fun, transformed = TRUE) {
+  .assert_flag(transformed)
+  funcname <- deparse(substitute(fun))
+  LFQDataTransformer$new(lfqdata)$intensity_array(
+    fun,
+    force = TRUE,
+    transformed = transformed,
+    .funcname = funcname
+  )$lfq
+}

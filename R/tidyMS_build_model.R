@@ -2,10 +2,8 @@
 #'
 #' Compares a complete and a reduced model per subject with a likelihood ratio test, for example to test a factor
 #' with several levels at once. Both model tables come from [build_model()] on the same data.
-#' @family modelling
 #' @return a tibble with one row per subject: `subject_id` and `likelihood_ratio_test.pValue`, the p-value of
 #'   the likelihood ratio test of the reduced against the complete model.
-#' @export
 #' @param complete_models table with models (see build model)
 #' @param model_name name of model
 #' @param complete_models_int reduced model
@@ -13,7 +11,8 @@
 #' @param subject_id subject id typically Accession or protein_Id
 #' @param path default NULL, set to a directory if you need to write diagnostic plots.
 #' @examples
-#' data_2Factor <- prolfqua::sim_lfq_data_2factor_config(
+#' data_2Factor <- prolfqua::sim_lfq_data(
+#'  design = "two_factor",
 #'  n_proteins = 200,
 #'  with_missing = TRUE,
 #'  weight_missing = 1)
@@ -38,6 +37,7 @@
 #' tmp <- lr_test(modCB$model_df, "modCB", modC$model_df, "modB")
 #' hist(tmp$likelihood_ratio_test.pValue)
 #'
+#' @noRd
 lr_test <- function(
   complete_models,
   model_name,
@@ -78,14 +78,14 @@ lr_test <- function(
 #' Write LRT diagnostic plots to PDF
 #'
 #' Writes a histogram of p-values and an empirical CDF to a PDF file.
-#' Called by \code{\link{lr_test}} when \code{path} is non-NULL.
+#' Called by \code{lr_test} when \code{path} is non-NULL.
 #'
 #' @param result tibble with a \code{likelihood_ratio_test.pValue} column
 #' @param model_name name of the full model
 #' @param model_name_int name of the reduced/interaction model
 #' @param path directory to write the PDF into
 #' @return path the file was written to (invisible)
-#' @keywords internal
+#' @noRd
 plot_lrt_diagnostics <- function(result, model_name, model_name_int, path) {
   file_name <- paste0("hist_LRT_", model_name, "_", model_name_int, ".pdf")
   file_name <- file.path(path, file_name)
@@ -101,48 +101,62 @@ plot_lrt_diagnostics <- function(result, model_name, model_name_int, path) {
 
 #' Build protein models from data
 #'
-#' Fits the model of `model_strategy` once per subject (by default per protein) and returns the fits with their
-#' status. Failed fits are kept as rows without a model. [build_contrast_analysis()] calls it for the per-subject
-#' backends.
+#' Fits one model per subject (by default per protein) and returns the fits with their status. Failed fits are kept
+#' as rows without a model. Use it for coefficients and ANOVA tables; for contrasts use
+#' [build_contrast_analysis()].
 #'
-#' @param data data - a data frame or LFQData object
-#' @param model_strategy model strategy object (e.g. from strategy_lmer or strategy_lm)
-#' @param subject_id grouping variable
-#' @param model_name model name
-#' @return
-#' a object of class \code{\link{Model}}
+#' @param lfqdata [LFQData] object with the data and its configuration
+#' @param modelstr right-hand side of the model formula, e.g. `"~ group_"`; the response of `lfqdata` is prepended
+#' @param method model fitted per subject: `"lm"` (linear model), `"lmer"` (linear mixed model, `lme4::lmer`),
+#'   `"rlm"` (robust linear model, `MASS::rlm`) or `"rfit"` (rank-based regression, `Rfit::rfit`)
+#' @param ... arguments of the method:
+#'   \describe{
+#'     \item{all}{`model_name`, name of the model in the results}
+#'     \item{`"lm"`}{`weights`, a column of `lfqdata` with observation weights (default none)}
+#'     \item{`"lmer"`}{`control`, arguments of [lme4::lmerControl()], e.g. `list(optimizer = "bobyqa")`}
+#'     \item{`"rlm"`}{`control`, `maxit` (default 20) and `acc` (default 1e-4, relative change of the IRLS
+#'       residuals)}
+#'     \item{`"rfit"`}{`control`, `maxit` (default 200) and `reltol` (default `.Machine$double.eps^(3/4)`) of the
+#'       minimisation of Jaeckel's dispersion}
+#'   }
+#' @return a model object with the methods of [ModelInterface] (`$get_coefficients()`, `$get_anova()`, their plots)
+#'   and the table of fits `$model_df`
 #' @family modelling
-#' @seealso \code{\link{strategy_lmer}}, \code{\link{strategy_lm}}
-#'
 #' @export
-#' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
-#' D <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.1)
-#' D$data$abundance |> is.na() |> sum()
-#' D <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.1, seed =3)
-#' D$data$abundance |> is.na() |> sum()
-#' model_name <- "f_condtion_r_peptide"
-#' formula_randomPeptide <-
-#'   strategy_lmer("abundance  ~ group_ + (1 | peptide_Id) + (1 | sampleName)",
-#'    model_name = model_name)
-#'
-#'
-#' mod <- prolfqua::build_model(
-#'  D$data,
-#'  formula_randomPeptide,
-#'  model_name = model_name,
-#'  subject_id = D$config$hierarchy_keys_depth())
-#' aovtable <- mod$get_anova()
-#'
-#' mod <- prolfqua::build_model(
-#'  LFQData$new(D$data, D$config),
-#'  formula_randomPeptide,
-#'  model_name = model_name)
+#' @examples
+#' istar <- sim_lfq_data(n_proteins = 20)
+#' lfqdata <- LFQData$new(istar$data, istar$config)
+#' mod <- build_model(lfqdata, "~ group_")
 #' head(mod$get_coefficients())
-#'
+#' head(mod$get_anova())
+#' mod_rlm <- build_model(lfqdata, "~ group_", method = "rlm", model_name = "robust")
+#' stopifnot(identical(mod_rlm$model_name, "robust"))
 #'
 #' @srrstats {G2.14b} Fits omit missing responses; the model's provenance counts them per subject and build_model()
 #'   reports them in one message; get_missing() and the analysis provenance list unestimable contrasts.
-build_model <- function(
+build_model <- function(lfqdata, modelstr, method = "lm", ...) {
+  if (!inherits(lfqdata, "LFQData")) {
+    abort_bad_argument("lfqdata", "be an LFQData object")
+  }
+  method <- .arg_match_prolfqua(method, c("lm", "lmer", "rlm", "rfit"), "method")
+  formula <- .as_model_formula(modelstr)
+  if (!is.character(modelstr) || length(formula) != 2) {
+    abort_bad_argument("modelstr", "be one right-hand-side formula string, e.g. `~ group_`")
+  }
+  constructor <- switch(method, lm = strategy_lm, lmer = strategy_lmer, rlm = strategy_rlm, rfit = strategy_rfit)
+  .build_model_strategy(lfqdata, constructor(paste(lfqdata$response(), modelstr), ...))
+}
+
+#' Fit a model strategy once per subject
+#'
+#' The engine behind [build_model()] and the facades: fits `model_strategy` per subject and records the fits.
+#' @param data data frame or [LFQData]
+#' @param model_strategy strategy object, e.g. from `strategy_lm()`
+#' @param subject_id grouping columns, default the subject of an LFQData, else `"protein_Id"`
+#' @param model_name model name
+#' @return a `Model`
+#' @noRd
+.build_model_strategy <- function(
   data,
   model_strategy,
   subject_id = if (inherits(data, "LFQData")) {
@@ -197,16 +211,14 @@ build_model <- function(
 #'   (X'X)^-1; "vcov" borrows element-wise median of full vcov matrices
 #' @param df_method "observed" uses max(n_observed - p, 1);
 #'   "borrowed" uses median df from successful fits
-#' @param on_misalign passed to \code{\link{compute_borrowed_variance}} via
-#'   \code{\link{impute_refit_singular}}. "fallback" (default) preserves the lm
+#' @param on_misalign passed to \code{compute_borrowed_variance} via
+#'   \code{impute_refit_singular}. "fallback" (default) preserves the lm
 #'   behaviour; "fail" skips the rescue when a full covariance matrix cannot be
 #'   borrowed (used by the rfit backend, which has no sigma-method fallback).
-#' @return a object of class \code{\link{Model}}
-#' @family modelling
-#' @seealso \code{\link{build_model}}, \code{\link{impute_refit_singular}}
-#' @export
+#' @return a object of class \code{Model}
+#' @seealso \code{\link{build_model}}, \code{impute_refit_singular}
 #' @examples
-#' istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+#' istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' strat <- strategy_lm(paste(lfqdata$response(), "~ group_"))
@@ -216,6 +228,7 @@ build_model <- function(
 #'   imputation, model-based imputation, detection models), stated in ?prolfqua; dropped responses are reported.
 #' @srrstats {G2.14c} The imputation builder refits missing groups at the LOD and borrows variance from successful
 #'   fits.
+#' @noRd
 build_model_impute <- function(
   lfqdata,
   model_strategy,
@@ -305,15 +318,16 @@ build_model_impute <- function(
 #' \describe{
 #'   \item{complete}{no missing cell.}
 #'   \item{lod_refit}{the subject was refitted at the LOD by
-#'     \code{\link{build_model_impute}} (\code{model_df$imputed}); that fit's
+#'     the \code{lm_impute} facade (\code{model_df$imputed}); that fit's
 #'     predictions fill the missing cells.}
 #'   \item{fitted}{the observed-data fit has no NA coefficient and knows every
 #'     factor level of the missing cells; its predictions fill them.}
 #'   \item{none}{no usable fit; the missing cells stay NA.}
 #' }
 #'
-#' @param model a \code{\link{Model}} with \code{lm} fits, as returned by
-#'   \code{\link{build_model}} or \code{\link{build_model_impute}}
+#' @param model a \code{Model} with \code{lm} fits, as returned by
+#'   \code{\link{build_model}}, or the \code{model} of a
+#'   \code{\link{build_contrast_analysis}(method = "lm_impute")} result
 #' @param lfqdata the \code{\link{LFQData}} the model was fitted on (same
 #'   response and subject_id)
 #' @return list with \code{lfqdata}, a new \code{\link{LFQData}} holding every
@@ -321,13 +335,11 @@ build_model_impute <- function(
 #'   tibble with the subject_id columns and \code{n_observed}, \code{n_imputed}
 #'   and \code{route} per subject
 #' @family modelling
-#' @seealso \code{\link{build_model_impute}}
 #' @export
 #' @examples
-#' istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+#' istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' strat <- strategy_lm(paste(lfqdata$response(), "~ group_"))
-#' mod <- build_model_impute(lfqdata, strat)
+#' mod <- build_model(lfqdata, "~ group_")
 #' res <- impute_from_model(mod, lfqdata)
 #' table(res$summary$route)
 #' n_missing <- function(x) sum(is.na(x$data_long()$abundance))
@@ -502,8 +514,6 @@ impute_from_model <- function(model, lfqdata) {
 #' @param n_observed integer, number of non-imputed observations
 #' @param imputed_rows logical vector identifying rows filled at the LOD
 #' @return imputed_model object
-#' @keywords internal
-#' @family modelling
 #' @examples
 #' # Fit a normal lm, then wrap it with borrowed covariance
 #' dat <- data.frame(group_ = rep(c("A", "B"), each = 4),
@@ -523,6 +533,7 @@ impute_from_model <- function(model, lfqdata) {
 #' stopifnot(df.residual(wrapped) == 6)
 #' # coefficients() still dispatches to underlying lm
 #' stopifnot(identical(coefficients(wrapped), coefficients(fit)))
+#' @noRd
 new_imputed_model <- function(model, borrowed_vcov, borrowed_sigma, borrowed_df, n_observed, imputed_rows = NULL) {
   attr(model, "borrowed_vcov") <- borrowed_vcov
   attr(model, "borrowed_sigma") <- borrowed_sigma
@@ -564,8 +575,6 @@ df.residual.imputed_model <- function(object, ...) {
 #'   \code{summary(fit)$cov.unscaled} (e.g. rfit) must use this because the
 #'   sigma fallback is not applicable to them.
 #' @return list with sigma, df, method, and optionally vcov
-#' @keywords internal
-#' @family modelling
 #' @examples
 #' mod <- prolfqua:::.sim_build_models_lm(model = "parallel3", weight_missing = 1)
 #'
@@ -584,6 +593,7 @@ df.residual.imputed_model <- function(object, ...) {
 #'   mod_no_missing$model_df, method = "vcov")
 #' stopifnot(borrowed_v$method == "vcov")
 #' stopifnot(is.matrix(borrowed_v$vcov))
+#' @noRd
 compute_borrowed_variance <- function(
   model_df,
   method = c("sigma", "vcov"),
@@ -667,12 +677,11 @@ compute_borrowed_variance <- function(
 #' @param nr_children_col optional column name for nr_children (peptide counts);
 #'   NA values in this column are filled with 1 for imputed rows so that
 #'   weighted lm fits do not fail
-#' @param on_misalign passed to \code{\link{compute_borrowed_variance}}. With
+#' @param on_misalign passed to \code{compute_borrowed_variance}. With
 #'   "fail", full covariance is borrowed from donors sharing the maximal
 #'   coefficient set, without falling back to sigma borrowing.
 #' @return modified model_df with imputed models replacing failed/singular ones
-#' @keywords internal
-#' @family modelling
+#' @noRd
 impute_refit_singular <- function(
   model_df,
   model_strategy,
@@ -870,12 +879,12 @@ impute_refit_singular <- function(
 #' used in project p2901
 #'
 #' @param pepIntensity long-format data with one row per observation
-#' @param model_strategy modelling strategy, e.g. from [strategy_lm()]
+#' @param model_strategy modelling strategy, e.g. from `strategy_lm()`
 #' @param subject_id columns identifying a subject; one model is fitted per subject
 #' @param model_name name stored with the fitted models
 #' @param label short label naming this fitting pass in progress output;
 #'   defaults to `model_name`.
-#' @param progress progress reporter selector passed to [.make_progress()];
+#' @param progress progress reporter selector passed to `.make_progress()`;
 #'   `NULL` (default) keeps the legacy terminal `progress::progress_bar`, a
 #'   `function(i, total, label)` or `"message"` emits batch-visible progress.
 #'   Defaults to `getOption("prolfqua.progress", NULL)`.

@@ -150,7 +150,7 @@
 #' @export
 #' @family LFQData
 #' @examples
-#' dd <- prolfqua::sim_lfq_data_peptide_config()
+#' dd <- prolfqua::sim_lfq_data(level = "peptide")
 #' lfqdata <- prolfqua::LFQData$new(dd$data, dd$config)
 #' wide <- lfqdata$data_wide(as.matrix = TRUE)
 #' back <- lfqdata_from_wide(wide$data, wide$rowdata, wide$annotation, lfqdata$get_config())

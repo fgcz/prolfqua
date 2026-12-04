@@ -1,5 +1,5 @@
 facade_methods_input <- function() {
-  sim <- sim_lfq_data_protein_config(n_proteins = 12, weight_missing = 0, seed = 42)
+  sim <- sim_lfq_data(n_proteins = 12, weight_missing = 0, seed = 42)
   LFQData$new(sim$data, sim$config)
 }
 
@@ -138,9 +138,9 @@ test_that("summary counts agree with the existing contrast interface", {
 })
 
 test_that("hurdle printing and summaries describe both component models", {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.4, seed = 42)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.4, seed = 42)
   lfq <- LFQData$new(sim$data, sim$config)
-  lfq <- lfq$get_Transformer()$log2()$lfq
+  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
   facade <- facade_methods_fit("hurdle_nested", lfq)
   expect_output(print(facade), "intensity formula:")
   expect_output(print(facade), "detection formula:")
@@ -181,8 +181,8 @@ test_that("public coefficient accessors preserve limma estimates and rfit counts
 })
 
 test_that("a hurdle result has no single coefficient table or formula", {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.4, seed = 42)
-  lfq <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.4, seed = 42)
+  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   facade <- facade_methods_fit("hurdle_nested", lfq)
   for (method in list(stats::coef, stats::confint, stats::formula, stats::nobs)) {
     expect_error(method(facade), "x\\$contrast\\$detection", class = "prolfqua_error_not_available")
@@ -244,8 +244,8 @@ test_that("matrix residuals remain aligned when observed cells are missing", {
 })
 
 test_that("analysis plots return visible ggplots across model families", {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.4, seed = 42)
-  peptide <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.4, seed = 42)
+  peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
   for (method in c("lm", "limma", "ropeca_nested", "hurdle_nested")) {
     input <- if (lookup_facade(method)$needs == "nested") peptide else facade_methods_input()
     facade <- facade_methods_fit(method, input)

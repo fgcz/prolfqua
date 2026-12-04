@@ -49,9 +49,6 @@ Bioinformatics 23:739--746. \doi{10.1093/bioinformatics/btl664}.
 \seealso{
 Other stats:
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link[=null_split_check]{null_split_check()}},
-\code{\link[=pooled_variance_explained]{pooled_variance_explained()}},
-\code{\link[=power_fdr_prior_n]{power_fdr_prior_n()}},
-\code{\link[=summarize_variance_explained]{summarize_variance_explained()}}
+\code{\link[=power_fdr_prior_n]{power_fdr_prior_n()}}
 }
 \concept{stats}

@@ -21,8 +21,8 @@ same downstream code path as LM-style backends without renaming
 columns.
 
 Defaults match the standard prolfqua contrast schema produced by
-\code{\link{Contrasts}}, \code{\link{ContrastsLimma}},
-\code{\link{ContrastsModerated}} etc.
+\code{Contrasts}, \code{ContrastsLimma},
+\code{ContrastsModerated} etc.
 }
 \examples{
 cfg <- ContrastConfiguration$new(subject_id = "protein_Id")

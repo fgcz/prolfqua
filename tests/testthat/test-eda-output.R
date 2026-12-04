@@ -1,8 +1,8 @@
 # Default print and plot methods, numeric precision of printed output (srr EDA standards).
 
 eda_fixture <- function() {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
-  suppressMessages(LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
+  suppressMessages(LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq)
 }
 
 test_that("LFQData prints samples, response, hierarchy, factor levels, missing values and provenance", {
@@ -89,7 +89,7 @@ test_that("duplicate sample and hierarchy keys are rejected at data, model and a
 
 test_that("a response with extra attributes is used as plain numeric values", {
   withr::local_options(prolfqua.verbose = TRUE)
-  sim <- sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
   plain <- LFQData$new(sim$data, sim$config)
   for (wrap in list(I, function(x) structure(x, label = "Intensity", units = "counts"))) {
     data <- sim$data
@@ -97,7 +97,7 @@ test_that("a response with extra attributes is used as plain numeric values", {
     expect_message(wrapped <- LFQData$new(data, sim$config), "dropped attributes", class = "prolfqua_message")
     expect_null(attributes(wrapped$data_long()$abundance))
     expect_identical(wrapped$data_long()$abundance, plain$data_long()$abundance)
-    log2_values <- suppressMessages(wrapped$get_Transformer()$log2()$lfq)$data_long()$log2_abundance
+    log2_values <- suppressMessages(LFQDataTransformer$new(wrapped)$log2()$lfq)$data_long()$log2_abundance
     expect_type(log2_values, "double")
     expect_null(attributes(log2_values))
   }
@@ -110,10 +110,10 @@ NULL
 
 test_that("return types follow the input: data frames in, data frames and double responses out", {
   withr::local_options(prolfqua.verbose = FALSE)
-  sim <- sim_lfq_data_peptide_config(n_proteins = 5, seed = 42)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
   lfq <- LFQData$new(as.data.frame(sim$data), sim$config)
   expect_s3_class(lfq$data_long(), "data.frame")
-  log2 <- lfq$get_Transformer()$log2()$lfq
+  log2 <- LFQDataTransformer$new(lfq)$log2()$lfq
   protein <- suppressWarnings(log2$get_Aggregator()$aggregate())
   fit <- build_contrast_analysis(protein, "~ group_", c(AvsC = "group_A - group_Ctrl"), "lm")
   tables <- list(log2$data_long(), protein$data_long(), protein$data_wide()$data, fit$get_contrasts(), log2$factors())

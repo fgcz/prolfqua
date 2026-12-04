@@ -1,5 +1,5 @@
 test_that("strategy_limma returns StrategyLimma R6 object", {
-  strat <- prolfqua::strategy_limma("abundance ~ group_")
+  strat <- strategy_limma("abundance ~ group_")
   expect_true(inherits(strat, "StrategyLimma"))
   expect_true(inherits(strat$formula, "formula"))
   expect_equal(strat$model_name, "limma")
@@ -8,12 +8,12 @@ test_that("strategy_limma returns StrategyLimma R6 object", {
 })
 
 test_that("build_model_limma returns ModelLimma", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 20)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma(lProt, strat)
 
   expect_true(inherits(mod, "ModelLimma"))
   expect_true(inherits(mod, "ModelInterface"))
@@ -25,12 +25,12 @@ test_that("build_model_limma returns ModelLimma", {
 })
 
 test_that("ModelLimma$get_coefficients works", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 20)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma(lProt, strat)
 
   coeffs <- mod$get_coefficients()
   expect_true(is.data.frame(coeffs))
@@ -43,12 +43,12 @@ test_that("ModelLimma$get_coefficients works", {
 })
 
 test_that("ModelLimma$get_anova works", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 20)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma(lProt, strat)
 
   anova_tbl <- mod$get_anova()
   expect_true(is.data.frame(anova_tbl))
@@ -60,15 +60,15 @@ test_that("ModelLimma$get_anova works", {
 })
 
 test_that("ContrastsLimma produces valid results", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma(lProt, strat)
 
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  contr_limma <- prolfqua::ContrastsLimma$new(mod, Contr)
+  contr_limma <- ContrastsLimma$new(mod, Contr)
 
   res <- contr_limma$get_contrasts()
   expect_true(is.data.frame(res))
@@ -105,14 +105,14 @@ test_that("ContrastsLimma produces valid results", {
 })
 
 test_that("ContrastsLimma exposes identical standard and raw pairs without eBayes", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
-  mod <- prolfqua::build_model_limma(
+  mod <- build_model_limma(
     lProt,
-    prolfqua::strategy_limma("transformedIntensity ~ group_")
+    strategy_limma("transformedIntensity ~ group_")
   )
-  contrast <- prolfqua::ContrastsLimma$new(
+  contrast <- ContrastsLimma$new(
     mod,
     c("A_vs_Ctrl" = "group_A - group_Ctrl"),
     eBayes = FALSE
@@ -125,21 +125,21 @@ test_that("ContrastsLimma exposes identical standard and raw pairs without eBaye
 })
 
 test_that("ContrastsLimma fold changes match prolfqua lm", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
   # Limma pipeline
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod_limma <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod_limma <- build_model_limma(lProt, strat)
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  contr_limma <- prolfqua::ContrastsLimma$new(mod_limma, Contr)
+  contr_limma <- ContrastsLimma$new(mod_limma, Contr)
   res_limma <- contr_limma$get_contrasts()
 
   # prolfqua lm pipeline
-  modelFunction <- prolfqua::strategy_lm("transformedIntensity ~ group_")
-  mod_lm <- prolfqua::build_model(lProt, modelFunction)
-  contr_lm <- prolfqua::Contrasts$new(mod_lm, Contr)
+  modelFunction <- strategy_lm("transformedIntensity ~ group_")
+  mod_lm <- .build_model_strategy(lProt, modelFunction)
+  contr_lm <- Contrasts$new(mod_lm, Contr)
   res_lm <- contr_lm$get_contrasts()
 
   merged <- dplyr::inner_join(
@@ -154,7 +154,7 @@ test_that("ContrastsLimma fold changes match prolfqua lm", {
 })
 
 test_that("limma_impute contrasts use annotation matched to matrix columns", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 8)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 8)
   data <- istar$data |>
     dplyr::mutate(
       abundance = dplyr::case_when(
@@ -174,7 +174,7 @@ test_that("limma_impute contrasts use annotation matched to matrix columns", {
 
   lProt <- prolfqua::LFQData$new(data, istar$config)
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  fa <- prolfqua::ContrastsLimmaImputeFacade$new(lProt, "~ group_", contrasts, weights = NULL)
+  fa <- ContrastsLimmaImputeFacade$new(lProt, "~ group_", contrasts, weights = NULL)
   res <- fa$get_contrasts()
   observed <- data |>
     dplyr::filter(.data$group_ %in% c("A", "Ctrl")) |>
@@ -191,28 +191,28 @@ test_that("limma_impute contrasts use annotation matched to matrix columns", {
 })
 
 test_that("ContrastsLimma get_Plotter works", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma(lProt, strat)
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  contr_limma <- prolfqua::ContrastsLimma$new(mod, Contr)
+  contr_limma <- ContrastsLimma$new(mod, Contr)
 
   pl <- contr_limma$get_Plotter()
   expect_true(inherits(pl, "ContrastsPlotter"))
 })
 
 test_that("ContrastsLimma to_wide works", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma(lProt, strat)
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  contr_limma <- prolfqua::ContrastsLimma$new(mod, Contr)
+  contr_limma <- ContrastsLimma$new(mod, Contr)
 
   wide <- contr_limma$to_wide()
   expect_true(is.data.frame(wide))
@@ -220,14 +220,14 @@ test_that("ContrastsLimma to_wide works", {
 })
 
 test_that("ContrastsLimma get_contrast_sides works", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 20)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma(lProt, strat)
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl", "B_vs_Ctrl" = "group_B - group_Ctrl")
-  contr_limma <- prolfqua::ContrastsLimma$new(mod, Contr)
+  contr_limma <- ContrastsLimma$new(mod, Contr)
 
   sides <- contr_limma$get_contrast_sides()
   expect_equal(nrow(sides), 2)
@@ -235,16 +235,16 @@ test_that("ContrastsLimma get_contrast_sides works", {
 })
 
 test_that("merge_contrasts_results works with ContrastsLimma", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.3)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0.3)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma(lProt, strat)
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  contr_limma <- prolfqua::ContrastsLimma$new(mod, Contr)
+  contr_limma <- ContrastsLimma$new(mod, Contr)
 
-  imp <- prolfqua::ContrastsLMImputeFacade$new(lProt, "~ group_", Contr)$contrast
+  imp <- ContrastsLMImputeFacade$new(lProt, "~ group_", Contr)$contrast
 
   merged <- prolfqua::merge_contrasts_results(contr_limma, imp)
   expect_true(inherits(merged$merged, "ContrastsTable"))
@@ -255,15 +255,15 @@ test_that("merge_contrasts_results works with ContrastsLimma", {
 })
 
 test_that("ContrastsLimma works with multiple contrasts", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma(lProt, strat)
 
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl", "B_vs_Ctrl" = "group_B - group_Ctrl", "A_vs_B" = "group_A - group_B")
-  contr_limma <- prolfqua::ContrastsLimma$new(mod, Contr)
+  contr_limma <- ContrastsLimma$new(mod, Contr)
   res <- contr_limma$get_contrasts()
 
   expect_equal(length(unique(res$contrast)), 3)
@@ -273,7 +273,7 @@ test_that("ContrastsLimma works with multiple contrasts", {
 })
 
 test_that("build_model_limma passes weights from column name", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
@@ -286,12 +286,12 @@ test_that("build_model_limma passes weights from column name", {
   )
 
   # Fit with weights
-  strat_wt <- prolfqua::strategy_limma("transformedIntensity ~ group_", weights = "sample_weight")
-  mod_wt <- prolfqua::build_model_limma(lProt, strat_wt)
+  strat_wt <- strategy_limma("transformedIntensity ~ group_", weights = "sample_weight")
+  mod_wt <- build_model_limma(lProt, strat_wt)
 
   # Fit without weights
-  strat_nw <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod_nw <- prolfqua::build_model_limma(lProt, strat_nw)
+  strat_nw <- strategy_limma("transformedIntensity ~ group_")
+  mod_nw <- build_model_limma(lProt, strat_nw)
 
   # Both should produce valid ModelLimma objects
 
@@ -300,12 +300,12 @@ test_that("build_model_limma passes weights from column name", {
 
   # Contrasts should work with weighted model
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  contr_wt <- prolfqua::ContrastsLimma$new(mod_wt, Contr)
+  contr_wt <- ContrastsLimma$new(mod_wt, Contr)
   res_wt <- contr_wt$get_contrasts()
   expect_true(is.data.frame(res_wt))
   expect_true(all(c("diff", "FDR", "p.value", "statistic") %in% colnames(res_wt)))
 
-  contr_nw <- prolfqua::ContrastsLimma$new(mod_nw, Contr)
+  contr_nw <- ContrastsLimma$new(mod_nw, Contr)
   res_nw <- contr_nw$get_contrasts()
 
   # Results should differ (weights are non-uniform)
@@ -318,15 +318,15 @@ test_that("build_model_limma passes weights from column name", {
 })
 
 test_that("ContrastsLimma works with 2-factor design", {
-  dd <- prolfqua::sim_lfq_data_2factor_config(n_proteins = 30, with_missing = FALSE)
+  dd <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 30, with_missing = FALSE)
   lProt <- prolfqua::LFQData$new(dd$data, dd$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ Treatment + Background")
-  mod <- prolfqua::build_model_limma(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ Treatment + Background")
+  mod <- build_model_limma(lProt, strat)
 
   Contr <- c("A_vs_B" = "TreatmentA - TreatmentB", "X_vs_Z" = "BackgroundX - BackgroundZ")
-  contr_limma <- prolfqua::ContrastsLimma$new(mod, Contr)
+  contr_limma <- ContrastsLimma$new(mod, Contr)
   res <- contr_limma$get_contrasts()
 
   expect_equal(length(unique(res$contrast)), 2)
@@ -337,13 +337,13 @@ test_that("ContrastsLimma works with 2-factor design", {
 # --- build_model_limma_impute tests ---
 
 test_that("build_model_limma_impute recovers failed proteins", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.5)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0.5)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
+  strat <- strategy_limma("transformedIntensity ~ group_")
 
-  mod_na <- prolfqua::build_model_limma(lfqdata, strat)
-  mod_imp <- prolfqua::build_model_limma_impute(lfqdata, strat)
+  mod_na <- build_model_limma(lfqdata, strat)
+  mod_imp <- build_model_limma_impute(lfqdata, strat)
 
   na_count_plain <- sum(rowSums(is.na(mod_na$fit$coefficients)) > 0)
   na_count_imputed <- sum(rowSums(is.na(mod_imp$fit$coefficients)) > 0)
@@ -355,12 +355,12 @@ test_that("build_model_limma_impute recovers failed proteins", {
 })
 
 test_that("ContrastsLimmaImputeFacade end-to-end", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
-  fa <- prolfqua::ContrastsLimmaImputeFacade$new(lfqdata, "~ group_", contrasts)
+  fa <- ContrastsLimmaImputeFacade$new(lfqdata, "~ group_", contrasts)
   res <- fa$get_contrasts()
   # imputation gives every protein an estimate
   n_proteins <- dplyr::n_distinct(lfqdata$data_long()$protein_Id)
@@ -377,13 +377,13 @@ test_that("ContrastsLimmaImputeFacade end-to-end", {
 })
 
 test_that("limma_impute fold changes match plain limma for non-imputed proteins", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.3)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0.3)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
-  fa_plain <- prolfqua::ContrastsLimmaFacade$new(lfqdata, "~ group_", contrasts)
-  fa_imp <- prolfqua::ContrastsLimmaImputeFacade$new(lfqdata, "~ group_", contrasts)
+  fa_plain <- ContrastsLimmaFacade$new(lfqdata, "~ group_", contrasts)
+  fa_imp <- ContrastsLimmaImputeFacade$new(lfqdata, "~ group_", contrasts)
 
   res_plain <- fa_plain$get_contrasts()
   res_imp <- fa_imp$get_contrasts()
@@ -403,7 +403,7 @@ test_that("limma_impute fold changes match plain limma for non-imputed proteins"
 })
 
 test_that("build_contrast_analysis dispatches limma_impute", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 20, weight_missing = 0.3)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 20, weight_missing = 0.3)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -415,12 +415,12 @@ test_that("build_contrast_analysis dispatches limma_impute", {
 })
 
 test_that("df_method borrowed works for limma_impute", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
-  fa <- prolfqua::ContrastsLimmaImputeFacade$new(
+  fa <- ContrastsLimmaImputeFacade$new(
     lfqdata,
     "~ group_",
     contrasts,
@@ -431,13 +431,13 @@ test_that("df_method borrowed works for limma_impute", {
 })
 
 test_that("df correction: imputed proteins do not use inflated df", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.5)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0.5)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
+  strat <- strategy_limma("transformedIntensity ~ group_")
 
-  mod_na <- prolfqua::build_model_limma(lfqdata, strat)
-  mod_imp <- prolfqua::build_model_limma_impute(lfqdata, strat)
+  mod_na <- build_model_limma(lfqdata, strat)
+  mod_imp <- build_model_limma_impute(lfqdata, strat)
 
   # Identify which proteins were imputed (had NA coefficients in plain fit)
   failed <- which(rowSums(is.na(mod_na$fit$coefficients)) > 0)
@@ -461,12 +461,12 @@ test_that("df correction: imputed proteins do not use inflated df", {
 # ---- limma_voom tests ----
 
 test_that("build_model_limma_voom returns ModelLimma", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 20)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
 
-  strat <- prolfqua::strategy_limma("transformedIntensity ~ group_")
-  mod <- prolfqua::build_model_limma_voom(lProt, strat)
+  strat <- strategy_limma("transformedIntensity ~ group_")
+  mod <- build_model_limma_voom(lProt, strat)
 
   expect_true(inherits(mod, "ModelLimma"))
   expect_true(inherits(mod, "ModelInterface"))
@@ -479,7 +479,7 @@ test_that("build_model_limma_voom returns ModelLimma", {
 
 # complete protein data and the limma::vooma() pipeline that the voom backends must reproduce
 vooma_reference <- function() {
-  sim <- prolfqua::sim_lfq_data_protein_config(
+  sim <- prolfqua::sim_lfq_data(
     n_proteins = 200,
     weight_missing = 0,
     with_missing = FALSE,
@@ -506,7 +506,7 @@ test_that("limma_voom and limma_voom_impute equal limma::vooma() on complete dat
   expect_identical(colnames(ref$design), c("(Intercept)", "group_B", "group_Ctrl"))
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
-  for (facade in list(prolfqua::ContrastsLimmaVoomFacade, prolfqua::ContrastsLimmaVoomImputeFacade)) {
+  for (facade in list(ContrastsLimmaVoomFacade, ContrastsLimmaVoomImputeFacade)) {
     fa <- facade$new(ref$lfqdata, "~ group_", contrasts, weights = NULL)
     expect_equal(unname(fa$model$weights), unname(ref$voom$weights))
     expect_equal(unname(fa$model$fit$stdev.unscaled), unname(ref$fit$stdev.unscaled))
@@ -531,8 +531,8 @@ test_that("deqms_voom fits with the limma::vooma() weights", {
 test_that("vooma weights change p-values but not one-factor fold changes", {
   ref <- vooma_reference()
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  res_limma <- prolfqua::ContrastsLimmaFacade$new(ref$lfqdata, "~ group_", contrasts, weights = NULL)$get_contrasts()
-  res_voom <- prolfqua::ContrastsLimmaVoomFacade$new(ref$lfqdata, "~ group_", contrasts, weights = NULL)$get_contrasts()
+  res_limma <- ContrastsLimmaFacade$new(ref$lfqdata, "~ group_", contrasts, weights = NULL)$get_contrasts()
+  res_voom <- ContrastsLimmaVoomFacade$new(ref$lfqdata, "~ group_", contrasts, weights = NULL)$get_contrasts()
   res_voom <- res_voom[match(res_limma$protein_Id, res_voom$protein_Id), ]
 
   # all samples of a group share one weight, so the group means stay unweighted means
@@ -541,7 +541,7 @@ test_that("vooma weights change p-values but not one-factor fold changes", {
 })
 
 test_that("build_contrast_analysis dispatches limma_voom", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 20)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 20)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -555,7 +555,7 @@ test_that("build_contrast_analysis dispatches limma_voom", {
 })
 
 test_that("build_contrast_analysis dispatches limma_voom_impute", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -568,13 +568,13 @@ test_that("build_contrast_analysis dispatches limma_voom_impute", {
 })
 
 test_that("limma_voom_impute recovers more proteins than limma_voom", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.5)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0.5)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
-  fa_voom <- prolfqua::ContrastsLimmaVoomFacade$new(lfqdata, "~ group_", contrasts)
-  fa_voom_imp <- prolfqua::ContrastsLimmaVoomImputeFacade$new(lfqdata, "~ group_", contrasts)
+  fa_voom <- ContrastsLimmaVoomFacade$new(lfqdata, "~ group_", contrasts)
+  fa_voom_imp <- ContrastsLimmaVoomImputeFacade$new(lfqdata, "~ group_", contrasts)
 
   res_voom <- fa_voom$get_contrasts()
   res_imp <- fa_voom_imp$get_contrasts()
@@ -583,7 +583,7 @@ test_that("limma_voom_impute recovers more proteins than limma_voom", {
 })
 
 test_that("build_contrast_analysis dispatches deqms_voom", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -604,19 +604,19 @@ test_that("build_contrast_analysis dispatches deqms_voom", {
 test_that("limma_voom external weights (nr_children) act as relative precisions", {
   ref <- vooma_reference()
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
-  res_none <- prolfqua::ContrastsLimmaVoomFacade$new(ref$lfqdata, "~ group_", contrasts, weights = NULL)$get_contrasts()
+  res_none <- ContrastsLimmaVoomFacade$new(ref$lfqdata, "~ group_", contrasts, weights = NULL)$get_contrasts()
 
   # a constant weight rescales the preliminary residual variance and the trend by the same factor
   constant <- ref$sim
   constant$data[[ref$lfqdata$nr_children_col()]] <- 3
   lfq_constant <- prolfqua::LFQData$new(constant$data, constant$config)
   lfq_constant$rename_response("transformedIntensity")
-  res_constant <- prolfqua::ContrastsLimmaVoomFacade$new(lfq_constant, "~ group_", contrasts)$get_contrasts()
+  res_constant <- ContrastsLimmaVoomFacade$new(lfq_constant, "~ group_", contrasts)$get_contrasts()
   res_constant <- res_constant[match(res_none$protein_Id, res_constant$protein_Id), ]
   expect_equal(res_constant$p.value, res_none$p.value)
 
   # varying peptide counts per protein and sample change the fit
-  res_counts <- prolfqua::ContrastsLimmaVoomFacade$new(ref$lfqdata, "~ group_", contrasts)$get_contrasts()
+  res_counts <- ContrastsLimmaVoomFacade$new(ref$lfqdata, "~ group_", contrasts)$get_contrasts()
   res_counts <- res_counts[match(res_none$protein_Id, res_counts$protein_Id), ]
   expect_gt(max(abs(res_counts$p.value - res_none$p.value)), 1e-3)
 })
@@ -626,13 +626,13 @@ test_that("limma_impute flags LOD-rescued proteins via estimate_type", {
   # Same fixture as the lm_impute regression test in test-ImputeModel.R;
   # weight_missing = 0.5 guarantees some proteins have NA limma
   # coefficients, which build_model_limma_impute then refits at LOD.
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0.5, seed = 42)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
   # Plain limma: no imputed_proteins, modelName is the facade key, all observed.
-  fa_plain <- prolfqua::ContrastsLimmaFacade$new(lfqdata, "~ group_", contrasts)
+  fa_plain <- ContrastsLimmaFacade$new(lfqdata, "~ group_", contrasts)
   res_plain <- fa_plain$get_contrasts()
   expect_setequal(unique(res_plain$modelName), "limma")
   expect_setequal(unique(res_plain$estimate_type), "observed")
@@ -640,7 +640,7 @@ test_that("limma_impute flags LOD-rescued proteins via estimate_type", {
 
   # limma_impute: modelName is the facade key; refit proteins are flagged
   # in estimate_type as "lod_imputed".
-  fa_imp <- prolfqua::ContrastsLimmaImputeFacade$new(lfqdata, "~ group_", contrasts)
+  fa_imp <- ContrastsLimmaImputeFacade$new(lfqdata, "~ group_", contrasts)
   expect_gt(length(fa_imp$model$imputed_proteins), 0)
   res_imp <- fa_imp$get_contrasts()
   expect_setequal(unique(res_imp$modelName), "limma_impute")
@@ -655,12 +655,12 @@ test_that("limma_impute flags LOD-rescued proteins via estimate_type", {
 
 
 test_that("limma_voom_impute also flags LOD-rescued proteins", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 50, weight_missing = 0.5, seed = 42)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0.5, seed = 42)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
-  fa <- prolfqua::ContrastsLimmaVoomImputeFacade$new(lfqdata, "~ group_", contrasts)
+  fa <- ContrastsLimmaVoomImputeFacade$new(lfqdata, "~ group_", contrasts)
   expect_gt(length(fa$model$imputed_proteins), 0)
   res <- fa$get_contrasts()
   expect_setequal(unique(res$modelName), "limma_voom_impute")
@@ -668,18 +668,18 @@ test_that("limma_voom_impute also flags LOD-rescued proteins", {
 })
 
 test_that("limma_voom_impute returns an ordinary fit when no rows fail", {
-  istar <- prolfqua::sim_lfq_data_protein_config(
+  istar <- prolfqua::sim_lfq_data(
     n_proteins = 30,
     weight_missing = 0,
     seed = 42
   )
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
-  strategy <- prolfqua::strategy_limma(
+  strategy <- strategy_limma(
     "transformedIntensity ~ group_"
   )
 
-  model <- prolfqua::build_model_limma_voom_impute(
+  model <- build_model_limma_voom_impute(
     lfqdata,
     strategy
   )
@@ -690,18 +690,18 @@ test_that("limma_voom_impute returns an ordinary fit when no rows fail", {
 })
 
 test_that("limma_voom_impute supports borrowed residual degrees of freedom", {
-  istar <- prolfqua::sim_lfq_data_protein_config(
+  istar <- prolfqua::sim_lfq_data(
     n_proteins = 50,
     weight_missing = 0.5,
     seed = 42
   )
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
   lfqdata$rename_response("transformedIntensity")
-  strategy <- prolfqua::strategy_limma(
+  strategy <- strategy_limma(
     "transformedIntensity ~ group_"
   )
 
-  model <- prolfqua::build_model_limma_voom_impute(
+  model <- build_model_limma_voom_impute(
     lfqdata,
     strategy,
     df_method = "borrowed"
@@ -717,7 +717,7 @@ test_that("limma_voom_impute supports borrowed residual degrees of freedom", {
 })
 
 test_that("matrix models retain the inputs and weights used for their coefficients", {
-  sim <- sim_lfq_data_protein_config(n_proteins = 20, weight_missing = 0, seed = 42)
+  sim <- sim_lfq_data(n_proteins = 20, weight_missing = 0, seed = 42)
   lfq <- LFQData$new(sim$data, sim$config)
   for (method in c("limma", "limma_voom")) {
     facade <- build_contrast_analysis(lfq, "~ group_", c(A_vs_Ctrl = "group_A - group_Ctrl"), method)
@@ -731,7 +731,7 @@ test_that("matrix models retain the inputs and weights used for their coefficien
 })
 
 test_that("limma imputation retains rescued responses and the original observation mask", {
-  sim <- sim_lfq_data_protein_config(n_proteins = 20, weight_missing = 0, seed = 42)
+  sim <- sim_lfq_data(n_proteins = 20, weight_missing = 0, seed = 42)
   lfq <- LFQData$new(sim$data, sim$config)
   dat <- lfq$data_long()
   protein <- unique(dat$protein_Id)[1]
@@ -750,7 +750,7 @@ test_that("limma imputation retains rescued responses and the original observati
 })
 
 test_that("facades retain a snapshot independent of the caller", {
-  sim <- sim_lfq_data_protein_config(n_proteins = 10, weight_missing = 0, seed = 42)
+  sim <- sim_lfq_data(n_proteins = 10, weight_missing = 0, seed = 42)
   lfq <- LFQData$new(sim$data, sim$config)
   facade <- build_contrast_analysis(lfq, "~ group_", c(A_vs_Ctrl = "group_A - group_Ctrl"))
   before <- facade$.lfqdata$data_long()
@@ -764,7 +764,7 @@ test_that("facades retain a snapshot independent of the caller", {
 })
 
 test_that("build_model_limma weights from a matrix or an annotation column equal limma::lmFit", {
-  istar <- prolfqua::sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0, seed = 5)
+  istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0, seed = 5)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
   wide <- lProt$data_wide(as.matrix = TRUE)
@@ -825,7 +825,7 @@ one_factor_contrasts <- c(
 )
 
 test_that("a protein without its reference group gets only its estimable contrasts in every method", {
-  sim <- prolfqua::sim_lfq_data_protein_config(n_proteins = 40, weight_missing = 0, seed = 1)
+  sim <- prolfqua::sim_lfq_data(n_proteins = 40, weight_missing = 0, seed = 1)
   protein <- sort(unique(sim$data$protein_Id))[1]
   data <- sim$data[!(sim$data$protein_Id == protein & sim$data$group_ == "A"), ]
   lfq <- prolfqua::LFQData$new(data, sim$config)
@@ -840,7 +840,7 @@ test_that("a protein without its reference group gets only its estimable contras
 })
 
 test_that("a protein without a non-reference group gets only its estimable contrasts in every method", {
-  sim <- prolfqua::sim_lfq_data_protein_config(n_proteins = 40, weight_missing = 0, seed = 1)
+  sim <- prolfqua::sim_lfq_data(n_proteins = 40, weight_missing = 0, seed = 1)
   protein <- sort(unique(sim$data$protein_Id))[1]
   data <- sim$data[!(sim$data$protein_Id == protein & sim$data$group_ == "Ctrl"), ]
   lfq <- prolfqua::LFQData$new(data, sim$config)
@@ -855,7 +855,7 @@ test_that("a protein without a non-reference group gets only its estimable contr
 })
 
 test_that("a 2x2 protein without its reference cell gets the estimable cell contrasts in every method", {
-  sim <- prolfqua::sim_lfq_data_2factor_config(n_proteins = 30, with_missing = FALSE)
+  sim <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 30, with_missing = FALSE)
   protein <- sort(unique(sim$data$protein_Id))[1]
   data <- sim$data[!(sim$data$protein_Id == protein & sim$data$Treatment == "A" & sim$data$Background == "X"), ]
   lfq <- prolfqua::LFQData$new(data, sim$config)
@@ -882,7 +882,7 @@ test_that("a 2x2 protein without its reference cell gets the estimable cell cont
 })
 
 test_that("limma contrasts and their unmoderated standard errors equal lm's for proteins with missing values", {
-  sim <- prolfqua::sim_lfq_data_protein_config(n_proteins = 100, weight_missing = 0.3, seed = 2)
+  sim <- prolfqua::sim_lfq_data(n_proteins = 100, weight_missing = 0.3, seed = 2)
   lfq <- prolfqua::LFQData$new(sim$data, sim$config)
   fit <- function(method) {
     fa <- suppressMessages(prolfqua::build_contrast_analysis(lfq, "~ group_", one_factor_contrasts, method = method))

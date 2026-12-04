@@ -12,16 +12,16 @@ Works with raw (untransformed) intensities.
 }
 \examples{
 \dontshow{if (requireNamespace("ComplexHeatmap", quietly = TRUE) && requireNamespace("circlize", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-istar <- prolfqua::sim_lfq_data_peptide_config()
+istar <- prolfqua::sim_lfq_data(level = "peptide")
 data <- istar$data |> dplyr::filter(protein_Id \%in\% sample(protein_Id, 100))
 lfqdata <- LFQData$new(data, istar$config)
 
-agg <- AggregateTopN$new(lfqdata, "protein", N = 3, func = "sum")
+agg <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "sum")
 agg$aggregate()
 p <- agg$plot()
 p$plots[[1]]
 
-agg_mean <- AggregateTopN$new(lfqdata, "protein", N = 3, func = "mean")
+agg_mean <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "mean")
 agg_mean$aggregate()
 protPlotter <- agg_mean$lfq_agg$get_Plotter()
 protPlotter$heatmap()
@@ -31,8 +31,8 @@ agg_mean$write_plots(tempdir())
 \seealso{
 Other LFQData:
 \code{\link{AggregateLimpa}},
+\code{\link{AggregateLinearModel}},
 \code{\link{AggregateMedpolish}},
-\code{\link{AggregateRlm}},
 \code{\link{AggregatorBase}},
 \code{\link{LFQData}},
 \code{\link{LFQDataPlotter}},
@@ -40,9 +40,12 @@ Other LFQData:
 \code{\link{LFQDataSummariser}},
 \code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
 \code{\link[=lfqdata_to_summarized_experiment]{lfqdata_to_summarized_experiment()}},
-\code{\link[=plot.LFQData]{plot.LFQData()}}
+\code{\link[=plot.LFQData]{plot.LFQData()}},
+\code{\link[=transform_lfqdata]{transform_lfqdata()}},
+\code{\link[=transform_response]{transform_response()}}
 }
 \concept{LFQData}
+\keyword{internal}
 \section{Super class}{
 \code{\link[prolfqua:AggregatorBase]{AggregatorBase}} -> \code{AggregateTopN}
 }

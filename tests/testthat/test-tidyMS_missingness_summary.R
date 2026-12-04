@@ -1,5 +1,5 @@
 test_that("missingness_histogram facets by the factors it is given (D-review fold-in)", {
-  sim <- sim_lfq_data_2factor_config(n_proteins = 10)
+  sim <- sim_lfq_data(design = "two_factor", n_proteins = 10)
   lfq <- LFQData$new(sim$data, sim$config)
   p <- .missingness_histogram(lfq, factors = "Treatment")
   facet_vars <- c(names(p$facet$params$rows), names(p$facet$params$cols))
@@ -9,7 +9,7 @@ test_that("missingness_histogram facets by the factors it is given (D-review fol
 })
 
 test_that("summariser missingness wrappers return their underlying tables", {
-  sim <- sim_lfq_data_protein_config(n_proteins = 10, weight_missing = 0.4, seed = 1)
+  sim <- sim_lfq_data(n_proteins = 10, weight_missing = 0.4, seed = 1)
   lfq <- LFQData$new(sim$data, sim$config)
   summariser <- lfq$get_Summariser()
   expect_identical(summariser$interaction_missing_stats(), summarize_stats_factors(lfq))

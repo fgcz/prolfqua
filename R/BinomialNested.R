@@ -55,7 +55,6 @@
 #' to Firth's bias-reducing penalty.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @examples
 #' dat <- data.frame(
 #'   group_ = factor(rep(c("A", "B"), each = 4)),
@@ -67,6 +66,7 @@
 #' coefficients(fit)
 #' @srrstats {G5.8d} Tests reject inappropriate hierarchy, rank deficiency, insufficient residual df and too few PCA
 #'   samples.
+#' @noRd
 StrategyBinomial <- R6::R6Class(
   "StrategyBinomial",
   inherit = StrategyBase,
@@ -80,7 +80,7 @@ StrategyBinomial <- R6::R6Class(
     #'   \code{"~ group_"}
     #' @param prior_count non-negative symmetric pseudo-count
     #' @param model_name model identity
-    #' @param control named list of convergence controls, see \code{\link{strategy_binomial}}
+    #' @param control named list of convergence controls, see \code{strategy_binomial}
     initialize = function(modelstr, prior_count = 0.1, model_name = "binomial_nested", control = list()) {
       prior_count <- .validate_binomial_prior_count(prior_count)
       super$initialize(paste("cbind(.detected, .undetected)", modelstr), model_name, control = control)
@@ -132,11 +132,11 @@ StrategyBinomial <- R6::R6Class(
 #' @param control \code{epsilon} (default 1e-8) and \code{maxit} (default 25) of \code{\link[stats]{glm.control}}:
 #'   the relative deviance change that stops IRLS and its iteration limit; relative, so independent of the
 #'   number of detections, and glm's own defaults.
-#' @return A \code{\link{StrategyBinomial}} object.
-#' @export
+#' @return A \code{StrategyBinomial} object.
 #' @examples
 #' strategy <- strategy_binomial("~ group_", prior_count = 0.1)
 #' strategy$formula
+#' @noRd
 strategy_binomial <- function(modelstr, prior_count = 0.1, model_name = "binomial_nested", control = list()) {
   StrategyBinomial$new(modelstr, prior_count, model_name, control = control)
 }
@@ -145,7 +145,7 @@ strategy_binomial <- function(modelstr, prior_count = 0.1, model_name = "binomia
 #' Firth-penalized quasibinomial detection-count strategy
 #'
 #' Fits detected and undetected child-feature counts like
-#' \code{\link{StrategyBinomial}}, but replaces the fixed pseudo-count with
+#' \code{StrategyBinomial}, but replaces the fixed pseudo-count with
 #' Firth's bias reduction: each count row gets \eqn{h/2} added to both outcomes,
 #' where \eqn{h} is its hat value at the fitted probabilities, iterated to
 #' convergence. The coefficients are Firth's penalized maximum-likelihood
@@ -154,7 +154,6 @@ strategy_binomial <- function(modelstr, prior_count = 0.1, model_name = "binomia
 #' is estimated from the scatter of the counts between samples.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @examples
 #' dat <- data.frame(
 #'   group_ = factor(rep(c("A", "B"), each = 4)),
@@ -164,6 +163,7 @@ strategy_binomial <- function(modelstr, prior_count = 0.1, model_name = "binomia
 #' strategy <- StrategyBinomialFirth$new("~ group_")
 #' fit <- strategy$model_fun(dat)
 #' coefficients(fit)
+#' @noRd
 StrategyBinomialFirth <- R6::R6Class(
   "StrategyBinomialFirth",
   inherit = StrategyBinomial,
@@ -172,7 +172,7 @@ StrategyBinomialFirth <- R6::R6Class(
     #' @param modelstr right-hand-side model formula, for example
     #'   \code{"~ group_"}
     #' @param model_name model identity
-    #' @param control named list of convergence controls, see \code{\link{strategy_binomial_firth}}
+    #' @param control named list of convergence controls, see \code{strategy_binomial_firth}
     initialize = function(modelstr, model_name = "binomial_firth_nested", control = list()) {
       super$initialize(modelstr, prior_count = 0, model_name = model_name, control = control)
     }
@@ -206,7 +206,7 @@ StrategyBinomialFirth <- R6::R6Class(
 
 #' Create a Firth-penalized quasibinomial detection-count strategy
 #'
-#' As [strategy_binomial()], with Firth's penalty instead of a pseudo-count, so estimates stay finite when all or
+#' As `strategy_binomial()`, with Firth's penalty instead of a pseudo-count, so estimates stay finite when all or
 #' none of a protein's peptides are detected. Used by the `binomial_firth_nested` method.
 #'
 #' @param modelstr right-hand-side model formula
@@ -214,11 +214,11 @@ StrategyBinomialFirth <- R6::R6Class(
 #' @param control \code{maxit} (default 100) and \code{tol} (default 1e-8): iteration limit of the Firth
 #'   adjustment and the largest coefficient change (log odds) that stops it; log odds of detection range over
 #'   about -10 to 10, so 1e-8 is far below any reported precision.
-#' @return A \code{\link{StrategyBinomialFirth}} object.
-#' @export
+#' @return A \code{StrategyBinomialFirth} object.
 #' @examples
 #' strategy <- strategy_binomial_firth("~ group_")
 #' strategy$formula
+#' @noRd
 strategy_binomial_firth <- function(modelstr, model_name = "binomial_firth_nested", control = list()) {
   StrategyBinomialFirth$new(modelstr, model_name, control = control)
 }

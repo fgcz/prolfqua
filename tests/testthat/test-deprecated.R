@@ -1,26 +1,5 @@
 ## Deprecated arguments keep working with a deprecation warning
 
-test_that("deprecated simulator arguments warn and give the same data as the new ones", {
-  warnings <- testthat::capture_warnings(
-    old <- withr::with_seed(1, sim_lfq_data(Nprot = 5, N = 3, PEPTIDE = TRUE))
-  )
-  expect_length(warnings, 3)
-  expect_match(warnings, "deprecated")
-  expect_identical(old, withr::with_seed(1, sim_lfq_data(n_proteins = 5, n_per_group = 3, peptide = TRUE)))
-
-  expect_length(testthat::capture_warnings(old <- sim_lfq_data_peptide_config(Nprot = 5, N = 3)), 2)
-  expect_identical(old$data, sim_lfq_data_peptide_config(n_proteins = 5, n_per_group = 3)$data)
-
-  expect_warning(old <- sim_lfq_data_protein_config(Nprot = 5), "`Nprot` is deprecated")
-  expect_identical(old$data, sim_lfq_data_protein_config(n_proteins = 5)$data)
-
-  expect_length(
-    testthat::capture_warnings(old <- sim_lfq_data_2factor_config(Nprot = 5, PEPTIDE = TRUE, TWO = FALSE)),
-    3
-  )
-  expect_identical(old$data, sim_lfq_data_2factor_config(n_proteins = 5, peptide = TRUE, two_factor = FALSE)$data)
-})
-
 test_that("volcano functions take `data`; `.data` warns and gives the same plot", {
   d <- withr::with_seed(
     1,

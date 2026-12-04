@@ -784,7 +784,7 @@ theme_prolfqua <- function(grid = FALSE, base_size = 12) {
   if (length(PC) != 2) {
     abort_bad_argument("PC", "be two principal component numbers", not = toString(PC))
   }
-  impute_hint <- "missing values first, e.g. AggregateLimpa$new(lfqdata, impute_only = TRUE)$aggregate()."
+  impute_hint <- "missing values first, e.g. lfqdata$get_Aggregator('limpa', impute_only = TRUE)$aggregate()."
 
   # Duplicated sample names become duplicated row names after transpose and
   # cause a cartesian expansion in the join below - error early instead.

@@ -7,8 +7,9 @@
 impute_from_model(model, lfqdata)
 }
 \arguments{
-\item{model}{a \code{\link{Model}} with \code{lm} fits, as returned by
-\code{\link{build_model}} or \code{\link{build_model_impute}}}
+\item{model}{a \code{Model} with \code{lm} fits, as returned by
+\code{\link{build_model}}, or the \code{model} of a
+\code{\link{build_contrast_analysis}(method = "lm_impute")} result}
 
 \item{lfqdata}{the \code{\link{LFQData}} the model was fitted on (same
 response and subject_id)}
@@ -30,7 +31,7 @@ Each subject gets one route, checked in this order:
 \describe{
 \item{complete}{no missing cell.}
 \item{lod_refit}{the subject was refitted at the LOD by
-\code{\link{build_model_impute}} (\code{model_df$imputed}); that fit's
+the \code{lm_impute} facade (\code{model_df$imputed}); that fit's
 predictions fill the missing cells.}
 \item{fitted}{the observed-data fit has no NA coefficient and knows every
 factor level of the missing cells; its predictions fill them.}
@@ -38,88 +39,28 @@ factor level of the missing cells; its predictions fill them.}
 }
 }
 \examples{
-istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5)
+istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 lfqdata <- LFQData$new(istar$data, istar$config)
-strat <- strategy_lm(paste(lfqdata$response(), "~ group_"))
-mod <- build_model_impute(lfqdata, strat)
+mod <- build_model(lfqdata, "~ group_")
 res <- impute_from_model(mod, lfqdata)
 table(res$summary$route)
 n_missing <- function(x) sum(is.na(x$data_long()$abundance))
 stopifnot(n_missing(res$lfqdata) <= n_missing(lfqdata))
 }
 \seealso{
-\code{\link{build_model_impute}}
-
 Other modelling:
-\code{\link{AnovaExtractor}},
-\code{\link{Contrasts}},
 \code{\link{ContrastsComparison}},
-\code{\link{ContrastsDEqMSFacade}},
-\code{\link{ContrastsDEqMSVoomFacade}},
 \code{\link{ContrastsFacadeBase}},
-\code{\link{ContrastsFirth}},
-\code{\link{ContrastsFirthFacade}},
-\code{\link{ContrastsHurdleFacade}},
-\code{\link{ContrastsHurdleNestedFacade}},
-\code{\link{ContrastsLMFacade}},
-\code{\link{ContrastsLMImputeFacade}},
-\code{\link{ContrastsLimma}},
-\code{\link{ContrastsLimmaFacade}},
-\code{\link{ContrastsLimmaImputeFacade}},
-\code{\link{ContrastsLimmaVoomFacade}},
-\code{\link{ContrastsLimmaVoomImputeFacade}},
-\code{\link{ContrastsLimpaFacade}},
-\code{\link{ContrastsLimpaNestedFacade}},
-\code{\link{ContrastsLmerNestedFacade}},
-\code{\link{ContrastsModerated}},
-\code{\link{ContrastsModeratedDEqMS}},
 \code{\link{ContrastsPlotter}},
-\code{\link{ContrastsRLMFacade}},
-\code{\link{ContrastsROPECA}},
-\code{\link{ContrastsROPECANestedFacade}},
-\code{\link{ContrastsROPECAV2}},
-\code{\link{ContrastsROPECAV2NestedFacade}},
-\code{\link{ContrastsRfitFacade}},
-\code{\link{ContrastsRfitImputeFacade}},
-\code{\link{ContrastsTable}},
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link{Model}},
-\code{\link{ModelFirth}},
-\code{\link{ModelLimma}},
-\code{\link{StrategyLM}},
-\code{\link{StrategyLimma}},
-\code{\link{StrategyLimpa}},
-\code{\link{StrategyLmer}},
-\code{\link{StrategyLogistf}},
-\code{\link{StrategyRLM}},
-\code{\link{StrategyRfit}},
 \code{\link[=build_contrast_analysis]{build_contrast_analysis()}},
 \code{\link[=build_model]{build_model()}},
-\code{\link[=build_model_glm_protein]{build_model_glm_protein()}},
-\code{\link[=build_model_impute]{build_model_impute()}},
-\code{\link[=build_model_limma]{build_model_limma()}},
-\code{\link[=build_model_limma_impute]{build_model_limma_impute()}},
-\code{\link[=build_model_limma_voom]{build_model_limma_voom()}},
-\code{\link[=build_model_limma_voom_impute]{build_model_limma_voom_impute()}},
-\code{\link[=build_model_limpa]{build_model_limpa()}},
-\code{\link[=compute_borrowed_variance]{compute_borrowed_variance()}},
-\code{\link[=compute_borrowed_variance_limma]{compute_borrowed_variance_limma()}},
-\code{\link[=df.residual.rfit_prolfqua]{df.residual.rfit_prolfqua()}},
-\code{\link[=group_label]{group_label()}},
-\code{\link[=impute_refit_singular]{impute_refit_singular()}},
+\code{\link[=contrasts_table]{contrasts_table()}},
 \code{\link[=list_facades]{list_facades()}},
 \code{\link[=lookup_facade]{lookup_facade()}},
-\code{\link[=lr_test]{lr_test()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
-\code{\link[=new_imputed_model]{new_imputed_model()}},
-\code{\link[=nobs.rfit_prolfqua]{nobs.rfit_prolfqua()}},
 \code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
-\code{\link[=register_facade]{register_facade()}},
-\code{\link[=sigma.rfit_prolfqua]{sigma.rfit_prolfqua()}},
-\code{\link[=strategy_limma]{strategy_limma()}},
-\code{\link[=strategy_limpa]{strategy_limpa()}},
-\code{\link[=strategy_logistf]{strategy_logistf()}},
-\code{\link[=vcov.rfit_prolfqua]{vcov.rfit_prolfqua()}}
+\code{\link[=register_facade]{register_facade()}}
 }
 \concept{modelling}

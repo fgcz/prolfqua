@@ -4,14 +4,13 @@
 #'
 #' Transformations of the response of an [LFQData] object: log2, robust scaling (`robscale()`), centring to a
 #' reference subset, subtraction of sample offsets and any function applied to the intensity array or matrix.
-#' Obtained with `LFQData$get_Transformer()`; methods return the transformer, the result is in `$lfq`.
+#' Used by [transform_lfqdata()] and [transform_response()]; methods return the transformer, the result is in `$lfq`.
 #'
 #' @return An R6 class generator.
-#' @export
 #'
 #' @examples
 #'
-#' istar <- sim_lfq_data_peptide_config(n_proteins = 50)
+#' istar <- sim_lfq_data(level = "peptide", n_proteins = 50)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #'
 #' lfqcopy <- lfqdata$get_copy()
@@ -73,7 +72,7 @@
 #'
 #' #subset scaling
 #'
-#' istar2 <- sim_lfq_data_peptide_config()
+#' istar2 <- sim_lfq_data(level = "peptide")
 #' lfqdata2 <- LFQData$new(istar2$data, istar2$config)
 #' lfqdata2 <- lfqdata2$get_Transformer()$intensity_array(log2)$lfq
 #' head(lfqdata2$hierarchy())
@@ -96,17 +95,7 @@
 #'
 #' @srrstats {G2.16} Log transforms turn zeros into NA and warn on negatives; Inf, -Inf and NaN responses raise a
 #'   classed error before every fit and aggregation. Limit: no option to ignore or remove non-finite values, by design.
-#' @section Centring and contrasts:
-#' Centring is an explicit transformation step, never applied by a model. `robscale()` and `robscale_subset()`
-#' centre each sample at its median (and scale by its MAD); `preserve_mean = TRUE` adds the overall mean back, so
-#' abundances stay on the original level, `FALSE` centres them at zero. `center_to_reference()` and
-#' `subtract_sample_offsets()` shift each sample by one offset. A per-sample shift moves every feature of that
-#' sample by the same amount: a contrast between groups changes by the difference of the mean offsets of the groups,
-#' and a shift common to all samples (such as `preserve_mean`) changes the average abundance (`avgAbd`) but not the
-#' contrast estimates, standard errors or p-values.
-#' @srrstats {RE2.3} Centring is available through explicit transformer parameters (`preserve_mean`, reference
-#'   subsets, sample offsets); its effect on contrasts is documented in the section "Centring and contrasts" and
-#'   tested in test-centring.R.
+#' @noRd
 LFQDataTransformer <- R6::R6Class(
   "LFQDataTransformer",
   public = list(
@@ -203,11 +192,16 @@ LFQDataTransformer <- R6::R6Class(
     #' @param force transformation on already transformed data.
     #' @param transformed whether the result counts as transformed; set
     #'   \code{FALSE} for a back-transformation such as \code{exp}
+    #' @param .funcname name of the function, used to name the new response column
     #'
     #' @return LFQDataTransformer (self)
     #'
-    intensity_array = function(.func = log2, force = FALSE, transformed = TRUE) {
-      .funcname <- deparse(match.call()$.func)
+    intensity_array = function(
+      .func = log2,
+      force = FALSE,
+      transformed = TRUE,
+      .funcname = deparse(substitute(.func))
+    ) {
       private$.set_transformed(
         force,
         .transform_work_intensity(self$lfq$data_long(), self$lfq$response(), .func, .funcname),
@@ -365,8 +359,8 @@ LFQDataTransformer <- R6::R6Class(
 #' Compute medians and MADs of a matrix along one margin
 #' @param data numeric matrix, samples in columns
 #' @param dim margin to summarise: 2 for columns (samples), 1 for rows
-#' @keywords internal
 #'
+#' @noRd
 .get_robscales <- function(data, dim = 2) {
   .robscales(asplit(data, dim), if (dim == 2) "sample" else "row", dimnames(data)[[dim]])
 }
@@ -528,6 +522,12 @@ center_to_reference <- function(
       reference_median = median(.data[[abundance_column]], na.rm = TRUE),
       .groups = "drop"
     )
+  samples <- unique(as.character(df[[sample_name]]))
+  reference_median <- sample_means$reference_median[match(samples, as.character(sample_means[[sample_name]]))]
+  missing_samples <- samples[!is.finite(reference_median)]
+  if (length(missing_samples) > 0) {
+    abort_prolfqua("No finite reference intensity for samples: ", toString(missing_samples))
+  }
   # Step 2: Join back to original data and subtract sample means
   normalized_df <-
     dplyr::left_join(df, sample_means, by = sample_name, relationship = "many-to-one") |>
@@ -547,11 +547,10 @@ center_to_reference <- function(
 #' @param lfqdareference LFQData object containing the reference subset
 #' @return invisibly, a copy of `lfqdata` whose response `centered_abundance_by_median` is centred per sample to
 #'   the median of the reference subset.
-#' @export
 #' @examples
 #' # example code
 #'
-#' bb <- sim_lfq_data_peptide_config(n_proteins = 100)
+#' bb <- sim_lfq_data(level = "peptide", n_proteins = 100)
 #' x <- LFQData$new(bb$data, bb$config)
 #' xc <- x$get_copy()
 #' xc$set_data(xc$data_long() |> dplyr::filter(protein_Id == "0EfVhX~3967"))
@@ -559,6 +558,7 @@ center_to_reference <- function(
 #' xxd$response()
 #' x$response()
 #'
+#' @noRd
 center_to_reference_cfg <- function(lfqdata, lfqdareference) {
   resdata <- lfqdata$get_copy()
   cfg <- resdata$get_config()

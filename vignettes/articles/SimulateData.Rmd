@@ -37,7 +37,8 @@ For peptides:
 
 
 ```{r simulate_peptide_abundances}
-peptideAbundances <- prolfqua::sim_lfq_data(peptide = TRUE)
+peptideAbundances <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20, with_missing = FALSE)$data
+peptideAbundances <- peptideAbundances[, c("sample", "group_", "protein_Id", "peptide_Id", "abundance")]
 ```
 
 
@@ -51,9 +52,9 @@ library(prolfqua)
 peptideAbundances$nr_children <- 1L
 config <- AnalysisConfiguration$new()
 config$file_name = "sample"
-config$factors["group_"] = "group"
-config$hierarchy[["protein_Id"]] = "proteinID"
-config$hierarchy[["peptide_Id"]] = "peptideID"
+config$factors["group_"] = "group_"
+config$hierarchy[["protein_Id"]] = "protein_Id"
+config$hierarchy[["peptide_Id"]] = "peptide_Id"
 config$set_response("abundance")
 
 adata <- setup_analysis(peptideAbundances, config)

@@ -3,13 +3,6 @@
 #' These arguments were renamed or retired. The old names still work and warn; following the policy in
 #' [prolfqua-package], they call `.Defunct()` in a later release.
 #'
-#' Simulator arguments of [sim_lfq_data()], [sim_lfq_data_peptide_config()], [sim_lfq_data_protein_config()] and
-#' [sim_lfq_data_2factor_config()]:
-#' * `Nprot`: use `n_proteins`
-#' * `N`: use `n_per_group`
-#' * `PEPTIDE`: use `peptide`
-#' * `TWO`: use `two_factor`
-#'
 #' Argument of [volcano_plotly()]:
 #' * `.data`: use `data`
 #'

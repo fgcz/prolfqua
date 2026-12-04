@@ -18,7 +18,7 @@ Turns an R6 object, such as an \link{AnalysisConfiguration}, into a plain list t
 \code{\link[=list_to_analysis_configuration]{list_to_analysis_configuration()}} reads it back.
 }
 \examples{
-bb <- sim_lfq_data_peptide_config()
+bb <- sim_lfq_data(level = "peptide")
 values <- r6_extract_values(bb$config)
 names(values)
 }

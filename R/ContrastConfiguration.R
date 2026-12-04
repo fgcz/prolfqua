@@ -17,8 +17,8 @@
 #' columns.
 #'
 #' Defaults match the standard prolfqua contrast schema produced by
-#' \code{\link{Contrasts}}, \code{\link{ContrastsLimma}},
-#' \code{\link{ContrastsModerated}} etc.
+#' \code{Contrasts}, \code{ContrastsLimma},
+#' \code{ContrastsModerated} etc.
 #'
 #' @family configuration
 #' @return An R6 class generator.

@@ -1,18 +1,18 @@
 #' Group statistics and limit of detection
 #'
 #' Computes per-group statistics of the abundances and, from them, the limit of
-#' detection (LOD) used by \code{\link{build_model_impute}} to impute groups
+#' detection (LOD) used by \code{build_model_impute} to impute groups
 #' without observations.
 #'
 #' @return An R6 class generator.
 #' @export
 #' @examples
-#' dd <- prolfqua::sim_lfq_data_protein_config(n_proteins = 100,weight_missing = 1)
+#' dd <- prolfqua::sim_lfq_data(n_proteins = 100,weight_missing = 1)
 #' mh <- prolfqua::MissingHelpers$new(dd$data, dd$config, prob = 0.8)
 #' xx <- mh$get_stats()
 #' xx <- mh$get_lod()
 #'
-#' dd <- prolfqua::sim_lfq_data_2factor_config(n_proteins = 100,weight_missing = 0.1)
+#' dd <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 100,weight_missing = 0.1)
 #' mh <- prolfqua::MissingHelpers$new(dd$data, dd$config, prob = 0.8)
 #' mh$get_stats()$interaction |> table()
 #' mh$get_lod()
@@ -44,7 +44,7 @@ MissingHelpers <- R6::R6Class(
     #' @return data.frame
     get_stats = function() {
       if (is.null(self$stats)) {
-        self$stats <- prolfqua::summarize_stats_factors(
+        self$stats <- summarize_stats_factors(
           LFQData$new(self$data, self$config)
         )
       }

@@ -8,30 +8,15 @@
 #' @export
 #' @family modelling
 #' @family plotting
-#' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
-#'
-#' istar <- sim_lfq_data_peptide_config(n_proteins = 20)
-#' model_name <- "Model"
-#' modelFunction <-
-#'   strategy_lmer("abundance  ~ group_ + (1 | peptide_Id) + (1|sample)",
-#'    model_name = model_name)
-#' pepIntensity <- istar$data
-#' config <- istar$config
-#'
-#' mod <- build_model(
-#'   pepIntensity,
-#'   modelFunction,
-#'   model_name = model_name,
-#'   subject_id = config$hierarchy_keys_depth())
-#'
-#'  Contr <- c("group_A_vs_Ctrl" = "group_A - group_Ctrl",
-#'  "group_B_vs_Ctrl" = "group_B - group_Ctrl"
-#'  )
-#' contrast <- prolfqua::Contrasts$new(mod,
-#'   Contr)
-#' contr <- contrast$get_contrasts()
+#' @examples
+#' istar <- sim_lfq_data(n_proteins = 20)
+#' lfqdata <- LFQData$new(istar$data, istar$config)
+#' Contr <- c("group_A_vs_Ctrl" = "group_A - group_Ctrl",
+#'   "group_B_vs_Ctrl" = "group_B - group_Ctrl")
+#' fa <- build_contrast_analysis(lfqdata, "~ group_", Contr, method = "lm")
+#' contr <- fa$get_contrasts()
 #' cp <- ContrastsPlotter$new(contr,
-#'   contrast$subject_id,
+#'   fa$contrast$subject_id,
 #'   volcano = list(list(score = "FDR", thresh = 0.1)),
 #'   histogram = list(list(score = "p.value", breaks = seq(0, 1, by = 0.05)),
 #'                  list(score = "FDR", breaks = seq(0, 1, by = 0.05))),

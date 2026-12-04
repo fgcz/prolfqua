@@ -48,12 +48,11 @@
 #' `write_*` methods write per-protein plots to PDF files.
 #' Create various visualization of the LFQData
 #' @return An R6 class generator.
-#' @export
 #'
 #' @family LFQData
 #' @examplesIf requireNamespace("ComplexHeatmap", quietly = TRUE) && requireNamespace("circlize", quietly = TRUE)
 #'
-#' istar <- sim_lfq_data_peptide_config()
+#' istar <- sim_lfq_data(level = "peptide")
 #'
 #' lfqdata <- LFQData$new(
 #'  istar$data,
@@ -77,6 +76,7 @@
 #' stopifnot("upset" == class(lfqplotter$upset_missing()))
 #'
 #'
+#' @keywords internal
 LFQDataPlotter <- R6::R6Class(
   "LFQDataPlotter",
   list(

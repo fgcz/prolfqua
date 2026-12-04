@@ -20,7 +20,7 @@ reference_summarize_stats <- function(lfqdata, factor_key) {
 stat_columns <- c("nrReplicates", "nrMeasured", "nrNAs", "sd", "var", "meanAbundance", "medianAbundance")
 
 test_that("summarize_stats equals per-group summaries, including empty and single-value groups", {
-  sim <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.5, seed = 7)
+  sim <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.5, seed = 7)
   # one protein without any value, one with a single value per group
   ids <- unique(sim$data$protein_Id)
   sim$data$abundance[sim$data$protein_Id == ids[1]] <- NA
@@ -43,7 +43,7 @@ test_that("summarize_stats equals per-group summaries, including empty and singl
 })
 
 test_that("get_Stats() drops to the first factor when every design cell has one sample", {
-  sim <- sim_lfq_data_2factor_config(n_proteins = 5, with_missing = FALSE)
+  sim <- sim_lfq_data(design = "two_factor", n_proteins = 5, with_missing = FALSE)
   first_per_cell <- sim$data |>
     dplyr::distinct(.data$sample, .data$Treatment, .data$Background) |>
     dplyr::slice_head(n = 1, by = c("Treatment", "Background"))

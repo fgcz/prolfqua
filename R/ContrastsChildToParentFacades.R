@@ -32,9 +32,9 @@
 
 #' Lmer (mixed-model) contrast analysis facade for nested input
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_lmer}} ->
-#' \code{\link{build_model}} -> \code{\link{Contrasts}} ->
-#' \code{\link{ContrastsModerated}}.
+#' Encapsulates the pipeline: \code{strategy_lmer} ->
+#' \code{\link{build_model}} -> \code{Contrasts} ->
+#' \code{ContrastsModerated}.
 #'
 #' Takes child-hierarchy LFQData (e.g. peptide-level measurements nested
 #' within proteins) and returns protein-level fold-change estimates.
@@ -45,12 +45,10 @@
 #' from the LFQData - or a full mixed-model formula already containing random
 #' effects, which is passed through unchanged.
 #'
-#' @export
-#' @family modelling
 #' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
-#' istar <- sim_lfq_data_peptide_config()
+#' istar <- sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+#' lfqdata <- transform_lfqdata(lfqdata, "log2")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' # Random effects derived from lfqdata; equivalent to passing the full
 #' # mixed-model formula explicitly.
@@ -58,6 +56,7 @@
 #' head(fa$get_contrasts())
 #' fa$to_wide()
 #' @return An R6 class generator.
+#' @noRd
 ContrastsLmerNestedFacade <- R6::R6Class(
   "ContrastsLmerNestedFacade",
   inherit = ContrastsFacadeBase,
@@ -71,12 +70,12 @@ ContrastsLmerNestedFacade <- R6::R6Class(
     #'   formula already containing random-effect bars is passed through
     #'   unchanged.
     #' @param contrasts named character vector of contrasts
-    #' @param control named list of convergence controls, see \code{\link{strategy_lmer}}
+    #' @param control named list of convergence controls, see \code{strategy_lmer}
     initialize = function(lfqdata, modelstr, contrasts, control = list()) {
       private$.setup(lfqdata, contrasts, "lmer_nested", modelstr)
       full_formula <- paste(lfqdata$response(), .augment_lmer_nested_modelstr(modelstr, lfqdata))
       strat <- strategy_lmer(full_formula, control = control)
-      self$model <- build_model(lfqdata, strat)
+      self$model <- .build_model_strategy(lfqdata, strat)
       self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "lmer_nested"))
     }
   ),
@@ -88,9 +87,9 @@ ContrastsLmerNestedFacade <- R6::R6Class(
 
 #' ROPECA contrast analysis facade for nested input
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_lm}} ->
-#' \code{\link{build_model}} -> \code{\link{Contrasts}} ->
-#' \code{\link{ContrastsROPECA}}.
+#' Encapsulates the pipeline: \code{strategy_lm} ->
+#' \code{\link{build_model}} -> \code{Contrasts} ->
+#' \code{ContrastsROPECA}.
 #'
 #' Input must be nested LFQData (peptide subject_id strictly below the protein hierarchy).
 #'
@@ -116,17 +115,16 @@ ContrastsLmerNestedFacade <- R6::R6Class(
 #' 0.99); for the 15 proteins with more than 10 peptides, prolfqua's p-values are larger by a median factor of 1.43
 #' (Spearman correlation 0.87), because of the cap. Code: `data-raw/compare_peca.R` in the source repository.
 #'
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_peptide_config()
+#' istar <- sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+#' lfqdata <- transform_lfqdata(lfqdata, "log2")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsROPECANestedFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$to_wide()
 #' @return An R6 class generator.
+#' @noRd
 ContrastsROPECANestedFacade <- R6::R6Class(
   "ContrastsROPECANestedFacade",
   inherit = ContrastsFacadeBase,
@@ -140,7 +138,7 @@ ContrastsROPECANestedFacade <- R6::R6Class(
       full_formula <- private$.setup(lfqdata, contrasts, "ropeca_nested", modelstr)
       strat <- strategy_lm(full_formula)
       subject_id <- lfqdata$hierarchy_keys()
-      self$model <- build_model(lfqdata, strat, subject_id = subject_id)
+      self$model <- .build_model_strategy(lfqdata, strat, subject_id = subject_id)
       self$contrast <- ContrastsROPECA$new(Contrasts$new(self$model, contrasts))
       self$config <- self$contrast$get_config()
       self$config$subject_id <- self$contrast$subject_id[1]
@@ -202,29 +200,28 @@ ContrastsROPECANestedFacade <- R6::R6Class(
 
 #' ROPECA V2 contrast analysis facade for nested input
 #'
-#' Encapsulates the pipeline: \code{\link{strategy_lm}} ->
-#' \code{\link{build_model}} -> \code{\link{Contrasts}} ->
-#' \code{\link{ContrastsModerated}} -> \code{\link{ContrastsROPECAV2}}.
+#' Encapsulates the pipeline: \code{strategy_lm} ->
+#' \code{\link{build_model}} -> \code{Contrasts} ->
+#' \code{ContrastsModerated} -> \code{ContrastsROPECAV2}.
 #'
-#' Like \code{\link{ContrastsROPECANestedFacade}}, it fits one linear model per
+#' Like \code{ContrastsROPECANestedFacade}, it fits one linear model per
 #' peptide and reports the median peptide fold change per protein. The protein
 #' p-value tests the median of the moderated peptide z-scores against its exact
 #' null distribution, allowing for the correlation of the peptides of a protein,
 #' which is estimated once from the peptide model residuals. Input must be nested
 #' LFQData (peptide subject_id strictly below the protein hierarchy).
 #'
-#' @export
-#' @family modelling
 #' @examples
-#' istar <- sim_lfq_data_peptide_config()
+#' istar <- sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+#' lfqdata <- transform_lfqdata(lfqdata, "log2")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsROPECAV2NestedFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
 #' fa$contrast$rho
 #' fa$to_wide()
 #' @return An R6 class generator.
+#' @noRd
 ContrastsROPECAV2NestedFacade <- R6::R6Class(
   "ContrastsROPECAV2NestedFacade",
   inherit = ContrastsFacadeBase,
@@ -238,7 +235,7 @@ ContrastsROPECAV2NestedFacade <- R6::R6Class(
       full_formula <- private$.setup(lfqdata, contrasts, "ropecaV2_nested", modelstr)
       strat <- strategy_lm(full_formula)
       subject_id <- lfqdata$hierarchy_keys()
-      self$model <- build_model(lfqdata, strat, subject_id = subject_id)
+      self$model <- .build_model_strategy(lfqdata, strat, subject_id = subject_id)
       rho <- .ropeca_v2_rho(self$model$model_df, subject_id, lfqdata$sample_name())
       peptide_contrasts <- ContrastsModerated$new(Contrasts$new(self$model, contrasts))
       self$contrast <- ContrastsROPECAV2$new(peptide_contrasts, rho = rho)
@@ -291,17 +288,17 @@ ContrastsROPECAV2NestedFacade <- R6::R6Class(
 #' Child features are treated as exchangeable binomial trials. The symmetric
 #' pseudo-count stabilizes complete separation but is not equivalent to Firth's
 #' bias-reducing penalty. Empirical-Bayes dispersion moderation uses
-#' \code{\link{ContrastsModerated}}; by default posterior dispersion is bounded
+#' \code{ContrastsModerated}; by default posterior dispersion is bounded
 #' below by one.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @examples
-#' istar <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.5, seed = 3)
+#' istar <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.5, seed = 3)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' facade <- ContrastsBinomialNestedFacade$new(lfqdata, "~ group_", contrasts)
 #' head(facade$get_contrasts())
+#' @noRd
 ContrastsBinomialNestedFacade <- R6::R6Class(
   "ContrastsBinomialNestedFacade",
   inherit = ContrastsFacadeBase,
@@ -312,7 +309,7 @@ ContrastsBinomialNestedFacade <- R6::R6Class(
     #' @param contrasts named contrast expressions
     #' @param prior_count non-negative symmetric pseudo-count
     #' @param binomial_bound bound posterior dispersion below by one
-    #' @param control named list of convergence controls, see \code{\link{strategy_binomial}}
+    #' @param control named list of convergence controls, see \code{strategy_binomial}
     initialize = function(
       lfqdata,
       modelstr,
@@ -336,22 +333,22 @@ ContrastsBinomialNestedFacade <- R6::R6Class(
 
 #' Firth-penalized detection-count facade for nested input
 #'
-#' Same pipeline as \code{\link{ContrastsBinomialNestedFacade}}: child-feature
+#' Same pipeline as \code{ContrastsBinomialNestedFacade}: child-feature
 #' detection is collapsed into detected and undetected counts per parent and
 #' sample, so the dispersion and the residual degrees of freedom come from the
 #' samples, not from the number of child features. The fixed pseudo-count is
-#' replaced by Firth's bias reduction (\code{\link{StrategyBinomialFirth}}),
+#' replaced by Firth's bias reduction (\code{StrategyBinomialFirth}),
 #' which gives finite log odds ratios under complete separation. Child
 #' identity is not modelled.
 #'
 #' @return An R6 class generator.
-#' @export
 #' @examples
-#' istar <- sim_lfq_data_peptide_config(n_proteins = 20, weight_missing = 0.5, seed = 3)
+#' istar <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.5, seed = 3)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' facade <- ContrastsBinomialFirthNestedFacade$new(lfqdata, "~ group_", contrasts)
 #' head(facade$get_contrasts())
+#' @noRd
 ContrastsBinomialFirthNestedFacade <- R6::R6Class(
   "ContrastsBinomialFirthNestedFacade",
   inherit = ContrastsFacadeBase,
@@ -361,7 +358,7 @@ ContrastsBinomialFirthNestedFacade <- R6::R6Class(
     #' @param modelstr right-hand-side model formula
     #' @param contrasts named contrast expressions
     #' @param binomial_bound bound posterior dispersion below by one
-    #' @param control named list of convergence controls, see \code{\link{strategy_binomial_firth}}
+    #' @param control named list of convergence controls, see \code{strategy_binomial_firth}
     initialize = function(lfqdata, modelstr, contrasts, binomial_bound = TRUE, control = list()) {
       private$.setup(lfqdata, contrasts, "binomial_firth_nested", modelstr)
       strategy <- strategy_binomial_firth(modelstr, control = control)
@@ -386,7 +383,7 @@ ContrastsBinomialFirthNestedFacade <- R6::R6Class(
 #' @noRd
 .fit_detection_counts <- function(lfqdata, strategy, contrasts, binomial_bound) {
   counts <- .summarize_detection_counts(.prepare_detection_lfqdata(lfqdata))
-  model <- build_model(
+  model <- .build_model_strategy(
     counts,
     strategy,
     subject_id = lfqdata$subject_id(),
@@ -410,8 +407,8 @@ ContrastsBinomialFirthNestedFacade <- R6::R6Class(
 #' Limpa contrast analysis facade for nested input
 #'
 #' Encapsulates the full precursor -> protein pipeline:
-#' \code{\link{AggregateLimpa}} -> \code{\link{strategy_limpa}} ->
-#' \code{\link{build_model_limpa}} -> \code{\link{ContrastsLimma}}.
+#' \code{\link{AggregateLimpa}} -> \code{strategy_limpa} ->
+#' \code{build_model_limpa} -> \code{ContrastsLimma}.
 #'
 #' Takes nested (precursor/peptide-level) LFQData, runs limpa's
 #' DPC-based aggregation internally to produce protein-level expression
@@ -419,21 +416,20 @@ ContrastsBinomialFirthNestedFacade <- R6::R6Class(
 #' imputation-aware precision weights.
 #'
 #' For protein-level input that was already aggregated upstream via
-#' \code{\link{AggregateLimpa}}, use \code{\link{ContrastsLimpaFacade}}
+#' \code{\link{AggregateLimpa}}, use \code{ContrastsLimpaFacade}
 #' instead.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examples
 #' if (requireNamespace("limpa", quietly = TRUE)) {
-#'   istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 10)
+#'   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 10)
 #'   lfqdata <- LFQData$new(istar$data, istar$config)
-#'   lfqdata <- lfqdata$get_Transformer()$log2()$lfq
+#'   lfqdata <- transform_lfqdata(lfqdata, "log2")
 #'   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #'   fa <- ContrastsLimpaNestedFacade$new(lfqdata, "~ group_", contrasts)
 #'   head(fa$get_contrasts())
 #' }
+#' @noRd
 ContrastsLimpaNestedFacade <- R6::R6Class(
   "ContrastsLimpaNestedFacade",
   inherit = ContrastsFacadeBase,
@@ -448,7 +444,7 @@ ContrastsLimpaNestedFacade <- R6::R6Class(
     #'   (default 0.8)
     #' @param plot logical; if TRUE, plot the vooma mean-variance trend
     #' @param span lowess smoother span (NULL = auto)
-    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{\link{strategy_limpa}}
+    #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{strategy_limpa}
     initialize = function(
       lfqdata,
       modelstr,

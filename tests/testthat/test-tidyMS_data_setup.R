@@ -1,7 +1,7 @@
 # setup raw (pre-setup_analysis) peptide data + matching config
 .dup_setup_fixture <- function() {
   withr::local_seed(1234)
-  data <- prolfqua::sim_lfq_data(n_proteins = 5, n_per_group = 3, peptide = TRUE)
+  data <- .sim_lfq_data_raw(n_proteins = 5, n_per_group = 3, peptide = TRUE)
   data$nr_children <- 1
   data$qValue <- 0
 
@@ -78,9 +78,9 @@ test_that("setup_analysis works when sample_name and file_name are the same colu
 
 test_that("sim_lfq_data respects the mean_prot argument", {
   withr::local_seed(42)
-  low <- prolfqua::sim_lfq_data(n_proteins = 50, n_per_group = 3, mean_prot = 20)
+  low <- .sim_lfq_data_raw(n_proteins = 50, n_per_group = 3, mean_prot = 20)
   withr::local_seed(42)
-  high <- prolfqua::sim_lfq_data(n_proteins = 50, n_per_group = 3, mean_prot = 200)
+  high <- .sim_lfq_data_raw(n_proteins = 50, n_per_group = 3, mean_prot = 200)
   # higher mean_prot must shift abundances up; previously log(20) was hardcoded
   expect_gt(mean(high$abundance, na.rm = TRUE), mean(low$abundance, na.rm = TRUE))
 })

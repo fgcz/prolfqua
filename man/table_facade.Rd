@@ -30,7 +30,6 @@ table_facade(head(iris, 3), caption = "Iris preview")
 \seealso{
 Other utilities:
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link[=get_uniprot_id_from_fasta_header]{get_uniprot_id_from_fasta_header()}},
 \code{\link[=is_contaminant]{is_contaminant()}},
 \code{\link[=is_decoy]{is_decoy()}}
 }

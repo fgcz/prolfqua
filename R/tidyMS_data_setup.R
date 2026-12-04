@@ -275,10 +275,9 @@
 #' @examples
 #'
 #' # Example with a normValue column (e.g., creatinine)
+#' data <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)$data
+#' data$sampleName <- NULL
 #' set.seed(1234)
-#' data <- sim_lfq_data(n_proteins = 10, peptide = TRUE, n_per_group = 4)
-#' data$nr_children <- 1
-#' data$qValue <- 0
 #'
 #' # Add creatinine values per sample (not per protein/peptide)
 #' sample_creatinine <- data |> dplyr::select(sample) |> dplyr::distinct() |>
@@ -287,9 +286,9 @@
 #'
 #' config <- AnalysisConfiguration$new()
 #' config$file_name = "sample"
-#' config$factors["group_"] = "group"
-#' config$hierarchy[["protein_Id"]] = c("proteinID", "idtype2")
-#' config$hierarchy[["peptide_Id"]] = "peptideID"
+#' config$factors["group_"] = "group_"
+#' config$hierarchy[["protein_Id"]] = "protein_Id"
+#' config$hierarchy[["peptide_Id"]] = "peptide_Id"
 #' config$set_response("abundance")
 #' config$norm_value = "creatinine"
 #'
@@ -413,11 +412,10 @@ setup_analysis <- function(data, configuration, debug = FALSE) {
 #' @param level_b child key columns
 #' @param name name of the count column
 #' @return data.frame of the `level_a` keys and the count column
-#' @keywords internal
-#' @family preprocessing
 #' @examples
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' head(prolfqua:::nr_B_in_A(istar$data, "protein_Id", "peptide_Id"))
+#' @noRd
 nr_B_in_A <- function(
   pdata,
   level_a,
@@ -433,7 +431,7 @@ nr_B_in_A <- function(
 #'
 #' Keeps the rows of the `parent` entries (e.g. proteins) with at least
 #' `threshold` distinct `child` entries (e.g. peptides), counted by
-#' [nr_B_in_A()], and adds that count. By default it counts the second
+#' `nr_B_in_A()`, and adds that count. By default it counts the second
 #' hierarchy level within the first, independent of `hierarchy_depth`. The
 #' package dataset `data_ionstar` calls it as `(pdata, config)` from its
 #' `filtered()` method.
@@ -443,14 +441,13 @@ nr_B_in_A <- function(
 #' @param child child key column, default the second hierarchy key
 #' @param threshold minimum number of children, default `config$min_peptides_protein`
 #' @return list with the filtered `data` and the `name` of the count column
-#' @keywords internal
-#' @family preprocessing
 #' @examples
-#' istar <- prolfqua::sim_lfq_data_peptide_config()
+#' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' filtered <- prolfqua:::filter_proteins_by_peptide_count(
 #'   istar$data, istar$config, parent = "protein_Id", child = "peptide_Id", threshold = 2
 #' )
 #' stopifnot(all(filtered$data[[filtered$name]] >= 2))
+#' @noRd
 filter_proteins_by_peptide_count <- function(
   pdata,
   config,

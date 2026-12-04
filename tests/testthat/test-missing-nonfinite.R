@@ -2,8 +2,8 @@
 # empty inputs raise classed errors before fitting or aggregation; log transforms turn 0 (not detected) into NA.
 
 md_peptide <- function(with_missing = TRUE) {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 10, with_missing = with_missing, seed = 42)
-  LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = with_missing, seed = 42)
+  LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
 }
 
 md_protein <- function(with_missing = TRUE) {
@@ -29,7 +29,7 @@ test_that("Inf, -Inf and NaN responses raise before fitting and aggregation", {
       class = "prolfqua_error_nonfinite_response"
     )
     expect_error(
-      build_model(bad_protein, strategy_lm(paste(bad_protein$response(), "~ group_"))),
+      .build_model_strategy(bad_protein, strategy_lm(paste(bad_protein$response(), "~ group_"))),
       class = "prolfqua_error_nonfinite_response"
     )
     bad_peptide <- md_replace(peptide, peptide$response(), value)
@@ -67,10 +67,10 @@ test_that("an input without rows raises", {
 })
 
 test_that("a zero intensity becomes NA after the log transform and keeps its protein", {
-  sim <- sim_lfq_data_peptide_config(n_proteins = 10, with_missing = FALSE, seed = 42)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 42)
   sim$data[[sim$config$get_response()]][1] <- 0
   expect_message(
-    peptide <- LFQData$new(sim$data, sim$config)$get_Transformer()$log2()$lfq,
+    peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq,
     "log transform: 1 values set to NA.*zero intensity"
   )
   expect_true(is.na(peptide$data_long()[[peptide$response()]][1]))
@@ -233,9 +233,9 @@ test_that("which_missing rejects NA input", {
 
 test_that("simulators with with_missing = FALSE give complete data with positive peptide counts", {
   sims <- list(
-    peptide = function(m) sim_lfq_data_peptide_config(n_proteins = 10, with_missing = m, seed = 42),
-    protein = function(m) sim_lfq_data_protein_config(n_proteins = 10, with_missing = m, seed = 42),
-    two_factor = function(m) sim_lfq_data_2factor_config(n_proteins = 10, with_missing = m, seed = 42)
+    peptide = function(m) sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = m, seed = 42),
+    protein = function(m) sim_lfq_data(n_proteins = 10, with_missing = m, seed = 42),
+    two_factor = function(m) sim_lfq_data(design = "two_factor", n_proteins = 10, with_missing = m, seed = 42)
   )
   for (name in names(sims)) {
     complete <- sims[[name]](FALSE)

@@ -39,7 +39,7 @@
 #'   \code{"lm"}.
 #' @param ... arguments of the method's facade constructor, e.g. \code{weights}, \code{trend} and \code{robust}
 #'   for the limma methods or \code{control} for the iterative fits; each facade's help page lists them
-#'   (\code{\link{ContrastsLimmaFacade}}, \code{\link{ContrastsRLMFacade}}, ...). An argument the facade does
+#'   (\code{ContrastsLimmaFacade}, \code{ContrastsRLMFacade}, ...). An argument the facade does
 #'   not take is an error.
 #' @details The formula is translated into a design matrix with R's current
 #'   contrast options (normally treatment coding). Configured predictors are
@@ -89,7 +89,7 @@
 #'     \code{firth} (logistf).
 #'   \item Derivation of a published method: \code{ropeca_nested} follows the peptide-median method of PECA and
 #'     ROPECA (Suomi and Elo 2017, Bioconductor package PECA) without its ROTS step, on per-peptide linear models
-#'     of any design; \code{\link{ContrastsROPECANestedFacade}} lists what differs and compares it with PECA.
+#'     of any design; \code{ContrastsROPECANestedFacade} lists what differs and compares it with PECA.
 #'   \item First implementations of new methods: the \code{_impute} methods (\code{lm_impute},
 #'     \code{rfit_impute}, \code{limma_impute}, \code{limma_voom_impute}), which refit groups without
 #'     observations at the limit of detection with a borrowed variance (Wolski et al. 2023);
@@ -108,7 +108,7 @@
 #'   are documented; preceding user transformations retain their input columns.
 #' @family modelling
 #' @examplesIf all(vapply(c("lme4", "lmerTest", "logistf"), requireNamespace, logical(1), quietly = TRUE))
-#' istar <- sim_lfq_data_protein_config(n_proteins = 20)
+#' istar <- sim_lfq_data(n_proteins = 20)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -122,9 +122,9 @@
 #' fa_deqms <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "deqms")
 #' head(fa_deqms$get_contrasts())
 #'
-#' istar_pep <- sim_lfq_data_peptide_config()
+#' istar_pep <- sim_lfq_data(level = "peptide")
 #' lfqdata_pep <- LFQData$new(istar_pep$data, istar_pep$config)
-#' lfqdata_pep <- lfqdata_pep$get_Transformer()$log2()$lfq
+#' lfqdata_pep <- transform_lfqdata(lfqdata_pep, "log2")
 #'
 #' fa_lmer <- build_contrast_analysis(
 #'   lfqdata_pep,

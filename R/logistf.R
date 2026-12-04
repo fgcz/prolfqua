@@ -20,17 +20,16 @@
 #'
 #' @param lfqdata aggregated \code{\link{LFQData}} object
 #' @param modelstr model formula string without the response variable
-#' @param control convergence controls, see \code{\link{strategy_logistf}}
+#' @param control convergence controls, see \code{strategy_logistf}
 #'   (e.g. \code{"~ group_"})
-#' @return a \code{\link{ModelFirth}} object
-#' @export
-#' @family modelling
+#' @return a \code{ModelFirth} object
 #' @examplesIf requireNamespace("logistf", quietly = TRUE)
-#' istar <- sim_lfq_data_protein_config(
+#' istar <- sim_lfq_data(
 #'   n_proteins = 10, with_missing = TRUE, weight_missing = 0.5, seed = 3)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' mod <- build_model_glm_protein(lfqdata, "~ group_")
 #' head(mod$get_coefficients())
+#' @noRd
 build_model_glm_protein <- function(lfqdata, modelstr, control = list()) {
   .assert_aggregated_facade_input(lfqdata, "build_model_glm_protein")
   lfq_missing <- .prepare_detection_lfqdata(lfqdata)
@@ -45,8 +44,8 @@ build_model_glm_protein <- function(lfqdata, modelstr, control = list()) {
 #' response of aggregated data, one row per subject and sample.
 #' @param data aggregated LFQData with a binary detection response
 #' @param formula model formula with the binary response
-#' @param control convergence controls, see \code{\link{strategy_logistf}}
-#' @return a [ModelFirth] object holding one Firth logistic model per subject
+#' @param control convergence controls, see \code{strategy_logistf}
+#' @return a `ModelFirth` object holding one Firth logistic model per subject
 #' @noRd
 .build_model_logistf <- function(data, formula, control = list()) {
   if (!inherits(data, "LFQData")) {
@@ -75,11 +74,10 @@ build_model_glm_protein <- function(lfqdata, modelstr, control = list()) {
 #' logistic regression via \code{\link[logistf]{logistf}} and extract contrasts.
 #'
 #' @return An R6 class generator.
-#' @export
-#' @family modelling
 #' @examplesIf requireNamespace("logistf", quietly = TRUE)
 #' strat <- StrategyLogistf$new("bin_resp ~ condition")
 #' strat$formula
+#' @noRd
 StrategyLogistf <- R6::R6Class(
   "StrategyLogistf",
   inherit = StrategyBase,
@@ -87,7 +85,7 @@ StrategyLogistf <- R6::R6Class(
     #' @description Create a new StrategyLogistf
     #' @param modelstr model formula string
     #' @param model_name name of model
-    #' @param control named list of convergence controls, see \code{\link{strategy_logistf}}
+    #' @param control named list of convergence controls, see \code{strategy_logistf}
     initialize = function(modelstr, model_name = "logistf", control = list()) {
       super$initialize(modelstr, model_name, control = control)
     },
@@ -131,16 +129,13 @@ StrategyLogistf <- R6::R6Class(
 
 #' Create Firth's logistic regression strategy
 #'
-#' Convenience wrapper that creates a \code{\link{StrategyLogistf}} object.
-#' @export
-#' @rdname strategy
-#' @family modelling
-#' @return a \code{\link{StrategyLogistf}} object
+#' Convenience wrapper that creates a \code{StrategyLogistf} object.
+#' @return a \code{StrategyLogistf} object
 #' @examplesIf requireNamespace("logistf", quietly = TRUE)
 #' tmp <- strategy_logistf("bin_resp ~ condition", model_name = "parallel design")
 #' tmp$formula
 #'
-#' istar <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 10, with_missing = TRUE,
+#' istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = TRUE,
 #'   weight_missing = 0.5, seed = 3)
 #' lfq <- LFQData$new(istar$data, istar$config)
 #' detection <- lfq$data_long()
@@ -161,6 +156,7 @@ StrategyLogistf <- R6::R6Class(
 #' @param control for \code{strategy_logistf()}: arguments of \code{\link[logistf]{logistf.control}}, e.g.
 #'   \code{list(maxit = 50)}; default: logistf's defaults (25 iterations, convergence criteria 1e-5 on the
 #'   log likelihood, the score and the coefficients), suited to log odds of detection.
+#' @noRd
 strategy_logistf <- function(modelstr, model_name = "logistf", control = list()) {
   StrategyLogistf$new(modelstr, model_name, control = control)
 }

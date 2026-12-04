@@ -1,7 +1,7 @@
 # null_split_check()
 
 .ns_lfq <- function(n_proteins = 30, with_missing = FALSE) {
-  bb <- sim_lfq_data_protein_config(n_proteins = n_proteins, with_missing = with_missing)
+  bb <- sim_lfq_data(n_proteins = n_proteins, with_missing = with_missing)
   lfq <- LFQData$new(bb$data, bb$config)
   lfq$is_transformed(TRUE)
   lfq

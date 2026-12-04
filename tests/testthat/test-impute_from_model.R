@@ -1,5 +1,5 @@
 make_complete_lfqdata <- function(n_proteins = 10, paired = FALSE) {
-  istar <- sim_lfq_data_protein_config(n_proteins = n_proteins, with_missing = FALSE, paired = paired, seed = 42)
+  istar <- sim_lfq_data(n_proteins = n_proteins, with_missing = FALSE, paired = paired, seed = 42)
   LFQData$new(istar$data, istar$config)
 }
 
@@ -27,7 +27,7 @@ test_that("a ~ group_ fit fills a missing cell with the group mean of the observ
     dplyr::pull(sampleName) |>
     dplyr::first()
   lfq_na <- set_missing(lfq, protein, function(d) d$sampleName != missing_sample)
-  mod <- build_model(lfq_na, strategy_lm("abundance ~ group_"))
+  mod <- .build_model_strategy(lfq_na, strategy_lm("abundance ~ group_"))
 
   res <- impute_from_model(mod, lfq_na)
 
@@ -54,7 +54,7 @@ test_that("an additive paired design fills a missing cell with group plus pair e
   data$abundance[exact] <- 20 + group_effect[data$group_[exact]] + pair_effect[data$subject_[exact]]
   lfq <- LFQData$new(data, lfq$get_config())
   lfq_na <- set_missing(lfq, protein, function(d) !(d$group_ == "B" & d$subject_ == "P4"))
-  mod <- build_model(lfq_na, strategy_lm("abundance ~ group_ + subject_"))
+  mod <- .build_model_strategy(lfq_na, strategy_lm("abundance ~ group_ + subject_"))
 
   res <- impute_from_model(mod, lfq_na)
 
@@ -117,7 +117,7 @@ test_that("a subject missing a whole pair is refitted at the LOD and its pair ce
 })
 
 test_that("the weighted lm_impute facade model fills rows absent from the long table", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5, seed = 7)
+  istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 7)
   data <- istar$data[!is.na(istar$data$abundance), ]
   lfq <- LFQData$new(data, istar$config)
   facade <- ContrastsLMImputeFacade$new(lfq, "~ group_", c(AvsCtrl = "group_A - group_Ctrl"))
@@ -132,7 +132,7 @@ test_that("the weighted lm_impute facade model fills rows absent from the long t
 })
 
 test_that("observed values are unchanged and every subject x sample row is present", {
-  istar <- sim_lfq_data_protein_config(n_proteins = 30, weight_missing = 0.5, seed = 42)
+  istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfq <- LFQData$new(istar$data, istar$config)
   data <- lfq$data_long()
   lfq <- LFQData$new(data[!is.na(data$abundance) | seq_len(nrow(data)) %% 2 == 0, ], lfq$get_config())
@@ -152,7 +152,7 @@ test_that("observed values are unchanged and every subject x sample row is prese
 
 test_that("a complete subject gets route complete and no imputed cells", {
   lfq <- make_complete_lfqdata()
-  mod <- build_model(lfq, strategy_lm("abundance ~ group_"))
+  mod <- .build_model_strategy(lfq, strategy_lm("abundance ~ group_"))
 
   res <- impute_from_model(mod, lfq)
 
@@ -168,7 +168,7 @@ test_that("build_model fits that cannot predict the missing cells get route none
   proteins <- unique(lfq$data_long()$protein_Id)
   lfq_na <- set_missing(lfq, proteins[1], function(d) d$group_ != "A")
   lfq_na <- set_missing(lfq_na, proteins[2], function(d) d$subject_ != "P1")
-  mod <- build_model(lfq_na, strategy_lm("abundance ~ group_ + subject_"))
+  mod <- .build_model_strategy(lfq_na, strategy_lm("abundance ~ group_ + subject_"))
 
   res <- impute_from_model(mod, lfq_na)
 
@@ -184,7 +184,7 @@ test_that("a model without lm fits is an error", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("lmerTest")
   lfq <- make_complete_lfqdata(paired = TRUE)
-  mod <- build_model(lfq, strategy_lmer("abundance ~ group_ + (1 | subject_)"))
+  mod <- .build_model_strategy(lfq, strategy_lmer("abundance ~ group_ + (1 | subject_)"))
 
   expect_error(impute_from_model(mod, lfq), "needs lm fits")
 })
