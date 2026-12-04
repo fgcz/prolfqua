@@ -14,10 +14,7 @@ hard-coding them. This lets backends with different column conventions
 path as LM-style backends without renaming columns.
 
 Defaults match the standard prolfqua contrast schema produced by
-[`Contrasts`](https://fgcz.github.io/prolfqua/reference/Contrasts.md),
-[`ContrastsLimma`](https://fgcz.github.io/prolfqua/reference/ContrastsLimma.md),
-[`ContrastsModerated`](https://fgcz.github.io/prolfqua/reference/ContrastsModerated.md)
-etc.
+`Contrasts`, `ContrastsLimma`, `ContrastsModerated` etc.
 
 ## Value
 

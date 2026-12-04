@@ -16,8 +16,8 @@ An R6 class generator.
 
 Other LFQData:
 [`AggregateLimpa`](https://fgcz.github.io/prolfqua/reference/AggregateLimpa.md),
+[`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md),
 [`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md),
-[`AggregateRlm`](https://fgcz.github.io/prolfqua/reference/AggregateRlm.md),
 [`AggregateTopN`](https://fgcz.github.io/prolfqua/reference/AggregateTopN.md),
 [`AggregatorBase`](https://fgcz.github.io/prolfqua/reference/AggregatorBase.md),
 [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md),
@@ -25,7 +25,9 @@ Other LFQData:
 [`LFQDataSummariser`](https://fgcz.github.io/prolfqua/reference/LFQDataSummariser.md),
 [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
 [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md),
-[`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md)
+[`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md),
+[`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md),
+[`transform_response()`](https://fgcz.github.io/prolfqua/reference/transform_response.md)
 
 ## Public fields
 
@@ -545,7 +547,7 @@ The objects of this class are cloneable with this method.
 ## Examples
 
 ``` r
-istar <- sim_lfq_data_peptide_config()
+istar <- sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
@@ -559,9 +561,9 @@ lfqplotter <- lfqdata$get_Plotter()
 stopifnot(methods::is(lfqplotter$heatmap(), "Heatmap"))
 stopifnot(methods::is(lfqplotter$heatmap_cor(), "Heatmap"))
 stopifnot("ggplot" %in% class(lfqplotter$pca()))
-#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. AggregateLimpa$new(lfqdata, impute_only = TRUE)$aggregate().
+#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_Aggregator('limpa', impute_only = TRUE)$aggregate().
 stopifnot("plotly" %in%  class(lfqplotter$pca_plotly()))
-#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. AggregateLimpa$new(lfqdata, impute_only = TRUE)$aggregate().
+#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_Aggregator('limpa', impute_only = TRUE)$aggregate().
 tmp <- lfqplotter$boxplots()
 stopifnot("ggplot" %in%  class(tmp$boxplot[[1]]))
 stopifnot("ggplot" %in% class(lfqplotter$missingness_histogram()))

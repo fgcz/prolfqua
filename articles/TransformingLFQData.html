@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="../articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="../articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul>
 </li>
       </ul>
@@ -86,10 +86,10 @@ University of Zurich<br><small class="dont-index">Source: <a href="https://githu
 </h2>
 <p><code>LFQData</code> holds the measurements and their configuration.
 Its <code>response()</code> method gives the name of the intensity
-column used by downstream operations. <code>get_Transformer()</code>
-creates a transformer with its own copy of the data. Transformation
-methods return the transformer for chaining, and <code>$lfq</code>
-retrieves the result.</p>
+column used by downstream operations. <code><a href="../reference/transform_lfqdata.html">transform_lfqdata()</a></code>
+normalizes the response and <code><a href="../reference/transform_response.html">transform_response()</a></code> applies
+any function to it; both return a new <code>LFQData</code> and leave
+their input unchanged.</p>
 <p>This example uses protein-level data from three samples. The two
 standards, <code>StdA</code> and <code>StdB</code>, each have a constant
 amount across samples. Their measured signals are doubled in
@@ -115,7 +115,7 @@ amount across samples. Their measured signals are doubled in
 <span><span class="va">cfg</span><span class="op">$</span><span class="fu">set_response</span><span class="op">(</span><span class="st">"intensity"</span><span class="op">)</span></span>
 <span><span class="va">lfq</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">quant</span>, <span class="va">cfg</span>, setup <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">logged</span> <span class="op">&lt;-</span> <span class="va">lfq</span><span class="op">$</span><span class="fu">get_Transformer</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">log2</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">lfq</span></span>
+<span><span class="va">logged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">lfq</span>, <span class="st">"log2"</span><span class="op">)</span></span>
 <span><span class="va">logged</span><span class="op">$</span><span class="fu">response</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "log2_intensity"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">logged</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"protein_Id"</span>, <span class="st">"sampleName"</span>, <span class="va">lfq</span><span class="op">$</span><span class="fu">response</span><span class="op">(</span><span class="op">)</span>, <span class="va">logged</span><span class="op">$</span><span class="fu">response</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
@@ -128,9 +128,9 @@ amount across samples. Their measured signals are doubled in
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> StdA       S2               128              7</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> StdB       S2               512              9</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> Target     S2              <span style="text-decoration: underline;">1</span>024             10</span></span></code></pre></div>
-<p><code><a href="https://rdrr.io/r/base/Log.html" class="external-link">log2()</a></code> expects positive measured intensities and carries
-missing intensities through as <code>NA</code>. Convert zeros that
-encode non-detection to <code>NA</code> before logging. The
+<p>The log2 transformation expects positive measured intensities and
+carries missing intensities through as <code>NA</code>. Convert zeros
+that encode non-detection to <code>NA</code> before logging. The
 <code>is_transformed()</code> flag records transformation status. Track
 the scale separately when using an operation that requires a particular
 scale.</p>
@@ -140,35 +140,44 @@ scale.</p>
 <col width="50%">
 </colgroup>
 <thead><tr class="header">
-<th>Method</th>
+<th>Call</th>
 <th>Operation on the active response</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code><a href="https://rdrr.io/r/base/Log.html" class="external-link">log2()</a></code></td>
-<td>Take the base-2 logarithm of each intensity.</td>
+<td><code>transform_lfqdata(lfq, "log2")</code></td>
+<td>Take the base-2 logarithm of each intensity; <code>"none"</code>
+does the same, without further normalization.</td>
 </tr>
 <tr class="even">
-<td><code>intensity_array(.func)</code></td>
-<td>Apply a function such as <code>asinh</code> to the response
-vector.</td>
+<td><code>transform_lfqdata(lfq, "robscale")</code></td>
+<td>log2, then centre each sample by its median and scale by its
+relative median absolute deviation, restoring a common level based on
+the original medians.</td>
 </tr>
 <tr class="odd">
-<td><code>intensity_matrix(.func)</code></td>
-<td>Apply a matrix function to features in rows and samples in columns.
-For example, <code>intensity_matrix(vsn::justvsn)</code> fits a
-variance-stabilizing transformation to raw intensities.</td>
+<td><code>transform_lfqdata(lfq, "robscale", reference = subset)</code></td>
+<td>As <code>"robscale"</code>, with the medians and median absolute
+deviations estimated from a subset of features.</td>
 </tr>
 <tr class="even">
-<td><code>robscale()</code></td>
-<td>Centre each sample by its median and scale by its relative median
-absolute deviation. The default restores a common level based on the
-original medians.</td>
+<td><code>transform_lfqdata(lfq, "vsn")</code></td>
+<td>Fit a variance-stabilizing transformation to the raw intensity
+matrix (<code><a href="https://rdrr.io/pkg/vsn/man/justvsn.html" class="external-link">vsn::justvsn()</a></code>).</td>
 </tr>
 <tr class="odd">
-<td><code>robscale_subset(lfqsubset)</code></td>
-<td>Estimate the medians and median absolute deviations from a subset of
-features and apply them to the full data.</td>
+<td><code>transform_lfqdata(lfq, "center_to_reference", reference = subset)</code></td>
+<td>Subtract the median of reference features per sample (see
+below).</td>
+</tr>
+<tr class="even">
+<td><code>transform_lfqdata(lfq, "subtract_offsets", offsets = offsets)</code></td>
+<td>Subtract one given log2 offset per sample (see below).</td>
+</tr>
+<tr class="odd">
+<td><code>transform_response(lfq, fun)</code></td>
+<td>Apply a function such as <code>asinh</code> or <code>sqrt</code> to
+every intensity.</td>
 </tr>
 </tbody>
 </table>
@@ -178,23 +187,23 @@ features and apply them to the full data.</td>
 </h2>
 <p>Internal standards are reference proteins measured in the same
 samples as the targets. Select proteins expected to have stable amounts
-across samples. <code>center_to_reference()</code> subtracts the median
-log2 intensity of the reference proteins from every feature in each
-sample. The median of the reference proteins is then zero in each sample
-with a usable reference. When all reference intensities for a sample are
-missing, its centred intensities are missing.</p>
+across samples.
+<code>transform_lfqdata(method = "center_to_reference")</code> subtracts
+the median log2 intensity of the reference proteins from every feature
+in each sample. The median of the reference proteins is then zero in
+each sample. When all reference intensities of a sample are missing, it
+stops and names the sample.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reference_ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>protein_Id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"StdA"</span>, <span class="st">"StdB"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="va">logged</span><span class="op">$</span><span class="fu">get_subset</span><span class="op">(</span><span class="va">reference_ids</span><span class="op">)</span></span>
-<span><span class="va">calibrated_internal</span> <span class="op">&lt;-</span> <span class="va">logged</span><span class="op">$</span><span class="fu">get_Transformer</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">center_to_reference</span><span class="op">(</span><span class="va">reference</span><span class="op">)</span><span class="op">$</span><span class="va">lfq</span></span></code></pre></div>
+<span><span class="va">calibrated_internal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">logged</span>, <span class="st">"center_to_reference"</span>, reference <span class="op">=</span> <span class="va">reference</span><span class="op">)</span></span></code></pre></div>
 <p>In prolfquapp, give the measured protein IDs in the DEA YAML under
 <code>processing_options$internal</code>. For a protein-level analysis,
 <code>transform: none</code> means a log2 transform without additional
 global normalization. With <code>internal</code> configured, prolfquapp
-computes a median from the finite log2 reference intensities per sample
-and calls <code>subtract_sample_offsets()</code>. If a sample has no
-finite reference intensity, it stops and lists the affected sample
-IDs.</p>
+centres the data with
+<code>transform_lfqdata(method = "center_to_reference")</code>, which
+stops and lists the sample IDs without a finite reference intensity.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">processing_options</span><span class="kw">:</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="at">  </span><span class="fu">transform</span><span class="kw">:</span><span class="at"> none</span></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="at">  </span><span class="fu">internal</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">StdA</span><span class="kw">,</span><span class="at"> StdB</span><span class="kw">]</span></span></code></pre></div>
@@ -206,12 +215,13 @@ transformed peptide data before that protein-level centring.</p>
 <div class="section level2">
 <h2 id="apply-offsets-from-external-calibrants">Apply offsets from external calibrants<a class="anchor" aria-label="anchor" href="#apply-offsets-from-external-calibrants"></a>
 </h2>
-<p>Use <code>subtract_sample_offsets()</code> when the correction comes
-from measurements outside the LFQ table. Supply one finite log2 offset
-per sample, named by the configured sample ID. For example, suppose an
-external calibrant has a reference signal of 128, and you have matched
-one calibrant measurement to each sample. Divide each measured signal by
-128 to obtain the fold change in response, then take its log2.</p>
+<p>Use <code>transform_lfqdata(method = "subtract_offsets")</code> when
+the correction comes from measurements outside the LFQ table. Supply one
+finite log2 offset per sample, named by the configured sample ID. For
+example, suppose an external calibrant has a reference signal of 128,
+and you have matched one calibrant measurement to each sample. Divide
+each measured signal by 128 to obtain the fold change in response, then
+take its log2.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">external</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  sampleName <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"S3"</span>, <span class="st">"S1"</span>, <span class="st">"S2"</span><span class="op">)</span>,</span>
@@ -222,12 +232,12 @@ one calibrant measurement to each sample. Divide each measured signal by
 <span><span class="co">#&gt; S3 S1 S2 </span></span>
 <span><span class="co">#&gt; -1  0  1</span></span>
 <span></span>
-<span><span class="va">calibrated_external</span> <span class="op">&lt;-</span> <span class="va">logged</span><span class="op">$</span><span class="fu">get_Transformer</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">subtract_sample_offsets</span><span class="op">(</span><span class="va">offsets</span><span class="op">)</span><span class="op">$</span><span class="va">lfq</span></span></code></pre></div>
+<span><span class="va">calibrated_external</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">logged</span>, <span class="st">"subtract_offsets"</span>, offsets <span class="op">=</span> <span class="va">offsets</span><span class="op">)</span></span></code></pre></div>
 <p>The order of the calibrant rows can differ from the order in the LFQ
-table. The method matches by sample ID and rejects missing, duplicate or
-unknown IDs. The caller is responsible for establishing that the
-external measurement tracks a multiplicative effect shared by the
-features in that sample.</p>
+table. The offsets are matched by sample ID; missing, duplicate or
+unknown IDs are rejected. The caller is responsible for establishing
+that the external measurement tracks a multiplicative effect shared by
+the features in that sample.</p>
 <p>If the log2 intensity is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
 and the offset is
@@ -323,15 +333,15 @@ copy of the logged data.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] prolfqua_1.9.13  BiocStyle_2.40.0</span></span>
+<span><span class="co">#&gt; [1] prolfqua_1.10.0  BiocStyle_2.40.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] limma_3.68.5        gtable_0.3.6        jsonlite_2.0.0     </span></span>
 <span><span class="co">#&gt;  [4] dplyr_1.2.1         compiler_4.6.2      BiocManager_1.30.27</span></span>
 <span><span class="co">#&gt;  [7] Rcpp_1.1.2          tidyselect_1.2.1    tidyr_1.3.2        </span></span>
-<span><span class="co">#&gt; [10] jquerylib_0.1.4     systemfonts_1.3.4   scales_1.4.0       </span></span>
+<span><span class="co">#&gt; [10] jquerylib_0.1.4     systemfonts_1.3.5   scales_1.4.0       </span></span>
 <span><span class="co">#&gt; [13] textshaping_1.1.0   statmod_1.5.2       yaml_2.3.12        </span></span>
-<span><span class="co">#&gt; [16] fastmap_1.2.0       ggplot2_4.0.4       R6_2.6.1           </span></span>
+<span><span class="co">#&gt; [16] fastmap_1.2.0       ggplot2_4.0.5       R6_2.6.1           </span></span>
 <span><span class="co">#&gt; [19] generics_0.1.4      knitr_1.52          htmlwidgets_1.6.4  </span></span>
 <span><span class="co">#&gt; [22] MASS_7.3-66         ggrepel_0.9.8       tibble_3.3.1       </span></span>
 <span><span class="co">#&gt; [25] bookdown_0.48       desc_1.4.3          RColorBrewer_1.1-3 </span></span>

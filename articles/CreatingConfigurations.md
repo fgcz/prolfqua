@@ -181,21 +181,20 @@ only a configuration. Here a simulated peptide table stands in for such
 a report:
 
 ``` r
-dataLongFormat <- prolfqua::sim_lfq_data(n_proteins = 20, peptide = TRUE)
+dataLongFormat <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20, with_missing = FALSE)$data
+dataLongFormat <- dataLongFormat[, c("sample", "group_", "protein_Id", "peptide_Id", "abundance")]
 head(dataLongFormat)
 ```
 
-    ## # A tibble: 6 × 12
-    ##   proteinID idtype2 average_prot_abundance    sd peptideID sample  group  mean
-    ##   <chr>     <chr>                    <dbl> <dbl> <chr>     <chr>   <chr> <dbl>
-    ## 1 5pb90S    1460                      20.5     1 mpxNAbn2  Ctrl_V1 Ctrl      0
-    ## 2 5pb90S    1460                      20.5     1 mpxNAbn2  Ctrl_V2 Ctrl      0
-    ## 3 5pb90S    1460                      20.5     1 mpxNAbn2  Ctrl_V3 Ctrl      0
-    ## 4 5pb90S    1460                      20.5     1 mpxNAbn2  Ctrl_V4 Ctrl      0
-    ## 5 5pb90S    1460                      22.5     1 mpxNAbn2  A_V1    A        -2
-    ## 6 5pb90S    1460                      22.5     1 mpxNAbn2  A_V2    A        -2
-    ## # ℹ 4 more variables: N <dbl>, avg_peptide_abd <dbl>, Replicate <chr>,
-    ## #   abundance <dbl>
+    ## # A tibble: 6 × 5
+    ##   sample group_ protein_Id  peptide_Id abundance
+    ##   <chr>  <chr>  <chr>       <chr>          <dbl>
+    ## 1 A_V1   A      0EfVhX~5954 jsxCTNN1        30.0
+    ## 2 A_V1   A      0m5WN4~1448 UwJbtbRY        17.0
+    ## 3 A_V1   A      0m5WN4~1448 wpHqGLYB        18.8
+    ## 4 A_V1   A      7cbcrd~8305 O9LMQBev        29.0
+    ## 5 A_V1   A      9VUkAq~4562 6mb5eKpF        12.9
+    ## 6 A_V1   A      9VUkAq~4562 AYQOqCVO        15.9
 
 The sample is in the column `sample` and the intensity in `abundance`.
 Each row is one peptide, so it counts as one child of its protein:
@@ -214,9 +213,9 @@ they can differ from the column names, for example
 report. A table can hold several factors.
 
 ``` r
-config$hierarchy[["proteinID"]] <- "proteinID"
-config$hierarchy[["peptideID"]] <- "peptideID"
-config$factors[["group"]] <- "group"
+config$hierarchy[["protein_Id"]] <- "protein_Id"
+config$hierarchy[["peptide_Id"]] <- "peptide_Id"
+config$factors[["group"]] <- "group_"
 ```
 
 [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
@@ -231,28 +230,28 @@ lfqdata$summarize_hierarchy()
 ```
 
     ## # A tibble: 20 × 2
-    ##    proteinID peptideID_n
-    ##    <chr>           <int>
-    ##  1 1DIdTQ              6
-    ##  2 1SO1NY              2
-    ##  3 2JOCP3              6
-    ##  4 5pb90S              2
-    ##  5 OyHgjC              2
-    ##  6 PDPfVe              2
-    ##  7 TvODf3              2
-    ##  8 UHjlsA              2
-    ##  9 UmCi4L              1
-    ## 10 Vphs0t              6
-    ## 11 Xp1Tno              1
-    ## 12 de5llz              2
-    ## 13 hwBDgU              2
-    ## 14 pGZKaB              1
-    ## 15 rNWbGH              1
-    ## 16 wXXHRN              6
-    ## 17 yOSJAW              6
-    ## 18 yj3Whg             10
-    ## 19 z9WqiE              2
-    ## 20 zVMmad              2
+    ##    protein_Id  peptide_Id_n
+    ##    <chr>              <int>
+    ##  1 0EfVhX~5954            1
+    ##  2 0m5WN4~1448            2
+    ##  3 7cbcrd~8305            1
+    ##  4 9VUkAq~4562           16
+    ##  5 At886V~3296            5
+    ##  6 BEJI92~9143            4
+    ##  7 CGzoYe~2857            1
+    ##  8 CtOJ9t~2837            5
+    ##  9 DoWup2~2934            7
+    ## 10 DuwH7n~3402            3
+    ## 11 Fl4JiV~7526            1
+    ## 12 HC8K98~4958            2
+    ## 13 HvIpHG~4015            2
+    ## 14 I1Jk2Z~0821           10
+    ## 15 JV3Z7t~2956            1
+    ## 16 JcKVfU~0815            1
+    ## 17 JfvT8X~2727           11
+    ## 18 R2i6w7~0288            2
+    ## 19 SGIVBl~9558            2
+    ## 20 r2J0Eh~2687            1
 
 With this, it is possible for example to use the `get_Summariser`
 function to visualize and summarise the data.
@@ -304,17 +303,17 @@ sessionInfo()
     ##  [7] magrittr_2.0.5      evaluate_1.0.5      grid_4.6.2         
     ## [10] RColorBrewer_1.1-3  bookdown_0.48       fastmap_1.2.0      
     ## [13] jsonlite_2.0.0      ggrepel_0.9.8       limma_3.68.5       
-    ## [16] prolfqua_1.9.13     BiocManager_1.30.27 purrr_1.2.2        
+    ## [16] prolfqua_1.10.0     BiocManager_1.30.27 purrr_1.2.2        
     ## [19] scales_1.4.0        textshaping_1.1.0   jquerylib_0.1.4    
     ## [22] cli_3.6.6           rlang_1.3.0         withr_3.0.3        
     ## [25] cachem_1.1.0        yaml_2.3.12         otel_0.3.0         
-    ## [28] tools_4.6.2         dplyr_1.2.1         ggplot2_4.0.4      
+    ## [28] tools_4.6.2         dplyr_1.2.1         ggplot2_4.0.5      
     ## [31] vctrs_0.7.3         R6_2.6.1            lifecycle_1.0.5    
     ## [34] stringr_1.6.0       fs_2.1.0            htmlwidgets_1.6.4  
     ## [37] MASS_7.3-66         ragg_1.5.2          pkgconfig_2.0.3    
     ## [40] desc_1.4.3          pkgdown_2.2.1       pillar_1.11.1      
     ## [43] bslib_0.12.0        gtable_0.3.6        glue_1.8.1         
-    ## [46] Rcpp_1.1.2          statmod_1.5.2       systemfonts_1.3.4  
+    ## [46] Rcpp_1.1.2          statmod_1.5.2       systemfonts_1.3.5  
     ## [49] xfun_0.63           tibble_3.3.1        tidyselect_1.2.1   
     ## [52] knitr_1.52          farver_2.1.2        htmltools_0.5.9    
     ## [55] rmarkdown_2.32      labeling_0.4.3      compiler_4.6.2     

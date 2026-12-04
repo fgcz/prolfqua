@@ -19,7 +19,7 @@ FDR.
 library(prolfqua)
 ```
 
-[`sim_lfq_data_protein_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_protein_config.md)
+[`sim_lfq_data()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data.md)
 simulates protein abundances in long format, one row per protein and
 sample, and returns them together with a matching
 `AnalysisConfiguration`. To read your own data, see the article
@@ -27,7 +27,7 @@ sample, and returns them together with a matching
 data](https://fgcz.github.io/prolfqua/articles/CreatingConfigurations.html).
 
 ``` r
-xx <- prolfqua::sim_lfq_data_protein_config(n_proteins = 100, weight_missing = 0.5)
+xx <- prolfqua::sim_lfq_data(n_proteins = 100, weight_missing = 0.5)
 xx
 ```
 
@@ -205,8 +205,7 @@ Distribution of CV’s for top 50% and bottom 50% proteins by intensity.
 We normalize the data by $`\log_2`$ transforming and then $`z-scaling`$.
 
 ``` r
-lt <- lfqdata$get_Transformer()
-transformed <- lt$log2()$robscale()$lfq
+transformed <- transform_lfqdata(lfqdata, "robscale")
 transformed$is_transformed()
 ```
 
@@ -362,8 +361,9 @@ After computing contrasts, proteins can be ranked by log2 fold change or
 t-statistic and subjected to gene set enrichment analysis. The typical
 workflow is:
 
-1.  Extract UniProt IDs from the contrast results using
-    [`prolfqua::get_uniprot_id_from_fasta_header()`](https://fgcz.github.io/prolfqua/reference/get_uniprot_id_from_fasta_header.md)
+1.  Extract UniProt IDs from the protein identifiers of the contrast
+    results; a UniProt FASTA header such as `sp|P12345|PROT1_HUMAN`
+    carries the accession between the first two `|`
 2.  Map UniProt IDs to Entrez Gene IDs using `AnnotationDbi::mapIds()`
     with a species-specific annotation package
 3.  Create a named ranked list (statistic values named by gene IDs)
@@ -409,7 +409,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.9.13  dplyr_1.2.1      BiocStyle_2.40.0
+    ## [1] prolfqua_1.10.0  dplyr_1.2.1      BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     farver_2.1.2         
@@ -423,7 +423,7 @@ sessionInfo()
     ## [25] RColorBrewer_1.1-3    KernSmooth_2.23-27    withr_3.0.3          
     ## [28] purrr_1.2.2           BiocGenerics_0.58.1   desc_1.4.3           
     ## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         
-    ## [34] colorspace_2.1-4      ggplot2_4.0.4         scales_1.4.0         
+    ## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         
     ## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            
     ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.5.2           
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
@@ -432,7 +432,7 @@ sessionInfo()
     ## [52] vctrs_0.7.3           jsonlite_2.0.0        bookdown_0.48        
     ## [55] hms_1.1.4             IRanges_2.46.0        GetoptLong_1.1.1     
     ## [58] S4Vectors_0.50.3      ggrepel_0.9.8         clue_0.3-68          
-    ## [61] systemfonts_1.3.4     crosstalk_1.2.2       foreach_1.5.2        
+    ## [61] systemfonts_1.3.5     crosstalk_1.2.2       foreach_1.5.2        
     ## [64] limma_3.68.5          plotly_4.12.1         tidyr_1.3.2          
     ## [67] jquerylib_0.1.4       glue_1.8.1            pkgdown_2.2.1        
     ## [70] codetools_0.2-20      stringi_1.8.9         gtable_0.3.6         

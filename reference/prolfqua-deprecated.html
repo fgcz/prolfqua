@@ -9,7 +9,7 @@ prolfqua-package, they call .Defunct() in a later release."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,7 @@ prolfqua-package, they call .Defunct() in a later release."></head><body>
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="../articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="../articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -61,12 +61,7 @@ prolfqua-package, they call .Defunct() in a later release."></head><body>
 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Simulator arguments of <code><a href="sim_lfq_data.html">sim_lfq_data()</a></code>, <code><a href="sim_lfq_data_peptide_config.html">sim_lfq_data_peptide_config()</a></code>, <code><a href="sim_lfq_data_protein_config.html">sim_lfq_data_protein_config()</a></code> and
-<code><a href="sim_lfq_data_2factor_config.html">sim_lfq_data_2factor_config()</a></code>:</p><ul><li><p><code>Nprot</code>: use <code>n_proteins</code></p></li>
-<li><p><code>N</code>: use <code>n_per_group</code></p></li>
-<li><p><code>PEPTIDE</code>: use <code>peptide</code></p></li>
-<li><p><code>TWO</code>: use <code>two_factor</code></p></li>
-</ul><p>Argument of <code><a href="volcano_plotly.html">volcano_plotly()</a></code>:</p><ul><li><p><code>.data</code>: use <code>data</code></p></li>
+    <p>Argument of <code><a href="volcano_plotly.html">volcano_plotly()</a></code>:</p><ul><li><p><code>.data</code>: use <code>data</code></p></li>
 </ul><p>Argument of <code><a href="merge_contrasts_results.html">merge_contrasts_results()</a></code>:</p><ul><li><p><code>model_name</code>: never used; the merged model is named after its inputs, <code>&lt;prefer&gt;_&lt;add&gt;</code></p></li>
 </ul></div>
 

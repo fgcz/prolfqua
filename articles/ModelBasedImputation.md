@@ -13,7 +13,7 @@ value, and with it exactly these proteins.
 ``` r
 library(prolfqua)
 library(ggplot2)
-sim <- sim_lfq_data_protein_config(n_proteins = 100, weight_missing = 0.5, seed = 1234)
+sim <- sim_lfq_data(n_proteins = 100, weight_missing = 0.5, seed = 1234)
 lfq <- LFQData$new(sim$data, sim$config)
 
 wide <- lfq$data_wide(as.matrix = TRUE)$data
@@ -206,7 +206,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.4    prolfqua_1.9.13  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    prolfqua_1.10.0  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         
@@ -235,4 +235,4 @@ sessionInfo()
     ## [70] IRanges_2.46.0        doParallel_1.0.17     rlang_1.3.0          
     ## [73] Rcpp_1.1.2            glue_1.8.1            BiocManager_1.30.27  
     ## [76] BiocGenerics_0.58.1   jsonlite_2.0.0        R6_2.6.1             
-    ## [79] systemfonts_1.3.4     fs_2.1.0
+    ## [79] systemfonts_1.3.5     fs_2.1.0

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="../articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="../articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -92,7 +92,7 @@ The QC writers take about 0.1 s (<code>write_plots()</code>) and 0.2 s (<code>wr
 <code>write_plots(subset = )</code> limits their cost.</p></li>
 <li><p>Per-subject backends keep every fitted model (about 9 KB per protein for <code>lm</code>, 40 KB for
 <code>lmer_nested</code>), so that <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> work on the analysis.</p></li>
-<li><p><code><a href="null_split_check.html">null_split_check()</a></code> repeats the whole analysis <code>n_splits</code> times (default 20); <code>n_features</code>
+<li><p><code>null_split_check()</code> repeats the whole analysis <code>n_splits</code> times (default 20); <code>n_features</code>
 limits its cost.</p></li>
 </ul></div>
     <div class="section level2">
@@ -160,7 +160,7 @@ items that happen in it; <code>$provenance()</code> returns them as a table (ste
 event, count, IDs, reason). Recorded are values set to <code>NA</code>
 (<code>remove_small_intensities()</code>, zeros in log transforms), removed rows,
 features and proteins (<code>remove_decoys()</code>, <code>remove_contaminants()</code>,
-<code><a href="filter_proteins_by_peptide_count.html">filter_proteins_by_peptide_count()</a></code>), estimation warnings in
+<code>filter_proteins_by_peptide_count()</code>), estimation warnings in
 aggregation (e.g. <code>rlm</code> not converging), failed, warned, singular and
 LOD-refit fits, missing responses dropped per fit and, for an analysis, the
 subjects absent from the contrasts with the reason. Each step reports its

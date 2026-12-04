@@ -27,5 +27,5 @@
   dataset](https://fgcz.github.io/prolfqua/articles/ComparingMethods.md):
 - [Simulating peptide-level
   data](https://fgcz.github.io/prolfqua/articles/SimulateData.md):
-- [Under the hood: strategy, model and
-  contrasts](https://fgcz.github.io/prolfqua/articles/LowLevelAPI.md):
+- [Per-protein models and coefficient
+  weights](https://fgcz.github.io/prolfqua/articles/LowLevelAPI.md):

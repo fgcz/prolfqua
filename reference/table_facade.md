@@ -36,7 +36,6 @@ a `knitr_kable` table, or `df` unchanged when `kable = FALSE`
 
 Other utilities:
 [`INTERNAL_FUNCTIONS_BY_FAMILY`](https://fgcz.github.io/prolfqua/reference/INTERNAL_FUNCTIONS_BY_FAMILY.md),
-[`get_uniprot_id_from_fasta_header()`](https://fgcz.github.io/prolfqua/reference/get_uniprot_id_from_fasta_header.md),
 [`is_contaminant()`](https://fgcz.github.io/prolfqua/reference/is_contaminant.md),
 [`is_decoy()`](https://fgcz.github.io/prolfqua/reference/is_decoy.md)
 

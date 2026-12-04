@@ -11,7 +11,7 @@ An R6 class generator.
 
 Other LFQData:
 [`AggregateLimpa`](https://fgcz.github.io/prolfqua/reference/AggregateLimpa.md),
-[`AggregateRlm`](https://fgcz.github.io/prolfqua/reference/AggregateRlm.md),
+[`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md),
 [`AggregateTopN`](https://fgcz.github.io/prolfqua/reference/AggregateTopN.md),
 [`AggregatorBase`](https://fgcz.github.io/prolfqua/reference/AggregatorBase.md),
 [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md),
@@ -20,7 +20,9 @@ Other LFQData:
 [`LFQDataSummariser`](https://fgcz.github.io/prolfqua/reference/LFQDataSummariser.md),
 [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
 [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md),
-[`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md)
+[`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md),
+[`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md),
+[`transform_response()`](https://fgcz.github.io/prolfqua/reference/transform_response.md)
 
 ## Super class
 
@@ -113,17 +115,17 @@ The objects of this class are cloneable with this method.
 ## Examples
 
 ``` r
-istar <- prolfqua::sim_lfq_data_peptide_config()
+istar <- prolfqua::sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
 #> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.
 data <- istar$data |> dplyr::filter(protein_Id %in% sample(protein_Id, 100))
 lfqdata <- LFQData$new(data, istar$config)
-lfqTrans <- lfqdata$clone()$get_Transformer()$log2()$robscale()$lfq
+lfqTrans <- transform_lfqdata(lfqdata$clone(), "robscale")
 #> Transformed response column added: log2_abundance
 
-agg <- AggregateMedpolish$new(lfqTrans, "protein")
+agg <- lfqTrans$get_Aggregator("medpolish", prefix = "protein")
 agg$aggregate()
 p <- agg$plot()
 p$plots[[1]]

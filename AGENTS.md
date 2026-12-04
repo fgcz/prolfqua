@@ -152,15 +152,10 @@ lfqdata <- lfqdata$get_Transformer()$log2()$robscale()$lfq
 **Strategy pattern for models**: **Strategy R6 classes for models**:
 `StrategyLM`, `StrategyRLM`, `StrategyLmer`, `StrategyLogistf` — each
 with `model_fun`, `isSingular`, `contrast_fun`, `df_residual`, `sigma`
-methods. Wrapper functions
-[`strategy_lm()`](https://fgcz.github.io/prolfqua/reference/strategy.md),
-[`strategy_rlm()`](https://fgcz.github.io/prolfqua/reference/strategy.md),
-[`strategy_lmer()`](https://fgcz.github.io/prolfqua/reference/strategy.md),
-[`strategy_logistf()`](https://fgcz.github.io/prolfqua/reference/strategy.md)
-create instances.
-[`strategy_limma()`](https://fgcz.github.io/prolfqua/reference/strategy_limma.md)
-returns a plain list (formula, trend, robust, weights) consumed by
-[`build_model_limma()`](https://fgcz.github.io/prolfqua/reference/build_model_limma.md).
+methods. Wrapper functions `strategy_lm()`, `strategy_rlm()`,
+`strategy_lmer()`, `strategy_logistf()` create instances.
+`strategy_limma()` returns a plain list (formula, trend, robust,
+weights) consumed by `build_model_limma()`.
 
 **Config immutability**: AnalysisConfiguration is always deep-cloned
 when passed to new LFQData instances. Never modify config in-place on an
@@ -208,13 +203,10 @@ downstream packages.
   ContrastsLimma.R)
 - `StrategyLM`, `StrategyRLM`, `StrategyLmer` R6 classes +
   `strategy_lm/rlm/lmer()` wrappers (tidyMS_R6_Modelling.R);
-  `StrategyLogistf` +
-  [`strategy_logistf()`](https://fgcz.github.io/prolfqua/reference/strategy.md)
-  (logistf.R)
-- [`strategy_limma()`](https://fgcz.github.io/prolfqua/reference/strategy_limma.md)
-  — limma matrix model strategy (in ContrastsLimma.R)
-- [`sim_lfq_data_peptide_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_peptide_config.md)
-  — simulate test data (in simulate_LFQ_data.R)
+  `StrategyLogistf` + `strategy_logistf()` (logistf.R)
+- `strategy_limma()` — limma matrix model strategy (in ContrastsLimma.R)
+- `sim_lfq_data_peptide_config()` — simulate test data (in
+  simulate_LFQ_data.R)
 
 ### File Naming Convention
 

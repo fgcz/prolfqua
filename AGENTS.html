@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
@@ -129,7 +129,7 @@ LFQData → build_contrast_analysis(lfqdata, modelstr, contrasts, method)
 <p><strong>Method chaining</strong>: Transformer methods return <code>self</code> for chaining, access result via <code>$lfq</code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_Transformer</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">log2</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">robscale</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">lfq</span></span></code></pre></div>
-<p><strong>Strategy pattern for models</strong>: <strong>Strategy R6 classes for models</strong>: <code>StrategyLM</code>, <code>StrategyRLM</code>, <code>StrategyLmer</code>, <code>StrategyLogistf</code> — each with <code>model_fun</code>, <code>isSingular</code>, <code>contrast_fun</code>, <code>df_residual</code>, <code>sigma</code> methods. Wrapper functions <code><a href="reference/strategy.html">strategy_lm()</a></code>, <code><a href="reference/strategy.html">strategy_rlm()</a></code>, <code><a href="reference/strategy.html">strategy_lmer()</a></code>, <code><a href="reference/strategy.html">strategy_logistf()</a></code> create instances. <code><a href="reference/strategy_limma.html">strategy_limma()</a></code> returns a plain list (formula, trend, robust, weights) consumed by <code><a href="reference/build_model_limma.html">build_model_limma()</a></code>.</p>
+<p><strong>Strategy pattern for models</strong>: <strong>Strategy R6 classes for models</strong>: <code>StrategyLM</code>, <code>StrategyRLM</code>, <code>StrategyLmer</code>, <code>StrategyLogistf</code> — each with <code>model_fun</code>, <code>isSingular</code>, <code>contrast_fun</code>, <code>df_residual</code>, <code>sigma</code> methods. Wrapper functions <code>strategy_lm()</code>, <code>strategy_rlm()</code>, <code>strategy_lmer()</code>, <code>strategy_logistf()</code> create instances. <code>strategy_limma()</code> returns a plain list (formula, trend, robust, weights) consumed by <code>build_model_limma()</code>.</p>
 <p><strong>Config immutability</strong>: AnalysisConfiguration is always deep-cloned when passed to new LFQData instances. Never modify config in-place on an existing LFQData.</p>
 </div>
 <div class="section level3">
@@ -182,11 +182,11 @@ LFQData → build_contrast_analysis(lfqdata, modelstr, contrasts, method)
 <li>
 <code>build_model_limma(lfqdata, strategy)</code> — fit limma matrix model (in ContrastsLimma.R)</li>
 <li>
-<code>StrategyLM</code>, <code>StrategyRLM</code>, <code>StrategyLmer</code> R6 classes + <code>strategy_lm/rlm/lmer()</code> wrappers (tidyMS_R6_Modelling.R); <code>StrategyLogistf</code> + <code><a href="reference/strategy.html">strategy_logistf()</a></code> (logistf.R)</li>
+<code>StrategyLM</code>, <code>StrategyRLM</code>, <code>StrategyLmer</code> R6 classes + <code>strategy_lm/rlm/lmer()</code> wrappers (tidyMS_R6_Modelling.R); <code>StrategyLogistf</code> + <code>strategy_logistf()</code> (logistf.R)</li>
 <li>
-<code><a href="reference/strategy_limma.html">strategy_limma()</a></code> — limma matrix model strategy (in ContrastsLimma.R)</li>
+<code>strategy_limma()</code> — limma matrix model strategy (in ContrastsLimma.R)</li>
 <li>
-<code><a href="reference/sim_lfq_data_peptide_config.html">sim_lfq_data_peptide_config()</a></code> — simulate test data (in simulate_LFQ_data.R)</li>
+<code>sim_lfq_data_peptide_config()</code> — simulate test data (in simulate_LFQ_data.R)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="file-naming-convention">File Naming Convention<a class="anchor" aria-label="anchor" href="#file-naming-convention"></a></h3>

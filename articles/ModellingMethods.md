@@ -25,11 +25,11 @@ compare group `A` with the control.
 
 ``` r
 library(prolfqua)
-sim <- sim_lfq_data_peptide_config(n_proteins = 20, seed = 42)
+sim <- sim_lfq_data(level = "peptide", n_proteins = 20, seed = 42)
 lfq_peptide <- LFQData$new(sim$data, sim$config)
-lfq_peptide <- lfq_peptide$get_Transformer()$log2()$lfq
+lfq_peptide <- transform_lfqdata(lfq_peptide, "log2")
 lfq_protein <- lfq_peptide$get_Aggregator()$aggregate()
-lfq_limpa <- AggregateLimpa$new(lfq_peptide, "protein")$aggregate()
+lfq_limpa <- lfq_peptide$get_Aggregator("limpa", prefix = "protein")$aggregate()
 contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl")
 ```
 
@@ -227,8 +227,9 @@ estimates (`$coverage()`, `$upset()`) and where the methods contradict
 each other at an FDR threshold (`$conflicts()`): significant in opposite
 directions, significant in one method but not in another that tested the
 pair, or significant in one method and not estimated by another. Results
-of other tools can be compared too, as a `ContrastsTable` with a
-`ContrastConfiguration` that names their columns.
+of other tools can be compared too, as a
+[`contrasts_table()`](https://fgcz.github.io/prolfqua/reference/contrasts_table.md)
+with a `ContrastConfiguration` that names their columns.
 
 Here one protein has no observations in group `A`: `lm` and `limma`
 cannot estimate its contrast, the `_impute` methods estimate it at the
@@ -343,7 +344,7 @@ head(confint(analysis))
 #> 6 2kfAGV~3196 group_Ctrl   -0.215     0.0453     8  -0.320   -0.111
 formula(analysis)
 #> medpolish ~ group_
-#> <environment: 0x5f1b4a458330>
+#> <environment: 0x5c73d1214240>
 head(nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs
@@ -456,11 +457,11 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.9.13  BiocStyle_2.40.0
+#> [1] prolfqua_1.10.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
-#>  [4] ggplot2_4.0.4          formula.tools_1.7.1    htmlwidgets_1.6.4     
+#>  [4] ggplot2_4.0.5          formula.tools_1.7.1    htmlwidgets_1.6.4     
 #>  [7] ggrepel_0.9.8          lattice_0.23-1         limpa_1.4.2           
 #> [10] numDeriv_2016.8-1.1    Rdpack_2.6.6           vctrs_0.7.3           
 #> [13] tools_4.6.2            generics_0.1.4         tibble_3.3.1          
@@ -487,5 +488,5 @@ sessionInfo()
 #> [76] rbibutils_2.4.1        mgcv_1.9-4             rlang_1.3.0           
 #> [79] Rcpp_1.1.2             glue_1.8.1             BiocManager_1.30.27   
 #> [82] minqa_1.2.8            jsonlite_2.0.0         R6_2.6.1              
-#> [85] systemfonts_1.3.4      fs_2.1.0
+#> [85] systemfonts_1.3.5      fs_2.1.0
 ```

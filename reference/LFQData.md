@@ -3,10 +3,11 @@
 The data container of prolfqua: one table in long format, one row per
 feature (for example peptide) and sample, plus an
 [AnalysisConfiguration](https://fgcz.github.io/prolfqua/reference/AnalysisConfiguration.md)
-that names the hierarchy, factor, sample and response columns. Its
-decorators (`get_Transformer()`, `get_Aggregator()`, `get_Stats()`,
-`get_Plotter()`, `get_Summariser()`) transform, aggregate, summarise and
-plot the data, and
+that names the hierarchy, factor, sample and response columns.
+[`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md)
+normalizes it; its decorators (`get_Aggregator()`, `get_Stats()`,
+`get_Plotter()`, `get_Summariser()`) aggregate, summarise and plot the
+data, and
 [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
 fits models to it.
 
@@ -31,8 +32,8 @@ section "Missing and non-finite values".
 
 Other LFQData:
 [`AggregateLimpa`](https://fgcz.github.io/prolfqua/reference/AggregateLimpa.md),
+[`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md),
 [`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md),
-[`AggregateRlm`](https://fgcz.github.io/prolfqua/reference/AggregateRlm.md),
 [`AggregateTopN`](https://fgcz.github.io/prolfqua/reference/AggregateTopN.md),
 [`AggregatorBase`](https://fgcz.github.io/prolfqua/reference/AggregatorBase.md),
 [`LFQDataPlotter`](https://fgcz.github.io/prolfqua/reference/LFQDataPlotter.md),
@@ -40,7 +41,9 @@ Other LFQData:
 [`LFQDataSummariser`](https://fgcz.github.io/prolfqua/reference/LFQDataSummariser.md),
 [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
 [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md),
-[`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md)
+[`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md),
+[`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md),
+[`transform_response()`](https://fgcz.github.io/prolfqua/reference/transform_response.md)
 
 ## Public fields
 
@@ -125,8 +128,6 @@ Other LFQData:
 - [`LFQData$get_Summariser()`](#method-LFQData-get_Summariser)
 
 - [`LFQData$get_Stats()`](#method-LFQData-get_Stats)
-
-- [`LFQData$get_Transformer()`](#method-LFQData-get_Transformer)
 
 - [`LFQData$get_Aggregator()`](#method-LFQData-get_Aggregator)
 
@@ -740,20 +741,6 @@ LFQDataStats
 
 ------------------------------------------------------------------------
 
-### `LFQData$get_Transformer()`
-
-get Stats
-
-#### Usage
-
-    LFQData$get_Transformer()
-
-#### Returns
-
-LFQDataTransformer
-
-------------------------------------------------------------------------
-
 ### `LFQData$get_Aggregator()`
 
 get Aggregator
@@ -766,7 +753,9 @@ get Aggregator
 
 - `method`:
 
-  aggregation method: "medpolish", "rlm", "topN", or "limpa"
+  aggregation method: "medpolish", "rlm" or "lm"
+  ([`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md)
+  with that strategy), "topN", or "limpa"
 
 - `...`:
 
@@ -774,7 +763,8 @@ get Aggregator
 
 #### Returns
 
-AggregateMedpolish, AggregateRlm, AggregateTopN, or AggregateLimpa
+AggregateMedpolish, AggregateLinearModel, AggregateTopN, or
+AggregateLimpa
 
 ------------------------------------------------------------------------
 
@@ -795,7 +785,7 @@ The objects of this class are cloneable with this method.
 ## Examples
 
 ``` r
-istar <- sim_lfq_data_peptide_config()
+istar <- sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
@@ -830,12 +820,11 @@ lfqdata$rename_response("peptide.intensity")
 lfqdata$response()
 #> [1] "peptide.intensity"
 stopifnot("LFQData" %in% class(lfqdata$get_copy()))
-stopifnot("LFQDataTransformer" %in% class(lfqdata$get_Transformer()))
 stopifnot("LFQDataStats" %in% class(lfqdata$get_Stats()))
 stopifnot("LFQDataSummariser" %in% class(lfqdata$get_Summariser()))
 stopifnot("LFQDataPlotter" %in% class(lfqdata$get_Plotter()))
 stopifnot("AggregateMedpolish" %in% class(lfqdata$get_Aggregator("medpolish")))
-#> Warning: You did not transform the intensities. medpolish works best with already variance stabilized intensities. Use LFQData$get_Transformer to transform the data: peptide.intensity
+#> Warning: You did not transform the intensities. medpolish works best with already variance stabilized intensities. Use transform_lfqdata() to transform the data: peptide.intensity
 
 tmp <-lfqdata$get_sample(5, seed = 4)
 stopifnot(nrow(tmp$hierarchy()) == 5)

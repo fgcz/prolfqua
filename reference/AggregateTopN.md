@@ -11,8 +11,8 @@ An R6 class generator.
 
 Other LFQData:
 [`AggregateLimpa`](https://fgcz.github.io/prolfqua/reference/AggregateLimpa.md),
+[`AggregateLinearModel`](https://fgcz.github.io/prolfqua/reference/AggregateLinearModel.md),
 [`AggregateMedpolish`](https://fgcz.github.io/prolfqua/reference/AggregateMedpolish.md),
-[`AggregateRlm`](https://fgcz.github.io/prolfqua/reference/AggregateRlm.md),
 [`AggregatorBase`](https://fgcz.github.io/prolfqua/reference/AggregatorBase.md),
 [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md),
 [`LFQDataPlotter`](https://fgcz.github.io/prolfqua/reference/LFQDataPlotter.md),
@@ -20,7 +20,9 @@ Other LFQData:
 [`LFQDataSummariser`](https://fgcz.github.io/prolfqua/reference/LFQDataSummariser.md),
 [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
 [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md),
-[`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md)
+[`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md),
+[`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md),
+[`transform_response()`](https://fgcz.github.io/prolfqua/reference/transform_response.md)
 
 ## Super class
 
@@ -113,7 +115,7 @@ The objects of this class are cloneable with this method.
 ## Examples
 
 ``` r
-istar <- prolfqua::sim_lfq_data_peptide_config()
+istar <- prolfqua::sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
@@ -121,14 +123,14 @@ istar <- prolfqua::sim_lfq_data_peptide_config()
 data <- istar$data |> dplyr::filter(protein_Id %in% sample(protein_Id, 100))
 lfqdata <- LFQData$new(data, istar$config)
 
-agg <- AggregateTopN$new(lfqdata, "protein", N = 3, func = "sum")
+agg <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "sum")
 agg$aggregate()
 #> Columns added : srm_meanInt srm_meanIntRank
 p <- agg$plot()
 p$plots[[1]]
 
 
-agg_mean <- AggregateTopN$new(lfqdata, "protein", N = 3, func = "mean")
+agg_mean <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "mean")
 agg_mean$aggregate()
 #> Columns added : srm_meanInt srm_meanIntRank
 protPlotter <- agg_mean$lfq_agg$get_Plotter()

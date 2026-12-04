@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="../articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="../articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul>
 </li>
       </ul>
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-04</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/CreatingConfigurations.Rmd" class="external-link"><code>vignettes/CreatingConfigurations.Rmd</code></a></small>
       <div class="d-none name"><code>CreatingConfigurations.Rmd</code></div>
@@ -236,19 +236,18 @@ the matrix belongs to row <code>i</code> of the row table.</p>
 need only a configuration. Here a simulated peptide table stands in for
 such a report:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dataLongFormat</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>n_proteins <span class="op">=</span> <span class="fl">20</span>, peptide <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">dataLongFormat</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>level <span class="op">=</span> <span class="st">"peptide"</span>, n_proteins <span class="op">=</span> <span class="fl">20</span>, with_missing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">data</span></span>
+<span><span class="va">dataLongFormat</span> <span class="op">&lt;-</span> <span class="va">dataLongFormat</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sample"</span>, <span class="st">"group_"</span>, <span class="st">"protein_Id"</span>, <span class="st">"peptide_Id"</span>, <span class="st">"abundance"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">dataLongFormat</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 12</span></span></span>
-<span><span class="co">##   proteinID idtype2 average_prot_abundance    sd peptideID sample  group  mean</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 5pb90S    1460                      20.5     1 mpxNAbn2  Ctrl_V1 Ctrl      0</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 5pb90S    1460                      20.5     1 mpxNAbn2  Ctrl_V2 Ctrl      0</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 5pb90S    1460                      20.5     1 mpxNAbn2  Ctrl_V3 Ctrl      0</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> 5pb90S    1460                      20.5     1 mpxNAbn2  Ctrl_V4 Ctrl      0</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> 5pb90S    1460                      22.5     1 mpxNAbn2  A_V1    A        -<span style="color: #BB0000;">2</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> 5pb90S    1460                      22.5     1 mpxNAbn2  A_V2    A        -<span style="color: #BB0000;">2</span></span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 4 more variables: N &lt;dbl&gt;, avg_peptide_abd &lt;dbl&gt;, Replicate &lt;chr&gt;,</span></span></span>
-<span><span class="co">## <span style="color: #949494;">#   abundance &lt;dbl&gt;</span></span></span></code></pre>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
+<span><span class="co">##   sample group_ protein_Id  peptide_Id abundance</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> A_V1   A      0EfVhX~5954 jsxCTNN1        30.0</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> A_V1   A      0m5WN4~1448 UwJbtbRY        17.0</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> A_V1   A      0m5WN4~1448 wpHqGLYB        18.8</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> A_V1   A      7cbcrd~8305 O9LMQBev        29.0</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> A_V1   A      9VUkAq~4562 6mb5eKpF        12.9</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> A_V1   A      9VUkAq~4562 AYQOqCVO        15.9</span></span></code></pre>
 <p>The sample is in the column <code>sample</code> and the intensity in
 <code>abundance</code>. Each row is one peptide, so it counts as one
 child of its protein:</p>
@@ -263,9 +262,9 @@ legends; they can differ from the column names, for example
 <code>config$factors[["Condition"]] &lt;- "R.Condition"</code> for a
 Spectronaut report. A table can hold several factors.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">config</span><span class="op">$</span><span class="va">hierarchy</span><span class="op">[[</span><span class="st">"proteinID"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"proteinID"</span></span>
-<span><span class="va">config</span><span class="op">$</span><span class="va">hierarchy</span><span class="op">[[</span><span class="st">"peptideID"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"peptideID"</span></span>
-<span><span class="va">config</span><span class="op">$</span><span class="va">factors</span><span class="op">[[</span><span class="st">"group"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"group"</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">config</span><span class="op">$</span><span class="va">hierarchy</span><span class="op">[[</span><span class="st">"protein_Id"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"protein_Id"</span></span>
+<span><span class="va">config</span><span class="op">$</span><span class="va">hierarchy</span><span class="op">[[</span><span class="st">"peptide_Id"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"peptide_Id"</span></span>
+<span><span class="va">config</span><span class="op">$</span><span class="va">factors</span><span class="op">[[</span><span class="st">"group"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"group_"</span></span></code></pre></div>
 <p><code><a href="../reference/setup_analysis.html">setup_analysis()</a></code> creates from the long table a table
 that matches the configuration, and <code>LFQData$new()</code> the data
 object, which is the start of every further analysis.</p>
@@ -274,28 +273,28 @@ object, which is the start of every further analysis.</p>
 <span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="va"><a href="../reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">analysis_data</span>, <span class="va">config</span><span class="op">)</span></span>
 <span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">summarize_hierarchy</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 20 × 2</span></span></span>
-<span><span class="co">##    proteinID peptideID_n</span></span>
-<span><span class="co">##    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 1DIdTQ              6</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 1SO1NY              2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 2JOCP3              6</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 5pb90S              2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> OyHgjC              2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> PDPfVe              2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> TvODf3              2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> UHjlsA              2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> UmCi4L              1</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span> Vphs0t              6</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">11</span> Xp1Tno              1</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">12</span> de5llz              2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">13</span> hwBDgU              2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">14</span> pGZKaB              1</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">15</span> rNWbGH              1</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">16</span> wXXHRN              6</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">17</span> yOSJAW              6</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">18</span> yj3Whg             10</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">19</span> z9WqiE              2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">20</span> zVMmad              2</span></span></code></pre>
+<span><span class="co">##    protein_Id  peptide_Id_n</span></span>
+<span><span class="co">##    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> 0EfVhX~5954            1</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> 0m5WN4~1448            2</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> 7cbcrd~8305            1</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> 9VUkAq~4562           16</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> At886V~3296            5</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> BEJI92~9143            4</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> CGzoYe~2857            1</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> CtOJ9t~2837            5</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> DoWup2~2934            7</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">10</span> DuwH7n~3402            3</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">11</span> Fl4JiV~7526            1</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">12</span> HC8K98~4958            2</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">13</span> HvIpHG~4015            2</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">14</span> I1Jk2Z~0821           10</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">15</span> JV3Z7t~2956            1</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">16</span> JcKVfU~0815            1</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">17</span> JfvT8X~2727           11</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">18</span> R2i6w7~0288            2</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">19</span> SGIVBl~9558            2</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">20</span> r2J0Eh~2687            1</span></span></code></pre>
 <p>With this, it is possible for example to use the
 <code>get_Summariser</code> function to visualize and summarise the
 data.</p>
@@ -343,17 +342,17 @@ Number of peptides found in each sample
 <span><span class="co">##  [7] magrittr_2.0.5      evaluate_1.0.5      grid_4.6.2         </span></span>
 <span><span class="co">## [10] RColorBrewer_1.1-3  bookdown_0.48       fastmap_1.2.0      </span></span>
 <span><span class="co">## [13] jsonlite_2.0.0      ggrepel_0.9.8       limma_3.68.5       </span></span>
-<span><span class="co">## [16] prolfqua_1.9.13     BiocManager_1.30.27 purrr_1.2.2        </span></span>
+<span><span class="co">## [16] prolfqua_1.10.0     BiocManager_1.30.27 purrr_1.2.2        </span></span>
 <span><span class="co">## [19] scales_1.4.0        textshaping_1.1.0   jquerylib_0.1.4    </span></span>
 <span><span class="co">## [22] cli_3.6.6           rlang_1.3.0         withr_3.0.3        </span></span>
 <span><span class="co">## [25] cachem_1.1.0        yaml_2.3.12         otel_0.3.0         </span></span>
-<span><span class="co">## [28] tools_4.6.2         dplyr_1.2.1         ggplot2_4.0.4      </span></span>
+<span><span class="co">## [28] tools_4.6.2         dplyr_1.2.1         ggplot2_4.0.5      </span></span>
 <span><span class="co">## [31] vctrs_0.7.3         R6_2.6.1            lifecycle_1.0.5    </span></span>
 <span><span class="co">## [34] stringr_1.6.0       fs_2.1.0            htmlwidgets_1.6.4  </span></span>
 <span><span class="co">## [37] MASS_7.3-66         ragg_1.5.2          pkgconfig_2.0.3    </span></span>
 <span><span class="co">## [40] desc_1.4.3          pkgdown_2.2.1       pillar_1.11.1      </span></span>
 <span><span class="co">## [43] bslib_0.12.0        gtable_0.3.6        glue_1.8.1         </span></span>
-<span><span class="co">## [46] Rcpp_1.1.2          statmod_1.5.2       systemfonts_1.3.4  </span></span>
+<span><span class="co">## [46] Rcpp_1.1.2          statmod_1.5.2       systemfonts_1.3.5  </span></span>
 <span><span class="co">## [49] xfun_0.63           tibble_3.3.1        tidyselect_1.2.1   </span></span>
 <span><span class="co">## [52] knitr_1.52          farver_2.1.2        htmltools_0.5.9    </span></span>
 <span><span class="co">## [55] rmarkdown_2.32      labeling_0.4.3      compiler_4.6.2     </span></span>

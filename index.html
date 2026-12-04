@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,7 +49,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul>
 </li>
       </ul>
@@ -148,7 +148,7 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/fgcz/prolfqua" class="external-link">prolfqua</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## here we simulate peptide level data</span></span>
-<span><span class="va">startdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sim_lfq_data_peptide_config.html">sim_lfq_data_peptide_config</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">startdata</span> <span class="op">&lt;-</span> <span class="fu">sim_lfq_data_peptide_config</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">lfqpep</span> <span class="op">&lt;-</span> <span class="va"><a href="reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">startdata</span><span class="op">$</span><span class="va">data</span>, <span class="va">startdata</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## transform intensities and aggregate peptides to proteins</span></span>

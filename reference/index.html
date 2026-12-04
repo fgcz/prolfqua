@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="../articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="../articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -110,153 +110,6 @@
 
         <dt>
 
-          <code><a href="ContrastsBinomialFirthNestedFacade.html">ContrastsBinomialFirthNestedFacade</a></code>
-
-        </dt>
-        <dd>Firth-penalized detection-count facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsBinomialNestedFacade.html">ContrastsBinomialNestedFacade</a></code>
-
-        </dt>
-        <dd>Quasibinomial detection-count facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsDEqMSFacade.html">ContrastsDEqMSFacade</a></code>
-
-        </dt>
-        <dd>DEqMS contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsDEqMSVoomFacade.html">ContrastsDEqMSVoomFacade</a></code>
-
-        </dt>
-        <dd>DEqMS contrast analysis with vooma weights facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsFirthFacade.html">ContrastsFirthFacade</a></code>
-
-        </dt>
-        <dd>Firth logistic missingness contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsHurdleFacade.html">ContrastsHurdleFacade</a></code>
-
-        </dt>
-        <dd>Hurdle contrasts: intensity and detection combined with Fisher's method</dd>
-
-        <dt>
-
-          <code><a href="ContrastsHurdleNestedFacade.html">ContrastsHurdleNestedFacade</a></code>
-
-        </dt>
-        <dd>Hurdle contrast facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLMFacade.html">ContrastsLMFacade</a></code>
-
-        </dt>
-        <dd>LM contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLMImputeFacade.html">ContrastsLMImputeFacade</a></code>
-
-        </dt>
-        <dd>LM contrast analysis with LOD imputation facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimmaFacade.html">ContrastsLimmaFacade</a></code>
-
-        </dt>
-        <dd>Limma contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimmaImputeFacade.html">ContrastsLimmaImputeFacade</a></code>
-
-        </dt>
-        <dd>Limma contrast analysis with LOD imputation facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimmaVoomFacade.html">ContrastsLimmaVoomFacade</a></code>
-
-        </dt>
-        <dd>Limma-voom contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimmaVoomImputeFacade.html">ContrastsLimmaVoomImputeFacade</a></code>
-
-        </dt>
-        <dd>Limma-voom contrast analysis with LOD imputation facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimpaFacade.html">ContrastsLimpaFacade</a></code>
-
-        </dt>
-        <dd>Limpa contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimpaNestedFacade.html">ContrastsLimpaNestedFacade</a></code>
-
-        </dt>
-        <dd>Limpa contrast analysis facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLmerNestedFacade.html">ContrastsLmerNestedFacade</a></code>
-
-        </dt>
-        <dd>Lmer (mixed-model) contrast analysis facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsRLMFacade.html">ContrastsRLMFacade</a></code>
-
-        </dt>
-        <dd>RLM contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsROPECANestedFacade.html">ContrastsROPECANestedFacade</a></code>
-
-        </dt>
-        <dd>ROPECA contrast analysis facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsROPECAV2NestedFacade.html">ContrastsROPECAV2NestedFacade</a></code>
-
-        </dt>
-        <dd>ROPECA V2 contrast analysis facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsRfitFacade.html">ContrastsRfitFacade</a></code>
-
-        </dt>
-        <dd>Rfit rank-based regression contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsRfitImputeFacade.html">ContrastsRfitImputeFacade</a></code>
-
-        </dt>
-        <dd>Rfit rank-regression contrast analysis with LOD imputation facade</dd>
-
-        <dt>
-
           <code><a href="merge_contrasts_results.html">merge_contrasts_results()</a></code>
 
         </dt>
@@ -287,59 +140,10 @@
 
       <dl><dt>
 
-          <code><a href="AggregateLimpa.html">AggregateLimpa</a></code>
-
-        </dt>
-        <dd>Aggregate or impute intensities with limpa's DPC quantification</dd>
-
-        <dt>
-
-          <code><a href="AggregateMedpolish.html">AggregateMedpolish</a></code>
-
-        </dt>
-        <dd>Aggregate peptide intensities by median polish</dd>
-
-        <dt>
-
-          <code><a href="AggregateRlm.html">AggregateRlm</a></code>
-
-        </dt>
-        <dd>Aggregate peptide intensities by robust linear regression</dd>
-
-        <dt>
-
-          <code><a href="AggregateTopN.html">AggregateTopN</a></code>
-
-        </dt>
-        <dd>Aggregate peptide intensities from the top N peptides</dd>
-
-        <dt>
-
           <code><a href="LFQData.html">LFQData</a></code>
 
         </dt>
         <dd>LFQData R6 class</dd>
-
-        <dt>
-
-          <code><a href="LFQDataPlotter.html">LFQDataPlotter</a></code>
-
-        </dt>
-        <dd>Plot LFQData</dd>
-
-        <dt>
-
-          <code><a href="LFQDataStats.html">LFQDataStats</a></code>
-
-        </dt>
-        <dd>Decorates LFQData with methods to compute statistics of interactions</dd>
-
-        <dt>
-
-          <code><a href="LFQDataSummariser.html">LFQDataSummariser</a></code>
-
-        </dt>
-        <dd>Summarize LFQData</dd>
 
         <dt>
 
@@ -364,10 +168,17 @@
 
         <dt>
 
-          <code><a href="LFQDataTransformer.html">LFQDataTransformer</a></code>
+          <code><a href="transform_lfqdata.html">transform_lfqdata()</a></code>
 
         </dt>
-        <dd>Decorate LFQData with Methods for transforming Intensities</dd>
+        <dd>Normalize the response of LFQData</dd>
+
+        <dt>
+
+          <code><a href="transform_response.html">transform_response()</a></code>
+
+        </dt>
+        <dd>Apply a function to every response value of LFQData</dd>
 
         <dt>
 
@@ -426,13 +237,6 @@
 
         </dt>
         <dd>Reconstruct a configuration from minimal YAML</dd>
-
-        <dt>
-
-          <code><a href="center_to_reference_cfg.html">center_to_reference_cfg()</a></code>
-
-        </dt>
-        <dd>Center data to a reference subset</dd>
       </dl></div><div class="section level2">
       <h2 id="contrast-definitions">Contrast definitions<a class="anchor" aria-label="anchor" href="#contrast-definitions"></a></h2>
 
@@ -449,41 +253,6 @@
 
         </dt>
         <dd>Add the contrasts of a two-factor design to a sample annotation</dd>
-
-        <dt>
-
-          <code><a href="generate_contrasts.html">generate_contrasts()</a></code>
-
-        </dt>
-        <dd>All contrasts of a two-factor design</dd>
-
-        <dt>
-
-          <code><a href="generate_contrasts_for_factor.html">generate_contrasts_for_factor()</a></code>
-
-        </dt>
-        <dd>Pairwise contrasts of one factor</dd>
-
-        <dt>
-
-          <code><a href="interaction_contrasts.html">interaction_contrasts()</a></code>
-
-        </dt>
-        <dd>Interaction contrasts of a two-factor design</dd>
-
-        <dt>
-
-          <code><a href="level_specific_contrasts.html">level_specific_contrasts()</a></code>
-
-        </dt>
-        <dd>Level-specific contrasts of a two-factor design</dd>
-
-        <dt>
-
-          <code><a href="main_effect_contrasts.html">main_effect_contrasts()</a></code>
-
-        </dt>
-        <dd>Main-effect contrasts of a two-factor design</dd>
       </dl></div><div class="section level2">
       <h2 id="models-strategies-and-contrasts">Models, strategies and contrasts<a class="anchor" aria-label="anchor" href="#models-strategies-and-contrasts"></a></h2>
 
@@ -496,38 +265,10 @@
 
       <dl><dt>
 
-          <code><a href="AnovaExtractor.html">AnovaExtractor</a></code>
-
-        </dt>
-        <dd>R6 class for extracting ANOVA results as a data frame</dd>
-
-        <dt>
-
-          <code><a href="Contrasts.html">Contrasts</a></code>
-
-        </dt>
-        <dd>Estimate contrasts using Wald Test</dd>
-
-        <dt>
-
           <code><a href="ContrastsComparison.html">ContrastsComparison</a></code>
 
         </dt>
         <dd>Compare the contrasts of several methods on their subject and contrast pairs</dd>
-
-        <dt>
-
-          <code><a href="ContrastsDEqMSFacade.html">ContrastsDEqMSFacade</a></code>
-
-        </dt>
-        <dd>DEqMS contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsDEqMSVoomFacade.html">ContrastsDEqMSVoomFacade</a></code>
-
-        </dt>
-        <dd>DEqMS contrast analysis with vooma weights facade</dd>
 
         <dt>
 
@@ -538,248 +279,10 @@
 
         <dt>
 
-          <code><a href="ContrastsFirth.html">ContrastsFirth</a></code>
-
-        </dt>
-        <dd>Contrasts of Firth logistic regression models</dd>
-
-        <dt>
-
-          <code><a href="ContrastsFirthFacade.html">ContrastsFirthFacade</a></code>
-
-        </dt>
-        <dd>Firth logistic missingness contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsHurdleFacade.html">ContrastsHurdleFacade</a></code>
-
-        </dt>
-        <dd>Hurdle contrasts: intensity and detection combined with Fisher's method</dd>
-
-        <dt>
-
-          <code><a href="ContrastsHurdleNestedFacade.html">ContrastsHurdleNestedFacade</a></code>
-
-        </dt>
-        <dd>Hurdle contrast facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLMFacade.html">ContrastsLMFacade</a></code>
-
-        </dt>
-        <dd>LM contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLMImputeFacade.html">ContrastsLMImputeFacade</a></code>
-
-        </dt>
-        <dd>LM contrast analysis with LOD imputation facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimma.html">ContrastsLimma</a></code>
-
-        </dt>
-        <dd>Limma-based contrasts (direct limma pipeline)</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimmaFacade.html">ContrastsLimmaFacade</a></code>
-
-        </dt>
-        <dd>Limma contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimmaImputeFacade.html">ContrastsLimmaImputeFacade</a></code>
-
-        </dt>
-        <dd>Limma contrast analysis with LOD imputation facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimmaVoomFacade.html">ContrastsLimmaVoomFacade</a></code>
-
-        </dt>
-        <dd>Limma-voom contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimmaVoomImputeFacade.html">ContrastsLimmaVoomImputeFacade</a></code>
-
-        </dt>
-        <dd>Limma-voom contrast analysis with LOD imputation facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimpaFacade.html">ContrastsLimpaFacade</a></code>
-
-        </dt>
-        <dd>Limpa contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLimpaNestedFacade.html">ContrastsLimpaNestedFacade</a></code>
-
-        </dt>
-        <dd>Limpa contrast analysis facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsLmerNestedFacade.html">ContrastsLmerNestedFacade</a></code>
-
-        </dt>
-        <dd>Lmer (mixed-model) contrast analysis facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsModerated.html">ContrastsModerated</a></code>
-
-        </dt>
-        <dd>Limma moderated contrasts</dd>
-
-        <dt>
-
-          <code><a href="ContrastsModeratedDEqMS.html">ContrastsModeratedDEqMS</a></code>
-
-        </dt>
-        <dd>DEqMS count-dependent moderated contrasts</dd>
-
-        <dt>
-
           <code><a href="ContrastsPlotter.html">ContrastsPlotter</a></code>
 
         </dt>
         <dd>Plot contrasts</dd>
-
-        <dt>
-
-          <code><a href="ContrastsRLMFacade.html">ContrastsRLMFacade</a></code>
-
-        </dt>
-        <dd>RLM contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsROPECA.html">ContrastsROPECA</a></code>
-
-        </dt>
-        <dd>Protein contrasts from the median peptide p-value (PECA/ROPECA derivation)</dd>
-
-        <dt>
-
-          <code><a href="ContrastsROPECANestedFacade.html">ContrastsROPECANestedFacade</a></code>
-
-        </dt>
-        <dd>ROPECA contrast analysis facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsROPECAV2.html">ContrastsROPECAV2</a></code>
-
-        </dt>
-        <dd>ROPECA V2: median peptide z-score with a correlation-aware null</dd>
-
-        <dt>
-
-          <code><a href="ContrastsROPECAV2NestedFacade.html">ContrastsROPECAV2NestedFacade</a></code>
-
-        </dt>
-        <dd>ROPECA V2 contrast analysis facade for nested input</dd>
-
-        <dt>
-
-          <code><a href="ContrastsRfitFacade.html">ContrastsRfitFacade</a></code>
-
-        </dt>
-        <dd>Rfit rank-based regression contrast analysis facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsRfitImputeFacade.html">ContrastsRfitImputeFacade</a></code>
-
-        </dt>
-        <dd>Rfit rank-regression contrast analysis with LOD imputation facade</dd>
-
-        <dt>
-
-          <code><a href="ContrastsTable.html">ContrastsTable</a></code>
-
-        </dt>
-        <dd>Hold results when contrasts are added</dd>
-
-        <dt>
-
-          <code><a href="Model.html">Model</a></code>
-
-        </dt>
-        <dd>R6 class representing modelling result</dd>
-
-        <dt>
-
-          <code><a href="ModelFirth.html">ModelFirth</a></code>
-
-        </dt>
-        <dd>Firth logistic regression models of detection</dd>
-
-        <dt>
-
-          <code><a href="ModelLimma.html">ModelLimma</a></code>
-
-        </dt>
-        <dd>R6 class representing a limma modelling result</dd>
-
-        <dt>
-
-          <code><a href="StrategyLM.html">StrategyLM</a></code>
-
-        </dt>
-        <dd>Linear model strategy (R6 class)</dd>
-
-        <dt>
-
-          <code><a href="StrategyLimma.html">StrategyLimma</a></code>
-
-        </dt>
-        <dd>R6 class for limma modelling strategy</dd>
-
-        <dt>
-
-          <code><a href="StrategyLimpa.html">StrategyLimpa</a></code>
-
-        </dt>
-        <dd>R6 class for limpa modelling strategy</dd>
-
-        <dt>
-
-          <code><a href="StrategyLmer.html">StrategyLmer</a></code>
-
-        </dt>
-        <dd>Linear mixed-effects model strategy (R6 class)</dd>
-
-        <dt>
-
-          <code><a href="StrategyLogistf.html">StrategyLogistf</a></code>
-
-        </dt>
-        <dd>Firth's logistic regression strategy (R6 class)</dd>
-
-        <dt>
-
-          <code><a href="StrategyRLM.html">StrategyRLM</a></code>
-
-        </dt>
-        <dd>Robust linear model strategy (R6 class)</dd>
-
-        <dt>
-
-          <code><a href="StrategyRfit.html">StrategyRfit</a></code>
-
-        </dt>
-        <dd>Rank-based regression strategy (R6 class)</dd>
 
         <dt>
 
@@ -797,66 +300,10 @@
 
         <dt>
 
-          <code><a href="build_model_glm_protein.html">build_model_glm_protein()</a></code>
+          <code><a href="contrasts_table.html">contrasts_table()</a></code>
 
         </dt>
-        <dd>Build Firth logistic model for aggregated LFQData</dd>
-
-        <dt>
-
-          <code><a href="build_model_impute.html">build_model_impute()</a></code>
-
-        </dt>
-        <dd>Build protein models with LOD imputation for failed fits</dd>
-
-        <dt>
-
-          <code><a href="build_model_limma.html">build_model_limma()</a></code>
-
-        </dt>
-        <dd>Build limma model from LFQData</dd>
-
-        <dt>
-
-          <code><a href="build_model_limma_impute.html">build_model_limma_impute()</a></code>
-
-        </dt>
-        <dd>Build limma model with LOD imputation for failed proteins</dd>
-
-        <dt>
-
-          <code><a href="build_model_limma_voom.html">build_model_limma_voom()</a></code>
-
-        </dt>
-        <dd>Build limma model with vooma precision weights (proteomics)</dd>
-
-        <dt>
-
-          <code><a href="build_model_limma_voom_impute.html">build_model_limma_voom_impute()</a></code>
-
-        </dt>
-        <dd>Build limma-voom model with LOD imputation for failed proteins</dd>
-
-        <dt>
-
-          <code><a href="build_model_limpa.html">build_model_limpa()</a></code>
-
-        </dt>
-        <dd>Build limpa vooma model from aggregated LFQData</dd>
-
-        <dt>
-
-          <code><a href="df.residual.rfit_prolfqua.html">df.residual(<i>&lt;rfit_prolfqua&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Residual degrees of freedom for an augmented rfit fit</dd>
-
-        <dt>
-
-          <code><a href="group_label.html">group_label()</a></code>
-
-        </dt>
-        <dd>Group labels of a two-factor design</dd>
+        <dd>Contrast object from a ready-made contrast table</dd>
 
         <dt>
 
@@ -881,24 +328,10 @@
 
         <dt>
 
-          <code><a href="lr_test.html">lr_test()</a></code>
-
-        </dt>
-        <dd>Likelihood ratio test</dd>
-
-        <dt>
-
           <code><a href="merge_contrasts_results.html">merge_contrasts_results()</a></code>
 
         </dt>
         <dd>Merge contrast results coming from two different model.</dd>
-
-        <dt>
-
-          <code><a href="nobs.rfit_prolfqua.html">nobs(<i>&lt;rfit_prolfqua&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Number of observations in an augmented rfit fit</dd>
 
         <dt>
 
@@ -923,41 +356,6 @@
 
         <dt>
 
-          <code><a href="sigma.rfit_prolfqua.html">sigma(<i>&lt;rfit_prolfqua&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Scale estimate for an augmented rfit fit</dd>
-
-        <dt>
-
-          <code><a href="strategy.html">strategy_logistf()</a></code> <code><a href="strategy.html">strategy_rfit()</a></code> <code><a href="strategy.html">strategy_lmer()</a></code> <code><a href="strategy.html">strategy_lm()</a></code> <code><a href="strategy.html">strategy_rlm()</a></code>
-
-        </dt>
-        <dd>Create Firth's logistic regression strategy</dd>
-
-        <dt>
-
-          <code><a href="strategy_limma.html">strategy_limma()</a></code>
-
-        </dt>
-        <dd>Create limma modelling strategy</dd>
-
-        <dt>
-
-          <code><a href="strategy_limpa.html">strategy_limpa()</a></code>
-
-        </dt>
-        <dd>Create limpa modelling strategy</dd>
-
-        <dt>
-
-          <code><a href="vcov.rfit_prolfqua.html">vcov(<i>&lt;rfit_prolfqua&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Named variance-covariance matrix for an augmented rfit fit</dd>
-
-        <dt>
-
           <code><a href="ModelInterface.html">ModelInterface</a></code>
 
         </dt>
@@ -969,34 +367,6 @@
 
         </dt>
         <dd>Base class for all Contrasts classes</dd>
-
-        <dt>
-
-          <code><a href="strategy_binomial.html">strategy_binomial()</a></code>
-
-        </dt>
-        <dd>Create a quasibinomial detection-count strategy</dd>
-
-        <dt>
-
-          <code><a href="strategy_binomial_firth.html">strategy_binomial_firth()</a></code>
-
-        </dt>
-        <dd>Create a Firth-penalized quasibinomial detection-count strategy</dd>
-
-        <dt>
-
-          <code><a href="StrategyBinomial.html">StrategyBinomial</a></code>
-
-        </dt>
-        <dd>Quasibinomial detection-count strategy</dd>
-
-        <dt>
-
-          <code><a href="StrategyBinomialFirth.html">StrategyBinomialFirth</a></code>
-
-        </dt>
-        <dd>Firth-penalized quasibinomial detection-count strategy</dd>
 
         <dt>
 
@@ -1023,20 +393,6 @@
 
         <dt>
 
-          <code><a href="null_split_check.html">null_split_check()</a></code>
-
-        </dt>
-        <dd>Null-split calibration check of normalization and model</dd>
-
-        <dt>
-
-          <code><a href="pooled_variance_explained.html">pooled_variance_explained()</a></code>
-
-        </dt>
-        <dd>Variance explained by each term, pooled over features</dd>
-
-        <dt>
-
           <code><a href="power_fdr_prior_n.html">power_fdr_prior_n()</a></code>
 
         </dt>
@@ -1044,52 +400,10 @@
 
         <dt>
 
-          <code><a href="summarize_variance_explained.html">summarize_variance_explained()</a></code>
-
-        </dt>
-        <dd>Variance explained by the design, per feature</dd>
-
-        <dt>
-
-          <code><a href="HierarchyCountsSample.html">HierarchyCountsSample</a></code>
-
-        </dt>
-        <dd>Count distinct elements for each level of hierarchy per sample</dd>
-
-        <dt>
-
           <code><a href="nr_children_experiment.html">nr_children_experiment()</a></code>
 
         </dt>
         <dd>Max nr_children across samples per hierarchy unit</dd>
-
-        <dt>
-
-          <code><a href="nr_features_experiment.html">nr_features_experiment()</a></code>
-
-        </dt>
-        <dd>Count distinct child features per hierarchy unit</dd>
-
-        <dt>
-
-          <code><a href="nr_obs_sample.html">nr_obs_sample()</a></code>
-
-        </dt>
-        <dd>Sum of observed children per hierarchy unit and sample</dd>
-
-        <dt>
-
-          <code><a href="summarize_stats_factors.html">summarize_stats_factors()</a></code>
-
-        </dt>
-        <dd>Compute variance, sd and related statistics for all factor levels</dd>
-
-        <dt>
-
-          <code><a href="which_missing.html">which_missing()</a></code>
-
-        </dt>
-        <dd>Draw missing values for an intensity vector based on its values</dd>
       </dl></div><div class="section level2">
       <h2 id="plotting">Plotting<a class="anchor" aria-label="anchor" href="#plotting"></a></h2>
 
@@ -1142,28 +456,7 @@
           <code><a href="sim_lfq_data.html">sim_lfq_data()</a></code>
 
         </dt>
-        <dd>Simulate protein-level data with two groups</dd>
-
-        <dt>
-
-          <code><a href="sim_lfq_data_2factor_config.html">sim_lfq_data_2factor_config()</a></code>
-
-        </dt>
-        <dd>Simulate a two-factor design with its configuration</dd>
-
-        <dt>
-
-          <code><a href="sim_lfq_data_peptide_config.html">sim_lfq_data_peptide_config()</a></code>
-
-        </dt>
-        <dd>Simulate peptide-level data with its configuration</dd>
-
-        <dt>
-
-          <code><a href="sim_lfq_data_protein_config.html">sim_lfq_data_protein_config()</a></code>
-
-        </dt>
-        <dd>Simulate protein-level data with its configuration</dd>
+        <dd>Simulate LFQ data with its configuration</dd>
       </dl></div><div class="section level2">
       <h2 id="utilities">Utilities<a class="anchor" aria-label="anchor" href="#utilities"></a></h2>
 
@@ -1175,13 +468,6 @@
 
 
       <dl><dt>
-
-          <code><a href="get_uniprot_id_from_fasta_header.html">get_uniprot_id_from_fasta_header()</a></code>
-
-        </dt>
-        <dd>Extract UniProt accessions from FASTA headers</dd>
-
-        <dt>
 
           <code><a href="is_contaminant.html">is_contaminant()</a></code>
 

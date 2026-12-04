@@ -8,21 +8,6 @@ release.
 
 ## Details
 
-Simulator arguments of
-[`sim_lfq_data()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data.md),
-[`sim_lfq_data_peptide_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_peptide_config.md),
-[`sim_lfq_data_protein_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_protein_config.md)
-and
-[`sim_lfq_data_2factor_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_2factor_config.md):
-
-- `Nprot`: use `n_proteins`
-
-- `N`: use `n_per_group`
-
-- `PEPTIDE`: use `peptide`
-
-- `TWO`: use `two_factor`
-
 Argument of
 [`volcano_plotly()`](https://fgcz.github.io/prolfqua/reference/volcano_plotly.md):
 

@@ -20,11 +20,12 @@ one-factor introduction.
 ## Simulate two-factor data and encode subgroups
 
 ``` r
-dd <- sim_lfq_data_2factor_config(
+dd <- sim_lfq_data(
+  level = "peptide",
+  design = "two_factor",
   n_proteins = 80,
   with_missing = TRUE,
   weight_missing = 1,
-  peptide = TRUE,
   seed = 7
 )
 
@@ -40,7 +41,7 @@ cfg_subgroup$factors <- c(Subgroup = "Subgroup")
 cfg_subgroup$factor_depth <- 1
 
 lfq_peptide_2f <- LFQData$new(data_subgroup, cfg_subgroup)
-lfq_peptide_2f <- lfq_peptide_2f$get_Transformer()$log2()$lfq
+lfq_peptide_2f <- transform_lfqdata(lfq_peptide_2f, "log2")
 
 lfq_protein_2f <- lfq_peptide_2f$get_Aggregator()$aggregate()
 
@@ -567,7 +568,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.4    dplyr_1.2.1      prolfqua_1.9.13  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.10.0  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
@@ -596,4 +597,4 @@ sessionInfo()
     ## [70] knitr_1.52             rbibutils_2.4.1        mgcv_1.9-4            
     ## [73] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            
     ## [76] BiocManager_1.30.27    minqa_1.2.8            jsonlite_2.0.0        
-    ## [79] R6_2.6.1               systemfonts_1.3.4      fs_2.1.0
+    ## [79] R6_2.6.1               systemfonts_1.3.5      fs_2.1.0

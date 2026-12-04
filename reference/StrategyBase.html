@@ -13,7 +13,7 @@ fit(x) method and overrides only the methods that differ."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@ fit(x) method and overrides only the methods that differ."></head><body>
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="../articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="../articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -58,9 +58,9 @@ fit(x) method and overrides only the methods that differ."></head><body>
     </div>
 
     <div class="ref-description section level2">
-    <p>Holds the fields, constructor and default methods shared by <code><a href="StrategyLM.html">StrategyLM</a></code>,
-<code><a href="StrategyRLM.html">StrategyRLM</a></code>, <code><a href="StrategyLmer.html">StrategyLmer</a></code>, <code><a href="StrategyRfit.html">StrategyRfit</a></code>,
-<code><a href="StrategyLogistf.html">StrategyLogistf</a></code> and <code><a href="StrategyBinomial.html">StrategyBinomial</a></code>. A subclass implements the private
+    <p>Holds the fields, constructor and default methods shared by <code>StrategyLM</code>,
+<code>StrategyRLM</code>, <code>StrategyLmer</code>, <code>StrategyRfit</code>,
+<code>StrategyLogistf</code> and <code>StrategyBinomial</code>. A subclass implements the private
 <code>fit(x)</code> method and overrides only the methods that differ.</p>
     </div>
 
@@ -80,7 +80,7 @@ fit(x) method and overrides only the methods that differ."></head><body>
 
 
     <dt><code>anova_df</code></dt>
-<dd><p>ANOVA extractor, see <code><a href="AnovaExtractor.html">AnovaExtractor</a></code></p></dd>
+<dd><p>ANOVA extractor, see <code>AnovaExtractor</code></p></dd>
 
 
     <dt><code>control</code></dt>

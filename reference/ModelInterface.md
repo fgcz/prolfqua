@@ -1,10 +1,8 @@
 # R6 interface class representing modelling result
 
 Defines the methods every model class provides: coefficients, ANOVA
-tables, their plots and the provenance log of the fit.
-[Model](https://fgcz.github.io/prolfqua/reference/Model.md),
-[ModelFirth](https://fgcz.github.io/prolfqua/reference/ModelFirth.md)
-and the limma-based models implement it.
+tables, their plots and the provenance log of the fit. `Model`,
+`ModelFirth` and the limma-based models implement it.
 
 ## Value
 
@@ -173,12 +171,26 @@ The objects of this class are cloneable with this method.
 ## Examples
 
 ``` r
-mi <- ModelInterface$new()
-
-abstract <- c("get_coefficients", "get_anova", "coef_histogram", "coef_volcano", "coef_pairs",
-  "anova_histogram")
-for (m in abstract) {
-  stopifnot(inherits(try(mi[[m]](), silent = TRUE), "try-error"))
-}
-
+istar <- sim_lfq_data(n_proteins = 10)
+#> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
+#> creating sampleName from file_name column
+#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> setup_analysis: added 16 rows with NA response for feature and sample combinations absent from the input.
+lfqdata <- LFQData$new(istar$data, istar$config)
+mod <- build_model(lfqdata, "~ group_")
+#> fit (Model): 16 missing responses dropped (e.g. 0EfVhX~0087, 7cbcrd~5725, 9VUkAq~4703, BEJI92~5282, DoWup2~5896, ...): NA response (missing observation) left out of the fit
+#> See $provenance().
+stopifnot(inherits(mod, "ModelInterface"))
+head(mod$get_coefficients())
+#> # A tibble: 6 × 9
+#> # Groups:   protein_Id [2]
+#>   protein_Id  factor      Estimate Std..Error    df t.value Pr...t.. isSingular
+#>   <chr>       <chr>          <dbl>      <dbl> <int>   <dbl>    <dbl> <lgl>     
+#> 1 0EfVhX~0087 (Intercept)    19.8       0.499     8   39.6  1.82e-10 FALSE     
+#> 2 0EfVhX~0087 group_B         6.29      0.660     8    9.52 1.22e- 5 FALSE     
+#> 3 0EfVhX~0087 group_Ctrl      2.62      0.660     8    3.96 4.16e- 3 FALSE     
+#> 4 7cbcrd~5725 (Intercept)    22.1       0.295     6   74.9  3.83e-10 FALSE     
+#> 5 7cbcrd~5725 group_B        -4.65      0.659     6   -7.06 4.03e- 4 FALSE     
+#> 6 7cbcrd~5725 group_Ctrl     -2.80      0.417     6   -6.72 5.28e- 4 FALSE     
+#> # ℹ 1 more variable: nr_coef <int>
 ```

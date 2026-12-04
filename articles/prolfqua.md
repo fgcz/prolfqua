@@ -44,10 +44,10 @@ articles:
   their estimates, significant calls and conflicts
 - [Simulating peptide-level
   data](https://fgcz.github.io/prolfqua/articles/SimulateData.html)
-- [Under the hood: strategy, model and
-  contrasts](https://fgcz.github.io/prolfqua/articles/LowLevelAPI.html):
-  the classes behind
-  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+- [Per-protein models and coefficient
+  weights](https://fgcz.github.io/prolfqua/articles/LowLevelAPI.html):
+  [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
+  and the coefficient weights of contrasts
 
 ## Introduction
 
@@ -90,8 +90,9 @@ and sample:
 - `AnalysisConfiguration` maps the columns of the table to their roles:
   the feature hierarchy (protein, peptide, …), the explanatory factors,
   the sample and the intensity column.
-- `LFQData` holds the data together with its configuration. Its methods
-  return helpers for transformation (`get_Transformer()`), aggregation
+- `LFQData` holds the data together with its configuration.
+  [`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md)
+  normalizes it; its methods return helpers for aggregation
   (`get_Aggregator()`), summary statistics (`get_Stats()`),
   missing-value summaries (`get_Summariser()`) and plots
   (`get_Plotter()`).
@@ -118,13 +119,12 @@ BiocManager::install("fgcz/prolfqua")
 ## Quick start
 
 We simulate peptide-level intensities for 100 proteins measured in three
-groups (`A`, `B` and `Ctrl`).
-[`sim_lfq_data_peptide_config()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data_peptide_config.md)
-returns the data together with a matching `AnalysisConfiguration`.
+groups (`A`, `B` and `Ctrl`). `sim_lfq_data(level = "peptide")` returns
+the data together with a matching `AnalysisConfiguration`.
 
 ``` r
 library(prolfqua)
-istar <- sim_lfq_data_peptide_config(n_proteins = 100, seed = 1234)
+istar <- sim_lfq_data(level = "peptide", n_proteins = 100, seed = 1234)
 lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata$factors() |> head()
 #> # A tibble: 6 × 3
@@ -142,7 +142,7 @@ We $`\log_2`$ transform the intensities, scale them robustly, and
 aggregate the peptides to proteins with Tukey’s median polish.
 
 ``` r
-lfqdata <- lfqdata$get_Transformer()$log2()$robscale()$lfq
+lfqdata <- transform_lfqdata(lfqdata, "robscale")
 lfqprot <- lfqdata$get_Aggregator()$aggregate()
 ```
 
@@ -231,11 +231,11 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.9.13  BiocStyle_2.40.0
+#> [1] prolfqua_1.10.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       
-#>  [4] ggplot2_4.0.4       htmlwidgets_1.6.4   ggrepel_0.9.8      
+#>  [4] ggplot2_4.0.5       htmlwidgets_1.6.4   ggrepel_0.9.8      
 #>  [7] vctrs_0.7.3         tools_4.6.2         crosstalk_1.2.2    
 #> [10] generics_0.1.4      tibble_3.3.1        pkgconfig_2.0.3    
 #> [13] data.table_1.18.6.1 RColorBrewer_1.1-3  S7_1.0.0           
@@ -257,7 +257,7 @@ sessionInfo()
 #> [61] evaluate_1.0.5      knitr_1.52          viridisLite_0.4.3  
 #> [64] rlang_1.3.0         Rcpp_1.1.2          xtable_1.8-8       
 #> [67] glue_1.8.1          BiocManager_1.30.27 jsonlite_2.0.0     
-#> [70] R6_2.6.1            systemfonts_1.3.4   fs_2.1.0
+#> [70] R6_2.6.1            systemfonts_1.3.5   fs_2.1.0
 ```
 
 ## References

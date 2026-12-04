@@ -1,13 +1,11 @@
 # Add the contrasts of a two-factor design to a sample annotation
 
 Unites the two factor columns into a `Group` column and appends the
-contrasts of
-[`generate_contrasts()`](https://fgcz.github.io/prolfqua/reference/generate_contrasts.md)
-as the columns `ContrastName` and `Contrast`, in the layout of a
-prolfquapp dataset annotation. The shorter side is padded with `NA`
-rows: with fewer contrasts than samples the contrast columns, with more
-contrasts than samples the sample columns, so the extra rows carry only
-a contrast. Nothing is written to disk.
+contrasts of the design as the columns `ContrastName` and `Contrast`, in
+the layout of a prolfquapp dataset annotation. The shorter side is
+padded with `NA` rows: with fewer contrasts than samples the contrast
+columns, with more contrasts than samples the sample columns, so the
+extra rows carry only a contrast. Nothing is written to disk.
 
 ## Usage
 
@@ -59,14 +57,24 @@ A list with `annot`, the annotation with the `Group`, `ContrastName` and
 `Contrast` columns (the two factor columns are dropped), and `name`, a
 suggested file name `DEA_<prefix>_<dataset_id>.csv`.
 
-## See also
+## Details
 
-Other contrasts:
-[`generate_contrasts()`](https://fgcz.github.io/prolfqua/reference/generate_contrasts.md),
-[`generate_contrasts_for_factor()`](https://fgcz.github.io/prolfqua/reference/generate_contrasts_for_factor.md),
-[`interaction_contrasts()`](https://fgcz.github.io/prolfqua/reference/interaction_contrasts.md),
-[`level_specific_contrasts()`](https://fgcz.github.io/prolfqua/reference/level_specific_contrasts.md),
-[`main_effect_contrasts()`](https://fgcz.github.io/prolfqua/reference/main_effect_contrasts.md)
+The contrast strings name the groups `G_<primary>_<secondary>`, the
+coefficients of a model `~ G_` on a factor `G_` holding the `Group`
+column. For every pair of primary levels, ordered by `decreasing`:
+
+- main effect, `<high>_vs_<low>`:
+
+  difference of the two means over all secondary levels
+
+- level-specific, `<high>_vs_<low>_at_<secondary>`:
+
+  difference within one secondary level
+
+- interaction, `interaction_<high>_vs_<low>_at_<s2>_vs_<s1>`:
+
+  change of that difference between two secondary levels; only with
+  `interactions = TRUE`
 
 ## Examples
 

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="../articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="../articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul>
 </li>
       </ul>
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-04</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/Comparing2Groups.Rmd" class="external-link"><code>vignettes/Comparing2Groups.Rmd</code></a></small>
       <div class="d-none name"><code>Comparing2Groups.Rmd</code></div>
@@ -100,13 +100,13 @@ errors, p-value and the FDR.</p>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/fgcz/prolfqua" class="external-link">prolfqua</a></span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/sim_lfq_data_protein_config.html">sim_lfq_data_protein_config()</a></code> simulates protein
-abundances in long format, one row per protein and sample, and returns
-them together with a matching <code>AnalysisConfiguration</code>. To
-read your own data, see the article <a href="https://fgcz.github.io/prolfqua/articles/CreatingConfigurations.html">Importing
+<p><code><a href="../reference/sim_lfq_data.html">sim_lfq_data()</a></code> simulates protein abundances in long
+format, one row per protein and sample, and returns them together with a
+matching <code>AnalysisConfiguration</code>. To read your own data, see
+the article <a href="https://fgcz.github.io/prolfqua/articles/CreatingConfigurations.html">Importing
 your data</a>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">xx</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/sim_lfq_data_protein_config.html">sim_lfq_data_protein_config</a></span><span class="op">(</span>n_proteins <span class="op">=</span> <span class="fl">100</span>, weight_missing <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">xx</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>n_proteins <span class="op">=</span> <span class="fl">100</span>, weight_missing <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="va">xx</span></span></code></pre></div>
 <pre><code><span><span class="co">## $data</span></span>
 <span><span class="co">## <span style="color: #949494;"># A tibble: 1,200 × 7</span></span></span>
@@ -303,8 +303,7 @@ Distribution of CV’s for top 50% and bottom 50% proteins by intensity.
 transforming and then
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>−</mo><mi>s</mi><mi>c</mi><mi>a</mi><mi>l</mi><mi>i</mi><mi>n</mi><mi>g</mi></mrow><annotation encoding="application/x-tex">z-scaling</annotation></semantics></math>.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lt</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_Transformer</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">transformed</span> <span class="op">&lt;-</span> <span class="va">lt</span><span class="op">$</span><span class="fu">log2</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">robscale</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">lfq</span></span>
+<code class="sourceCode R"><span><span class="va">transformed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"robscale"</span><span class="op">)</span></span>
 <span><span class="va">transformed</span><span class="op">$</span><span class="fu">is_transformed</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
@@ -427,8 +426,10 @@ estimate, if any:</p>
 or t-statistic and subjected to gene set enrichment analysis. The
 typical workflow is:</p>
 <ol style="list-style-type: decimal">
-<li>Extract UniProt IDs from the contrast results using
-<code><a href="../reference/get_uniprot_id_from_fasta_header.html">prolfqua::get_uniprot_id_from_fasta_header()</a></code>
+<li>Extract UniProt IDs from the protein identifiers of the contrast
+results; a UniProt FASTA header such as
+<code>sp|P12345|PROT1_HUMAN</code> carries the accession between the
+first two <code>|</code>
 </li>
 <li>Map UniProt IDs to Entrez Gene IDs using
 <code>AnnotationDbi::mapIds()</code> with a species-specific annotation
@@ -477,7 +478,7 @@ Bioconductor page</a></li>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.9.13  dplyr_1.2.1      BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] prolfqua_1.10.0  dplyr_1.2.1      BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] tidyselect_1.2.1      viridisLite_0.4.3     farver_2.1.2         </span></span>
@@ -491,7 +492,7 @@ Bioconductor page</a></li>
 <span><span class="co">## [25] RColorBrewer_1.1-3    KernSmooth_2.23-27    withr_3.0.3          </span></span>
 <span><span class="co">## [28] purrr_1.2.2           BiocGenerics_0.58.1   desc_1.4.3           </span></span>
 <span><span class="co">## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         </span></span>
-<span><span class="co">## [34] colorspace_2.1-4      ggplot2_4.0.4         scales_1.4.0         </span></span>
+<span><span class="co">## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         </span></span>
 <span><span class="co">## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            </span></span>
 <span><span class="co">## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.5.2           </span></span>
 <span><span class="co">## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           </span></span>
@@ -500,7 +501,7 @@ Bioconductor page</a></li>
 <span><span class="co">## [52] vctrs_0.7.3           jsonlite_2.0.0        bookdown_0.48        </span></span>
 <span><span class="co">## [55] hms_1.1.4             IRanges_2.46.0        GetoptLong_1.1.1     </span></span>
 <span><span class="co">## [58] S4Vectors_0.50.3      ggrepel_0.9.8         clue_0.3-68          </span></span>
-<span><span class="co">## [61] systemfonts_1.3.4     crosstalk_1.2.2       foreach_1.5.2        </span></span>
+<span><span class="co">## [61] systemfonts_1.3.5     crosstalk_1.2.2       foreach_1.5.2        </span></span>
 <span><span class="co">## [64] limma_3.68.5          plotly_4.12.1         tidyr_1.3.2          </span></span>
 <span><span class="co">## [67] jquerylib_0.1.4       glue_1.8.1            pkgdown_2.2.1        </span></span>
 <span><span class="co">## [70] codetools_0.2-20      stringi_1.8.9         gtable_0.3.6         </span></span>

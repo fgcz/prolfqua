@@ -22,11 +22,11 @@ How the methods perform on data with known changes is measured in
 ## Simulate one experiment
 
 ``` r
-sim <- sim_lfq_data_peptide_config(n_proteins = 80, seed = 42)
+sim <- sim_lfq_data(level = "peptide", n_proteins = 80, seed = 42)
 lfq_peptide <- LFQData$new(sim$data, sim$config)
-lfq_peptide <- lfq_peptide$get_Transformer()$log2()$lfq
+lfq_peptide <- transform_lfqdata(lfq_peptide, "log2")
 lfq_protein <- lfq_peptide$get_Aggregator()$aggregate()
-lfq_limpa <- AggregateLimpa$new(lfq_peptide, "protein")$aggregate()
+lfq_limpa <- lfq_peptide$get_Aggregator("limpa", prefix = "protein")$aggregate()
 contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl")
 
 peptides <- lfq_peptide$data_long()
@@ -540,12 +540,13 @@ the missing group set to the limit of detection.
 
 ## Results of another tool
 
-`ContrastsComparison` also takes a `ContrastsTable` holding another
-tool’s results. Its `ContrastConfiguration` names the result columns, so
-they need not be renamed; only the protein column must match. Here plain
-limma, as its User’s Guide recommends for group comparisons
-(`~ 0 + group`, `makeContrasts()`, `contrasts.fit()`, `eBayes()`), on
-the protein intensities:
+`ContrastsComparison` also takes a
+[`contrasts_table()`](https://fgcz.github.io/prolfqua/reference/contrasts_table.md)
+holding another tool’s results. Its `ContrastConfiguration` names the
+result columns, so they need not be renamed; only the protein column
+must match. Here plain limma, as its User’s Guide recommends for group
+comparisons (`~ 0 + group`, `makeContrasts()`, `contrasts.fit()`,
+`eBayes()`), on the protein intensities:
 
 ``` r
 wide <- lfq_protein$data_wide(as.matrix = TRUE)
@@ -589,7 +590,7 @@ limma_columns <- ContrastConfiguration$new(
 )
 limma_comparison <- ContrastsComparison$new(
   list(
-    plain_limma = ContrastsTable$new(plain_limma, model_name = "plain limma", config = limma_columns),
+    plain_limma = contrasts_table(plain_limma, model_name = "plain limma", config = limma_columns),
     limma_unweighted = build_contrast_analysis(lfq_protein, "~ group_", contrasts, method = "limma", weights = NULL),
     limma = analyses$limma
   ),
@@ -628,12 +629,11 @@ not reported as more significant.
 model (`binomial_firth_nested`) by protein and contrast and combines
 their p-values with Fisher’s method, as msqrob2’s hurdle model does.
 `diff` comes from the intensity model; a protein estimated by one
-component only keeps that component’s p-value. `ContrastsHurdleFacade`
-builds the same from two fitted analyses:
+component only keeps that component’s p-value. Pairs per contrast, by
+the components that estimated them:
 
 ``` r
-hurdle <- ContrastsHurdleFacade$new(analyses$lm_impute, analyses$binomial_firth_nested)
-hurdle$get_contrasts() |>
+analyses$hurdle_nested$get_contrasts() |>
   dplyr::count(contrast, hurdle_components, name = "pairs")
 ```
 
@@ -672,7 +672,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.4   dplyr_1.2.1     prolfqua_1.9.13
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.10.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
@@ -702,5 +702,5 @@ sessionInfo()
     ## [73] UpSetR_1.4.1           knitr_1.52             rbibutils_2.4.1       
     ## [76] mgcv_1.9-4             rlang_1.3.0            Rcpp_1.1.2            
     ## [79] glue_1.8.1             minqa_1.2.8            jsonlite_2.0.0        
-    ## [82] plyr_1.8.9             R6_2.6.1               systemfonts_1.3.4     
+    ## [82] plyr_1.8.9             R6_2.6.1               systemfonts_1.3.5     
     ## [85] fs_2.1.0

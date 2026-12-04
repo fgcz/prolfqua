@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="../articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="../articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul>
 </li>
       </ul>
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-04</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/ContrastsFromFactors.Rmd" class="external-link"><code>vignettes/ContrastsFromFactors.Rmd</code></a></small>
       <div class="d-none name"><code>ContrastsFromFactors.Rmd</code></div>
@@ -86,207 +86,28 @@ Wolski</h4>
 </h2>
 <p>When working with factorial experimental designs (e.g. two conditions
 crossed with three time points), specifying all the relevant contrasts
-by hand is tedious and error-prone. The <code>generate_contrasts</code>
-family of functions in prolfqua automates this by generating contrast
-specifications from factor levels. These contrast strings can then be
-passed directly to the <code>Contrasts</code> class for statistical
-testing.</p>
+by hand is tedious and error-prone.
+<code><a href="../reference/annotation_add_contrasts.html">annotation_add_contrasts()</a></code> generates them from the two
+factor columns of a sample annotation. The contrast strings can then be
+passed directly to <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code>.</p>
 <p>This vignette demonstrates how to:</p>
 <ul>
 <li>Generate main effect, level-specific, and interaction contrasts for
 a two-factor design</li>
-<li>Use <code>annotation_add_contrasts</code> to produce a combined
-annotation and contrast table ready for analysis</li>
+<li>Fit them with <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code>
+</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="group-labelling-convention">Group labelling convention<a class="anchor" aria-label="anchor" href="#group-labelling-convention"></a>
+<h2 id="contrasts-of-a-two-factor-design">Contrasts of a two-factor design<a class="anchor" aria-label="anchor" href="#contrasts-of-a-two-factor-design"></a>
 </h2>
-<p>All contrast generation functions assume that the group levels in the
-fitted model follow the naming convention
-<code>G_&lt;primary&gt;_&lt;secondary&gt;</code>, which is produced by
-<code><a href="../reference/group_label.html">group_label()</a></code>:</p>
+<p>In a typical prolfquapp workflow, you start with a sample annotation
+table that has columns for the two factors. Consider a design with
+genotype (WT, KO) and time point (T0, T150, T300):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/fgcz/prolfqua" class="external-link">prolfqua</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/group_label.html">group_label</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"T0"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "G_WT_T0"</span></span></code></pre>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/group_label.html">group_label</a></span><span class="op">(</span><span class="st">"KO"</span>, <span class="st">"T300"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "G_KO_T300"</span></span></code></pre>
-<p>This means that before fitting a model, the data must contain a
-grouping column with levels in this format. The
-<code>annotation_add_contrasts</code> function creates such a column
-automatically using <code><a href="https://tidyr.tidyverse.org/reference/unite.html" class="external-link">tidyr::unite</a></code>.</p>
-</div>
-<div class="section level2">
-<h2 id="building-contrasts-step-by-step">Building contrasts step by step<a class="anchor" aria-label="anchor" href="#building-contrasts-step-by-step"></a>
-</h2>
-<p>Consider a two-factor design with genotype (WT, KO) and time point
-(T0, T150, T300):</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">primary_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"KO"</span><span class="op">)</span></span>
-<span><span class="va">secondary_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"T0"</span>, <span class="st">"T150"</span>, <span class="st">"T300"</span><span class="op">)</span></span></code></pre></div>
-<div class="section level3">
-<h3 id="main-effect-contrasts">Main effect contrasts<a class="anchor" aria-label="anchor" href="#main-effect-contrasts"></a>
-</h3>
-<p>Main effects average across all levels of the secondary factor. For
-example, the main effect of KO vs WT is the average difference across
-all time points:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">me</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/main_effect_contrasts.html">main_effect_contrasts</a></span><span class="op">(</span><span class="va">primary_levels</span>, <span class="va">secondary_levels</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ContrastName <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">me</span><span class="op">)</span>, Contrast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">me</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##          ContrastName</span></span>
-<span><span class="co">## KO_vs_WT     KO_vs_WT</span></span>
-<span><span class="co">##                                                                           Contrast</span></span>
-<span><span class="co">## KO_vs_WT (G_KO_T0 + G_KO_T150 + G_KO_T300)/3 - (G_WT_T0 + G_WT_T150 + G_WT_T300)/3</span></span></code></pre>
-<p>Swapping the roles of primary and secondary gives main effects for
-time points averaged across genotypes:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">me2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/main_effect_contrasts.html">main_effect_contrasts</a></span><span class="op">(</span><span class="va">secondary_levels</span>, <span class="va">primary_levels</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ContrastName <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">me2</span><span class="op">)</span>, Contrast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">me2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##              ContrastName                                              Contrast</span></span>
-<span><span class="co">## T150_vs_T0     T150_vs_T0     (G_T150_WT + G_T150_KO)/2 - (G_T0_WT + G_T0_KO)/2</span></span>
-<span><span class="co">## T300_vs_T0     T300_vs_T0     (G_T300_WT + G_T300_KO)/2 - (G_T0_WT + G_T0_KO)/2</span></span>
-<span><span class="co">## T300_vs_T150 T300_vs_T150 (G_T300_WT + G_T300_KO)/2 - (G_T150_WT + G_T150_KO)/2</span></span></code></pre>
-</div>
-<div class="section level3">
-<h3 id="level-specific-contrasts">Level-specific contrasts<a class="anchor" aria-label="anchor" href="#level-specific-contrasts"></a>
-</h3>
-<p>These compare primary factor levels at each individual level of the
-secondary factor:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ls</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/level_specific_contrasts.html">level_specific_contrasts</a></span><span class="op">(</span><span class="va">primary_levels</span>, <span class="va">secondary_levels</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ContrastName <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ls</span><span class="op">)</span>, Contrast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">ls</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##                      ContrastName              Contrast</span></span>
-<span><span class="co">## KO_vs_WT_at_T0     KO_vs_WT_at_T0     G_KO_T0 - G_WT_T0</span></span>
-<span><span class="co">## KO_vs_WT_at_T150 KO_vs_WT_at_T150 G_KO_T150 - G_WT_T150</span></span>
-<span><span class="co">## KO_vs_WT_at_T300 KO_vs_WT_at_T300 G_KO_T300 - G_WT_T300</span></span></code></pre>
-</div>
-<div class="section level3">
-<h3 id="interaction-contrasts">Interaction contrasts<a class="anchor" aria-label="anchor" href="#interaction-contrasts"></a>
-</h3>
-<p>Interaction contrasts test whether the difference between primary
-levels changes across secondary levels (difference of differences):</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ic</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/interaction_contrasts.html">interaction_contrasts</a></span><span class="op">(</span><span class="va">primary_levels</span>, <span class="va">secondary_levels</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ContrastName <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ic</span><span class="op">)</span>, Contrast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">ic</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##                                                              ContrastName</span></span>
-<span><span class="co">## interaction_KO_vs_WT_at_T150_vs_T0     interaction_KO_vs_WT_at_T150_vs_T0</span></span>
-<span><span class="co">## interaction_KO_vs_WT_at_T300_vs_T0     interaction_KO_vs_WT_at_T300_vs_T0</span></span>
-<span><span class="co">## interaction_KO_vs_WT_at_T300_vs_T150 interaction_KO_vs_WT_at_T300_vs_T150</span></span>
-<span><span class="co">##                                                                               Contrast</span></span>
-<span><span class="co">## interaction_KO_vs_WT_at_T150_vs_T0       (G_KO_T150 - G_WT_T150) - (G_KO_T0 - G_WT_T0)</span></span>
-<span><span class="co">## interaction_KO_vs_WT_at_T300_vs_T0       (G_KO_T300 - G_WT_T300) - (G_KO_T0 - G_WT_T0)</span></span>
-<span><span class="co">## interaction_KO_vs_WT_at_T300_vs_T150 (G_KO_T300 - G_WT_T300) - (G_KO_T150 - G_WT_T150)</span></span></code></pre>
-</div>
-<div class="section level3">
-<h3 id="single-factor-contrasts">Single-factor contrasts<a class="anchor" aria-label="anchor" href="#single-factor-contrasts"></a>
-</h3>
-<p>For a one-factor design, <code>generate_contrasts_for_factor</code>
-generates all pairwise comparisons:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">group_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CondA"</span>, <span class="st">"CondB"</span>, <span class="st">"CondC"</span><span class="op">)</span></span>
-<span><span class="va">sf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_contrasts_for_factor.html">generate_contrasts_for_factor</a></span><span class="op">(</span><span class="va">group_levels</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>ContrastName <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sf</span><span class="op">)</span>, Contrast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">sf</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##                  ContrastName      Contrast</span></span>
-<span><span class="co">## CondB_vs_CondA CondB_vs_CondA CondB - CondA</span></span>
-<span><span class="co">## CondC_vs_CondA CondC_vs_CondA CondC - CondA</span></span>
-<span><span class="co">## CondC_vs_CondB CondC_vs_CondB CondC - CondB</span></span></code></pre>
-</div>
-</div>
-<div class="section level2">
-<h2 id="generating-all-contrasts-at-once">Generating all contrasts at once<a class="anchor" aria-label="anchor" href="#generating-all-contrasts-at-once"></a>
-</h2>
-<p><code>generate_contrasts</code> combines main effects,
-level-specific, and interaction contrasts into a single data frame:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">all_contrasts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_contrasts.html">generate_contrasts</a></span><span class="op">(</span><span class="va">primary_levels</span>, <span class="va">secondary_levels</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">all_contrasts</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="66%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">ContrastName</th>
-<th align="left">Contrast</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">KO_vs_WT</td>
-<td align="left">(G_KO_T0 + G_KO_T150 + G_KO_T300)/3 - (G_WT_T0 +
-G_WT_T150 + G_WT_T300)/3</td>
-</tr>
-<tr class="even">
-<td align="left">KO_vs_WT_at_T0</td>
-<td align="left">G_KO_T0 - G_WT_T0</td>
-</tr>
-<tr class="odd">
-<td align="left">KO_vs_WT_at_T150</td>
-<td align="left">G_KO_T150 - G_WT_T150</td>
-</tr>
-<tr class="even">
-<td align="left">KO_vs_WT_at_T300</td>
-<td align="left">G_KO_T300 - G_WT_T300</td>
-</tr>
-<tr class="odd">
-<td align="left">interaction_KO_vs_WT_at_T150_vs_T0</td>
-<td align="left">(G_KO_T150 - G_WT_T150) - (G_KO_T0 - G_WT_T0)</td>
-</tr>
-<tr class="even">
-<td align="left">interaction_KO_vs_WT_at_T300_vs_T0</td>
-<td align="left">(G_KO_T300 - G_WT_T300) - (G_KO_T0 - G_WT_T0)</td>
-</tr>
-<tr class="odd">
-<td align="left">interaction_KO_vs_WT_at_T300_vs_T150</td>
-<td align="left">(G_KO_T300 - G_WT_T300) - (G_KO_T150 - G_WT_T150)</td>
-</tr>
-</tbody>
-</table>
-<p>To exclude interaction contrasts:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">no_int</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/generate_contrasts.html">generate_contrasts</a></span><span class="op">(</span><span class="va">primary_levels</span>, <span class="va">secondary_levels</span>, interactions <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">no_int</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="18%">
-<col width="81%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">ContrastName</th>
-<th align="left">Contrast</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">KO_vs_WT</td>
-<td align="left">(G_KO_T0 + G_KO_T150 + G_KO_T300)/3 - (G_WT_T0 +
-G_WT_T150 + G_WT_T300)/3</td>
-</tr>
-<tr class="even">
-<td align="left">KO_vs_WT_at_T0</td>
-<td align="left">G_KO_T0 - G_WT_T0</td>
-</tr>
-<tr class="odd">
-<td align="left">KO_vs_WT_at_T150</td>
-<td align="left">G_KO_T150 - G_WT_T150</td>
-</tr>
-<tr class="even">
-<td align="left">KO_vs_WT_at_T300</td>
-<td align="left">G_KO_T300 - G_WT_T300</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level2">
-<h2 id="working-with-annotation-tables">Working with annotation tables<a class="anchor" aria-label="anchor" href="#working-with-annotation-tables"></a>
-</h2>
-<p>In a typical prolfquapp workflow, you start with a sample annotation
-table that has columns for the two factors.
-<code>annotation_add_contrasts</code> creates a united Group column,
-generates all contrasts, and binds them alongside the annotation:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># an annotation table of 36 samples: factor_A (genotype WT / KO),</span></span>
+<span><span class="co"># an annotation table of 36 samples: factor_A (genotype WT / KO),</span></span>
 <span><span class="co"># factor_B (time T0 / T150 / T300), 6 replicates each</span></span>
 <span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span></span>
 <span>  rep <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, factor_B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"T0"</span>, <span class="st">"T150"</span>, <span class="st">"T300"</span><span class="op">)</span>, factor_A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="st">"KO"</span><span class="op">)</span>,</span>
@@ -305,7 +126,10 @@ generates all contrasts, and binds them alongside the annotation:</p>
 <span><span class="co">## 4 WT_T0_4       WT       T0</span></span>
 <span><span class="co">## 5 WT_T0_5       WT       T0</span></span>
 <span><span class="co">## 6 WT_T0_6       WT       T0</span></span></code></pre>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<p><code><a href="../reference/annotation_add_contrasts.html">annotation_add_contrasts()</a></code> unites the two factors into a
+<code>Group</code> column, generates all contrasts, and binds them
+alongside the annotation:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotation_add_contrasts.html">annotation_add_contrasts</a></span><span class="op">(</span></span>
 <span>  <span class="va">annotation</span>,</span>
 <span>  primary_col <span class="op">=</span> <span class="st">"factor_A"</span>,</span>
@@ -393,103 +217,193 @@ G_KO_T150 + G_KO_T300)/3</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Suggested output file name</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">name</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "DEA_primary_dataset.csv"</span></span></code></pre>
-<p>Swapping primary and secondary factors gives contrasts from the other
-perspective:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<p>The contrast strings name each cell of the design
+<code>G_&lt;primary&gt;_&lt;secondary&gt;</code>, for example
+<code>G_KO_T300</code>. These are the coefficients of a model
+<code>~ G_</code> fitted on a factor <code>G_</code> that holds the
+<code>Group</code> column; prolfquapp builds this factor from the
+<code>Group</code> column of the annotation.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">contrasts</span> <span class="op">&lt;-</span> <span class="va">result</span><span class="op">$</span><span class="va">annot</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">annot</span><span class="op">$</span><span class="va">ContrastName</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ContrastName"</span>, <span class="st">"Contrast"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="main-effect-contrasts">Main effect contrasts<a class="anchor" aria-label="anchor" href="#main-effect-contrasts"></a>
+</h3>
+<p>Main effects average across all levels of the secondary factor. For
+example, the main effect of KO vs WT is the average difference across
+all time points:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">contrasts</span><span class="op">[</span><span class="va">contrasts</span><span class="op">$</span><span class="va">ContrastName</span> <span class="op">==</span> <span class="st">"KO_vs_WT"</span>, <span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">ContrastName</th>
+<th align="left">Contrast</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="level-specific-contrasts">Level-specific contrasts<a class="anchor" aria-label="anchor" href="#level-specific-contrasts"></a>
+</h3>
+<p>These compare primary factor levels at each individual level of the
+secondary factor:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">contrasts</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^KO_vs_WT_at_"</span>, <span class="va">contrasts</span><span class="op">$</span><span class="va">ContrastName</span><span class="op">)</span>, <span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">ContrastName</th>
+<th align="left">Contrast</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="interaction-contrasts">Interaction contrasts<a class="anchor" aria-label="anchor" href="#interaction-contrasts"></a>
+</h3>
+<p>Interaction contrasts test whether the difference between primary
+levels changes across secondary levels (difference of differences):</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">contrasts</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">contrasts</span><span class="op">$</span><span class="va">ContrastName</span>, <span class="st">"interaction_"</span><span class="op">)</span>, <span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="42%">
+<col width="57%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">ContrastName</th>
+<th align="left">Contrast</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">interaction_WT_vs_KO_at_T150_vs_T0</td>
+<td align="left">(G_WT_T150 - G_KO_T150) - (G_WT_T0 - G_KO_T0)</td>
+</tr>
+<tr class="even">
+<td align="left">interaction_WT_vs_KO_at_T300_vs_T0</td>
+<td align="left">(G_WT_T300 - G_KO_T300) - (G_WT_T0 - G_KO_T0)</td>
+</tr>
+<tr class="odd">
+<td align="left">interaction_WT_vs_KO_at_T300_vs_T150</td>
+<td align="left">(G_WT_T300 - G_KO_T300) - (G_WT_T150 - G_KO_T150)</td>
+</tr>
+</tbody>
+</table>
+<p><code>interactions = FALSE</code> leaves them out.</p>
+</div>
+<div class="section level3">
+<h3 id="the-other-perspective">The other perspective<a class="anchor" aria-label="anchor" href="#the-other-perspective"></a>
+</h3>
+<p>Swapping primary and secondary factors gives main effects for time
+points averaged across genotypes, and time differences within each
+genotype:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotation_add_contrasts.html">annotation_add_contrasts</a></span><span class="op">(</span></span>
 <span>  <span class="va">annotation</span>,</span>
 <span>  primary_col <span class="op">=</span> <span class="st">"factor_B"</span>,</span>
 <span>  secondary_col <span class="op">=</span> <span class="st">"factor_A"</span>,</span>
 <span>  prefix <span class="op">=</span> <span class="st">"secondary"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">result2</span><span class="op">$</span><span class="va">annot</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Name"</span>, <span class="st">"Group"</span>, <span class="st">"ContrastName"</span>, <span class="st">"Contrast"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span>,</span>
-<span>             row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
+<span><span class="va">contrasts2</span> <span class="op">&lt;-</span> <span class="va">result2</span><span class="op">$</span><span class="va">annot</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">result2</span><span class="op">$</span><span class="va">annot</span><span class="op">$</span><span class="va">ContrastName</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ContrastName"</span>, <span class="st">"Contrast"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">contrasts2</span>, <span class="fl">9</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
 <colgroup>
-<col width="9%">
-<col width="7%">
-<col width="32%">
-<col width="50%">
+<col width="26%">
+<col width="73%">
 </colgroup>
 <thead><tr class="header">
-<th align="left">Name</th>
-<th align="left">Group</th>
 <th align="left">ContrastName</th>
 <th align="left">Contrast</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">WT_T0_1</td>
-<td align="left">T0_WT</td>
 <td align="left">T150_vs_T0</td>
 <td align="left">(G_T150_KO + G_T150_WT)/2 - (G_T0_KO + G_T0_WT)/2</td>
 </tr>
 <tr class="even">
-<td align="left">WT_T0_2</td>
-<td align="left">T0_WT</td>
 <td align="left">T300_vs_T0</td>
 <td align="left">(G_T300_KO + G_T300_WT)/2 - (G_T0_KO + G_T0_WT)/2</td>
 </tr>
 <tr class="odd">
-<td align="left">WT_T0_3</td>
-<td align="left">T0_WT</td>
 <td align="left">T300_vs_T150</td>
 <td align="left">(G_T300_KO + G_T300_WT)/2 - (G_T150_KO +
 G_T150_WT)/2</td>
 </tr>
 <tr class="even">
-<td align="left">WT_T0_4</td>
-<td align="left">T0_WT</td>
 <td align="left">T150_vs_T0_at_KO</td>
 <td align="left">G_T150_KO - G_T0_KO</td>
 </tr>
 <tr class="odd">
-<td align="left">WT_T0_5</td>
-<td align="left">T0_WT</td>
 <td align="left">T150_vs_T0_at_WT</td>
 <td align="left">G_T150_WT - G_T0_WT</td>
 </tr>
 <tr class="even">
-<td align="left">WT_T0_6</td>
-<td align="left">T0_WT</td>
 <td align="left">T300_vs_T0_at_KO</td>
 <td align="left">G_T300_KO - G_T0_KO</td>
 </tr>
 <tr class="odd">
-<td align="left">WT_T150_1</td>
-<td align="left">T150_WT</td>
 <td align="left">T300_vs_T0_at_WT</td>
 <td align="left">G_T300_WT - G_T0_WT</td>
 </tr>
 <tr class="even">
-<td align="left">WT_T150_2</td>
-<td align="left">T150_WT</td>
 <td align="left">T300_vs_T150_at_KO</td>
 <td align="left">G_T300_KO - G_T150_KO</td>
 </tr>
 <tr class="odd">
-<td align="left">WT_T150_3</td>
-<td align="left">T150_WT</td>
 <td align="left">T300_vs_T150_at_WT</td>
 <td align="left">G_T300_WT - G_T150_WT</td>
-</tr>
-<tr class="even">
-<td align="left">WT_T150_4</td>
-<td align="left">T150_WT</td>
-<td align="left">interaction_T150_vs_T0_at_WT_vs_KO</td>
-<td align="left">(G_T150_WT - G_T0_WT) - (G_T150_KO - G_T0_KO)</td>
 </tr>
 </tbody>
 </table>
 </div>
+</div>
+<div class="section level2">
+<h2 id="fitting-the-contrasts">Fitting the contrasts<a class="anchor" aria-label="anchor" href="#fitting-the-contrasts"></a>
+</h2>
+<p>On simulated data with the two factors <code>Treatment</code> (A, B)
+and <code>Background</code> (X, Z), the contrasts of
+<code><a href="../reference/annotation_add_contrasts.html">annotation_add_contrasts()</a></code> go to
+<code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code> as a named vector. The data get a
+factor <code>G_</code> holding the <code>Group</code> column:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>design <span class="op">=</span> <span class="st">"two_factor"</span>, n_proteins <span class="op">=</span> <span class="fl">30</span>, with_missing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sampleName"</span>, <span class="st">"Treatment"</span>, <span class="st">"Background"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">annot</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/annotation_add_contrasts.html">annotation_add_contrasts</a></span><span class="op">(</span><span class="va">samples</span>, <span class="st">"Treatment"</span>, <span class="st">"Background"</span><span class="op">)</span><span class="op">$</span><span class="va">annot</span></span>
+<span></span>
+<span><span class="va">contr</span> <span class="op">&lt;-</span> <span class="va">annot</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">annot</span><span class="op">$</span><span class="va">ContrastName</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">contrasts_ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">contr</span><span class="op">$</span><span class="va">Contrast</span>, <span class="va">contr</span><span class="op">$</span><span class="va">ContrastName</span><span class="op">)</span></span>
+<span><span class="va">contrasts_ab</span></span></code></pre></div>
+<pre><code><span><span class="co">##                                  B_vs_A                             B_vs_A_at_X </span></span>
+<span><span class="co">## "(G_B_X + G_B_Z)/2 - (G_A_X + G_A_Z)/2"                         "G_B_X - G_A_X" </span></span>
+<span><span class="co">##                             B_vs_A_at_Z            interaction_B_vs_A_at_Z_vs_X </span></span>
+<span><span class="co">##                         "G_B_Z - G_A_Z"     "(G_B_Z - G_A_Z) - (G_B_X - G_A_X)"</span></span></code></pre>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="va">annot</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">annot</span><span class="op">$</span><span class="va">sampleName</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sampleName"</span>, <span class="st">"Group"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span><span class="op">)</span>, <span class="va">groups</span>, by <span class="op">=</span> <span class="st">"sampleName"</span><span class="op">)</span></span>
+<span><span class="va">data</span><span class="op">$</span><span class="va">G_</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">$</span><span class="va">Group</span></span>
+<span><span class="va">config</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">config</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">config</span><span class="op">$</span><span class="va">factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>G_ <span class="op">=</span> <span class="st">"Group"</span><span class="op">)</span></span>
+<span><span class="va">config</span><span class="op">$</span><span class="va">factor_depth</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span><span class="va">lfq</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">data</span>, <span class="va">config</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfq</span>, <span class="st">"~ G_"</span>, <span class="va">contrasts_ab</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"protein_Id"</span>, <span class="st">"contrast"</span>, <span class="st">"diff"</span>, <span class="st">"p.value"</span>, <span class="st">"FDR"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
+<span><span class="co">##   protein_Id  contrast    diff   p.value      FDR</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~2956 B_vs_A   -<span style="color: #BB0000;">0.576</span>  0.267     0.364   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0m5WN4~6730 B_vs_A    1.84   0.010<span style="text-decoration: underline;">6</span>    0.030<span style="text-decoration: underline;">9</span>  </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 7cbcrd~2687 B_vs_A   -<span style="color: #BB0000;">1.10</span>   0.065<span style="text-decoration: underline;">6</span>    0.151   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 7QuTub~6175 B_vs_A   -<span style="color: #BB0000;">0.034</span><span style="color: #BB0000; text-decoration: underline;">2</span> 0.946     0.946   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> 9VUkAq~3402 B_vs_A    1.64   0.000<span style="text-decoration: underline;">048</span>1 0.000<span style="text-decoration: underline;">288</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> At886V~7759 B_vs_A    0.765  0.187     0.299</span></span></code></pre>
+</div>
 <div class="section level2">
 <h2 id="session-info">Session Info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>
@@ -512,27 +426,29 @@ G_T150_WT)/2</td>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.9.13  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] prolfqua_1.10.0  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
-<span><span class="co">##  [1] limma_3.68.5        gtable_0.3.6        jsonlite_2.0.0     </span></span>
-<span><span class="co">##  [4] dplyr_1.2.1         compiler_4.6.2      BiocManager_1.30.27</span></span>
-<span><span class="co">##  [7] Rcpp_1.1.2          tidyselect_1.2.1    tidyr_1.3.2        </span></span>
-<span><span class="co">## [10] jquerylib_0.1.4     systemfonts_1.3.4   scales_1.4.0       </span></span>
-<span><span class="co">## [13] textshaping_1.1.0   statmod_1.5.2       yaml_2.3.12        </span></span>
-<span><span class="co">## [16] fastmap_1.2.0       ggplot2_4.0.4       R6_2.6.1           </span></span>
-<span><span class="co">## [19] generics_0.1.4      knitr_1.52          htmlwidgets_1.6.4  </span></span>
-<span><span class="co">## [22] MASS_7.3-66         ggrepel_0.9.8       tibble_3.3.1       </span></span>
-<span><span class="co">## [25] bookdown_0.48       desc_1.4.3          RColorBrewer_1.1-3 </span></span>
-<span><span class="co">## [28] bslib_0.12.0        pillar_1.11.1       rlang_1.3.0        </span></span>
-<span><span class="co">## [31] cachem_1.1.0        xfun_0.63           S7_1.0.0           </span></span>
-<span><span class="co">## [34] fs_2.1.0            sass_0.5.0          otel_0.3.0         </span></span>
-<span><span class="co">## [37] cli_3.6.6           withr_3.0.3         pkgdown_2.2.1      </span></span>
-<span><span class="co">## [40] magrittr_2.0.5      digest_0.6.39       grid_4.6.2         </span></span>
-<span><span class="co">## [43] lifecycle_1.0.5     vctrs_0.7.3         evaluate_1.0.5     </span></span>
-<span><span class="co">## [46] glue_1.8.1          farver_2.1.2        ragg_1.5.2         </span></span>
-<span><span class="co">## [49] purrr_1.2.2         rmarkdown_2.32      tools_4.6.2        </span></span>
-<span><span class="co">## [52] pkgconfig_2.0.3     htmltools_0.5.9</span></span></code></pre>
+<span><span class="co">##  [1] utf8_1.2.6          sass_0.5.0          generics_0.1.4     </span></span>
+<span><span class="co">##  [4] tidyr_1.3.2         stringi_1.8.9       hms_1.1.4          </span></span>
+<span><span class="co">##  [7] digest_0.6.39       magrittr_2.0.5      evaluate_1.0.5     </span></span>
+<span><span class="co">## [10] grid_4.6.2          RColorBrewer_1.1-3  bookdown_0.48      </span></span>
+<span><span class="co">## [13] fastmap_1.2.0       jsonlite_2.0.0      ggrepel_0.9.8      </span></span>
+<span><span class="co">## [16] progress_1.2.3      limma_3.68.5        BiocManager_1.30.27</span></span>
+<span><span class="co">## [19] purrr_1.2.2         scales_1.4.0        textshaping_1.1.0  </span></span>
+<span><span class="co">## [22] jquerylib_0.1.4     cli_3.6.6           rlang_1.3.0        </span></span>
+<span><span class="co">## [25] crayon_1.5.3        withr_3.0.3         cachem_1.1.0       </span></span>
+<span><span class="co">## [28] yaml_2.3.12         otel_0.3.0          tools_4.6.2        </span></span>
+<span><span class="co">## [31] dplyr_1.2.1         ggplot2_4.0.5       vctrs_0.7.3        </span></span>
+<span><span class="co">## [34] R6_2.6.1            lifecycle_1.0.5     stringr_1.6.0      </span></span>
+<span><span class="co">## [37] fs_2.1.0            htmlwidgets_1.6.4   MASS_7.3-66        </span></span>
+<span><span class="co">## [40] ragg_1.5.2          pkgconfig_2.0.3     desc_1.4.3         </span></span>
+<span><span class="co">## [43] pkgdown_2.2.1       pillar_1.11.1       bslib_0.12.0       </span></span>
+<span><span class="co">## [46] gtable_0.3.6        glue_1.8.1          Rcpp_1.1.2         </span></span>
+<span><span class="co">## [49] statmod_1.5.2       systemfonts_1.3.5   xfun_0.63          </span></span>
+<span><span class="co">## [52] tibble_3.3.1        tidyselect_1.2.1    knitr_1.52         </span></span>
+<span><span class="co">## [55] farver_2.1.2        htmltools_0.5.9     rmarkdown_2.32     </span></span>
+<span><span class="co">## [58] compiler_4.6.2      prettyunits_1.2.0   S7_1.0.0</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

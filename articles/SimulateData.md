@@ -21,7 +21,8 @@ For peptides:
   the peptide abundance and $`\sigma`$
 
 ``` r
-peptideAbundances <- prolfqua::sim_lfq_data(peptide = TRUE)
+peptideAbundances <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20, with_missing = FALSE)$data
+peptideAbundances <- peptideAbundances[, c("sample", "group_", "protein_Id", "peptide_Id", "abundance")]
 ```
 
 ## Analyse simulated data with prolfqua
@@ -35,9 +36,9 @@ library(prolfqua)
 peptideAbundances$nr_children <- 1L
 config <- AnalysisConfiguration$new()
 config$file_name = "sample"
-config$factors["group_"] = "group"
-config$hierarchy[["protein_Id"]] = "proteinID"
-config$hierarchy[["peptide_Id"]] = "peptideID"
+config$factors["group_"] = "group_"
+config$hierarchy[["protein_Id"]] = "protein_Id"
+config$hierarchy[["peptide_Id"]] = "peptide_Id"
 config$set_response("abundance")
 
 adata <- setup_analysis(peptideAbundances, config)
@@ -75,7 +76,7 @@ lfqdata$hierarchy_counts()
     ## # A tibble: 1 × 2
     ##   protein_Id peptide_Id
     ##        <int>      <int>
-    ## 1         16         60
+    ## 1         13         71
 
 ``` r
 lfqdata$relevant_hierarchy_keys()
@@ -168,7 +169,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.9.13
+    ## [1] prolfqua_1.10.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
@@ -182,7 +183,7 @@ sessionInfo()
     ## [25] htmlwidgets_1.6.4     RColorBrewer_1.1-3    withr_3.0.3          
     ## [28] purrr_1.2.2           BiocGenerics_0.58.1   desc_1.4.3           
     ## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         
-    ## [34] colorspace_2.1-4      ggplot2_4.0.4         scales_1.4.0         
+    ## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         
     ## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            
     ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.5.2           
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
@@ -190,7 +191,7 @@ sessionInfo()
     ## [49] parallel_4.6.2        matrixStats_1.5.0     vctrs_0.7.3          
     ## [52] jsonlite_2.0.0        IRanges_2.46.0        GetoptLong_1.1.1     
     ## [55] hms_1.1.4             S4Vectors_0.50.3      ggrepel_0.9.8        
-    ## [58] clue_0.3-68           systemfonts_1.3.4     crosstalk_1.2.2      
+    ## [58] clue_0.3-68           systemfonts_1.3.5     crosstalk_1.2.2      
     ## [61] foreach_1.5.2         limma_3.68.5          plotly_4.12.1        
     ## [64] tidyr_1.3.2           jquerylib_0.1.4       glue_1.8.1           
     ## [67] pkgdown_2.2.1         codetools_0.2-20      stringi_1.8.9        

@@ -67,9 +67,8 @@ one laptop; times scale with the machine.
   [`residuals()`](https://rdrr.io/r/stats/residuals.html) and
   [`vcov()`](https://rdrr.io/r/stats/vcov.html) work on the analysis.
 
-- [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md)
-  repeats the whole analysis `n_splits` times (default 20); `n_features`
-  limits its cost.
+- `null_split_check()` repeats the whole analysis `n_splits` times
+  (default 20); `n_features` limits its cost.
 
 ## Options
 
@@ -133,15 +132,15 @@ items that happen in it; `$provenance()` returns them as a table (step,
 event, count, IDs, reason). Recorded are values set to `NA`
 (`remove_small_intensities()`, zeros in log transforms), removed rows,
 features and proteins (`remove_decoys()`, `remove_contaminants()`,
-[`filter_proteins_by_peptide_count()`](https://fgcz.github.io/prolfqua/reference/filter_proteins_by_peptide_count.md)),
-estimation warnings in aggregation (e.g. `rlm` not converging), failed,
-warned, singular and LOD-refit fits, missing responses dropped per fit
-and, for an analysis, the subjects absent from the contrasts with the
-reason. Each step reports its new entries once: failures as one warning
-of class `prolfqua_fit_failed`, everything else as one
-`prolfqua_message`, which `prolfqua.verbose = FALSE` silences. Derived
-data (transformed, subset, rows removed) continues the record of its
-input; aggregated data and models start their own.
+`filter_proteins_by_peptide_count()`), estimation warnings in
+aggregation (e.g. `rlm` not converging), failed, warned, singular and
+LOD-refit fits, missing responses dropped per fit and, for an analysis,
+the subjects absent from the contrasts with the reason. Each step
+reports its new entries once: failures as one warning of class
+`prolfqua_fit_failed`, everything else as one `prolfqua_message`, which
+`prolfqua.verbose = FALSE` silences. Derived data (transformed, subset,
+rows removed) continues the record of its input; aggregated data and
+models start their own.
 
 ## Lifecycle
 

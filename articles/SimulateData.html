@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.9.13</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>More articles</h6></li>
     <li><a class="dropdown-item" href="../articles/ComparingMethods.html">Comparing modelling methods on one dataset</a></li>
     <li><a class="dropdown-item" href="../articles/SimulateData.html">Simulating peptide-level data</a></li>
-    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Under the hood: strategy, model and contrasts</a></li>
+    <li><a class="dropdown-item" href="../articles/LowLevelAPI.html">Per-protein models and coefficient weights</a></li>
   </ul>
 </li>
       </ul>
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-04</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/SimulateData.Rmd" class="external-link"><code>vignettes/articles/SimulateData.Rmd</code></a></small>
       <div class="d-none name"><code>SimulateData.Rmd</code></div>
@@ -110,7 +110,8 @@ is the peptide abundance and
 </li>
 </ul>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">peptideAbundances</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>peptide <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">peptideAbundances</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>level <span class="op">=</span> <span class="st">"peptide"</span>, n_proteins <span class="op">=</span> <span class="fl">20</span>, with_missing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">data</span></span>
+<span><span class="va">peptideAbundances</span> <span class="op">&lt;-</span> <span class="va">peptideAbundances</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sample"</span>, <span class="st">"group_"</span>, <span class="st">"protein_Id"</span>, <span class="st">"peptide_Id"</span>, <span class="st">"abundance"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="analyse-simulated-data-with-prolfqua">Analyse simulated data with prolfqua<a class="anchor" aria-label="anchor" href="#analyse-simulated-data-with-prolfqua"></a>
@@ -123,9 +124,9 @@ protein (<code>nr_children</code>).</p>
 <span><span class="va">peptideAbundances</span><span class="op">$</span><span class="va">nr_children</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
 <span><span class="va">config</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/AnalysisConfiguration.html">AnalysisConfiguration</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">config</span><span class="op">$</span><span class="va">file_name</span> <span class="op">=</span> <span class="st">"sample"</span></span>
-<span><span class="va">config</span><span class="op">$</span><span class="va">factors</span><span class="op">[</span><span class="st">"group_"</span><span class="op">]</span> <span class="op">=</span> <span class="st">"group"</span></span>
-<span><span class="va">config</span><span class="op">$</span><span class="va">hierarchy</span><span class="op">[[</span><span class="st">"protein_Id"</span><span class="op">]</span><span class="op">]</span> <span class="op">=</span> <span class="st">"proteinID"</span></span>
-<span><span class="va">config</span><span class="op">$</span><span class="va">hierarchy</span><span class="op">[[</span><span class="st">"peptide_Id"</span><span class="op">]</span><span class="op">]</span> <span class="op">=</span> <span class="st">"peptideID"</span></span>
+<span><span class="va">config</span><span class="op">$</span><span class="va">factors</span><span class="op">[</span><span class="st">"group_"</span><span class="op">]</span> <span class="op">=</span> <span class="st">"group_"</span></span>
+<span><span class="va">config</span><span class="op">$</span><span class="va">hierarchy</span><span class="op">[[</span><span class="st">"protein_Id"</span><span class="op">]</span><span class="op">]</span> <span class="op">=</span> <span class="st">"protein_Id"</span></span>
+<span><span class="va">config</span><span class="op">$</span><span class="va">hierarchy</span><span class="op">[[</span><span class="st">"peptide_Id"</span><span class="op">]</span><span class="op">]</span> <span class="op">=</span> <span class="st">"peptide_Id"</span></span>
 <span><span class="va">config</span><span class="op">$</span><span class="fu">set_response</span><span class="op">(</span><span class="st">"abundance"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">adata</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/setup_analysis.html">setup_analysis</a></span><span class="op">(</span><span class="va">peptideAbundances</span>, <span class="va">config</span><span class="op">)</span></span>
@@ -158,7 +159,7 @@ protein (<code>nr_children</code>).</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 2</span></span></span>
 <span><span class="co">##   protein_Id peptide_Id</span></span>
 <span><span class="co">##        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span>         16         60</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>         13         71</span></span></code></pre>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">relevant_hierarchy_keys</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] "protein_Id"</span></span></code></pre>
@@ -231,7 +232,7 @@ own.</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.9.13</span></span>
+<span><span class="co">## [1] prolfqua_1.10.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          </span></span>
@@ -245,7 +246,7 @@ own.</p>
 <span><span class="co">## [25] htmlwidgets_1.6.4     RColorBrewer_1.1-3    withr_3.0.3          </span></span>
 <span><span class="co">## [28] purrr_1.2.2           BiocGenerics_0.58.1   desc_1.4.3           </span></span>
 <span><span class="co">## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         </span></span>
-<span><span class="co">## [34] colorspace_2.1-4      ggplot2_4.0.4         scales_1.4.0         </span></span>
+<span><span class="co">## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         </span></span>
 <span><span class="co">## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            </span></span>
 <span><span class="co">## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.5.2           </span></span>
 <span><span class="co">## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           </span></span>
@@ -253,7 +254,7 @@ own.</p>
 <span><span class="co">## [49] parallel_4.6.2        matrixStats_1.5.0     vctrs_0.7.3          </span></span>
 <span><span class="co">## [52] jsonlite_2.0.0        IRanges_2.46.0        GetoptLong_1.1.1     </span></span>
 <span><span class="co">## [55] hms_1.1.4             S4Vectors_0.50.3      ggrepel_0.9.8        </span></span>
-<span><span class="co">## [58] clue_0.3-68           systemfonts_1.3.4     crosstalk_1.2.2      </span></span>
+<span><span class="co">## [58] clue_0.3-68           systemfonts_1.3.5     crosstalk_1.2.2      </span></span>
 <span><span class="co">## [61] foreach_1.5.2         limma_3.68.5          plotly_4.12.1        </span></span>
 <span><span class="co">## [64] tidyr_1.3.2           jquerylib_0.1.4       glue_1.8.1           </span></span>
 <span><span class="co">## [67] pkgdown_2.2.1         codetools_0.2-20      stringi_1.8.9        </span></span>

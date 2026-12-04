@@ -78,10 +78,12 @@ Other configuration:
 
 ``` r
 # Example with a normValue column (e.g., creatinine)
+data <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)$data
+#> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
+#> creating sampleName from file_name column
+#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+data$sampleName <- NULL
 set.seed(1234)
-data <- sim_lfq_data(n_proteins = 10, peptide = TRUE, n_per_group = 4)
-data$nr_children <- 1
-data$qValue <- 0
 
 # Add creatinine values per sample (not per protein/peptide)
 sample_creatinine <- data |> dplyr::select(sample) |> dplyr::distinct() |>
@@ -90,14 +92,12 @@ data <- dplyr::inner_join(data, sample_creatinine, by = "sample")
 
 config <- AnalysisConfiguration$new()
 config$file_name = "sample"
-config$factors["group_"] = "group"
-config$hierarchy[["protein_Id"]] = c("proteinID", "idtype2")
-config$hierarchy[["peptide_Id"]] = "peptideID"
+config$factors["group_"] = "group_"
+config$hierarchy[["protein_Id"]] = "protein_Id"
+config$hierarchy[["peptide_Id"]] = "peptide_Id"
 config$set_response("abundance")
 config$norm_value = "creatinine"
 
 adata <- setup_analysis(data, config)
-#> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
 ```

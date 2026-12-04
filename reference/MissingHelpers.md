@@ -1,9 +1,8 @@
 # Group statistics and limit of detection
 
 Computes per-group statistics of the abundances and, from them, the
-limit of detection (LOD) used by
-[`build_model_impute`](https://fgcz.github.io/prolfqua/reference/build_model_impute.md)
-to impute groups without observations.
+limit of detection (LOD) used by `build_model_impute` to impute groups
+without observations.
 
 ## Value
 
@@ -113,7 +112,7 @@ The objects of this class are cloneable with this method.
 ## Examples
 
 ``` r
-dd <- prolfqua::sim_lfq_data_protein_config(n_proteins = 100,weight_missing = 1)
+dd <- prolfqua::sim_lfq_data(n_proteins = 100,weight_missing = 1)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
@@ -122,7 +121,7 @@ mh <- prolfqua::MissingHelpers$new(dd$data, dd$config, prob = 0.8)
 xx <- mh$get_stats()
 xx <- mh$get_lod()
 
-dd <- prolfqua::sim_lfq_data_2factor_config(n_proteins = 100,weight_missing = 0.1)
+dd <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 100,weight_missing = 0.1)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.

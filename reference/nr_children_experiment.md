@@ -47,17 +47,10 @@ nr_children_experiment(
 a tibble with one row per hierarchy element: `hierarchy_keys_depth` and
 `name_nr_child`, the largest per-sample count of observed children.
 
-## See also
-
-Other hierarchy counting:
-[`HierarchyCountsSample`](https://fgcz.github.io/prolfqua/reference/HierarchyCountsSample.md),
-[`nr_features_experiment()`](https://fgcz.github.io/prolfqua/reference/nr_features_experiment.md),
-[`nr_obs_sample()`](https://fgcz.github.io/prolfqua/reference/nr_obs_sample.md)
-
 ## Examples
 
 ``` r
-dd <- prolfqua::sim_lfq_data_peptide_config()
+dd <- prolfqua::sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.

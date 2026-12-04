@@ -1,15 +1,9 @@
 # Base class for per-subject model strategies
 
 Holds the fields, constructor and default methods shared by
-[`StrategyLM`](https://fgcz.github.io/prolfqua/reference/StrategyLM.md),
-[`StrategyRLM`](https://fgcz.github.io/prolfqua/reference/StrategyRLM.md),
-[`StrategyLmer`](https://fgcz.github.io/prolfqua/reference/StrategyLmer.md),
-[`StrategyRfit`](https://fgcz.github.io/prolfqua/reference/StrategyRfit.md),
-[`StrategyLogistf`](https://fgcz.github.io/prolfqua/reference/StrategyLogistf.md)
-and
-[`StrategyBinomial`](https://fgcz.github.io/prolfqua/reference/StrategyBinomial.md).
-A subclass implements the private `fit(x)` method and overrides only the
-methods that differ.
+`StrategyLM`, `StrategyRLM`, `StrategyLmer`, `StrategyRfit`,
+`StrategyLogistf` and `StrategyBinomial`. A subclass implements the
+private `fit(x)` method and overrides only the methods that differ.
 
 ## Value
 
@@ -27,8 +21,7 @@ An R6 class generator.
 
 - `anova_df`:
 
-  ANOVA extractor, see
-  [`AnovaExtractor`](https://fgcz.github.io/prolfqua/reference/AnovaExtractor.md)
+  ANOVA extractor, see `AnovaExtractor`
 
 - `control`:
 

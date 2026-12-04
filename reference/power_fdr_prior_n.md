@@ -113,10 +113,7 @@ analysis. Bioinformatics 23:739–746.
 
 Other stats:
 [`INTERNAL_FUNCTIONS_BY_FAMILY`](https://fgcz.github.io/prolfqua/reference/INTERNAL_FUNCTIONS_BY_FAMILY.md),
-[`fdr_sig_level()`](https://fgcz.github.io/prolfqua/reference/fdr_sig_level.md),
-[`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md),
-[`pooled_variance_explained()`](https://fgcz.github.io/prolfqua/reference/pooled_variance_explained.md),
-[`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md)
+[`fdr_sig_level()`](https://fgcz.github.io/prolfqua/reference/fdr_sig_level.md)
 
 ## Examples
 
