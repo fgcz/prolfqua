@@ -1,6 +1,11 @@
 # Changelog
 
-## prolfqua 1.99.0
+## prolfqua 1.10.1
+
+- Same code as 1.10.0; replaces the 1.99.0 tag of 2026-12-05, so the
+  version stays on the 1.10 line.
+
+## prolfqua 1.10.0
 
 ### New features
 

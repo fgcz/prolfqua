@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.99.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,15 +51,19 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.99.0" id="prolfqua-1990">prolfqua 1.99.0<a class="anchor" aria-label="anchor" href="#prolfqua-1990"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.10.1" id="prolfqua-1101">prolfqua 1.10.1<a class="anchor" aria-label="anchor" href="#prolfqua-1101"></a></h2>
+<ul><li>Same code as 1.10.0; replaces the 1.99.0 tag of 2026-12-05, so the version stays on the 1.10 line.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.10.0" id="prolfqua-1100">prolfqua 1.10.0<a class="anchor" aria-label="anchor" href="#prolfqua-1100"></a></h2>
 <div class="section level3">
-<h3 id="new-features-1-99-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-99-0"></a></h3>
+<h3 id="new-features-1-10-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-10-0"></a></h3>
 <ul><li>New aggregation <code>get_Aggregator("lm")</code>: the linear model of rlm aggregation, sample and peptide effects with sum contrasts, fitted by least squares; the protein estimate is the column <code>lm</code>. <code>AggregateRlm</code> is replaced by <code>AggregateLinearModel</code> with a <code>strategy</code> argument (<code>"rlm"</code> or <code>"lm"</code>); <code>get_Aggregator("rlm")</code> is unchanged.</li>
 <li>New <code><a href="../reference/contrasts_table.html">contrasts_table()</a></code> wraps a ready-made contrast table, for example another tool’s results or the result of <code><a href="../reference/merge_contrasts_results.html">merge_contrasts_results()</a></code>, into a contrast object with the methods of <code>ContrastsInterface</code>.</li>
 <li>New <code>transform_lfqdata(lfqdata, method, reference, offsets)</code> normalizes the response, moved from prolfquapp: <code>"robscale"</code> (optionally with the scales of a <code>reference</code> subset), <code>"vsn"</code>, <code>"log2"</code>, <code>"none"</code>, <code>"center_to_reference"</code> and <code>"subtract_offsets"</code>. New <code>transform_response(lfqdata, fun, transformed)</code> applies a function such as <code>log</code>, <code>exp</code> or <code>sqrt</code> to every response value. Both return a new <code>LFQData</code>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="changed-1-99-0">Changed<a class="anchor" aria-label="anchor" href="#changed-1-99-0"></a></h3>
+<h3 id="changed-1-10-0">Changed<a class="anchor" aria-label="anchor" href="#changed-1-10-0"></a></h3>
 <ul><li>
 <code><a href="../reference/build_model.html">build_model()</a></code> is a factory like <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code>: <code>build_model(lfqdata, modelstr, method = "lm", ...)</code> takes an <code>LFQData</code>, the right-hand side of the model formula and one of the methods <code>"lm"</code>, <code>"lmer"</code>, <code>"rlm"</code> or <code>"rfit"</code>; <code>...</code> goes to the method (<code>model_name</code>, <code>weights</code> for lm, <code>control</code> for the others). It no longer takes a strategy object.</li>
 <li>
@@ -67,7 +71,7 @@
 <li>Centring to a reference stops and names the samples without a finite reference value, instead of setting their intensities to <code>NA</code>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="removed-1-99-0">Removed<a class="anchor" aria-label="anchor" href="#removed-1-99-0"></a></h3>
+<h3 id="removed-1-10-0">Removed<a class="anchor" aria-label="anchor" href="#removed-1-10-0"></a></h3>
 <ul><li>63 functions and classes that are reached through an entry point are no longer exported: the 19 facade classes behind <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code> (use its <code>method</code> argument), the <code>Strategy*</code> classes and <code>strategy_binomial()</code>, <code>strategy_binomial_firth()</code>, <code>strategy_limpa()</code>, <code>strategy_logistf()</code>, <code>strategy_rfit()</code>, <code>strategy_rlm()</code>, the <code>build_model_*()</code> variants other than <code>build_model_limma()</code>, <code>AnovaExtractor</code>, <code>ContrastsFirth</code>, <code>ContrastsModeratedDEqMS</code>, <code>ContrastsROPECAV2</code>, <code>ModelFirth</code>, <code>ModelLimma</code>, <code>ModelInterface</code>, the classes returned by the <code>LFQData</code> getters (<code>AggregateTopN</code>, <code>LFQDataPlotter</code>, <code>LFQDataStats</code>, <code>LFQDataSummariser</code>, <code>LFQDataTransformer</code>; their help pages stay), <code>HierarchyCountsSample</code>, and <code>center_to_reference_cfg()</code>, <code>lr_test()</code>, <code>nr_features_experiment()</code>, <code>nr_obs_sample()</code>, <code>null_split_check()</code>, <code>pooled_variance_explained()</code>, <code>summarize_stats_factors()</code>, <code>summarize_variance_explained()</code>, <code>which_missing()</code>.</li>
 <li>
 <code>Contrasts</code>, <code>ContrastsModerated</code>, <code>ContrastsLimma</code>, <code>ContrastsROPECA</code> and <code>ContrastsTable</code> are no longer exported; contrasts come from <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code>, whose results keep the methods documented on <code>ContrastsInterface</code> and <code>ContrastsFacadeBase</code>. Use <code><a href="../reference/contrasts_table.html">contrasts_table()</a></code> instead of <code>ContrastsTable$new()</code>.</li>
