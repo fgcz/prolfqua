@@ -532,10 +532,10 @@ theme_prolfqua <- function(grid = FALSE, base_size = 12) {
 #' @param matrix numeric feature-by-sample matrix
 #' @param method a stats::cor() method name or a function of the matrix returning a correlation matrix
 #' @noRd
-#' @srrstats {G3.1, G3.1a} Sample correlations accept any `stats::cor()` method or a user function (examples of
-#'   `plot_heatmap_cor()`; test-tidyMS_plotting.R). Coefficient covariances come from the estimator of the chosen
-#'   `build_contrast_analysis()` method (least squares, M-estimation, rank-based, mixed, moderated, Firth) and are
-#'   returned by `vcov()`.
+#' @srrstats {G3.1, G3.1a} Sample correlations accept any `stats::cor()` method or a user function (`method` of
+#'   `LFQDataPlotter$heatmap_cor()`; test-tidyMS_plotting.R). Coefficient covariances come from the estimator of the
+#'   chosen `build_contrast_analysis()` method (least squares, M-estimation, rank-based, mixed, moderated, Firth) and
+#'   are returned by `vcov()`.
 .sample_correlation <- function(matrix, method) {
   if (is.function(method)) {
     result <- method(matrix)

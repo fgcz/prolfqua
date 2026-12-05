@@ -46,7 +46,8 @@
 #' lfqdata$is_transformed(TRUE)
 #' res <- null_split_check(lfqdata, method = "limma", n_splits = 5, seed = 1)
 #' res[, c("split", "n", "p_below_0.05", "n_FDR_below_0.05", "ks_D")]
-#' @noRd
+#' @family stats
+#' @export
 null_split_check <- function(
   lfqdata,
   method = "lm",

@@ -1,3 +1,8 @@
+# prolfqua 1.10.2
+
+- `null_split_check()`, `summarize_variance_explained()`, `pooled_variance_explained()` and `lr_test()` are exported again; 1.10.0 made them internal although no entry point reaches them. The vignette "Transforming and calibrating LFQ data" compares two normalizations with the first three, and the two-factor vignette tests whether a factor matters at all with `lr_test()`.
+- `build_contrast_analysis()` documents the arguments of each method, the defaults of its convergence controls and how `ropeca_nested` differs from PECA; this was on the facade and strategy help pages that 1.10.0 removed.
+
 # prolfqua 1.10.1
 
 - Same code as 1.10.0; replaces the 1.99.0 tag of 2026-12-05, so the version stays on the 1.10 line.

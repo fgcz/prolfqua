@@ -22,22 +22,14 @@
 #' pMerged$response()
 #' pMerged$factors()
 #'
-#' formula_condition_and_Batches <-
-#'   prolfqua::strategy_lm("abundance ~ Treatment + Background")
-#' modCB <- prolfqua::build_model(
-#'   pMerged,
-#'   formula_condition_and_Batches)
-#'
-#' formula_condition <-
-#'   prolfqua::strategy_lm("abundance ~ Treatment")
-#' modC <- prolfqua::build_model(
-#'   pMerged,
-#'   formula_condition)
+#' modCB <- build_model(pMerged, "~ Treatment + Background", method = "lm")
+#' modC <- build_model(pMerged, "~ Treatment", method = "lm")
 #'
 #' tmp <- lr_test(modCB$model_df, "modCB", modC$model_df, "modB")
 #' hist(tmp$likelihood_ratio_test.pValue)
 #'
-#' @noRd
+#' @family modelling
+#' @export
 lr_test <- function(
   complete_models,
   model_name,

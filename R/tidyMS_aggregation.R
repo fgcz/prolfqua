@@ -520,30 +520,6 @@ nr_children_experiment <- function(
     dplyr::summarize(!!name_nr_child := max(.data[[per_sample_col]]), .groups = "drop")
 }
 
-#' Count distinct child features per hierarchy unit
-#'
-#' Counts the number of distinct entries of the hierarchy levels below
-#' `hierarchy_keys_depth` (e.g. peptides per protein). Counts experiment-wide,
-#' whether observed or not.
-#'
-#' @param data data.frame
-#' @param hierarchy_keys character vector - all hierarchy column names
-#' @param hierarchy_keys_depth character vector - hierarchy columns at current depth
-#' @param name_nr_child character - output column name
-#' @return a tibble with one row per hierarchy element: `hierarchy_keys_depth` and `name_nr_child`, the number
-#'   of distinct child features, observed or not.
-#' @examples
-#' dd <- prolfqua::sim_lfq_data(level = "peptide")
-#' lfq <- LFQData$new(dd$data, dd$config)
-#' xd <- nr_features_experiment(lfq$data_long(), lfq$hierarchy_keys(),
-#'   lfq$relevant_hierarchy_keys())
-#' stopifnot(min(xd$nr_features_exp) == 1)
-#'
-#' @noRd
-nr_features_experiment <- function(data, hierarchy_keys, hierarchy_keys_depth, name_nr_child = "nr_features_exp") {
-  nr_B_in_A(data, hierarchy_keys_depth, setdiff(hierarchy_keys, hierarchy_keys_depth), name_nr_child)
-}
-
 # Summarize Intensities by Intensity or NAs ----
 #' Rank precursors or peptides by intensity
 #' @param pdata data.frame

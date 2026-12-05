@@ -37,10 +37,55 @@
 #'   and column names in \code{modelstr} and \code{contrasts}. The
 #'   authoritative list is \code{names(\link{list_facades}())}. Defaults to
 #'   \code{"lm"}.
-#' @param ... arguments of the method's facade constructor, e.g. \code{weights}, \code{trend} and \code{robust}
-#'   for the limma methods or \code{control} for the iterative fits; each facade's help page lists them
-#'   (\code{ContrastsLimmaFacade}, \code{ContrastsRLMFacade}, ...). An argument the facade does
-#'   not take is an error.
+#' @param ... arguments of the method; an argument the method does not take is an error:
+#'   \describe{
+#'     \item{\code{weights}}{\code{lm}, \code{lm_impute}, \code{limma}, \code{limma_impute}, \code{limma_voom},
+#'       \code{limma_voom_impute}, \code{deqms}: column with per-observation weights, default
+#'       \code{lfqdata$nr_children_col()}; \code{NULL} for unweighted fits}
+#'     \item{\code{trend}, \code{robust}}{limma and limpa methods: passed to the empirical Bayes moderation,
+#'       \code{\link[limma]{eBayes}}; default \code{FALSE}}
+#'     \item{\code{span}, \code{plot}}{voom, \code{deqms_voom} and limpa methods: lowess span of the mean-variance
+#'       trend (default 0.5; limpa \code{NULL}, chosen automatically) and whether to plot the trend (default
+#'       \code{FALSE})}
+#'     \item{\code{lod}}{\code{_impute} methods: limit of detection on the response scale; \code{NULL} (default)
+#'       estimates it from the data}
+#'     \item{\code{df_method}}{\code{_impute} methods: residual degrees of freedom of imputed proteins,
+#'       \code{"observed"} (default, \code{max(n_observed - p, 1)}) or \code{"borrowed"} (median of the complete
+#'       fits)}
+#'     \item{\code{borrow_method}}{\code{lm_impute}: \code{"sigma"} (default) borrows the residual standard deviation
+#'       and keeps each protein's inverse cross-product of the design matrix; \code{"vcov"} borrows the element-wise
+#'       median covariance matrix}
+#'     \item{\code{prefix}, \code{dpc_slope}}{\code{limpa_nested}: name of the protein level (default
+#'       \code{"protein"}) and the slope of limpa's detection probability curve (default 0.8)}
+#'     \item{\code{prior_count}}{\code{binomial_nested}: symmetric pseudo-count of detections (default 0.1)}
+#'     \item{\code{binomial_bound}}{\code{binomial_nested}, \code{binomial_firth_nested}: bound the posterior
+#'       dispersion below by one (default \code{TRUE})}
+#'     \item{\code{control}}{\code{rlm}, \code{rfit}, \code{rfit_impute}, \code{lmer_nested}, \code{firth},
+#'       \code{binomial_nested}, \code{binomial_firth_nested}: named list of convergence controls merged over the
+#'       defaults; see the section Convergence controls}
+#'   }
+#' @section Convergence controls:
+#'   Defaults of \code{control}, chosen so that the stopping rule does not depend on the scale of the data:
+#'   \describe{
+#'     \item{\code{rlm}}{\code{maxit} (default 20) and \code{acc} (default 1e-4), the iteration limit and the
+#'       relative change of the IRLS residuals that stops \code{\link[MASS]{rlm}}; relative, so independent of the
+#'       intensity scale, and 1e-4 is far below the precision of log2 intensities}
+#'     \item{\code{rfit}, \code{rfit_impute}}{\code{maxit} (default 200) and \code{reltol} (default
+#'       \code{.Machine$double.eps^(3/4)}) of the minimisation of Jaeckel's dispersion, Rfit's own defaults;
+#'       relative, so independent of the intensity scale}
+#'     \item{\code{lmer_nested}}{arguments of \code{\link[lme4]{lmerControl}}, e.g.
+#'       \code{list(optimizer = "bobyqa", optCtrl = list(maxfun = 1e5))}; default lme4's defaults (nloptwrap,
+#'       gradient tolerance 0.002), which suit per-protein models of a few dozen observations}
+#'     \item{\code{binomial_nested}}{\code{epsilon} (default 1e-8) and \code{maxit} (default 25) of
+#'       \code{\link[stats]{glm.control}}: the relative deviance change that stops IRLS and its iteration limit;
+#'       relative, so independent of the number of detections, and glm's own defaults}
+#'     \item{\code{binomial_firth_nested}}{\code{maxit} (default 100) and \code{tol} (default 1e-8): iteration limit
+#'       of the Firth adjustment and the largest coefficient change (log odds) that stops it; log odds of detection
+#'       range over about -10 to 10, so 1e-8 is far below any reported precision}
+#'     \item{\code{firth}}{arguments of \code{\link[logistf]{logistf.control}}, e.g. \code{list(maxit = 50)};
+#'       default logistf's defaults (25 iterations, convergence criteria 1e-5 on the log likelihood, the score and
+#'       the coefficients), suited to log odds of detection}
+#'   }
 #' @details The formula is translated into a design matrix with R's current
 #'   contrast options (normally treatment coding). Configured predictors are
 #'   categorical labels; their reference level is the first level of a factor
@@ -81,6 +126,27 @@
 #'   missingness and mixed-model convergence affect cost. Some mixed fits in
 #'   this run emitted convergence warnings. Reproduction code and environment
 #'   details are in \code{srr/benchmark-runtime.R} in the source repository.
+#' @section ropeca_nested and PECA:
+#'   `ropeca_nested` is a derivation of PECA and ROPECA (Suomi and Elo 2017, Scientific Reports 7, 5869; Bioconductor
+#'   package PECA, \doi{10.18129/B9.bioc.PECA}). It fits one linear model per peptide, computes the contrast, takes
+#'   the median of the signed peptide p-values per protein and corrects it with the beta distribution of the median
+#'   of `n` uniform p-values, `n` being the number of peptides with a p-value, at most 10. The protein fold change is
+#'   the median peptide fold change. What differs from PECA and ROPECA:
+#'   \itemize{
+#'     \item no ROTS (reproducibility-optimized test statistic) step: peptide p-values come from ordinary linear
+#'       models;
+#'     \item any fixed-effect design and contrast, not only two groups;
+#'     \item `n` is capped at 10, so proteins with more peptides get larger p-values than in PECA;
+#'     \item with an even number of peptides, the median is taken of the signed p-values, not of the t-statistics.
+#'   }
+#'   The test is conservative under the null hypothesis; `ropecaV2_nested` is the calibrated variant.
+#'
+#'   On the IonStar data (`data_ionstar`, dilutions a and e, 767 peptides observed in all 8 samples, 123 proteins),
+#'   `ropeca_nested` and `PECA::PECA_df(test = "t", type = "median")` give the same fold changes (largest difference
+#'   1e-14) and the same p-values for the 58 proteins with an odd number of peptides up to 10 (largest difference
+#'   3e-14). For the 50 proteins with an even number, the median ratio of the p-values is 1.02 (Spearman correlation
+#'   0.99); for the 15 proteins with more than 10 peptides, prolfqua's p-values are larger by a median factor of 1.43
+#'   (Spearman correlation 0.87), because of the cap. Code: `data-raw/compare_peca.R` in the source repository.
 #' @section Prior art:
 #' \itemize{
 #'   \item Improvements on existing R implementations, applied per protein behind one interface:
@@ -89,7 +155,7 @@
 #'     \code{firth} (logistf).
 #'   \item Derivation of a published method: \code{ropeca_nested} follows the peptide-median method of PECA and
 #'     ROPECA (Suomi and Elo 2017, Bioconductor package PECA) without its ROTS step, on per-peptide linear models
-#'     of any design; \code{ContrastsROPECANestedFacade} lists what differs and compares it with PECA.
+#'     of any design; the section "ropeca_nested and PECA" lists what differs and compares it with PECA.
 #'   \item First implementations of new methods: the \code{_impute} methods (\code{lm_impute},
 #'     \code{rfit_impute}, \code{limma_impute}, \code{limma_voom_impute}), which refit groups without
 #'     observations at the limit of detection with a borrowed variance (Wolski et al. 2023);

@@ -8,7 +8,7 @@ An R6 class generator.
 }
 \description{
 Computes per-group statistics of the abundances and, from them, the limit of
-detection (LOD) used by \code{build_model_impute} to impute groups
+detection (LOD) used by the \code{_impute} methods of \code{build_contrast_analysis()} to impute groups
 without observations.
 }
 \examples{

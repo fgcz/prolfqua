@@ -271,7 +271,7 @@ ContrastsInterface <- R6::R6Class(
 #' Merge contrast results coming from two different model.
 #'
 #' Typically used to fill proteins missing from \code{Contrasts} with
-#' estimates from another model, e.g. the LOD-imputed refits of \code{ContrastsLMImputeFacade}
+#' estimates from another model, e.g. the LOD-imputed refits of \code{build_contrast_analysis(method = "lm_impute")}
 #'
 #' @param prefer contrasts to use preferentially
 #' @param add contrasts to add from if missing in prefer

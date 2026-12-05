@@ -120,6 +120,61 @@ knitr::kable(
 
 Both calibrations recover a target that is equal in `S1` and `S2` and twice as abundant in `S3`. The absolute log2 levels differ because internal centring puts the reference median at zero, while the external offsets are anchored to the calibrant's reference signal of 128. The example treats them as two estimates of the same sample effect, so it applies each to a separate copy of the logged data.
 
+# Check a normalization
+
+Two checks compare normalizations on the same data. `summarize_variance_explained()` fits the model per feature and reports how much of the variance the factors explain; `pooled_variance_explained()` pools it over features. `null_split_check()` splits the samples of each group at random into two pseudo-groups and tests one against the other. No feature differs between pseudo-groups, so a calibrated pipeline gives about 5% of p-values below 0.05, no feature with FDR < 0.05, and a small Kolmogorov-Smirnov distance (`ks_D`) of the p-values from the uniform distribution.
+
+The simulated data have 200 proteins in three groups of six samples. Each sample gets a random shift on the log2 scale, as from unequal loading.
+
+```{r normalization-check-data}
+sim <- sim_lfq_data(n_proteins = 200, n_per_group = 6, with_missing = FALSE, seed = 1)
+shifted <- sim$data
+sample_ids <- unique(shifted$sampleName)
+set.seed(2)
+shift <- setNames(rnorm(length(sample_ids), sd = 1), sample_ids)
+shifted$abundance <- 2^(shifted$abundance + unname(shift[shifted$sampleName]))
+raw <- LFQData$new(shifted, sim$config)
+
+normalized <- list(
+  log2 = transform_lfqdata(raw, "log2"),
+  robscale = transform_lfqdata(raw, "robscale")
+)
+```
+
+The share of variance explained by the groups rises when `robscale` removes the sample shifts:
+
+```{r variance-explained}
+pooled <- lapply(normalized, function(x) pooled_variance_explained(summarize_variance_explained(x)))
+knitr::kable(
+  data.frame(
+    normalization = names(pooled),
+    group_eta2 = vapply(pooled, function(p) p$eta2[p$factor == "group_"], numeric(1))
+  ),
+  digits = 3,
+  row.names = FALSE,
+  caption = "Share of variance explained by the groups, pooled over proteins."
+)
+```
+
+R^2 rises with any added factor, even without an effect, so read it as a check of a normalization, not as a criterion to pick one. The null split is the calibration test:
+
+```{r null-split}
+null_splits <- lapply(normalized, null_split_check, method = "lm", n_splits = 10, seed = 1)
+knitr::kable(
+  data.frame(
+    normalization = names(null_splits),
+    p_below_0.05 = vapply(null_splits, function(r) median(r$p_below_0.05), numeric(1)),
+    n_FDR_below_0.05 = vapply(null_splits, function(r) max(r$n_FDR_below_0.05), numeric(1)),
+    ks_D = vapply(null_splits, function(r) median(r$ks_D), numeric(1))
+  ),
+  digits = 3,
+  row.names = FALSE,
+  caption = "Null split over 10 random splits: median share of p-values below 0.05, largest number of features with FDR < 0.05, median KS distance."
+)
+```
+
+Without normalization the sample shifts move all proteins of a split in the same direction, so the p-values of a split are not uniform. After `robscale` the share of p-values below 0.05 is close to 5% and the KS distance is small.
+
 # Session info
 
 ```{r session_info}

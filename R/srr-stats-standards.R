@@ -12,8 +12,8 @@
 #'   attribute is.
 #' @srrstats {RE2.2} Missing predictors (hierarchy, factor and sample keys) raise; missing responses are dropped per fit
 #'   or imputed, and `impute_from_model()` generates values for missing responses from models fitted without them.
-#' @srrstats {RE3.2} Convergence defaults are documented with their reasons in strategy_rlm(), strategy_lmer(),
-#'   strategy_binomial(), strategy_binomial_firth(), strategy_logistf(), strategy_rfit(), AggregateMedpolish and
+#' @srrstats {RE3.2} Convergence defaults are documented with their reasons in the section "Convergence controls" of
+#'   build_contrast_analysis() (rlm, rfit, lmer, binomial, Firth, logistf), in build_model(), AggregateMedpolish and
 #'   AggregateLinearModel: the criteria are relative (rlm, glm, rfit, and medpolish, which stops on a relative change
 #'   of the sum of absolute residuals) or in log odds (Firth). limpa's iterative
 #'   steps (dpc(), dpcQuant()) keep limpa's defaults, documented on AggregateLimpa; limpa reports no convergence

@@ -45,7 +45,8 @@
 #' ve <- summarize_variance_explained(lfqdata)
 #' head(ve)
 #' pooled_variance_explained(ve)
-#' @noRd
+#' @family stats
+#' @export
 summarize_variance_explained <- function(lfqdata, modelstr = NULL) {
   if (!lfqdata$is_transformed()) {
     abort_bad_argument(
@@ -125,7 +126,8 @@ summarize_variance_explained <- function(lfqdata, modelstr = NULL) {
 #' pooled
 #' # pooled R^2
 #' 1 - pooled$eta2[pooled$factor == "Residuals"]
-#' @noRd
+#' @family stats
+#' @export
 pooled_variance_explained <- function(x) {
   missing_cols <- setdiff(c("factor", "Sum.Sq", "SS_total"), names(x))
   if (length(missing_cols) > 0L) {

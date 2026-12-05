@@ -21,7 +21,7 @@ that \code{prefer} already has.
 }
 \description{
 Typically used to fill proteins missing from \code{Contrasts} with
-estimates from another model, e.g. the LOD-imputed refits of \code{ContrastsLMImputeFacade}
+estimates from another model, e.g. the LOD-imputed refits of \code{build_contrast_analysis(method = "lm_impute")}
 }
 \examples{
 prefer_df <- data.frame(
@@ -59,6 +59,7 @@ Other modelling:
 \code{\link[=impute_from_model]{impute_from_model()}},
 \code{\link[=list_facades]{list_facades()}},
 \code{\link[=lookup_facade]{lookup_facade()}},
+\code{\link[=lr_test]{lr_test()}},
 \code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
