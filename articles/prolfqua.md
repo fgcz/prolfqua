@@ -231,7 +231,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.10.1  BiocStyle_2.40.0
+#> [1] prolfqua_1.10.2  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       

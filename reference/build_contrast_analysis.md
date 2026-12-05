@@ -52,11 +52,66 @@ build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", ...)
 
 - ...:
 
-  arguments of the method's facade constructor, e.g. `weights`, `trend`
-  and `robust` for the limma methods or `control` for the iterative
-  fits; each facade's help page lists them (`ContrastsLimmaFacade`,
-  `ContrastsRLMFacade`, ...). An argument the facade does not take is an
-  error.
+  arguments of the method; an argument the method does not take is an
+  error:
+
+  `weights`
+
+  :   `lm`, `lm_impute`, `limma`, `limma_impute`, `limma_voom`,
+      `limma_voom_impute`, `deqms`: column with per-observation weights,
+      default `lfqdata$nr_children_col()`; `NULL` for unweighted fits
+
+  `trend`, `robust`
+
+  :   limma and limpa methods: passed to the empirical Bayes moderation,
+      [`eBayes`](https://rdrr.io/pkg/limma/man/ebayes.html); default
+      `FALSE`
+
+  `span`, `plot`
+
+  :   voom, `deqms_voom` and limpa methods: lowess span of the
+      mean-variance trend (default 0.5; limpa `NULL`, chosen
+      automatically) and whether to plot the trend (default `FALSE`)
+
+  `lod`
+
+  :   `_impute` methods: limit of detection on the response scale;
+      `NULL` (default) estimates it from the data
+
+  `df_method`
+
+  :   `_impute` methods: residual degrees of freedom of imputed
+      proteins, `"observed"` (default, `max(n_observed - p, 1)`) or
+      `"borrowed"` (median of the complete fits)
+
+  `borrow_method`
+
+  :   `lm_impute`: `"sigma"` (default) borrows the residual standard
+      deviation and keeps each protein's inverse cross-product of the
+      design matrix; `"vcov"` borrows the element-wise median covariance
+      matrix
+
+  `prefix`, `dpc_slope`
+
+  :   `limpa_nested`: name of the protein level (default `"protein"`)
+      and the slope of limpa's detection probability curve (default 0.8)
+
+  `prior_count`
+
+  :   `binomial_nested`: symmetric pseudo-count of detections (default
+      0.1)
+
+  `binomial_bound`
+
+  :   `binomial_nested`, `binomial_firth_nested`: bound the posterior
+      dispersion below by one (default `TRUE`)
+
+  `control`
+
+  :   `rlm`, `rfit`, `rfit_impute`, `lmer_nested`, `firth`,
+      `binomial_nested`, `binomial_firth_nested`: named list of
+      convergence controls merged over the defaults; see the section
+      Convergence controls
 
 ## Value
 
@@ -114,6 +169,94 @@ affect cost. Some mixed fits in this run emitted convergence warnings.
 Reproduction code and environment details are in
 `srr/benchmark-runtime.R` in the source repository.
 
+## Convergence controls
+
+Defaults of `control`, chosen so that the stopping rule does not depend
+on the scale of the data:
+
+- `rlm`:
+
+  `maxit` (default 20) and `acc` (default 1e-4), the iteration limit and
+  the relative change of the IRLS residuals that stops
+  [`rlm`](https://rdrr.io/pkg/MASS/man/rlm.html); relative, so
+  independent of the intensity scale, and 1e-4 is far below the
+  precision of log2 intensities
+
+- `rfit`, `rfit_impute`:
+
+  `maxit` (default 200) and `reltol` (default
+  `.Machine$double.eps^(3/4)`) of the minimisation of Jaeckel's
+  dispersion, Rfit's own defaults; relative, so independent of the
+  intensity scale
+
+- `lmer_nested`:
+
+  arguments of
+  [`lmerControl`](https://rdrr.io/pkg/lme4/man/lmerControl.html), e.g.
+  `list(optimizer = "bobyqa", optCtrl = list(maxfun = 1e5))`; default
+  lme4's defaults (nloptwrap, gradient tolerance 0.002), which suit
+  per-protein models of a few dozen observations
+
+- `binomial_nested`:
+
+  `epsilon` (default 1e-8) and `maxit` (default 25) of
+  [`glm.control`](https://rdrr.io/r/stats/glm.control.html): the
+  relative deviance change that stops IRLS and its iteration limit;
+  relative, so independent of the number of detections, and glm's own
+  defaults
+
+- `binomial_firth_nested`:
+
+  `maxit` (default 100) and `tol` (default 1e-8): iteration limit of the
+  Firth adjustment and the largest coefficient change (log odds) that
+  stops it; log odds of detection range over about -10 to 10, so 1e-8 is
+  far below any reported precision
+
+- `firth`:
+
+  arguments of
+  [`logistf.control`](https://rdrr.io/pkg/logistf/man/logistf.control.html),
+  e.g. `list(maxit = 50)`; default logistf's defaults (25 iterations,
+  convergence criteria 1e-5 on the log likelihood, the score and the
+  coefficients), suited to log odds of detection
+
+## ropeca_nested and PECA
+
+`ropeca_nested` is a derivation of PECA and ROPECA (Suomi and Elo 2017,
+Scientific Reports 7, 5869; Bioconductor package PECA,
+[doi:10.18129/B9.bioc.PECA](https://doi.org/10.18129/B9.bioc.PECA) ). It
+fits one linear model per peptide, computes the contrast, takes the
+median of the signed peptide p-values per protein and corrects it with
+the beta distribution of the median of `n` uniform p-values, `n` being
+the number of peptides with a p-value, at most 10. The protein fold
+change is the median peptide fold change. What differs from PECA and
+ROPECA:
+
+- no ROTS (reproducibility-optimized test statistic) step: peptide
+  p-values come from ordinary linear models;
+
+- any fixed-effect design and contrast, not only two groups;
+
+- `n` is capped at 10, so proteins with more peptides get larger
+  p-values than in PECA;
+
+- with an even number of peptides, the median is taken of the signed
+  p-values, not of the t-statistics.
+
+The test is conservative under the null hypothesis; `ropecaV2_nested` is
+the calibrated variant.
+
+On the IonStar data (`data_ionstar`, dilutions a and e, 767 peptides
+observed in all 8 samples, 123 proteins), `ropeca_nested` and
+`PECA::PECA_df(test = "t", type = "median")` give the same fold changes
+(largest difference 1e-14) and the same p-values for the 58 proteins
+with an odd number of peptides up to 10 (largest difference 3e-14). For
+the 50 proteins with an even number, the median ratio of the p-values is
+1.02 (Spearman correlation 0.99); for the 15 proteins with more than 10
+peptides, prolfqua's p-values are larger by a median factor of 1.43
+(Spearman correlation 0.87), because of the cap. Code:
+`data-raw/compare_peca.R` in the source repository.
+
 ## Prior art
 
 - Improvements on existing R implementations, applied per protein behind
@@ -124,8 +267,8 @@ Reproduction code and environment details are in
 - Derivation of a published method: `ropeca_nested` follows the
   peptide-median method of PECA and ROPECA (Suomi and Elo 2017,
   Bioconductor package PECA) without its ROTS step, on per-peptide
-  linear models of any design; `ContrastsROPECANestedFacade` lists what
-  differs and compares it with PECA.
+  linear models of any design; the section "ropeca_nested and PECA"
+  lists what differs and compares it with PECA.
 
 - First implementations of new methods: the `_impute` methods
   (`lm_impute`, `rfit_impute`, `limma_impute`, `limma_voom_impute`),
@@ -153,6 +296,7 @@ Other modelling:
 [`impute_from_model()`](https://fgcz.github.io/prolfqua/reference/impute_from_model.md),
 [`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md),
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
+[`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
@@ -281,9 +425,9 @@ head(fa_firth$get_contrasts())
 #> # A tibble: 6 × 16
 #>   modelName estimate_type protein_Id  contrast  sigma    df      diff   FDR
 #>   <chr>     <chr>         <chr>       <chr>     <dbl> <dbl>     <dbl> <dbl>
-#> 1 firth     observed      0EfVhX~5954 A_vs_Ctrl     1   Inf  1.07e-15 1    
+#> 1 firth     observed      0EfVhX~5954 A_vs_Ctrl     1   Inf  4.27e-16 1    
 #> 2 firth     observed      0m5WN4~1448 A_vs_Ctrl     1   Inf -2.20e+ 0 0.878
-#> 3 firth     observed      7cbcrd~8305 A_vs_Ctrl     1   Inf  1.07e-15 1    
+#> 3 firth     observed      7cbcrd~8305 A_vs_Ctrl     1   Inf  4.27e-16 1    
 #> 4 firth     observed      9VUkAq~4562 A_vs_Ctrl     1   Inf -1.35e+ 0 1    
 #> 5 firth     observed      At886V~3296 A_vs_Ctrl     1   Inf  5.58e-16 1    
 #> 6 firth     observed      BEJI92~9143 A_vs_Ctrl     1   Inf -1.35e+ 0 1    

@@ -67,8 +67,9 @@ one laptop; times scale with the machine.
   [`residuals()`](https://rdrr.io/r/stats/residuals.html) and
   [`vcov()`](https://rdrr.io/r/stats/vcov.html) work on the analysis.
 
-- `null_split_check()` repeats the whole analysis `n_splits` times
-  (default 20); `n_features` limits its cost.
+- [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md)
+  repeats the whole analysis `n_splits` times (default 20); `n_features`
+  limits its cost.
 
 ## Options
 

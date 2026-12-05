@@ -158,7 +158,7 @@ results_protein_2f <- bind_rows(
     ## condition number 4.7214e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;
     ## neighborhood radius 1; reciprocal condition number 2.9356e-17);
     ## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal
-    ## condition number 4.5868e-17)
+    ## condition number 6.0112e-17)
 
 ``` r
 results_protein_2f |>
@@ -305,7 +305,7 @@ missing_all_2f <- dplyr::bind_rows(
     ## condition number 4.7214e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;
     ## neighborhood radius 1; reciprocal condition number 2.9356e-17);
     ## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal
-    ## condition number 4.5868e-17)
+    ## condition number 6.0112e-17)
 
 ``` r
 missing_all_2f |>
@@ -526,6 +526,54 @@ backends.](TwoFactorDesigns_files/figure-html/volcano_peptide_2f-1.png)
 Volcano plots for the peptide-level facades. Rows are contrasts, columns
 are backends.
 
+## Does the genotype matter at all? A likelihood ratio test
+
+The contrasts above test single comparisons. Whether genotype has any
+effect, as a main effect or by changing the treatment effect, compares
+two nested models: `~ Subgroup` with all four subgroups, and
+`~ Condition` without genotype.
+[`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md)
+tests the reduced model against the complete one for each protein. Both
+models are fitted with
+[`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
+on the same protein data, which needs both factors in the configuration.
+
+``` r
+cfg_lrt <- dd$config$clone(deep = TRUE)
+cfg_lrt$factors <- c(Subgroup = "Subgroup", Condition = "Condition")
+cfg_lrt$factor_depth <- 1
+lfq_lrt <- LFQData$new(data_subgroup, cfg_lrt)
+lfq_lrt <- transform_lfqdata(lfq_lrt, "log2")$get_Aggregator()$aggregate()
+
+model_subgroup <- build_model(lfq_lrt, "~ Subgroup", method = "lm")
+model_condition <- build_model(lfq_lrt, "~ Condition", method = "lm")
+lrt <- lr_test(model_subgroup$model_df, "Subgroup", model_condition$model_df, "Condition")
+lrt$FDR <- p.adjust(lrt$likelihood_ratio_test.pValue, method = "BH")
+head(lrt)
+```
+
+    ## # A tibble: 6 × 3
+    ## # Groups:   protein_Id [6]
+    ##   protein_Id  likelihood_ratio_test.pValue        FDR
+    ##   <chr>                              <dbl>      <dbl>
+    ## 1 38wikS~6412                  0.0700      0.0983    
+    ## 2 3OqWqK~1702                  0.00303     0.00736   
+    ## 3 3psotQ~9012                  0.000000179 0.00000238
+    ## 4 5uBCHn~9941                  0.00179     0.00476   
+    ## 5 a4nGHi~7840                  0.0526      0.0779    
+    ## 6 bPqM4p~9458                  0.00774     0.0147
+
+``` r
+sum(lrt$FDR < 0.05)
+```
+
+    ## [1] 49
+
+The reduced model has two parameters fewer (four subgroup means against
+two condition means), so the test has two degrees of freedom and detects
+any pattern of genotype effects, not only the ones named in the
+contrasts.
+
 ## Remarks
 
 The facades make it easy to benchmark alternative contrast backends
@@ -568,7 +616,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.10.1  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.10.2  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

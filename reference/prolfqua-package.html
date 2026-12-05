@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,7 +92,7 @@ The QC writers take about 0.1 s (<code>write_plots()</code>) and 0.2 s (<code>wr
 <code>write_plots(subset = )</code> limits their cost.</p></li>
 <li><p>Per-subject backends keep every fitted model (about 9 KB per protein for <code>lm</code>, 40 KB for
 <code>lmer_nested</code>), so that <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> work on the analysis.</p></li>
-<li><p><code>null_split_check()</code> repeats the whole analysis <code>n_splits</code> times (default 20); <code>n_features</code>
+<li><p><code><a href="null_split_check.html">null_split_check()</a></code> repeats the whole analysis <code>n_splits</code> times (default 20); <code>n_features</code>
 limits its cost.</p></li>
 </ul></div>
     <div class="section level2">

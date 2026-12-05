@@ -2,7 +2,7 @@
 
 Typically used to fill proteins missing from `Contrasts` with estimates
 from another model, e.g. the LOD-imputed refits of
-`ContrastsLMImputeFacade`
+`build_contrast_analysis(method = "lm_impute")`
 
 ## Usage
 
@@ -45,6 +45,7 @@ Other modelling:
 [`impute_from_model()`](https://fgcz.github.io/prolfqua/reference/impute_from_model.md),
 [`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md),
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
+[`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md),
 [`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -228,7 +228,7 @@ protein-level contrasts, their outputs can be combined directly.</p>
 <span><span class="co">## condition number 4.7214e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;</span></span>
 <span><span class="co">## neighborhood radius 1; reciprocal condition number 2.9356e-17);</span></span>
 <span><span class="co">## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal</span></span>
-<span><span class="co">## condition number 4.5868e-17)</span></span></code></pre>
+<span><span class="co">## condition number 6.0112e-17)</span></span></code></pre>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_protein_2f</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">modelName</span>, name <span class="op">=</span> <span class="st">"n_results"</span><span class="op">)</span></span></code></pre></div>
@@ -366,7 +366,7 @@ each method fails on and to compare coverage.</p>
 <span><span class="co">## condition number 4.7214e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;</span></span>
 <span><span class="co">## neighborhood radius 1; reciprocal condition number 2.9356e-17);</span></span>
 <span><span class="co">## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal</span></span>
-<span><span class="co">## condition number 4.5868e-17)</span></span></code></pre>
+<span><span class="co">## condition number 6.0112e-17)</span></span></code></pre>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">missing_all_2f</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">facade</span>, <span class="va">contrast</span>, name <span class="op">=</span> <span class="st">"n_missing"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1167,6 +1167,46 @@ are backends.
 </div>
 </div>
 <div class="section level2">
+<h2 id="does-the-genotype-matter-at-all-a-likelihood-ratio-test">Does the genotype matter at all? A likelihood ratio test<a class="anchor" aria-label="anchor" href="#does-the-genotype-matter-at-all-a-likelihood-ratio-test"></a>
+</h2>
+<p>The contrasts above test single comparisons. Whether genotype has any
+effect, as a main effect or by changing the treatment effect, compares
+two nested models: <code>~ Subgroup</code> with all four subgroups, and
+<code>~ Condition</code> without genotype. <code><a href="../reference/lr_test.html">lr_test()</a></code> tests
+the reduced model against the complete one for each protein. Both models
+are fitted with <code><a href="../reference/build_model.html">build_model()</a></code> on the same protein data,
+which needs both factors in the configuration.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cfg_lrt</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">config</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">cfg_lrt</span><span class="op">$</span><span class="va">factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Subgroup <span class="op">=</span> <span class="st">"Subgroup"</span>, Condition <span class="op">=</span> <span class="st">"Condition"</span><span class="op">)</span></span>
+<span><span class="va">cfg_lrt</span><span class="op">$</span><span class="va">factor_depth</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span><span class="va">lfq_lrt</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">data_subgroup</span>, <span class="va">cfg_lrt</span><span class="op">)</span></span>
+<span><span class="va">lfq_lrt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">lfq_lrt</span>, <span class="st">"log2"</span><span class="op">)</span><span class="op">$</span><span class="fu">get_Aggregator</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">aggregate</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">model_subgroup</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_model.html">build_model</a></span><span class="op">(</span><span class="va">lfq_lrt</span>, <span class="st">"~ Subgroup"</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span>
+<span><span class="va">model_condition</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_model.html">build_model</a></span><span class="op">(</span><span class="va">lfq_lrt</span>, <span class="st">"~ Condition"</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span>
+<span><span class="va">lrt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lr_test.html">lr_test</a></span><span class="op">(</span><span class="va">model_subgroup</span><span class="op">$</span><span class="va">model_df</span>, <span class="st">"Subgroup"</span>, <span class="va">model_condition</span><span class="op">$</span><span class="va">model_df</span>, <span class="st">"Condition"</span><span class="op">)</span></span>
+<span><span class="va">lrt</span><span class="op">$</span><span class="va">FDR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">p.adjust</a></span><span class="op">(</span><span class="va">lrt</span><span class="op">$</span><span class="va">likelihood_ratio_test.pValue</span>, method <span class="op">=</span> <span class="st">"BH"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">lrt</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 3</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># Groups:   protein_Id [6]</span></span></span>
+<span><span class="co">##   protein_Id  likelihood_ratio_test.pValue        FDR</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 38wikS~6412                  0.070<span style="text-decoration: underline;">0</span>      0.098<span style="text-decoration: underline;">3</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 3OqWqK~1702                  0.003<span style="text-decoration: underline;">03</span>     0.007<span style="text-decoration: underline;">36</span>   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 3psotQ~9012                  0.000<span style="text-decoration: underline;">000</span>179 0.000<span style="text-decoration: underline;">002</span>38</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 5uBCHn~9941                  0.001<span style="text-decoration: underline;">79</span>     0.004<span style="text-decoration: underline;">76</span>   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> a4nGHi~7840                  0.052<span style="text-decoration: underline;">6</span>      0.077<span style="text-decoration: underline;">9</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> bPqM4p~9458                  0.007<span style="text-decoration: underline;">74</span>     0.014<span style="text-decoration: underline;">7</span></span></span></code></pre>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">lrt</span><span class="op">$</span><span class="va">FDR</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 49</span></span></code></pre>
+<p>The reduced model has two parameters fewer (four subgroup means
+against two condition means), so the test has two degrees of freedom and
+detects any pattern of genotype effects, not only the ones named in the
+contrasts.</p>
+</div>
+<div class="section level2">
 <h2 id="remarks">Remarks<a class="anchor" aria-label="anchor" href="#remarks"></a>
 </h2>
 <p>The facades make it easy to benchmark alternative contrast backends
@@ -1186,7 +1226,7 @@ together.</p>
 <div class="section level2">
 <h2 id="session-info">Session Info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>
@@ -1209,7 +1249,7 @@ together.</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.10.1  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.10.2  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

@@ -108,6 +108,8 @@ The steps behind the facades, for inspecting or changing one of them.
   : List currently registered contrast facades
 - [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md)
   : Look up a contrast facade by short name
+- [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md) :
+  Likelihood ratio test
 - [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md)
   : Merge contrast results coming from two different model.
 - [`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md)
@@ -138,9 +140,15 @@ The steps behind the facades, for inspecting or changing one of them.
 
 - [`fdr_sig_level()`](https://fgcz.github.io/prolfqua/reference/fdr_sig_level.md)
   : Per-test significance level for FDR-controlled sample-size planning
+- [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md)
+  : Null-split calibration check of normalization and model
+- [`pooled_variance_explained()`](https://fgcz.github.io/prolfqua/reference/pooled_variance_explained.md)
+  : Variance explained by each term, pooled over features
 - [`power_fdr_prior_n()`](https://fgcz.github.io/prolfqua/reference/power_fdr_prior_n.md)
   : Plan sample size from a pilot variance prior and a planned effect
   distribution
+- [`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md)
+  : Variance explained by the design, per feature
 - [`nr_children_experiment()`](https://fgcz.github.io/prolfqua/reference/nr_children_experiment.md)
   : Max nr_children across samples per hierarchy unit
 

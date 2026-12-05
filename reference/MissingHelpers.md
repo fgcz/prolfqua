@@ -1,8 +1,9 @@
 # Group statistics and limit of detection
 
 Computes per-group statistics of the abundances and, from them, the
-limit of detection (LOD) used by `build_model_impute` to impute groups
-without observations.
+limit of detection (LOD) used by the `_impute` methods of
+[`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+to impute groups without observations.
 
 ## Value
 

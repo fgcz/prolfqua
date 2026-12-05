@@ -1,5 +1,22 @@
 # Changelog
 
+## prolfqua 1.10.2
+
+- [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md),
+  [`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md),
+  [`pooled_variance_explained()`](https://fgcz.github.io/prolfqua/reference/pooled_variance_explained.md)
+  and
+  [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md)
+  are exported again; 1.10.0 made them internal although no entry point
+  reaches them. The vignette “Transforming and calibrating LFQ data”
+  compares two normalizations with the first three, and the two-factor
+  vignette tests whether a factor matters at all with
+  [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md).
+- [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+  documents the arguments of each method, the defaults of its
+  convergence controls and how `ropeca_nested` differs from PECA; this
+  was on the facade and strategy help pages that 1.10.0 removed.
+
 ## prolfqua 1.10.1
 
 - Same code as 1.10.0; replaces the 1.99.0 tag of 2026-12-05, so the
@@ -67,10 +84,14 @@
   `ModelLimma`, `ModelInterface`, the classes returned by the `LFQData`
   getters (`AggregateTopN`, `LFQDataPlotter`, `LFQDataStats`,
   `LFQDataSummariser`, `LFQDataTransformer`; their help pages stay),
-  `HierarchyCountsSample`, and `center_to_reference_cfg()`, `lr_test()`,
-  `nr_features_experiment()`, `nr_obs_sample()`, `null_split_check()`,
-  `pooled_variance_explained()`, `summarize_stats_factors()`,
-  `summarize_variance_explained()`, `which_missing()`.
+  `HierarchyCountsSample`, and `center_to_reference_cfg()`,
+  [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md),
+  `nr_features_experiment()`, `nr_obs_sample()`,
+  [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md),
+  [`pooled_variance_explained()`](https://fgcz.github.io/prolfqua/reference/pooled_variance_explained.md),
+  `summarize_stats_factors()`,
+  [`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md),
+  `which_missing()`.
 - `Contrasts`, `ContrastsModerated`, `ContrastsLimma`, `ContrastsROPECA`
   and `ContrastsTable` are no longer exported; contrasts come from
   [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md),
@@ -372,10 +393,11 @@
   - Single-valued arguments are checked: those of the simulators
     (`n_proteins`, `n_per_group`, `seed`, `with_missing`, …),
     `which_missing()`, `LFQData$new()` (`prefix`, `setup`),
-    `setup_analysis(debug)`, `null_split_check()` (`n_splits`,
-    `n_features`, `seed`), the sample-size methods (`delta`, `power`,
-    `sig.level`, `probs`) and the strategies (`model_name`, `trend`,
-    `robust`). Counts must be whole numbers.
+    `setup_analysis(debug)`,
+    [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md)
+    (`n_splits`, `n_features`, `seed`), the sample-size methods
+    (`delta`, `power`, `sig.level`, `probs`) and the strategies
+    (`model_name`, `trend`, `robust`). Counts must be whole numbers.
   - List columns holding the response or a hierarchy, factor or sample
     column are refused.
   - [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md)
@@ -444,9 +466,10 @@
   `prolfqua_error_bad_argument` error when two combinations of factor
   levels get the same group name (`a_b` + `c` and `a` + `b_c` are both
   `a_b_c`); before, their samples were merged into one group.
-- `null_split_check()` no longer adds `pseudo_group_` to the
-  configuration of the `LFQData` passed in; before, later calls on that
-  object such as `data_wide()` and `get_Stats()$stats()` failed.
+- [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md)
+  no longer adds `pseudo_group_` to the configuration of the `LFQData`
+  passed in; before, later calls on that object such as `data_wide()`
+  and `get_Stats()$stats()` failed.
 - `build_model_impute()` stops with an error for input that is not
   aggregated (subject equals the hierarchy) and for strategies other
   than `strategy_lm()` and `strategy_rfit()`. Before, peptide-level
@@ -528,8 +551,10 @@
 
 - Renamed to snake_case:
   [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md)
-  (was `LFQDataToSummarizedExperiment()`), `lr_test()` (`LR_test()`),
-  `lfq_power_t_test_quantiles()` (`lfq_power_t_test_quantiles_V2()`),
+  (was `LFQDataToSummarizedExperiment()`),
+  [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md)
+  (`LR_test()`), `lfq_power_t_test_quantiles()`
+  (`lfq_power_t_test_quantiles_V2()`),
   [`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md)
   (`R6_extract_values()`),
   [`list_to_analysis_configuration()`](https://fgcz.github.io/prolfqua/reference/list_to_analysis_configuration.md)
@@ -614,19 +639,22 @@
   [`?AggregateLimpa`](https://fgcz.github.io/prolfqua/reference/AggregateLimpa.md)
   documents the defaults of limpa’s iterative steps and why they are not
   exposed; `?ContrastsFirthFacade` documents its Wald z test. The help
-  pages of the simulators, `LFQData$new()`, `null_split_check()` and the
-  sample-size methods state the type and length of each argument.
+  pages of the simulators, `LFQData$new()`,
+  [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md)
+  and the sample-size methods state the type and length of each
+  argument.
 - The maintainer is Witold Wolski, the copyright holder the University
   of Zurich; Christian Panse and Jonas Grossmann are listed as
   contributors. prolfqua follows the rOpenSci Code of Conduct.
 - [`?prolfqua`](https://fgcz.github.io/prolfqua/reference/prolfqua-package.md)
   has a Resources section: memory per row, run time per protein for the
   matrix and per-subject backends, retained fitted models, and the cost
-  of `null_split_check()`. `LFQData$get_config()` says it returns the
-  configuration of the object itself, not a copy, and the ignored `all`
-  argument (kept for the `ContrastsInterface` signature) and `global`
-  argument (kept for compatibility with `Contrasts$get_linfct()`) say
-  so.
+  of
+  [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md).
+  `LFQData$get_config()` says it returns the configuration of the object
+  itself, not a copy, and the ignored `all` argument (kept for the
+  `ContrastsInterface` signature) and `global` argument (kept for
+  compatibility with `Contrasts$get_linfct()`) say so.
 - `?build_model_limma_voom` derives the vooma precision weights and the
   external weights (peptide counts per protein and sample), and states
   when the fit equals
@@ -734,9 +762,10 @@
   [`summary()`](https://rdrr.io/r/base/summary.html) of an analysis show
   a one-line summary.
 
-- `null_split_check()` checks the calibration of normalization and model
-  together: it splits the samples within each group at random into two
-  pseudo-groups, tests them against each other with any
+- [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md)
+  checks the calibration of normalization and model together: it splits
+  the samples within each group at random into two pseudo-groups, tests
+  them against each other with any
   [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
   method, and returns per split the share of p \< 0.05 and p \< 0.01,
   the number of FDR \< 0.05 hits and the Kolmogorov-Smirnov distance
@@ -744,13 +773,14 @@
   differs between pseudo-groups, so a calibrated pipeline gives about 5%
   of p \< 0.05 and no FDR hits.
 
-- `summarize_variance_explained()` fits a least-squares model per
-  feature of a log-transformed `LFQData` (default: the full factorial of
-  its factors) and returns each term’s share of the feature’s variance
-  (eta²) and the model R². `pooled_variance_explained()` pools the sums
-  of squares over features; on complete features its R² equals the
-  Euclidean PERMANOVA R². Use them to check that a normalization lowers
-  within-group variance more than overall variance.
+- [`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md)
+  fits a least-squares model per feature of a log-transformed `LFQData`
+  (default: the full factorial of its factors) and returns each term’s
+  share of the feature’s variance (eta²) and the model R².
+  [`pooled_variance_explained()`](https://fgcz.github.io/prolfqua/reference/pooled_variance_explained.md)
+  pools the sums of squares over features; on complete features its R²
+  equals the Euclidean PERMANOVA R². Use them to check that a
+  normalization lowers within-group variance more than overall variance.
 
 - `LFQDataTransformer$subtract_sample_offsets()` applies caller-supplied
   log2 offsets by sample ID and stores the adjusted intensities in a new
