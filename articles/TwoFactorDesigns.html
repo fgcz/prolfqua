@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-05</h4>
+            <h4 data-toc-skip class="date">2026-12-06</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/TwoFactorDesigns.Rmd" class="external-link"><code>vignettes/TwoFactorDesigns.Rmd</code></a></small>
       <div class="d-none name"><code>TwoFactorDesigns.Rmd</code></div>
@@ -1167,15 +1167,19 @@ are backends.
 </div>
 </div>
 <div class="section level2">
-<h2 id="does-the-genotype-matter-at-all-a-likelihood-ratio-test">Does the genotype matter at all? A likelihood ratio test<a class="anchor" aria-label="anchor" href="#does-the-genotype-matter-at-all-a-likelihood-ratio-test"></a>
+<h2 id="does-the-genotype-matter-at-all-a-test-of-nested-models">Does the genotype matter at all? A test of nested models<a class="anchor" aria-label="anchor" href="#does-the-genotype-matter-at-all-a-test-of-nested-models"></a>
 </h2>
 <p>The contrasts above test single comparisons. Whether genotype has any
 effect, as a main effect or by changing the treatment effect, compares
 two nested models: <code>~ Subgroup</code> with all four subgroups, and
-<code>~ Condition</code> without genotype. <code><a href="../reference/lr_test.html">lr_test()</a></code> tests
-the reduced model against the complete one for each protein. Both models
-are fitted with <code><a href="../reference/build_model.html">build_model()</a></code> on the same protein data,
-which needs both factors in the configuration.</p>
+<code>~ Condition</code> without genotype. <code>~ Condition</code> is
+nested in <code>~ Subgroup</code> because each subgroup belongs to one
+condition; adding <code>Condition</code> to <code>~ Subgroup</code>
+would change nothing and only give aliased coefficients.
+<code><a href="../reference/nested_model_test.html">nested_model_test()</a></code> tests the reduced model against the
+complete one for each protein. Both models are fitted with
+<code><a href="../reference/build_model.html">build_model()</a></code> on the same protein data, which needs both
+factors in the configuration.</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cfg_lrt</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">config</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">cfg_lrt</span><span class="op">$</span><span class="va">factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Subgroup <span class="op">=</span> <span class="st">"Subgroup"</span>, Condition <span class="op">=</span> <span class="st">"Condition"</span><span class="op">)</span></span>
@@ -1185,26 +1189,33 @@ which needs both factors in the configuration.</p>
 <span></span>
 <span><span class="va">model_subgroup</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_model.html">build_model</a></span><span class="op">(</span><span class="va">lfq_lrt</span>, <span class="st">"~ Subgroup"</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span>
 <span><span class="va">model_condition</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_model.html">build_model</a></span><span class="op">(</span><span class="va">lfq_lrt</span>, <span class="st">"~ Condition"</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span>
-<span><span class="va">lrt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lr_test.html">lr_test</a></span><span class="op">(</span><span class="va">model_subgroup</span><span class="op">$</span><span class="va">model_df</span>, <span class="st">"Subgroup"</span>, <span class="va">model_condition</span><span class="op">$</span><span class="va">model_df</span>, <span class="st">"Condition"</span><span class="op">)</span></span>
-<span><span class="va">lrt</span><span class="op">$</span><span class="va">FDR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">p.adjust</a></span><span class="op">(</span><span class="va">lrt</span><span class="op">$</span><span class="va">likelihood_ratio_test.pValue</span>, method <span class="op">=</span> <span class="st">"BH"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">lrt</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 3</span></span></span>
-<span><span class="co">## <span style="color: #949494;"># Groups:   protein_Id [6]</span></span></span>
-<span><span class="co">##   protein_Id  likelihood_ratio_test.pValue        FDR</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 38wikS~6412                  0.070<span style="text-decoration: underline;">0</span>      0.098<span style="text-decoration: underline;">3</span>    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 3OqWqK~1702                  0.003<span style="text-decoration: underline;">03</span>     0.007<span style="text-decoration: underline;">36</span>   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 3psotQ~9012                  0.000<span style="text-decoration: underline;">000</span>179 0.000<span style="text-decoration: underline;">002</span>38</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> 5uBCHn~9941                  0.001<span style="text-decoration: underline;">79</span>     0.004<span style="text-decoration: underline;">76</span>   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> a4nGHi~7840                  0.052<span style="text-decoration: underline;">6</span>      0.077<span style="text-decoration: underline;">9</span>    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> bPqM4p~9458                  0.007<span style="text-decoration: underline;">74</span>     0.014<span style="text-decoration: underline;">7</span></span></span></code></pre>
+<span><span class="va">genotype</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nested_model_test.html">nested_model_test</a></span><span class="op">(</span><span class="va">model_subgroup</span>, <span class="va">model_condition</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">genotype</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">##   protein_Id  test  statistic   df1   df2      p.value         FDR</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 38wikS~6412 F          3.98     2 15.3  0.040<span style="text-decoration: underline;">5</span>       0.056<span style="text-decoration: underline;">9</span>     </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 3OqWqK~1702 F         13.2      2 13.3  0.000<span style="text-decoration: underline;">706</span>     0.002<span style="text-decoration: underline;">09</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 3psotQ~9012 F         80.5      2 14.3  0.000<span style="text-decoration: underline;">000</span>017<span style="text-decoration: underline;">1</span> 0.000<span style="text-decoration: underline;">000</span>289</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 5uBCHn~9941 F         12.1      2 12.3  0.001<span style="text-decoration: underline;">26</span>      0.003<span style="text-decoration: underline;">17</span>    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> a4nGHi~7840 F          4.29     2 15.3  0.033<span style="text-decoration: underline;">2</span>       0.048<span style="text-decoration: underline;">3</span>     </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> bPqM4p~9458 F          7.91     2  6.26 0.019<span style="text-decoration: underline;">3</span>       0.030<span style="text-decoration: underline;">9</span></span></span></code></pre>
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">lrt</span><span class="op">$</span><span class="va">FDR</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 49</span></span></code></pre>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">genotype</span>, <span class="st">"settings"</span><span class="op">)</span><span class="op">$</span><span class="va">reference</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] "F(df1, df2), df2 = residual df + df.prior (moderated)"</span></span></code></pre>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">genotype</span><span class="op">$</span><span class="va">FDR</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 55</span></span></code></pre>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">genotype</span><span class="op">$</span><span class="va">p.value</span>, breaks <span class="op">=</span> <span class="fl">20</span>, main <span class="op">=</span> <span class="st">""</span>, xlab <span class="op">=</span> <span class="st">"p-value"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="TwoFactorDesigns_files/figure-html/nested_model_test_genotype-1.png" class="r-plt" alt="" width="700"></p>
 <p>The reduced model has two parameters fewer (four subgroup means
-against two condition means), so the test has two degrees of freedom and
-detects any pattern of genotype effects, not only the ones named in the
-contrasts.</p>
+against two condition means), so the F-test has two numerator degrees of
+freedom (<code>df1</code>) and detects any pattern of genotype effects,
+not only the ones named in the contrasts. The residual variance is
+moderated across proteins, as for the contrasts, which adds the prior
+degrees of freedom to <code>df2</code>; <code>moderate = FALSE</code>
+gives the p-values of <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="remarks">Remarks<a class="anchor" aria-label="anchor" href="#remarks"></a>
@@ -1226,7 +1237,7 @@ together.</p>
 <div class="section level2">
 <h2 id="session-info">Session Info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>
@@ -1249,7 +1260,7 @@ together.</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.10.2  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.10.3  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>
@@ -1257,7 +1268,7 @@ together.</p>
 <span><span class="co">##  [7] lattice_0.23-1         numDeriv_2016.8-1.1    Rdpack_2.6.6          </span></span>
 <span><span class="co">## [10] vctrs_0.7.3            tools_4.6.2            generics_0.1.4        </span></span>
 <span><span class="co">## [13] tibble_3.3.1           pkgconfig_2.0.3        Matrix_1.7-6          </span></span>
-<span><span class="co">## [16] RColorBrewer_1.1-3     S7_1.0.0               desc_1.4.3            </span></span>
+<span><span class="co">## [16] RColorBrewer_1.1-3     S7_1.0.1               desc_1.4.3            </span></span>
 <span><span class="co">## [19] lifecycle_1.0.5        compiler_4.6.2         farver_2.1.2          </span></span>
 <span><span class="co">## [22] stringr_1.6.0          textshaping_1.1.0      progress_1.2.3        </span></span>
 <span><span class="co">## [25] statmod_1.5.2          lmerTest_3.2-1         htmltools_0.5.9       </span></span>

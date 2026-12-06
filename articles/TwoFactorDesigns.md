@@ -526,13 +526,15 @@ backends.](TwoFactorDesigns_files/figure-html/volcano_peptide_2f-1.png)
 Volcano plots for the peptide-level facades. Rows are contrasts, columns
 are backends.
 
-## Does the genotype matter at all? A likelihood ratio test
+## Does the genotype matter at all? A test of nested models
 
 The contrasts above test single comparisons. Whether genotype has any
 effect, as a main effect or by changing the treatment effect, compares
 two nested models: `~ Subgroup` with all four subgroups, and
-`~ Condition` without genotype.
-[`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md)
+`~ Condition` without genotype. `~ Condition` is nested in `~ Subgroup`
+because each subgroup belongs to one condition; adding `Condition` to
+`~ Subgroup` would change nothing and only give aliased coefficients.
+[`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
 tests the reduced model against the complete one for each protein. Both
 models are fitted with
 [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
@@ -547,32 +549,45 @@ lfq_lrt <- transform_lfqdata(lfq_lrt, "log2")$get_Aggregator()$aggregate()
 
 model_subgroup <- build_model(lfq_lrt, "~ Subgroup", method = "lm")
 model_condition <- build_model(lfq_lrt, "~ Condition", method = "lm")
-lrt <- lr_test(model_subgroup$model_df, "Subgroup", model_condition$model_df, "Condition")
-lrt$FDR <- p.adjust(lrt$likelihood_ratio_test.pValue, method = "BH")
-head(lrt)
+genotype <- nested_model_test(model_subgroup, model_condition)
+head(genotype)
 ```
 
-    ## # A tibble: 6 × 3
-    ## # Groups:   protein_Id [6]
-    ##   protein_Id  likelihood_ratio_test.pValue        FDR
-    ##   <chr>                              <dbl>      <dbl>
-    ## 1 38wikS~6412                  0.0700      0.0983    
-    ## 2 3OqWqK~1702                  0.00303     0.00736   
-    ## 3 3psotQ~9012                  0.000000179 0.00000238
-    ## 4 5uBCHn~9941                  0.00179     0.00476   
-    ## 5 a4nGHi~7840                  0.0526      0.0779    
-    ## 6 bPqM4p~9458                  0.00774     0.0147
+    ## # A tibble: 6 × 7
+    ##   protein_Id  test  statistic   df1   df2      p.value         FDR
+    ##   <chr>       <chr>     <dbl> <dbl> <dbl>        <dbl>       <dbl>
+    ## 1 38wikS~6412 F          3.98     2 15.3  0.0405       0.0569     
+    ## 2 3OqWqK~1702 F         13.2      2 13.3  0.000706     0.00209    
+    ## 3 3psotQ~9012 F         80.5      2 14.3  0.0000000171 0.000000289
+    ## 4 5uBCHn~9941 F         12.1      2 12.3  0.00126      0.00317    
+    ## 5 a4nGHi~7840 F          4.29     2 15.3  0.0332       0.0483     
+    ## 6 bPqM4p~9458 F          7.91     2  6.26 0.0193       0.0309
 
 ``` r
-sum(lrt$FDR < 0.05)
+attr(genotype, "settings")$reference
 ```
 
-    ## [1] 49
+    ## [1] "F(df1, df2), df2 = residual df + df.prior (moderated)"
+
+``` r
+sum(genotype$FDR < 0.05)
+```
+
+    ## [1] 55
+
+``` r
+hist(genotype$p.value, breaks = 20, main = "", xlab = "p-value")
+```
+
+![](TwoFactorDesigns_files/figure-html/nested_model_test_genotype-1.png)
 
 The reduced model has two parameters fewer (four subgroup means against
-two condition means), so the test has two degrees of freedom and detects
-any pattern of genotype effects, not only the ones named in the
-contrasts.
+two condition means), so the F-test has two numerator degrees of freedom
+(`df1`) and detects any pattern of genotype effects, not only the ones
+named in the contrasts. The residual variance is moderated across
+proteins, as for the contrasts, which adds the prior degrees of freedom
+to `df2`; `moderate = FALSE` gives the p-values of
+[`anova()`](https://rdrr.io/r/stats/anova.html).
 
 ## Remarks
 
@@ -616,7 +631,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.10.2  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.10.3  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
@@ -624,7 +639,7 @@ sessionInfo()
     ##  [7] lattice_0.23-1         numDeriv_2016.8-1.1    Rdpack_2.6.6          
     ## [10] vctrs_0.7.3            tools_4.6.2            generics_0.1.4        
     ## [13] tibble_3.3.1           pkgconfig_2.0.3        Matrix_1.7-6          
-    ## [16] RColorBrewer_1.1-3     S7_1.0.0               desc_1.4.3            
+    ## [16] RColorBrewer_1.1-3     S7_1.0.1               desc_1.4.3            
     ## [19] lifecycle_1.0.5        compiler_4.6.2         farver_2.1.2          
     ## [22] stringr_1.6.0          textshaping_1.1.0      progress_1.2.3        
     ## [25] statmod_1.5.2          lmerTest_3.2-1         htmltools_0.5.9       

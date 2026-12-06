@@ -1,17 +1,34 @@
 # Changelog
 
+## prolfqua 1.10.3
+
+- `lr_test()` is renamed
+  `nested_model_test(complete, reduced, moderate = TRUE)`. It takes the
+  two models from
+  [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md),
+  finds which one is nested in the other and stops when neither is.
+  Pairs of `lm` fits get the F-test, by default with the residual
+  variance moderated across subjects as in limma; `moderate = FALSE`
+  gives the p-values of [`anova()`](https://rdrr.io/r/stats/anova.html).
+  Pairs of `lmer` fits get the likelihood ratio test after refitting by
+  maximum likelihood. An `lm` and an `lmer` that differ by one random
+  intercept get the likelihood ratio test with the boundary correction
+  (half the chi-squared p-value); before, this pair returned `NA` for
+  every protein. The result has the columns `test`, `statistic`, `df1`,
+  `df2`, `p.value` and `FDR`, and records the formulas, the test and its
+  reference distribution in the attribute `settings`. The `path`
+  argument and its PDF of diagnostic plots are gone.
+
 ## prolfqua 1.10.2
 
 - [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md),
   [`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md),
   [`pooled_variance_explained()`](https://fgcz.github.io/prolfqua/reference/pooled_variance_explained.md)
-  and
-  [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md)
-  are exported again; 1.10.0 made them internal although no entry point
-  reaches them. The vignette “Transforming and calibrating LFQ data”
-  compares two normalizations with the first three, and the two-factor
-  vignette tests whether a factor matters at all with
-  [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md).
+  and `lr_test()` are exported again; 1.10.0 made them internal although
+  no entry point reaches them. The vignette “Transforming and
+  calibrating LFQ data” compares two normalizations with the first
+  three, and the two-factor vignette tests whether a factor matters at
+  all with `lr_test()`.
 - [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
   documents the arguments of each method, the defaults of its
   convergence controls and how `ropeca_nested` differs from PECA; this
@@ -84,8 +101,7 @@
   `ModelLimma`, `ModelInterface`, the classes returned by the `LFQData`
   getters (`AggregateTopN`, `LFQDataPlotter`, `LFQDataStats`,
   `LFQDataSummariser`, `LFQDataTransformer`; their help pages stay),
-  `HierarchyCountsSample`, and `center_to_reference_cfg()`,
-  [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md),
+  `HierarchyCountsSample`, and `center_to_reference_cfg()`, `lr_test()`,
   `nr_features_experiment()`, `nr_obs_sample()`,
   [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md),
   [`pooled_variance_explained()`](https://fgcz.github.io/prolfqua/reference/pooled_variance_explained.md),
@@ -551,10 +567,8 @@
 
 - Renamed to snake_case:
   [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md)
-  (was `LFQDataToSummarizedExperiment()`),
-  [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md)
-  (`LR_test()`), `lfq_power_t_test_quantiles()`
-  (`lfq_power_t_test_quantiles_V2()`),
+  (was `LFQDataToSummarizedExperiment()`), `lr_test()` (`LR_test()`),
+  `lfq_power_t_test_quantiles()` (`lfq_power_t_test_quantiles_V2()`),
   [`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md)
   (`R6_extract_values()`),
   [`list_to_analysis_configuration()`](https://fgcz.github.io/prolfqua/reference/list_to_analysis_configuration.md)

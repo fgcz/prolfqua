@@ -445,10 +445,10 @@ The steps behind the facades, for inspecting or changing one of them.
   : List currently registered contrast facades
 - [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md)
   : Look up a contrast facade by short name
-- [`lr_test()`](https://fgcz.github.io/prolfqua/reference/lr_test.md) :
-  Likelihood ratio test
 - [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md)
   : Merge contrast results coming from two different model.
+- [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
+  : Test nested models per subject
 - [`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md)
   : Pivot long-format model contrasts to wide format
 - [`print(`*`<ContrastsFacadeBase>`*`)`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md)

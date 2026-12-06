@@ -325,7 +325,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.10.2
+    ## [1] prolfqua_1.10.3
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       
@@ -342,4 +342,4 @@ sessionInfo()
     ## [45] glue_1.8.1         Rcpp_1.1.2         statmod_1.5.2      systemfonts_1.3.5 
     ## [49] xfun_0.63          tibble_3.3.1       tidyselect_1.2.1   knitr_1.52        
     ## [53] farver_2.1.2       htmltools_0.5.9    labeling_0.4.3     rmarkdown_2.32    
-    ## [57] compiler_4.6.2     prettyunits_1.2.0  S7_1.0.0
+    ## [57] compiler_4.6.2     prettyunits_1.2.0  S7_1.0.1
