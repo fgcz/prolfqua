@@ -9,14 +9,14 @@ test_that("a near-zero ROPECA statistic gives NA standard error, not a huge one"
     beta.based.significance = c(0.5, 0.01),
     FDR.beta.based.significance = c(0.5, 0.02),
     statistic = c(1e-14, 2),
-    diff = c(0.3, 1),
+    estimate = c(0.3, 1),
     mad.estimate = 0.2,
     n_not_na = 3,
     protein_Id = c("a", "b"),
-    modelName = "ROPECA",
+    model_name = "ROPECA",
     estimate_type = "observed",
     contrast = "AvsC",
-    avgAbd = 10
+    avg_abundance = 10
   )
   out <- prolfqua:::.ropeca_standard_columns(res, "protein_Id")
   expect_true(is.na(out$std.error[1]))

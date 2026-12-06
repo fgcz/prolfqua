@@ -72,22 +72,22 @@ plot_hierarchies_line_default <- function(
 }
 
 
-#' Attach sample annotations to the per-sample estimates of all subjects
+#' Attach sample annotations to the per-sample estimates of all features
 #'
-#' Keeps the column order subject keys, sample annotation, estimates.
+#' Keeps the column order feature keys, sample annotation, estimates.
 #' @param data long-format measurement data frame
-#' @param estimates per-subject, per-sample estimates with the subject keys first
-#' @param subject_keys columns identifying the subjects
+#' @param estimates per-feature, per-sample estimates with the feature keys first
+#' @param feature_keys columns identifying the features
 #' @param sample_name column identifying samples
 #' @param factor_keys configured explanatory-variable columns
 #' @param file_name column identifying the input measurement files
 #' @noRd
-.reestablish_condition <- function(data, estimates, subject_keys, sample_name, factor_keys, file_name) {
+.reestablish_condition <- function(data, estimates, feature_keys, sample_name, factor_keys, file_name) {
   annotation <- data |>
     dplyr::select(dplyr::all_of(c(sample_name, factor_keys, file_name))) |>
     dplyr::distinct()
   res <- dplyr::inner_join(estimates, annotation, by = sample_name, relationship = "many-to-one")
-  dplyr::select(res, dplyr::all_of(c(subject_keys, colnames(annotation))), dplyr::everything())
+  dplyr::select(res, dplyr::all_of(c(feature_keys, colnames(annotation))), dplyr::everything())
 }
 
 
@@ -115,7 +115,7 @@ plot_hierarchies_line_default <- function(
 
 #' Estimate protein intensities by a linear model of the peptides
 #'
-#' Base R per subject (the subject loop calls it thousands of times): a linear model of the response on sample and
+#' Base R per feature (the feature loop calls it thousands of times): a linear model of the response on sample and
 #' feature effects, feature effects with sum contrasts, so a sample effect is the mean over the features; fitted by
 #' robust regression (`strategy = "rlm"`, `MASS::rlm()`) or least squares (`strategy = "lm"`, `stats::lm.fit()`).
 #' @param pdata long-format measurement table
@@ -247,7 +247,7 @@ plot_hierarchies_line_default <- function(
 #'   a relative criterion independent of the input scale); rlm: `maxit` (default 20) and `acc` (default 1e-4,
 #'   relative change of the IRLS residuals); lm: none.
 #' @return returns list with data (data.frame), config (AnalysisConfiguration) and failures (tibble with the
-#'   subject `id` and `warning` text of every warning raised while estimating one subject; the warnings are not
+#'   feature `id` and `warning` text of every warning raised while estimating one feature; the warnings are not
 #'   re-raised)
 #' @importFrom MASS rlm
 #' @noRd
@@ -278,16 +278,16 @@ plot_hierarchies_line_default <- function(
     nest()
 
   pb <- .make_progress(nrow(xnested))
-  # per-subject warnings (e.g. rlm or medpolish not converging) are collected with the subject id and returned
+  # per-feature warnings (e.g. rlm or medpolish not converging) are collected with the feature id and returned
   ids <- .key_ids(xnested, hkeysd)
   fits <- purrr::map(xnested$data, function(d) {
     pb$tick()
     .fit_capturing_warnings(estimate, d)
   })
-  subject_warnings <- purrr::map(fits, "warnings")
+  feature_warnings <- purrr::map(fits, "warnings")
   failures <- tibble::tibble(
-    id = rep(ids, lengths(subject_warnings)),
-    warning = as.character(unlist(subject_warnings))
+    id = rep(ids, lengths(feature_warnings)),
+    warning = as.character(unlist(feature_warnings))
   )
 
   xnested[[make_name]] <- purrr::map(fits, "fit")
@@ -476,8 +476,8 @@ nr_obs_sample <- function(
 
 #' Max nr_children across samples per hierarchy unit
 #'
-#' Aggregates nr_children per sample (via nr_obs_sample), then takes the max per hierarchy unit.
-#' Counts experiment-wide, observed values only.
+#' Deprecated: use `lfqdata$get_summariser()$summarize_hierarchy()`, whose column `nr_child_exp` holds the same
+#' counts.
 #'
 #' @param data data.frame
 #' @param response character - intensity column name
@@ -489,14 +489,24 @@ nr_obs_sample <- function(
 #'   per-sample count of observed children.
 #' @export
 #' @family hierarchy counting
-#' @examples
-#' dd <- prolfqua::sim_lfq_data(level = "peptide")
-#' lfq <- LFQData$new(dd$data, dd$config)
-#' xd <- nr_children_experiment(lfq$data_long(), lfq$response(),
-#'   lfq$relevant_hierarchy_keys(), lfq$file_name(), lfq$nr_children_col())
-#' stopifnot(min(xd$nr_child_exp) == 1)
-#'
+#' @keywords internal
 nr_children_experiment <- function(
+  data,
+  response,
+  hierarchy_keys_depth,
+  file_name,
+  nr_children_col,
+  name_nr_child = "nr_child_exp"
+) {
+  .Deprecated("LFQDataSummariser$summarize_hierarchy")
+  .nr_children_experiment(data, response, hierarchy_keys_depth, file_name, nr_children_col, name_nr_child)
+}
+
+#' Largest number of observed children of each hierarchy unit in any sample
+#' @inheritParams nr_children_experiment
+#' @return a tibble with `hierarchy_keys_depth` and `name_nr_child`
+#' @noRd
+.nr_children_experiment <- function(
   data,
   response,
   hierarchy_keys_depth,

@@ -31,7 +31,7 @@ test_that("outliers pull lm estimates while rlm and rfit resist them", {
       c("lm", "rlm", "rfit"),
       function(method) {
         joined <- with_truth(assumption_contrasts(method, contaminated), sim$truth)
-        sqrt(mean((joined$diff - joined$true_diff)^2))
+        sqrt(mean((joined$estimate - joined$true_diff)^2))
       },
       numeric(1)
     )
@@ -54,12 +54,12 @@ test_that("missing low intensities shrink fold changes of down-regulated protein
     matched <- merge(complete, complete_case, by = c("protein_Id", "contrast", "true_diff"), suffixes = c("", "_mnar"))
     down <- matched$true_diff < -0.5
     # Same proteins with and without the missing values: estimates move toward zero.
-    attenuation <- c(attenuation, mean(matched$diff_mnar[down] - matched$diff[down]))
+    attenuation <- c(attenuation, mean(matched$estimate_mnar[down] - matched$estimate[down]))
     imputed <- with_truth(assumption_contrasts("lm_impute", mnar), sim$truth)
     rescued <- !paste(imputed$protein_Id, imputed$contrast) %in% paste(complete_case$protein_Id, complete_case$contrast)
     rescued <- rescued & imputed$true_diff < -0.5
     # Proteins estimable only after imputing at the LOD: the LOD caps how low they can go.
-    imputed_bias <- c(imputed_bias, mean(imputed$diff[rescued] - imputed$true_diff[rescued]))
+    imputed_bias <- c(imputed_bias, mean(imputed$estimate[rescued] - imputed$true_diff[rescued]))
   }
   expect_true(all(attenuation > 0))
   expect_gt(mean(attenuation), 0.05)

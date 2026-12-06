@@ -135,7 +135,7 @@ config$factor_depth <- 1
 lfq <- LFQData$new(data, config)
 
 fa <- build_contrast_analysis(lfq, "~ G_", contrasts_ab, method = "lm")
-head(fa$get_contrasts()[, c("protein_Id", "contrast", "diff", "p.value", "FDR")])
+head(fa$get_contrasts()[, c("protein_Id", "contrast", "estimate", "p.value", "FDR")])
 ```
 
 # Session Info

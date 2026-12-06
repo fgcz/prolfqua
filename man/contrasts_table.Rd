@@ -6,20 +6,23 @@
 \usage{
 contrasts_table(
   contrastsdf,
-  subject_id = "protein_Id",
+  feature_id = "protein_Id",
   model_name = "ContrastTable",
-  config = NULL
+  config = NULL,
+  subject_id
 )
 }
 \arguments{
-\item{contrastsdf}{data.frame with one row per subject and contrast}
+\item{contrastsdf}{data.frame with one row per feature and contrast}
 
-\item{subject_id}{subject columns, default \code{"protein_Id"}}
+\item{feature_id}{feature columns, default \code{"protein_Id"}}
 
 \item{model_name}{model name, default \code{"ContrastTable"}}
 
 \item{config}{optional \link{ContrastConfiguration} describing the result columns; default \code{NULL} builds an
 LM-flavoured one on demand}
+
+\item{subject_id}{deprecated, use \code{feature_id}}
 }
 \value{
 a contrast object; see \link{ContrastsInterface} for its methods
@@ -35,10 +38,10 @@ lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata$rename_response("transformedIntensity")
 contrasts <- c(aC = "group_A - group_Ctrl", bC = "group_B - group_Ctrl")
 fa <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "lm")
-xcx <- contrasts_table(fa$get_contrasts(), subject_id = fa$contrast$subject_id,
+xcx <- contrasts_table(fa$get_contrasts(), feature_id = fa$contrast$feature_id,
   model_name = "TableTest")
 xcx$get_contrasts()
-xcx$get_Plotter()$volcano()
+xcx$get_plotter()$volcano()
 stopifnot(is.null(xcx$get_contrast_sides()))
 stopifnot(is.null(xcx$get_linfct()))
 stopifnot(ncol(xcx$to_wide()) == 9)
@@ -56,7 +59,6 @@ Other modelling:
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 }

@@ -27,7 +27,7 @@ is_decoy(c("shuffled_1", "P2"), pattern = "^shuffled_")
 \seealso{
 Other utilities:
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link[=is_contaminant]{is_contaminant()}},
-\code{\link[=table_facade]{table_facade()}}
+\code{\link[=format_table]{format_table()}},
+\code{\link[=is_contaminant]{is_contaminant()}}
 }
 \concept{utilities}

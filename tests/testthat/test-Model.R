@@ -2,27 +2,27 @@
 
 test_that("coefficient tables preserve lm estimates and uncertainty", {
   data <- transform(iris, protein_Id = "p1")
-  model <- .build_model_strategy(data, strategy_lm("Sepal.Length ~ Species"), subject_id = "protein_Id")
+  model <- .build_model_strategy(data, strategy_lm("Sepal.Length ~ Species"), feature_id = "protein_Id")
   fit <- model$model_df$linear_model[[1]]
   actual <- model$get_coefficients()
   expected <- stats::coef(summary(fit))
-  expect_equal(actual$Estimate, unname(expected[, "Estimate"]))
-  expect_equal(actual$Std..Error, unname(expected[, "Std. Error"]))
-  expect_equal(actual$t.value, unname(expected[, "t value"]))
-  expect_equal(actual$Pr...t.., unname(expected[, "Pr(>|t|)"]))
+  expect_equal(actual$estimate, unname(expected[, "Estimate"]))
+  expect_equal(actual$std.error, unname(expected[, "Std. Error"]))
+  expect_equal(actual$statistic, unname(expected[, "t value"]))
+  expect_equal(actual$p.value, unname(expected[, "Pr(>|t|)"]))
   expect_equal(actual$df, rep(stats::df.residual(fit), nrow(actual)))
 })
 
 test_that("coefficient tables preserve lmer Satterthwaite inference", {
   skip_if_not_installed("lmerTest")
   data <- transform(lme4::sleepstudy, protein_Id = "p1")
-  model <- .build_model_strategy(data, strategy_lmer("Reaction ~ Days + (Days | Subject)"), subject_id = "protein_Id")
+  model <- .build_model_strategy(data, strategy_lmer("Reaction ~ Days + (Days | Subject)"), feature_id = "protein_Id")
   expected <- stats::coef(summary(model$model_df$linear_model[[1]]))
   actual <- model$get_coefficients()
-  expect_equal(actual$Estimate, unname(expected[, "Estimate"]))
-  expect_equal(actual$Std..Error, unname(expected[, "Std. Error"]))
+  expect_equal(actual$estimate, unname(expected[, "Estimate"]))
+  expect_equal(actual$std.error, unname(expected[, "Std. Error"]))
   expect_equal(actual$df, unname(expected[, "df"]))
-  expect_equal(actual$Pr...t.., unname(expected[, "Pr(>|t|)"]))
+  expect_equal(actual$p.value, unname(expected[, "Pr(>|t|)"]))
 })
 
 for (method in c("rlm", "rfit")) {
@@ -32,9 +32,9 @@ for (method in c("rlm", "rfit")) {
     }
     data <- transform(iris, protein_Id = "p1")
     strategy <- if (method == "rlm") strategy_rlm else strategy_rfit
-    model <- .build_model_strategy(data, strategy("Sepal.Length ~ Species"), subject_id = "protein_Id")
+    model <- .build_model_strategy(data, strategy("Sepal.Length ~ Species"), feature_id = "protein_Id")
     actual <- model$get_coefficients()
-    expect_true(all(c("Estimate", "Pr...t..", "Std..Error", "df") %in% names(actual)))
+    expect_true(all(c("estimate", "p.value", "std.error", "df") %in% names(actual)))
     expect_s3_class(model$coef_volcano()$plot, "ggplot")
   })
 }
@@ -58,14 +58,14 @@ test_that("Model (lm strategy)", {
   mod <- .build_model_strategy(
     istar$data,
     modelFunction,
-    subject_id = config$hierarchy_keys_depth()
+    feature_id = config$hierarchy_keys_depth()
   )
 
   # get_coefficients
   coefs <- mod$get_coefficients()
   expect_s3_class(coefs, "data.frame")
-  expect_true("Estimate" %in% colnames(coefs))
-  expect_true("factor" %in% colnames(coefs))
+  expect_true("estimate" %in% colnames(coefs))
+  expect_true("term" %in% colnames(coefs))
 
   # get_anova
   anova <- mod$get_anova()
@@ -97,7 +97,7 @@ test_that("get_complete_model_fit drops fits with fewer coefficients than the fu
   bb <- sim_lfq_data(n_proteins = 10, with_missing = FALSE)
   first <- unique(bb$data$protein_Id)[1]
   bb$data$abundance[bb$data$protein_Id == first & bb$data$group_ == "A"] <- NA
-  mod <- .build_model_strategy(bb$data, strategy_lm("abundance ~ group_"), subject_id = bb$config$hierarchy_keys())
+  mod <- .build_model_strategy(bb$data, strategy_lm("abundance ~ group_"), feature_id = bb$config$hierarchy_keys())
   complete <- .get_complete_model_fit(mod$model_df)
   expect_setequal(complete$protein_Id, setdiff(unique(bb$data$protein_Id), first))
   expect_false(first %in% mod$get_anova()$protein_Id)
@@ -145,25 +145,25 @@ test_that("Model (lm strategy with weights)", {
   mod_unw <- .build_model_strategy(
     istar$data,
     strategy_lm("abundance ~ group_"),
-    subject_id = config$hierarchy_keys_depth()
+    feature_id = config$hierarchy_keys_depth()
   )
 
   # Fit weighted model
   mod_w <- .build_model_strategy(
     istar$data,
     strategy_lm("abundance ~ group_", weights = "wt_col"),
-    subject_id = config$hierarchy_keys_depth()
+    feature_id = config$hierarchy_keys_depth()
   )
 
   coefs_unw <- mod_unw$get_coefficients()
   coefs_w <- mod_w$get_coefficients()
 
   expect_s3_class(coefs_w, "data.frame")
-  expect_true("Estimate" %in% colnames(coefs_w))
+  expect_true("estimate" %in% colnames(coefs_w))
 
   # Weighted and unweighted estimates should differ
   expect_false(
-    all(coefs_unw$Estimate == coefs_w$Estimate),
+    all(coefs_unw$estimate == coefs_w$estimate),
     info = "Weighted and unweighted models should produce different estimates"
   )
 })
@@ -187,7 +187,7 @@ test_that("ModelFirth", {
 
   coefs <- mod$get_coefficients()
   expect_s3_class(coefs, "data.frame")
-  expect_true("Estimate" %in% colnames(coefs))
+  expect_true("estimate" %in% colnames(coefs))
   expect_equal(nrow(coefs), 30)
 
   ch <- mod$coef_histogram()
@@ -231,14 +231,14 @@ test_that("firth contrasts equal logistf::logistf() fitted on one protein's dete
 
   data <- lfq$data_long()
   data$detected <- as.integer(!is.na(data[[lfq$response()]]))
-  for (protein in ct$protein_Id[order(-abs(ct$diff))][1:3]) {
+  for (protein in ct$protein_Id[order(-abs(ct$estimate))][1:3]) {
     ref <- logistf::logistf(detected ~ group_, data = data[data$protein_Id == protein, ], pl = FALSE)
     # group A is the baseline level, so A - Ctrl is minus the group_Ctrl coefficient
     contrast <- c(0, 0, -1)
     estimate <- sum(contrast * stats::coef(ref))
     std_error <- sqrt(drop(t(contrast) %*% stats::vcov(ref) %*% contrast))
     row <- ct[ct$protein_Id == protein, ]
-    expect_equal(row$diff, estimate, tolerance = 1e-6)
+    expect_equal(row$estimate, estimate, tolerance = 1e-6)
     expect_equal(row$std.error, std_error, tolerance = 1e-6)
     # Wald z, as logistf reports it: the contrast is one coefficient, so its p-value is logistf's own
     expect_equal(row$df, Inf)
@@ -253,7 +253,7 @@ test_that("build_model() fits the strategy of its method to the response of the 
   mod <- build_model(lfqdata, "~ group_")
   expected <- .build_model_strategy(lfqdata, strategy_lm(paste(lfqdata$response(), "~ group_")))
   expect_equal(mod$get_coefficients(), expected$get_coefficients())
-  expect_identical(mod$subject_id, lfqdata$subject_id())
+  expect_identical(mod$feature_id, lfqdata$feature_id())
 
   mod_rlm <- build_model(lfqdata, "~ group_", method = "rlm", model_name = "robust", control = list(maxit = 50))
   expected_rlm <- .build_model_strategy(

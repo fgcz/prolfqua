@@ -2,14 +2,14 @@
 
 eda_fixture <- function() {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
-  suppressMessages(LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq)
+  LFQData$new(sim$data, sim$config)
 }
 
 test_that("LFQData prints samples, response, hierarchy, factor levels, missing values and provenance", {
   lfq <- eda_fixture()
   out <- capture.output(print(lfq))
   expect_match(out[1], "^LFQData: 12 samples$")
-  expect_match(out[2], "log2_abundance \\(transformed\\)")
+  expect_match(out[2], "abundance \\(transformed\\)")
   expect_match(out[3], "protein_Id 5, peptide_Id")
   expect_match(out[4], "^Samples per group_: A 4, B 4, Ctrl 4$")
   expect_match(out[5], "^Response range: .*; missing [0-9]+ of [0-9]+ \\(.*%\\)$")
@@ -32,7 +32,7 @@ test_that("plot() of LFQData shows the response distribution per sample", {
 test_that("default plots use the prolfqua theme, with gridlines only on fitted-value plots", {
   withr::local_options(prolfqua.verbose = FALSE)
   lfq <- eda_fixture()
-  protein <- suppressWarnings(lfq$get_Aggregator()$aggregate())
+  protein <- suppressWarnings(lfq$get_aggregator()$aggregate())
   fit <- build_contrast_analysis(protein, "~ group_", c(AvsC = "group_A - group_Ctrl"), "lm")
   themed <- function(p) {
     th <- p$theme
@@ -52,7 +52,7 @@ NULL
 
 test_that("analysis print and summary round to digits and show column classes", {
   withr::local_options(prolfqua.verbose = FALSE)
-  protein <- suppressWarnings(eda_fixture()$get_Aggregator()$aggregate())
+  protein <- suppressWarnings(eda_fixture()$get_aggregator()$aggregate())
   fit <- build_contrast_analysis(protein, "~ group_", c(AvsC = "group_A - group_Ctrl"), "lm")
   coef_lines <- function(digits) {
     out <- capture.output(print(fit, digits = digits))
@@ -84,12 +84,12 @@ test_that("duplicate sample and hierarchy keys are rejected at data, model and a
     build_contrast_analysis(doubled, "~ group_ + (1 | peptide_Id)", c(AvsC = "group_A - group_Ctrl"), "lmer_nested"),
     class = "prolfqua_error_duplicate_keys"
   )
-  expect_error(doubled$get_Aggregator()$aggregate(), "More than one row for 3", class = "prolfqua_error_duplicate_keys")
+  expect_error(doubled$get_aggregator()$aggregate(), "More than one row for 3", class = "prolfqua_error_duplicate_keys")
 })
 
 test_that("a response with extra attributes is used as plain numeric values", {
   withr::local_options(prolfqua.verbose = TRUE)
-  sim <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
+  sim <- as_untransformed(sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42))
   plain <- LFQData$new(sim$data, sim$config)
   for (wrap in list(I, function(x) structure(x, label = "Intensity", units = "counts"))) {
     data <- sim$data
@@ -110,11 +110,11 @@ NULL
 
 test_that("return types follow the input: data frames in, data frames and double responses out", {
   withr::local_options(prolfqua.verbose = FALSE)
-  sim <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
+  sim <- as_untransformed(sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42))
   lfq <- LFQData$new(as.data.frame(sim$data), sim$config)
   expect_s3_class(lfq$data_long(), "data.frame")
   log2 <- LFQDataTransformer$new(lfq)$log2()$lfq
-  protein <- suppressWarnings(log2$get_Aggregator()$aggregate())
+  protein <- suppressWarnings(log2$get_aggregator()$aggregate())
   fit <- build_contrast_analysis(protein, "~ group_", c(AvsC = "group_A - group_Ctrl"), "lm")
   tables <- list(log2$data_long(), protein$data_long(), protein$data_wide()$data, fit$get_contrasts(), log2$factors())
   for (table in tables) {
@@ -122,13 +122,13 @@ test_that("return types follow the input: data frames in, data frames and double
   }
   expect_type(log2$data_long()[[log2$response()]], "double")
   expect_type(protein$data_long()[[protein$response()]], "double")
-  expect_type(fit$get_contrasts()$diff, "double")
+  expect_type(fit$get_contrasts()$estimate, "double")
 })
 
 eda_tables <- function() {
   withr::local_options(prolfqua.verbose = FALSE)
   peptide <- eda_fixture()
-  protein <- suppressWarnings(peptide$get_Aggregator()$aggregate())
+  protein <- suppressWarnings(peptide$get_aggregator()$aggregate())
   fit <- build_contrast_analysis(
     protein,
     "~ group_",
@@ -162,7 +162,7 @@ test_that("main returned tables have the documented dimensions and column classe
   expect_identical(dim(coefs), c(3L * n_protein, 5L))
   expect_identical(unname(column_classes(coefs)), c("character", "character", "numeric", "numeric", "numeric"))
 
-  stats <- fixture$peptide$get_Stats()$stats()
+  stats <- fixture$peptide$get_stats()$stats()
   expect_identical(dim(stats), c(4L * n_peptide, 11L)) # three groups and "All"
   expect_identical(
     unname(column_classes(stats)),
@@ -173,7 +173,7 @@ test_that("main returned tables have the documented dimensions and column classe
   expect_identical(dim(variance), c(2L * n_protein, 7L))
   expect_identical(unname(column_classes(variance)), c(rep("character", 2), "integer", rep("numeric", 4)))
 
-  counts <- fixture$peptide$hierarchy_counts()
+  counts <- fixture$peptide$get_summariser()$hierarchy_counts()
   expect_identical(dim(counts), c(1L, 2L))
   expect_identical(unname(column_classes(counts)), c("integer", "integer"))
   expect_identical(counts$protein_Id, n_protein)
@@ -212,12 +212,12 @@ test_that("default plots have the expected layers, mappings, labels and colour s
   expect_true("GeomViolin" %in% layer_geoms(violin))
   expect_identical(rlang::as_label(violin$mapping$y), fixture$peptide$response())
 
-  plotter <- fixture$peptide$get_Plotter()
+  plotter <- fixture$peptide$get_plotter()
   density <- plotter$intensity_distribution_density()
   build(density)
   expect_identical(rlang::as_label(density$mapping$x), fixture$peptide$response())
 
-  pca <- fixture$protein$get_Plotter()$pca()
+  pca <- fixture$protein$get_plotter()$pca()
   build(pca)
   expect_match(pca$labels$x %||% ggplot2::get_labs(pca)$x, "^PC1 \\([0-9]+% variance\\)$")
   expect_true("GeomPoint" %in% layer_geoms(pca))

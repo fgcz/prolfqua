@@ -40,8 +40,9 @@ A tibble with one row per split: \code{split}, \code{n} (tests with a
 p-value), \code{p_below_0.05}, \code{p_below_0.01} (shares of p-values),
 \code{n_FDR_below_0.05}, \code{ks_D} (Kolmogorov-Smirnov distance of the p-values
 from the uniform distribution), and the list-columns \code{assignment} (sample
-name and \code{pseudo_group_} per sample) and \code{contrasts} (subject keys,
-\code{diff}, \code{p.value} and \code{FDR}).
+name and \code{pseudo_group_} per sample) and \code{contrasts} (feature keys,
+\code{estimate}, \code{p.value} and \code{FDR}). The attribute \code{settings} holds the method, model formula, contrast, strata,
+number of splits drawn, \code{n_features} and \code{seed}.
 }
 \description{
 Splits the samples within every stratum at random into two pseudo-groups, A

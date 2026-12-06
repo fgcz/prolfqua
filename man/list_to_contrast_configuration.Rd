@@ -7,7 +7,8 @@
 list_to_contrast_configuration(dd)
 }
 \arguments{
-\item{dd}{named list of \code{\link{ContrastConfiguration}} fields}
+\item{dd}{named list of \code{\link{ContrastConfiguration}} fields
+(a \code{subject_id} entry, saved before prolfqua 1.11.0, is read as \code{feature_id})}
 }
 \value{
 A \code{\link{ContrastConfiguration}}.
@@ -21,7 +22,7 @@ friends again.
 }
 \examples{
 cfg <- ContrastConfiguration$new(
-  subject_id = "protein_Id",
+  feature_id = "protein_Id",
   contrast_col = "Bait",
   pvalue_col = NA_character_
 )

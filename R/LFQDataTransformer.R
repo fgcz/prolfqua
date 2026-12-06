@@ -20,7 +20,7 @@
 #'
 #' x$lfq$is_transformed()
 #' x <- x$intensity_matrix()
-#' plotter <- x$lfq$get_Plotter()
+#' plotter <- x$lfq$get_plotter()
 #' plotter$intensity_distribution_density()
 #'
 #' # transform by asinh root and scale
@@ -51,11 +51,11 @@
 #'
 #' lfqTransCheck$log2()
 #' lfqTransCheck$get_scales()
-#' lfqTransCheck$lfq$get_Plotter()$intensity_distribution_density()
+#' lfqTransCheck$lfq$get_plotter()$intensity_distribution_density()
 #'
 #' if (requireNamespace("vsn", quietly = TRUE)) {
 #'  res <- lfqTrans$intensity_matrix( .func = vsn::justvsn)
-#'  res$lfq$get_Plotter()$intensity_distribution_density()
+#'  res$lfq$get_plotter()$intensity_distribution_density()
 #'  res$get_scales()
 #' }
 #' if (requireNamespace("preprocessCore", quietly = TRUE)) {
@@ -66,7 +66,7 @@
 #'  return(ynorm)
 #' }
 #'  res <- lfqTrans$intensity_matrix( .func = quant)
-#'  res$lfq$get_Plotter()$intensity_distribution_density()
+#'  res$lfq$get_plotter()$intensity_distribution_density()
 #' }
 #'
 #'
@@ -80,11 +80,11 @@
 #' internal$hierarchy()
 #' tr <- lfqdata2$get_Transformer()
 #' tr$center_to_reference(internal)
-#' pl <- tr$lfq$get_Plotter()
+#' pl <- tr$lfq$get_plotter()
 #' pl$intensity_distribution_density()
-#' lfqdata2$get_Plotter()$intensity_distribution_density()
+#' lfqdata2$get_plotter()$intensity_distribution_density()
 #' robscale <- lfqdata2$get_Transformer()$robscale_subset(internal)$lfq
-#' robscale$get_Plotter()$intensity_distribution_density()
+#' robscale$get_plotter()$intensity_distribution_density()
 #'
 #' # Apply a one-unit log2 offset to the first sample
 #' tr <- lfqdata$get_Transformer()$log2()

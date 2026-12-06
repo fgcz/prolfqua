@@ -4,26 +4,27 @@
 #' the normalized column; `lfqdata` is not changed.
 #'
 #' \describe{
-#'   \item{`"robscale"`}{log2, then each sample is centred at its median and scaled by its MAD, with the overall mean
-#'     added back; with `reference`, the medians and MADs come from the reference features}
+#'   \item{`"robscale"`}{log2 (untransformed data only), then each sample is centred at its median and scaled by its
+#'     MAD, with the overall mean added back; with `reference`, the medians and MADs come from the reference features}
 #'   \item{`"vsn"`}{variance-stabilizing normalization of the intensity matrix, `vsn::justvsn()`; with fewer than 2
 #'     samples log2 only, with a warning}
-#'   \item{`"log2"`, `"none"`}{log2 only, no normalization}
+#'   \item{`"log2"`}{log2 only, no normalization}
+#'   \item{`"none"`}{no normalization; log2 for untransformed data}
 #'   \item{`"center_to_reference"`}{subtracts from each sample the median of the `reference` features in that
 #'     sample; stops if a sample has no finite reference value}
 #'   \item{`"subtract_offsets"`}{subtracts one given log2 offset per sample, e.g. from external calibrants}
 #' }
 #'
-#' `"robscale"`, `"vsn"`, `"log2"` and `"none"` expect untransformed intensities and warn on transformed ones.
+#' `"vsn"` and `"log2"` expect untransformed intensities and warn on transformed ones. `"robscale"`, `"none"`,
 #' `"center_to_reference"` and `"subtract_offsets"` work on log2 data: untransformed data are log2-transformed first,
-#' transformed data (for example after `"robscale"`) are shifted as they are.
+#' transformed data (for example from [sim_lfq_data()]) are used as they are.
 #'
 #' @section Centring and contrasts:
 #' Centring is an explicit transformation step, never applied by a model. `"robscale"` centres each sample at its
 #' median (and scales it by its MAD) and adds the overall mean back, so abundances stay on the original level.
 #' `"center_to_reference"` and `"subtract_offsets"` shift each sample by one offset. A per-sample shift moves every
 #' feature of that sample by the same amount: a contrast between groups changes by the difference of the mean offsets
-#' of the groups, and a shift common to all samples changes the average abundance (`avgAbd`) but not the contrast
+#' of the groups, and a shift common to all samples changes the average abundance (`avg_abundance`) but not the contrast
 #' estimates, standard errors or p-values.
 #' @srrstats {RE2.3} Centring is an explicit step of `transform_lfqdata()` (robust scaling, reference subsets, sample
 #'   offsets); its effect on contrasts is documented in the section "Centring and contrasts" and tested in
@@ -44,10 +45,9 @@
 #' lfqdata <- LFQData$new(sim$data, sim$config)
 #' normalized <- transform_lfqdata(lfqdata, "robscale")
 #' normalized$response()
-#' logged <- transform_lfqdata(lfqdata, "log2")
 #' reference <- lfqdata$get_subset(head(lfqdata$hierarchy(), 5))
 #' centred <- transform_lfqdata(lfqdata, "center_to_reference", reference = reference)
-#' samples <- unique(logged$data_long()[[logged$sample_name()]])
+#' samples <- unique(lfqdata$data_long()[[lfqdata$sample_name()]])
 #' offsets <- setNames(numeric(length(samples)), samples)
 #' offsets[1] <- 1
 #' shifted <- transform_lfqdata(lfqdata, "subtract_offsets", offsets = offsets)
@@ -69,7 +69,6 @@ transform_lfqdata <- function(lfqdata, method = "robscale", reference = NULL, of
   if (!is.null(offsets) && method != "subtract_offsets") {
     abort_bad_argument("offsets", "be NULL unless `method` is \"subtract_offsets\"")
   }
-  log2_tr <- function(x) LFQDataTransformer$new(x)$log2()
   log2_unless_transformed <- function(x) {
     tr <- LFQDataTransformer$new(x)
     if (!x$is_transformed()) {
@@ -80,13 +79,16 @@ transform_lfqdata <- function(lfqdata, method = "robscale", reference = NULL, of
   switch(
     method,
     robscale = if (is.null(reference)) {
-      log2_tr(lfqdata)$robscale()$lfq
+      log2_unless_transformed(lfqdata)$robscale()$lfq
     } else {
-      log2_tr(lfqdata)$robscale_subset(log2_tr(reference)$lfq, colname = "transformedIntensity")$lfq
+      log2_unless_transformed(lfqdata)$robscale_subset(
+        log2_unless_transformed(reference)$lfq,
+        colname = "transformedIntensity"
+      )$lfq
     },
     vsn = .transform_vsn(lfqdata),
-    log2 = ,
-    none = log2_tr(lfqdata)$lfq,
+    log2 = LFQDataTransformer$new(lfqdata)$log2()$lfq,
+    none = log2_unless_transformed(lfqdata)$lfq,
     center_to_reference = log2_unless_transformed(lfqdata)$center_to_reference(
       log2_unless_transformed(reference)$lfq
     )$lfq,

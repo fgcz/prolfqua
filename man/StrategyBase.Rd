@@ -2,7 +2,7 @@
 % Please edit documentation in R/tidyMS_R6_Modelling.R
 \name{StrategyBase}
 \alias{StrategyBase}
-\title{Base class for per-subject model strategies}
+\title{Base class for per-feature model strategies}
 \value{
 An R6 class generator.
 }
@@ -65,7 +65,7 @@ backend does not accept raise a classed error}
 \if{html}{\out{<a id="method-StrategyBase-model_fun"></a>}}
 \if{latex}{\out{\hypertarget{method-StrategyBase-model_fun}{}}}
 \subsection{\code{StrategyBase$model_fun()}}{
-  Fit the model to one subject's data. A failed fit returns the error message.
+  Fit the model to one feature's data. A failed fit returns the error message.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{StrategyBase$model_fun(x, pb)}
@@ -74,7 +74,7 @@ backend does not accept raise a classed error}
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{x}}{data.frame for one subject}
+      \item{\code{x}}{data.frame for one feature}
       \item{\code{pb}}{optional progress bar}
     }
     \if{html}{\out{</div>}}

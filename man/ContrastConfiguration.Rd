@@ -25,7 +25,7 @@ Defaults match the standard prolfqua contrast schema produced by
 \code{ContrastsModerated} etc.
 }
 \examples{
-cfg <- ContrastConfiguration$new(subject_id = "protein_Id")
+cfg <- ContrastConfiguration$new(feature_id = "protein_Id")
 cfg$effect_col
 cfg$fdr_col
 cfg$has_pvalue()
@@ -33,7 +33,7 @@ cfg$supports_dea_qc
 
 # SAINT-flavoured config
 saint <- ContrastConfiguration$new(
-  subject_id = "protein_Id",
+  feature_id = "protein_Id",
   contrast_col = "Bait",
   effect_col = "log2_EFCs",
   score_col = "SaintScore",
@@ -56,14 +56,14 @@ Other configuration:
 \section{Public fields}{
   \if{html}{\out{<div class="r6-fields">}}
   \describe{
-    \item{\code{subject_id}}{columns identifying the contrast subject (e.g. protein id)}
+    \item{\code{feature_id}}{columns identifying the contrast feature (e.g. protein id)}
 
     \item{\code{model_name_col}}{column carrying the model name label}
 
     \item{\code{contrast_col}}{column carrying the contrast label}
 
     \item{\code{effect_col}}{column with the (signed) effect size; for LM this
-is \code{diff}, for SAINT \code{log2_EFCs}}
+is \code{estimate}, for SAINT \code{log2_EFCs}}
 
     \item{\code{score_col}}{column with the per-contrast test statistic}
 
@@ -108,24 +108,25 @@ fields of the same name.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{ContrastConfiguration$new(
-  subject_id = character(),
-  model_name_col = "modelName",
+  feature_id = character(),
+  model_name_col = "model_name",
   contrast_col = "contrast",
-  effect_col = "diff",
+  effect_col = "estimate",
   score_col = "statistic",
   pvalue_col = "p.value",
   fdr_col = "FDR",
-  avg_abundance_col = "avgAbd",
+  avg_abundance_col = "avg_abundance",
   supports_dea_qc = TRUE,
   needs_saint_annotation = FALSE,
-  significance_directional = FALSE
+  significance_directional = FALSE,
+  subject_id
 )}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{subject_id}}{columns identifying the contrast subject}
+      \item{\code{feature_id}}{columns identifying the contrast feature}
       \item{\code{model_name_col}}{model-name column}
       \item{\code{contrast_col}}{contrast-label column}
       \item{\code{effect_col}}{signed effect column}
@@ -137,6 +138,7 @@ when the backend produces none}
       \item{\code{supports_dea_qc}}{supports DEA QC HTML}
       \item{\code{needs_saint_annotation}}{needs SAINT-mode annotation}
       \item{\code{significance_directional}}{one-sided filter on effect column}
+      \item{\code{subject_id}}{deprecated, use \code{feature_id}}
     }
     \if{html}{\out{</div>}}
   }

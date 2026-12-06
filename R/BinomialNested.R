@@ -9,7 +9,7 @@
   }
   bin_resp <- lfqdata$get_config()$bin_resp
   grouping <- unique(c(
-    lfqdata$subject_id(),
+    lfqdata$feature_id(),
     lfqdata$sample_name(),
     lfqdata$factor_keys()
   ))

@@ -13,12 +13,12 @@ without observations.
 }
 \examples{
 dd <- prolfqua::sim_lfq_data(n_proteins = 100,weight_missing = 1)
-mh <- prolfqua::MissingHelpers$new(dd$data, dd$config, prob = 0.8)
+mh <- prolfqua::MissingHelpers$new(LFQData$new(dd$data, dd$config), prob = 0.8)
 xx <- mh$get_stats()
 xx <- mh$get_lod()
 
 dd <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 100,weight_missing = 0.1)
-mh <- prolfqua::MissingHelpers$new(dd$data, dd$config, prob = 0.8)
+mh <- prolfqua::MissingHelpers$new(LFQData$new(dd$data, dd$config), prob = 0.8)
 mh$get_stats()$interaction |> table()
 mh$get_lod()
 
@@ -26,9 +26,9 @@ mh$get_lod()
 \section{Public fields}{
   \if{html}{\out{<div class="r6-fields">}}
   \describe{
-    \item{\code{data}}{data}
+    \item{\code{data}}{long-format data of the LFQData}
 
-    \item{\code{config}}{config}
+    \item{\code{config}}{AnalysisConfiguration of the LFQData}
 
     \item{\code{prob}}{quantile of groups with one observed value to estimate LOD}
 
@@ -52,14 +52,13 @@ mh$get_lod()
   initialize
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{MissingHelpers$new(data, config, prob = 0.5)}
+    \preformatted{MissingHelpers$new(lfqdata, prob = 0.5)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{data}}{data}
-      \item{\code{config}}{config}
+      \item{\code{lfqdata}}{\link{LFQData} object}
       \item{\code{prob}}{default 0.5, median of groups with one observed value}
     }
     \if{html}{\out{</div>}}

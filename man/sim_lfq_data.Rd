@@ -34,7 +34,8 @@ design of \code{Treatment} and \code{Background}}
 \item{seed}{NULL or one whole number; NULL sets no seed}
 }
 \value{
-A list with the simulated \code{data} and its analysis \code{config}.
+A list with the simulated \code{data} and its analysis \code{config}. The abundances are log2 intensities, and the
+configuration marks the response as transformed.
 }
 \description{
 Simulated protein or peptide intensities with missing values that are more likely at low intensity, returned with

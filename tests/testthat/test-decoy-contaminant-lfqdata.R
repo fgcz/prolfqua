@@ -25,7 +25,7 @@ test_that("remove_decoys drops decoy proteins using built-in defaults (no patter
   expect_true(any(prolfqua::is_decoy(unique(s$lfq$data_long()[[s$top]]))))
 })
 
-test_that("decoy_proportion is nr decoy subjects / nr subjects", {
+test_that("decoy_proportion is nr decoy features / nr features", {
   s <- make_lfq_with_prefixes(decoy = 1:4)
   expect_equal(s$lfq$decoy_proportion(), 4 / 20)
   s0 <- make_lfq_with_prefixes()

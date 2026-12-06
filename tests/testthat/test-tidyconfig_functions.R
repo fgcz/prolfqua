@@ -39,7 +39,7 @@ test_that("pattern_decoys / pattern_contaminants default to NULL and round-trip"
 
 test_that("list_to_contrast_configuration restores roles and methods", {
   cfg <- ContrastConfiguration$new(
-    subject_id = "protein_Id",
+    feature_id = "protein_Id",
     contrast_col = "Bait",
     effect_col = "log2_EFCs",
     score_col = "SaintScore",
@@ -76,11 +76,11 @@ test_that("make_interaction_column keeps its levels and values (review B5)", {
   expect_identical(.make_interaction_column(xx, "A")$interaction, factor(c("Aa", "Ab", "Aa")))
 })
 
-test_that("table_facade returns a kable table, or the data frame with kable = FALSE", {
+test_that("format_table returns a kable table, or the data frame with kable = FALSE", {
   df <- head(iris, 3)
-  expect_identical(table_facade(df, caption = "x", kable = FALSE), df)
+  expect_identical(format_table(df, caption = "x", kable = FALSE), df)
   skip_if_not_installed("knitr")
-  expect_s3_class(table_facade(df, caption = "x"), "knitr_kable")
+  expect_s3_class(format_table(df, caption = "x"), "knitr_kable")
 })
 
 test_that("list_to_analysis_configuration names unknown keys and method names in a classed error", {

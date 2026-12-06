@@ -11,7 +11,7 @@ test_that("binomial counts reuse the completed Firth missingness representation"
 
   counts <- .summarize_detection_counts(prepared)
   grouping <- unique(c(
-    prepared$subject_id(),
+    prepared$feature_id(),
     prepared$sample_name(),
     prepared$factor_keys()
   ))
@@ -33,7 +33,7 @@ test_that("binomial counts reuse the completed Firth missingness representation"
   expect_true(all(counts$detected + counts$undetected == counts$available))
 
   denominator_counts <- counts |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(prepared$subject_id()))) |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(prepared$feature_id()))) |>
     dplyr::summarise(n_available = dplyr::n_distinct(.data$available), .groups = "drop")
   expect_true(all(denominator_counts$n_available == 1L))
 })
@@ -157,7 +157,7 @@ test_that("moderated_p_limma applies an optional posterior variance floor", {
     df = rep(6, 5),
     statistic = c(2.1, -1.8, 0.5, 3.0, -2.2),
     std.error = c(0.8 / 2.1, 0.6 / 1.8, 0.2 / 0.5, 1.2 / 3.0, 0.9 / 2.2),
-    diff = c(0.8, -0.6, 0.2, 1.2, -0.9)
+    estimate = c(0.8, -0.6, 0.2, 1.2, -0.9)
   )
 
   unbounded <- .moderated_p_limma(contrast_df)
@@ -182,9 +182,9 @@ test_that("moderated_p_limma variance floor keeps the prior df of rows above the
     sigma = c(0.20, 1.60, 0.25, 1.80, 1.40, 0.22),
     df = rep(6, 6),
     statistic = c(2.1, -1.8, 0.5, 3.0, -2.2, 1.1),
-    diff = c(0.8, -0.6, 0.2, 1.2, -0.9, 0.4)
+    estimate = c(0.8, -0.6, 0.2, 1.2, -0.9, 0.4)
   )
-  contrast_df$std.error <- contrast_df$diff / contrast_df$statistic
+  contrast_df$std.error <- contrast_df$estimate / contrast_df$statistic
 
   unbounded <- .moderated_p_limma(contrast_df)
   bounded <- .moderated_p_limma(contrast_df, variance_floor = 1)
@@ -212,19 +212,19 @@ test_that("binomial_nested facade reuses generic model and contrast interfaces",
   expect_r6_class(facade$model, "Model")
   expect_r6_class(facade$model$model_strategy, "StrategyBinomial")
   expect_r6_class(facade$contrast, "ContrastsModerated")
-  expect_equal(facade$model$subject_id, lfqdata$subject_id())
+  expect_equal(facade$model$feature_id, lfqdata$feature_id())
   config <- facade$get_config()
-  expect_equal(config$effect_col, "diff")
-  expect_equal(config$avg_abundance_col, "avgAbd")
+  expect_equal(config$effect_col, "estimate")
+  expect_equal(config$avg_abundance_col, "avg_abundance")
   expect_false(config$supports_dea_qc)
 
   result <- facade$get_contrasts()
   expected_columns <- ContrastsInterface$new()$column_description()$column_name
   expect_true(all(expected_columns %in% colnames(result)))
-  expect_setequal(unique(result$modelName), "binomial_nested")
+  expect_setequal(unique(result$model_name), "binomial_nested")
   expect_setequal(unique(result$estimate_type), "observed")
   expect_setequal(unique(result$contrast), names(contrasts))
-  expect_false(anyNA(result$diff))
+  expect_false(anyNA(result$estimate))
 
   inner <- facade$contrast$Contrast$get_contrasts()
   squeezed <- limma::squeezeVar(inner$sigma^2, df = inner$df)
@@ -239,7 +239,7 @@ test_that("binomial_nested facade reuses generic model and contrast interfaces",
   expect_type(facade$model$coef_volcano(), "list")
   expect_type(facade$model$coef_pairs(), "list")
   expect_type(facade$model$anova_histogram(), "list")
-  expect_r6_class(facade$get_Plotter(), "ContrastsPlotter")
+  expect_r6_class(facade$get_plotter(), "ContrastsPlotter")
   expect_s3_class(facade$to_wide(), "data.frame")
   expect_s3_class(facade$get_missing(), "data.frame")
 
@@ -355,8 +355,8 @@ test_that("binomial_firth_nested facade takes its residual df from the samples",
   result <- facade$get_contrasts()
   expected_columns <- ContrastsInterface$new()$column_description()$column_name
   expect_true(all(expected_columns %in% colnames(result)))
-  expect_setequal(unique(result$modelName), "binomial_firth_nested")
-  expect_false(anyNA(result$diff))
+  expect_setequal(unique(result$model_name), "binomial_firth_nested")
+  expect_false(anyNA(result$estimate))
   expect_true(all(result$sigma >= 1))
 
   n_samples <- nrow(lfqdata$factors())

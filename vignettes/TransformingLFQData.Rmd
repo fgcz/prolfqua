@@ -134,6 +134,7 @@ set.seed(2)
 shift <- setNames(rnorm(length(sample_ids), sd = 1), sample_ids)
 shifted$abundance <- 2^(shifted$abundance + unname(shift[shifted$sampleName]))
 raw <- LFQData$new(shifted, sim$config)
+raw$is_transformed(FALSE) # back on the intensity scale
 
 normalized <- list(
   log2 = transform_lfqdata(raw, "log2"),
@@ -148,7 +149,7 @@ pooled <- lapply(normalized, function(x) pooled_variance_explained(summarize_var
 knitr::kable(
   data.frame(
     normalization = names(pooled),
-    group_eta2 = vapply(pooled, function(p) p$eta2[p$factor == "group_"], numeric(1))
+    group_eta2 = vapply(pooled, function(p) p$eta2[p$term == "group_"], numeric(1))
   ),
   digits = 3,
   row.names = FALSE,

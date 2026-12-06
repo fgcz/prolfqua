@@ -109,7 +109,7 @@ config$factors[["Group"]] <- "Group"
 # Build LFQData object
 analysis_data <- prolfqua::setup_analysis(table_long, config)
 lfqdata <- prolfqua::LFQData$new(analysis_data, config)
-lfqdata$hierarchy_counts()
+lfqdata$get_summariser()$hierarchy_counts()
 ```
 
 Once you have created an `LFQData` you can use prolfqua like this.
@@ -118,23 +118,23 @@ Once you have created an `LFQData` you can use prolfqua like this.
 library(prolfqua)
 
 ## here we simulate peptide level data
-startdata <- sim_lfq_data_peptide_config()
+startdata <- sim_lfq_data(level = "peptide")
 lfqpep <- LFQData$new(startdata$data, startdata$config)
 
-## transform intensities and aggregate peptides to proteins
-lfqpep <- lfqpep$get_Transformer()$log2()$robscale()$lfq
+## normalize intensities and aggregate peptides to proteins
+lfqpep <- transform_lfqdata(lfqpep, "robscale")
 lfqpep$rename_response("log_peptide_abundance")
-agr <- lfqpep$get_Aggregator()
+agr <- lfqpep$get_aggregator()
 lfqpro <- agr$aggregate()
 lfqpro$rename_response("log_protein_abundance")
 
 ## plot Figure 3 panels A-D
-pl <- lfqpep$get_Plotter()
+pl <- lfqpep$get_plotter()
 panelA <- pl$intensity_distribution_density() +
   ggplot2::labs(tag = "A") + ggplot2::theme(legend.position = "none")
 panelB <- agr$plot()$plots[[1]] + ggplot2::labs(tag = "B")
-panelC <- lfqpro$get_Stats()$violin() + ggplot2::labs(tag = "C")
-pl <- lfqpro$get_Plotter()
+panelC <- lfqpro$get_stats()$violin() + ggplot2::labs(tag = "C")
+pl <- lfqpro$get_plotter()
 panelD <- pl$boxplots()$boxplot[[1]] + ggplot2::labs(tag = "D")
 gridExtra::grid.arrange(panelA, panelB, panelC, panelD)
 ```
@@ -152,7 +152,7 @@ fa <- build_contrast_analysis(lfqpro, "~ group_", Contr, method = "limma")
 head(fa$get_contrasts())
 
 ## volcano plot
-fa$get_Plotter()$volcano()$FDR
+fa$get_plotter()$volcano()$FDR
 ```
 
 # Detailed documentation with R code

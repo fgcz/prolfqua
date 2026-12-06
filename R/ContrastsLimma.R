@@ -94,7 +94,7 @@ compute_borrowed_variance_limma <- function(fit) {
 #'
 #' Shared preamble for all \code{build_model_limma*} and \code{build_model_limpa}
 #' functions. Pivots LFQData to wide format, builds the design matrix from the
-#' formula, resolves the subject_id, and creates a dummy lm for
+#' formula, resolves the feature_id, and creates a dummy lm for
 #' linfct extraction.
 #'
 #' @param lfqdata [LFQData] object with the data and its configuration
@@ -105,8 +105,8 @@ compute_borrowed_variance_limma <- function(fit) {
 #'   \item{expr_matrix}{the expression matrix (same as \code{elist$E})}
 #'   \item{design}{the design matrix}
 #'   \item{annotation}{sample-level annotation data.frame}
-#'   \item{subject_id}{character vector of hierarchy keys}
-#'   \item{rowdata}{data.frame with one row per feature, columns = subject_id}
+#'   \item{feature_id}{character vector of hierarchy keys}
+#'   \item{rowdata}{data.frame with one row per feature, columns = feature_id}
 #'   \item{rhs_formula}{the RHS-only formula}
 #'   \item{dummy_model}{a dummy \code{lm} fitted on one complete row}
 #' }
@@ -119,8 +119,8 @@ compute_borrowed_variance_limma <- function(fit) {
   wide <- lfqdata$data_wide(as.matrix = TRUE)
   expr_matrix <- wide$data
   annotation <- wide$annotation
-  subject_id <- lfqdata$hierarchy_keys()
-  rowdata <- wide$rowdata |> dplyr::select(dplyr::all_of(subject_id))
+  feature_id <- lfqdata$hierarchy_keys()
+  rowdata <- wide$rowdata |> dplyr::select(dplyr::all_of(feature_id))
 
   rhs_formula <- formula(delete.response(terms(formula)))
   design <- model.matrix(rhs_formula, data = annotation)
@@ -139,7 +139,7 @@ compute_borrowed_variance_limma <- function(fit) {
     expr_matrix = expr_matrix,
     design = design,
     annotation = annotation,
-    subject_id = subject_id,
+    feature_id = feature_id,
     rowdata = rowdata,
     rhs_formula = rhs_formula,
     dummy_model = dummy_model
@@ -213,7 +213,7 @@ compute_borrowed_variance_limma <- function(fit) {
 ) {
   ModelLimma$new(
     fit = fit,
-    subject_id = setup$subject_id,
+    feature_id = setup$feature_id,
     model_name = model_name,
     rowdata = setup$rowdata,
     trend = strategy$trend,
@@ -342,7 +342,7 @@ compute_borrowed_variance_limma <- function(fit) {
     fitted$weights,
     observed,
     dummy_model = .limma_dummy_model(setup$annotation, setup$rhs_formula, imputed$expression[1, ]),
-    imputed_proteins = setup$rowdata[failed, setup$subject_id[1], drop = TRUE]
+    imputed_proteins = setup$rowdata[failed, setup$feature_id[1], drop = TRUE]
   )
   .record_limma_fits(model, setup, refit = failed, fit_warnings = captured$warnings)
 }
@@ -359,11 +359,11 @@ compute_borrowed_variance_limma <- function(fit) {
 .record_limma_fits <- function(model, setup, refit = integer(0), fit_warnings = character(0)) {
   log <- model$get_provenance_log()
   step <- paste0("fit (", model$model_name, ")")
-  ids <- .key_ids(setup$rowdata, setup$subject_id)
+  ids <- .key_ids(setup$rowdata, setup$feature_id)
   singular <- rowSums(is.na(model$fit$coefficients)) > 0
   log$record(step, "singular fits", ids[singular], "coefficients not estimable (Partial NA coefficients)")
   # lmFit warns about the rows with NA coefficients, recorded as singular fits or refit at the LOD; a warning without
-  # such rows concerns the matrix fit of all subjects
+  # such rows concerns the matrix fit of all features
   if (!any(singular) && length(refit) == 0L) {
     for (w in unique(fit_warnings)) {
       log$record(step, "fits with a limma warning", ids, w, failure = TRUE)
@@ -699,8 +699,8 @@ ModelLimma <- R6::R6Class(
     annotation = NULL,
     #' @field formula fitted model formula, including the response
     formula = NULL,
-    #' @field subject_id protein ID column name(s)
-    subject_id = character(),
+    #' @field feature_id protein ID column name(s)
+    feature_id = character(),
     #' @field model_name model name
     model_name = character(),
     #' @field rowdata protein ID mapping from to_wide()$rowdata
@@ -714,7 +714,7 @@ ModelLimma <- R6::R6Class(
     #' @field p.adjust function to adjust p-values
     p.adjust = NULL,
     #' @field imputed_proteins character vector of bare protein ids (matching
-    #'   the first subject column in \code{rowdata}) that were rescued via LOD
+    #'   the first feature column in \code{rowdata}) that were rescued via LOD
     #'   imputation. \code{ContrastsLimma$get_contrasts()} reads this to
     #'   tag refit rows with \code{estimate_type = "lod_imputed"} so the
     #'   rescue is visible downstream. Empty for builders that do not
@@ -723,7 +723,7 @@ ModelLimma <- R6::R6Class(
     #' @description
     #' initialize ModelLimma
     #' @param fit limma MArrayLM from lmFit
-    #' @param subject_id protein ID column name(s)
+    #' @param feature_id protein ID column name(s)
     #' @param model_name model name
     #' @param rowdata protein ID mapping
     #' @param trend passed to eBayes
@@ -734,7 +734,7 @@ ModelLimma <- R6::R6Class(
     #' @param E,weights,observed,annotation,formula retained fitted inputs; see the corresponding fields
     initialize = function(
       fit,
-      subject_id,
+      feature_id,
       model_name,
       rowdata,
       trend = FALSE,
@@ -749,7 +749,7 @@ ModelLimma <- R6::R6Class(
       formula = NULL
     ) {
       self$fit <- fit
-      self$subject_id <- subject_id
+      self$feature_id <- feature_id
       self$model_name <- model_name
       self$rowdata <- rowdata
       self$trend <- trend
@@ -781,11 +781,11 @@ ModelLimma <- R6::R6Class(
       res_list <- vector("list", ncoef)
       for (j in seq_len(ncoef)) {
         df_j <- self$rowdata
-        df_j$factor <- coef_names[j]
-        df_j$Estimate <- coef_mat[, j]
-        df_j$Std..Error <- se_mat[, j]
-        df_j$t.value <- t_mat[, j]
-        df_j$Pr...t.. <- p_mat[, j]
+        df_j$term <- coef_names[j]
+        df_j$estimate <- coef_mat[, j]
+        df_j$std.error <- se_mat[, j]
+        df_j$statistic <- t_mat[, j]
+        df_j$p.value <- p_mat[, j]
         res_list[[j]] <- df_j
       }
       result <- dplyr::bind_rows(res_list)
@@ -809,14 +809,14 @@ ModelLimma <- R6::R6Class(
       tt <- limma::topTable(fit_eb, coef = non_intercept, number = Inf, sort.by = "none")
 
       result <- self$rowdata
-      result$F.value <- tt$F
+      result$statistic <- tt$F
       result$p.value <- tt$P.Value
 
-      # create a factor column describing the tested term
+      # the tested term: all non-intercept coefficients
       terms_tested <- paste(coef_names[non_intercept], collapse = "+")
-      result$factor <- terms_tested
+      result$term <- terms_tested
 
-      result <- self$p.adjust(result, column = "p.value", group_by_col = "factor")
+      result <- self$p.adjust(result, column = "p.value", group_by_col = "term")
       dplyr::ungroup(result)
     }
   ),
@@ -886,7 +886,7 @@ ModelLimma <- R6::R6Class(
 #' contr_limma <- ContrastsLimma$new(mod_limma, Contr)
 #' res <- contr_limma$get_contrasts()
 #' head(res)
-#' stopifnot(all(c("diff", "FDR", "p.value", "statistic") %in% colnames(res)))
+#' stopifnot(all(c("estimate", "FDR", "p.value", "statistic") %in% colnames(res)))
 #'
 #' # Compare with prolfqua's own pipeline
 #' modelFunction <- strategy_lm("transformedIntensity ~ group_")
@@ -896,13 +896,13 @@ ModelLimma <- R6::R6Class(
 #'
 #' # fold changes should be very similar
 #' merged <- dplyr::inner_join(
-#'   dplyr::select(res, protein_Id, diff_limma = diff),
-#'   dplyr::select(res_prolfqua, protein_Id, diff_prolfqua = diff),
+#'   dplyr::select(res, protein_Id, diff_limma = estimate),
+#'   dplyr::select(res_prolfqua, protein_Id, diff_prolfqua = estimate),
 #'   by = "protein_Id")
 #' stopifnot(cor(merged$diff_limma, merged$diff_prolfqua, use = "complete.obs") > 0.99)
 #'
 #' # Plotter works
-#' pl <- contr_limma$get_Plotter()
+#' pl <- contr_limma$get_plotter()
 #'
 #' # to_wide works
 #' wide <- contr_limma$to_wide()
@@ -924,8 +924,8 @@ ContrastsLimma <- R6::R6Class(
     contrasts = character(),
     #' @field model_name model name
     model_name = character(),
-    #' @field subject_id columns with subject_id (proteinID)
-    subject_id = character(),
+    #' @field feature_id columns with feature_id (proteinID)
+    feature_id = character(),
     #' @field p.adjust function to adjust p-values
     p.adjust = NULL,
     #' @field contrast_result cached contrast results
@@ -946,7 +946,7 @@ ContrastsLimma <- R6::R6Class(
     initialize = function(model, contrasts, p.adjust = prolfqua::adjust_p_values, model_name = NULL, eBayes = TRUE) {
       self$model <- model
       self$contrasts <- contrasts
-      self$subject_id <- model$subject_id
+      self$feature_id <- model$feature_id
       self$eBayes <- eBayes
       self$model_name <- model_name %||% if (eBayes) "limma" else "limma_raw"
       self$p.adjust <- p.adjust
@@ -959,7 +959,7 @@ ContrastsLimma <- R6::R6Class(
     #' @description
     #' get linear functions from contrasts
     #' @param global ignored; kept for compatibility with `Contrasts$get_linfct(global = )`
-    #' @param avg logical, also compute avgAbd linfct
+    #' @param avg logical, also compute avg_abundance linfct
     get_linfct = function(global = TRUE, avg = TRUE) {
       linfct <- .linfct(self$model$dummy_model, self$contrasts, avg = avg)
       linfct
@@ -973,7 +973,7 @@ ContrastsLimma <- R6::R6Class(
         return(self$contrast_result)
       }
 
-      # linfct_a: rows = contrasts and their avg_ counterparts (for avgAbd), cols = model coefficients
+      # linfct_a: rows = contrasts and their avg_ counterparts (for avg_abundance), cols = model coefficients
       linfct_a <- self$get_linfct()
       diff_names <- names(self$contrasts)
       avg_names <- paste0("avg_", diff_names)
@@ -997,7 +997,7 @@ ContrastsLimma <- R6::R6Class(
         fit2 <- limma::eBayes(fit2, trend = self$model$trend, robust = self$model$robust)
       }
 
-      # avgAbd: the avg_ linear functions of each protein (rows = proteins)
+      # avg_abundance: the avg_ linear functions of each protein (rows = proteins)
       avg_vals <- exact$estimate[, avg_names, drop = FALSE]
 
       # Extract results per contrast
@@ -1008,7 +1008,7 @@ ContrastsLimma <- R6::R6Class(
 
         if (moderate) {
           tt <- limma::topTable(fit2, coef = i, number = Inf, sort.by = "none", confint = TRUE)
-          df_i$diff <- tt$logFC
+          df_i$estimate <- tt$logFC
           df_i$std.error.unmoderated <- fit2$sigma * fit2$stdev.unscaled[, i]
           df_i$df.unmoderated <- fit2$df.residual
           df_i$std.error <- sqrt(fit2$s2.post) * fit2$stdev.unscaled[, i]
@@ -1031,7 +1031,7 @@ ContrastsLimma <- R6::R6Class(
           alpha <- 0.05
           prqt <- -qt(alpha / 2, df = df_test)
 
-          df_i$diff <- diff_i
+          df_i$estimate <- diff_i
           df_i$std.error <- se_i
           df_i$std.error.unmoderated <- se_i
           df_i$statistic <- t_raw
@@ -1042,25 +1042,25 @@ ContrastsLimma <- R6::R6Class(
           df_i$conf.low <- diff_i - prqt * se_i
           df_i$conf.high <- diff_i + prqt * se_i
         }
-        df_i$avgAbd <- avg_vals[, i]
+        df_i$avg_abundance <- avg_vals[, i]
         res_list[[i]] <- df_i
       }
       contrast_result <- dplyr::bind_rows(res_list)
-      contrast_result <- .na_zero_variance(contrast_result, rep(zero, length(diff_names)), self$subject_id)
+      contrast_result <- .na_zero_variance(contrast_result, rep(zero, length(diff_names)), self$feature_id)
 
       # Adjust p-values per contrast
       contrast_result <- self$p.adjust(contrast_result, column = "p.value", group_by_col = "contrast", newname = "FDR")
-      contrast_result <- contrast_result |> dplyr::relocate("FDR", .after = "diff")
-      # Stamp modelName uniformly with the model identity. Refit proteins
-      # (recorded as bare subject_id values on ModelLimma$imputed_proteins by
+      contrast_result <- contrast_result |> dplyr::relocate("FDR", .after = "estimate")
+      # Stamp model_name uniformly with the model identity. Refit proteins
+      # (recorded as bare feature_id values on ModelLimma$imputed_proteins by
       # build_model_limma_impute and build_model_limma_voom_impute) are flagged
       # in the separate `estimate_type` column with "lod_imputed"; everything
-      # else is "observed". Match on the primary subject_id column; no current
-      # limma backend uses multi-key subject_ids.
-      is_imputed <- contrast_result[[self$subject_id[1]]] %in% self$model$imputed_proteins
+      # else is "observed". Match on the primary feature_id column; no current
+      # limma backend uses multi-key feature_ids.
+      is_imputed <- contrast_result[[self$feature_id[1]]] %in% self$model$imputed_proteins
       contrast_result$estimate_type <- dplyr::if_else(is_imputed, "lod_imputed", "observed")
-      contrast_result <- dplyr::mutate(contrast_result, modelName = self$model_name, .before = 1)
-      contrast_result <- dplyr::relocate(contrast_result, "estimate_type", .after = "modelName")
+      contrast_result <- dplyr::mutate(contrast_result, model_name = self$model_name, .before = 1)
+      contrast_result <- dplyr::relocate(contrast_result, "estimate_type", .after = "model_name")
       contrast_result <- dplyr::ungroup(contrast_result)
       self$contrast_result <- contrast_result
 

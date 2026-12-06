@@ -65,7 +65,7 @@ test_that("an additive paired design fills a missing cell with group plus pair e
   expect_equal(res$summary$route[res$summary$protein_Id == protein], "fitted")
 })
 
-test_that("a subject missing a whole group gets finite predictions through lod_refit", {
+test_that("a feature missing a whole group gets finite predictions through lod_refit", {
   lfq <- make_complete_lfqdata()
   protein <- lfq$data_long()$protein_Id[1]
   lfq_na <- set_missing(lfq, protein, function(d) d$group_ != "A")
@@ -87,7 +87,7 @@ test_that("a subject missing a whole group gets finite predictions through lod_r
   expect_equal(row$n_imputed, 4L)
 })
 
-test_that("nearly complete data still has a LOD, so a subject missing a whole group is refitted", {
+test_that("nearly complete data still has a LOD, so a feature missing a whole group is refitted", {
   lfq <- make_complete_lfqdata()
   protein <- lfq$data_long()$protein_Id[1]
   lfq_na <- set_missing(lfq, protein, function(d) d$group_ != "A")
@@ -97,9 +97,12 @@ test_that("nearly complete data still has a LOD, so a subject missing a whole gr
 
   expect_equal(res$summary$route[res$summary$protein_Id == protein], "lod_refit")
   expect_false(anyNA(res$lfqdata$data_long()$abundance))
+  entries <- res$lfqdata$provenance()
+  refit <- entries[entries$event == "features imputed by route lod_refit", ]
+  expect_true(protein %in% unlist(refit$ids))
 })
 
-test_that("a subject missing a whole pair is refitted at the LOD and its pair cells are predicted", {
+test_that("a feature missing a whole pair is refitted at the LOD and its pair cells are predicted", {
   lfq <- make_complete_lfqdata(paired = TRUE)
   protein <- lfq$data_long()$protein_Id[1]
   lfq_na <- set_missing(lfq, protein, function(d) d$subject_ != "P1")
@@ -131,7 +134,7 @@ test_that("the weighted lm_impute facade model fills rows absent from the long t
   expect_equal(res$summary$n_observed + res$summary$n_imputed, rep(nrow(lfq$factors()), nrow(res$summary)))
 })
 
-test_that("observed values are unchanged and every subject x sample row is present", {
+test_that("observed values are unchanged and every feature x sample row is present", {
   istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfq <- LFQData$new(istar$data, istar$config)
   data <- lfq$data_long()
@@ -150,7 +153,7 @@ test_that("observed values are unchanged and every subject x sample row is prese
   expect_false(identical(res$lfqdata$get_config(), lfq$get_config()))
 })
 
-test_that("a complete subject gets route complete and no imputed cells", {
+test_that("a complete feature gets route complete and no imputed cells", {
   lfq <- make_complete_lfqdata()
   mod <- .build_model_strategy(lfq, strategy_lm("abundance ~ group_"))
 

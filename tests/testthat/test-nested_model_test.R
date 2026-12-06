@@ -15,7 +15,7 @@ peptide_models <- function() {
   skip_if_not_installed("lme4")
   skip_if_not_installed("lmerTest")
   pep <- sim_lfq_data(level = "peptide", n_proteins = 6, with_missing = FALSE, seed = 2)
-  lfq <- suppressMessages(transform_lfqdata(LFQData$new(pep$data, pep$config), "log2"))
+  lfq <- suppressMessages(LFQData$new(pep$data, pep$config))
   # proteins with a single peptide cannot fit (1 | peptide_Id); keep those with several
   n_pep <- tapply(lfq$data_long()$peptide_Id, lfq$data_long()$protein_Id, function(x) length(unique(x)))
   lfq <- lfq$get_subset(data.frame(protein_Id = names(n_pep)[n_pep > 1]))
@@ -60,7 +60,7 @@ test_that("the argument order does not matter", {
   expect_equal(settings$complete$formula, "abundance ~ Treatment + Background")
 })
 
-test_that("a subject with the same design in both models is not tested and is in the provenance", {
+test_that("a feature with the same design in both models is not tested and is in the provenance", {
   first <- NULL
   m <- two_factor_models(function(data) {
     # for one protein, Background is confounded with Treatment, so it adds no estimable coefficient
@@ -71,7 +71,7 @@ test_that("a subject with the same design in both models is not tested and is in
   expect_message(res <- nested_model_test(m$both, m$treatment), "same design in both models")
   expect_true(is.na(res$p.value[res$protein_Id == first]))
   entries <- attr(res, "provenance")$entries()
-  expect_true(first %in% unlist(entries$ids[entries$event == "subjects with the same design in both models"]))
+  expect_true(first %in% unlist(entries$ids[entries$event == "features with the same design in both models"]))
   expect_equal(attr(res, "settings")$n_not_tested, 1)
 })
 

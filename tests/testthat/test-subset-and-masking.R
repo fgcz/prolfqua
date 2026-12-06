@@ -1,4 +1,4 @@
-# get_subset() needs a subject-id column; data columns must not shadow function arguments inside filter().
+# get_subset() needs a feature-id column; data columns must not shadow function arguments inside filter().
 
 .masking_lfq <- function() {
   istar <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 1)
@@ -13,7 +13,7 @@
   copy
 }
 
-test_that("get_subset() errors when x has no subject-id column and keeps partial keys", {
+test_that("get_subset() errors when x has no feature-id column and keeps partial keys", {
   lfq <- .masking_lfq()
   expect_error(lfq$get_subset(data.frame(foo = 1)), class = "prolfqua_error_missing_column")
   protein <- lfq$data_long()$protein_Id[1]

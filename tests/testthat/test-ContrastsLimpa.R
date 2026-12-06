@@ -34,9 +34,8 @@ test_that("AggregateLimpa produces protein-level LFQData with SE and n_obs", {
   skip_if_not_installed("limpa")
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
+  agg <- lfqdata$get_aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
   # Should be protein-level (reduced hierarchy)
@@ -80,9 +79,8 @@ test_that("AggregateLimpa impute_only mode preserves hierarchy", {
   skip_if_not_installed("limpa")
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- lfqdata$get_Aggregator("limpa", impute_only = TRUE)
+  agg <- lfqdata$get_aggregator("limpa", impute_only = TRUE)
   lfq_imp <- agg$aggregate()
 
   # Hierarchy should be the same as input (not reduced)
@@ -103,9 +101,8 @@ test_that("build_model_limpa returns ModelLimma", {
   skip_if_not_installed("limpa")
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
+  agg <- lfqdata$get_aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
   strat <- strategy_limpa("limpa ~ group_")
@@ -131,9 +128,8 @@ test_that("ContrastsLimma works with limpa ModelLimma", {
   skip_if_not_installed("limpa")
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
+  agg <- lfqdata$get_aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
   strat <- strategy_limpa("limpa ~ group_")
@@ -144,7 +140,7 @@ test_that("ContrastsLimma works with limpa ModelLimma", {
 
   res <- con$get_contrasts()
   expect_true(is.data.frame(res))
-  expect_true("diff" %in% colnames(res))
+  expect_true("estimate" %in% colnames(res))
   expect_true("p.value" %in% colnames(res))
   expect_true("statistic" %in% colnames(res))
   # limpa imputes every protein, so each one has a contrast
@@ -156,9 +152,8 @@ test_that("ContrastsLimpaFacade end-to-end", {
   skip_if_not_installed("limpa")
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
+  agg <- lfqdata$get_aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -166,11 +161,11 @@ test_that("ContrastsLimpaFacade end-to-end", {
 
   res <- fa$get_contrasts()
   expect_true(is.data.frame(res))
-  expect_true("diff" %in% colnames(res))
+  expect_true("estimate" %in% colnames(res))
   expect_true("p.value" %in% colnames(res))
   expect_true("FDR" %in% colnames(res))
-  expect_true("modelName" %in% colnames(res))
-  expect_true(all(res$modelName == "limpa"))
+  expect_true("model_name" %in% colnames(res))
+  expect_true(all(res$model_name == "limpa"))
   n_proteins <- dplyr::n_distinct(lfq_agg$data_long()$protein_Id)
   expect_equal(nrow(res), n_proteins)
 
@@ -189,9 +184,8 @@ test_that("build_contrast_analysis with method='limpa' works", {
   skip_if_not_installed("limpa")
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
-  agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
+  agg <- lfqdata$get_aggregator("limpa", prefix = "protein")
   lfq_agg <- agg$aggregate()
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -200,7 +194,7 @@ test_that("build_contrast_analysis with method='limpa' works", {
   expect_true(inherits(fa, "ContrastsLimpaFacade"))
   res <- fa$get_contrasts()
   expect_equal(nrow(res), dplyr::n_distinct(lfq_agg$data_long()$protein_Id))
-  expect_true("diff" %in% colnames(res))
+  expect_true("estimate" %in% colnames(res))
 })
 
 
@@ -208,7 +202,6 @@ test_that("ContrastsLimpaNestedFacade end-to-end (precursor input)", {
   skip_if_not_installed("limpa")
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
   fa <- ContrastsLimpaNestedFacade$new(lfqdata, "~ group_", contrasts)
@@ -218,8 +211,8 @@ test_that("ContrastsLimpaNestedFacade end-to-end (precursor input)", {
   expect_true(is.data.frame(res))
   # one protein-level contrast per protein of the precursor input
   expect_equal(nrow(res), dplyr::n_distinct(lfqdata$data_long()$protein_Id))
-  expect_true(all(res$modelName == "limpa_nested"))
-  expect_true("diff" %in% colnames(res))
+  expect_true(all(res$model_name == "limpa_nested"))
+  expect_true("estimate" %in% colnames(res))
   expect_true("p.value" %in% colnames(res))
   expect_true("FDR" %in% colnames(res))
 })
@@ -229,7 +222,6 @@ test_that("build_contrast_analysis with method='limpa_nested' works", {
   skip_if_not_installed("limpa")
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 30)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
   fa <- prolfqua::build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "limpa_nested")
@@ -247,8 +239,7 @@ test_that("ContrastsLimpaFacade accepts aggregated LFQData without opt_se", {
   # medpolish-aggregated input), vooma is fit without an SE predictor.
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 20)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
-  agg <- lfqdata$get_Aggregator("medpolish", prefix = "protein")$aggregate()
+  agg <- lfqdata$get_aggregator("medpolish", prefix = "protein")$aggregate()
   expect_true(length(agg$get_config()$opt_se) == 0 || nchar(agg$get_config()$opt_se) == 0)
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
@@ -257,14 +248,13 @@ test_that("ContrastsLimpaFacade accepts aggregated LFQData without opt_se", {
   res <- fa$get_contrasts()
   # every medpolish protein is observed in groups A and Ctrl
   expect_equal(nrow(res), dplyr::n_distinct(agg$data_long()$protein_Id))
-  expect_true(all(res$modelName == "limpa"))
+  expect_true(all(res$model_name == "limpa"))
 })
 
 test_that("limpa and limpa_nested equal limpa's own dpcQuant + dpcDE pipeline", {
   skip_if_not_installed("limpa")
   istar <- withr::with_seed(3, sim_lfq_data(level = "peptide", n_proteins = 30))
   lfq <- LFQData$new(istar$data, istar$config)
-  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
   contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl")
 
   # reference: limpa's documented workflow on the same peptide matrix (group A is the baseline level)
@@ -282,13 +272,13 @@ test_that("limpa and limpa_nested equal limpa's own dpcQuant + dpcDE pipeline", 
     sort.by = "none"
   )
 
-  lfq_agg <- lfq$get_Aggregator("limpa", prefix = "protein")$aggregate()
+  lfq_agg <- lfq$get_aggregator("limpa", prefix = "protein")$aggregate()
   aggregated <- ContrastsLimpaFacade$new(lfq_agg, "~ group_", contrasts)$get_contrasts()
   nested <- ContrastsLimpaNestedFacade$new(lfq, "~ group_", contrasts)$get_contrasts()
   for (ct in list(aggregated, nested)) {
     expect_setequal(ct$protein_Id, rownames(reference))
     ref <- reference[ct$protein_Id, ]
-    expect_equal(ct$diff, ref$logFC, tolerance = 1e-8)
+    expect_equal(ct$estimate, ref$logFC, tolerance = 1e-8)
     expect_equal(ct$p.value, ref$P.Value, tolerance = 1e-8)
   }
   # a non-default span reaches limpa::voomaLmFitWithImputation()

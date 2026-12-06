@@ -24,8 +24,9 @@
 #'   p-value), `p_below_0.05`, `p_below_0.01` (shares of p-values),
 #'   `n_FDR_below_0.05`, `ks_D` (Kolmogorov-Smirnov distance of the p-values
 #'   from the uniform distribution), and the list-columns `assignment` (sample
-#'   name and `pseudo_group_` per sample) and `contrasts` (subject keys,
-#'   `diff`, `p.value` and `FDR`).
+#'   name and `pseudo_group_` per sample) and `contrasts` (feature keys,
+#'   `estimate`, `p.value` and `FDR`). The attribute `settings` holds the method, model formula, contrast, strata,
+#'   number of splits drawn, `n_features` and `seed`.
 #' @details
 #' Within each stratum the samples are split into halves; an odd number of
 #' samples gives halves that differ by one. Splits that differ only by swapping
@@ -122,7 +123,7 @@ null_split_check <- function(
     fa <- build_contrast_analysis(lfq, modelstr, contrast, method = method, ...)
     ct <- dplyr::ungroup(fa$get_contrasts())
     keys <- intersect(lfq$hierarchy_keys(), colnames(ct))
-    ct <- ct[, c(keys, "diff", "p.value", "FDR")]
+    ct <- ct[, c(keys, "estimate", "p.value", "FDR")]
     p <- ct$p.value[!is.na(ct$p.value)]
     tibble::tibble(
       split = i,
@@ -135,7 +136,17 @@ null_split_check <- function(
       contrasts = list(ct)
     )
   })
-  dplyr::bind_rows(rows)
+  result <- dplyr::bind_rows(rows)
+  attr(result, "settings") <- list(
+    method = method,
+    modelstr = modelstr,
+    contrast = contrast,
+    strata = strata,
+    n_splits = length(drawn$splits),
+    n_features = n_features,
+    seed = seed
+  )
+  result
 }
 
 #' Draw distinct random half-splits within strata

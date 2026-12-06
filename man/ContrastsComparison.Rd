@@ -2,13 +2,13 @@
 % Please edit documentation in R/ContrastsComparison.R
 \name{ContrastsComparison}
 \alias{ContrastsComparison}
-\title{Compare the contrasts of several methods on their subject and contrast pairs}
+\title{Compare the contrasts of several methods on their feature and contrast pairs}
 \value{
 An R6 class generator.
 }
 \description{
 Aligns the contrast results of several methods, e.g. facades of \code{\link[=build_contrast_analysis]{build_contrast_analysis()}} or \code{ContrastsTable}s
-holding another tool's results, on the subject (e.g. protein) and the contrast, and reports which pairs each method
+holding another tool's results, on the feature (e.g. protein) and the contrast, and reports which pairs each method
 estimates and where their inferences contradict each other. The columns of each result are read through its
 \link{ContrastConfiguration}, so tables with other column names can be compared too.
 
@@ -44,7 +44,6 @@ Other modelling:
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 }
@@ -52,7 +51,7 @@ Other modelling:
 \section{Public fields}{
   \if{html}{\out{<div class="r6-fields">}}
   \describe{
-    \item{\code{subject_id}}{columns identifying the subjects, shared by all methods}
+    \item{\code{feature_id}}{columns identifying the features, shared by all methods}
 
     \item{\code{fdr_threshold}}{FDR below which a contrast is significant}
   }
@@ -95,7 +94,7 @@ names label the methods}
 \if{html}{\out{<a id="method-ContrastsComparison-aligned"></a>}}
 \if{latex}{\out{\hypertarget{method-ContrastsComparison-aligned}{}}}
 \subsection{\code{ContrastsComparison$aligned()}}{
-  one row per subject, contrast and method over all pairs any method reports: \code{effect}, \code{statistic}, \code{p.value},
+  one row per feature, contrast and method over all pairs any method reports: \code{effect}, \code{statistic}, \code{p.value},
 \code{FDR}, \code{estimate_type} (NA for tables without it) and \code{status}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
@@ -127,7 +126,7 @@ fold change and a p-value
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    data.frame with the subject columns and \code{contrast}
+    data.frame with the feature columns and \code{contrast}
   }
 }
 

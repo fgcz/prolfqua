@@ -24,7 +24,7 @@
 #' @return An R6 class generator.
 #' @export
 #' @examples
-#' cfg <- ContrastConfiguration$new(subject_id = "protein_Id")
+#' cfg <- ContrastConfiguration$new(feature_id = "protein_Id")
 #' cfg$effect_col
 #' cfg$fdr_col
 #' cfg$has_pvalue()
@@ -32,7 +32,7 @@
 #'
 #' # SAINT-flavoured config
 #' saint <- ContrastConfiguration$new(
-#'   subject_id = "protein_Id",
+#'   feature_id = "protein_Id",
 #'   contrast_col = "Bait",
 #'   effect_col = "log2_EFCs",
 #'   score_col = "SaintScore",
@@ -45,15 +45,15 @@
 ContrastConfiguration <- R6::R6Class(
   "ContrastConfiguration",
   public = list(
-    #' @field subject_id columns identifying the contrast subject (e.g. protein id)
-    subject_id = character(),
+    #' @field feature_id columns identifying the contrast feature (e.g. protein id)
+    feature_id = character(),
     #' @field model_name_col column carrying the model name label
-    model_name_col = "modelName",
+    model_name_col = "model_name",
     #' @field contrast_col column carrying the contrast label
     contrast_col = "contrast",
     #' @field effect_col column with the (signed) effect size; for LM this
-    #'   is \code{diff}, for SAINT \code{log2_EFCs}
-    effect_col = "diff",
+    #'   is \code{estimate}, for SAINT \code{log2_EFCs}
+    effect_col = "estimate",
     #' @field score_col column with the per-contrast test statistic
     score_col = "statistic",
     #' @field pvalue_col column with the raw p-value, or \code{""} for backends
@@ -63,7 +63,7 @@ ContrastConfiguration <- R6::R6Class(
     #' @field fdr_col column with the FDR / BFDR / adjusted p-value
     fdr_col = "FDR",
     #' @field avg_abundance_col column with the per-feature mean abundance
-    avg_abundance_col = "avgAbd",
+    avg_abundance_col = "avg_abundance",
     #' @field supports_dea_qc whether the backend supports the legacy
     #'   differential-expression QC HTML report
     supports_dea_qc = TRUE,
@@ -81,7 +81,7 @@ ContrastConfiguration <- R6::R6Class(
     #' @description
     #' Construct a ContrastConfiguration. All arguments map directly to
     #' fields of the same name.
-    #' @param subject_id columns identifying the contrast subject
+    #' @param feature_id columns identifying the contrast feature
     #' @param model_name_col model-name column
     #' @param contrast_col contrast-label column
     #' @param effect_col signed effect column
@@ -93,20 +93,25 @@ ContrastConfiguration <- R6::R6Class(
     #' @param supports_dea_qc supports DEA QC HTML
     #' @param needs_saint_annotation needs SAINT-mode annotation
     #' @param significance_directional one-sided filter on effect column
+    #' @param subject_id deprecated, use `feature_id`
     initialize = function(
-      subject_id = character(),
-      model_name_col = "modelName",
+      feature_id = character(),
+      model_name_col = "model_name",
       contrast_col = "contrast",
-      effect_col = "diff",
+      effect_col = "estimate",
       score_col = "statistic",
       pvalue_col = "p.value",
       fdr_col = "FDR",
-      avg_abundance_col = "avgAbd",
+      avg_abundance_col = "avg_abundance",
       supports_dea_qc = TRUE,
       needs_saint_annotation = FALSE,
-      significance_directional = FALSE
+      significance_directional = FALSE,
+      subject_id
     ) {
-      self$subject_id <- subject_id
+      if (!missing(subject_id)) {
+        feature_id <- .deprecate_arg("subject_id", "feature_id", subject_id)
+      }
+      self$feature_id <- feature_id
       self$model_name_col <- model_name_col
       self$contrast_col <- contrast_col
       self$effect_col <- effect_col
@@ -144,12 +149,13 @@ ContrastConfiguration <- R6::R6Class(
 #' friends again.
 #'
 #' @param dd named list of \code{\link{ContrastConfiguration}} fields
+#'   (a `subject_id` entry, saved before prolfqua 1.11.0, is read as `feature_id`)
 #' @return A \code{\link{ContrastConfiguration}}.
 #' @family configuration
 #' @export
 #' @examples
 #' cfg <- ContrastConfiguration$new(
-#'   subject_id = "protein_Id",
+#'   feature_id = "protein_Id",
 #'   contrast_col = "Bait",
 #'   pvalue_col = NA_character_
 #' )
@@ -158,6 +164,8 @@ ContrastConfiguration <- R6::R6Class(
 #' stopifnot(all.equal(r6_extract_values(restored), values))
 #' restored$has_pvalue()
 list_to_contrast_configuration <- function(dd) {
+  # configurations saved before prolfqua 1.11.0 name the feature columns `subject_id`
+  names(dd)[names(dd) == "subject_id"] <- "feature_id"
   config <- ContrastConfiguration$new()
   fields <- names(r6_extract_values(config))
   unknown <- setdiff(names(dd), fields)

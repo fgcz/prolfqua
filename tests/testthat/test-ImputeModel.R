@@ -2,7 +2,7 @@
 
 test_that("coefficient tables use the borrowed covariance and df of imputed fits", {
   data <- transform(iris, protein_Id = "p1")
-  model <- .build_model_strategy(data, strategy_lm("Sepal.Length ~ Species"), subject_id = "protein_Id")
+  model <- .build_model_strategy(data, strategy_lm("Sepal.Length ~ Species"), feature_id = "protein_Id")
   fit <- model$model_df$linear_model[[1]]
   covariance <- stats::vcov(fit) * 10
   model$model_df$linear_model[[1]] <- new_imputed_model(
@@ -13,11 +13,11 @@ test_that("coefficient tables use the borrowed covariance and df of imputed fits
     n_observed = nrow(data)
   )
   actual <- model$get_coefficients()
-  expect_equal(actual$Std..Error, unname(sqrt(diag(covariance))))
+  expect_equal(actual$std.error, unname(sqrt(diag(covariance))))
   expect_equal(actual$df, rep(7, nrow(actual)))
   expect_equal(
-    actual$Pr...t..,
-    unname(2 * stats::pt(-abs(actual$Estimate / sqrt(diag(covariance))), df = 7))
+    actual$p.value,
+    unname(2 * stats::pt(-abs(actual$estimate / sqrt(diag(covariance))), df = 7))
   )
 })
 
@@ -54,12 +54,12 @@ test_that("build_model_impute recovers singular proteins", {
 
   n_good_no_impute <- sum(
     mod_no_impute$model_df$has_model_fit &
-      !is.na(mod_no_impute$model_df$isSingular) &
-      !mod_no_impute$model_df$isSingular,
+      !is.na(mod_no_impute$model_df$is_singular) &
+      !mod_no_impute$model_df$is_singular,
     na.rm = TRUE
   )
   n_good_impute <- sum(
-    mod_impute$model_df$has_model_fit & !is.na(mod_impute$model_df$isSingular) & !mod_impute$model_df$isSingular,
+    mod_impute$model_df$has_model_fit & !is.na(mod_impute$model_df$is_singular) & !mod_impute$model_df$is_singular,
     na.rm = TRUE
   )
   expect_gte(n_good_impute, n_good_no_impute)
@@ -80,7 +80,7 @@ test_that("Contrasts work on imputed model", {
   res <- contrastX$get_contrasts()
 
   expect_s3_class(res, "data.frame")
-  expect_true(all(c("contrast", "diff", "statistic", "p.value", "FDR") %in% colnames(res)))
+  expect_true(all(c("contrast", "estimate", "statistic", "p.value", "FDR") %in% colnames(res)))
   expect_true(all(!is.na(res$statistic)))
 })
 
@@ -110,17 +110,17 @@ test_that("LOD-imputed proteins are flagged via estimate_type", {
 
     Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
-    # modelName is the model identity (uniform); the LOD-rescue state lives in
+    # model_name is the model identity (uniform); the LOD-rescue state lives in
     # the separate estimate_type column ("lod_imputed" for refit proteins).
     ctr_impute <- Contrasts$new(mod_impute, Contr)$get_contrasts()
-    expect_setequal(unique(ctr_impute$modelName), "WaldTest")
+    expect_setequal(unique(ctr_impute$model_name), "WaldTest")
     expect_true("estimate_type" %in% colnames(ctr_impute))
     expect_setequal(unique(ctr_impute$estimate_type), c("observed", "lod_imputed"))
     expect_equal(sum(ctr_impute$estimate_type == "lod_imputed"), n_imputed)
 
-    # The plain Contrasts path: a single uniform modelName, all observed.
+    # The plain Contrasts path: a single uniform model_name, all observed.
     ctr_plain <- Contrasts$new(mod_plain, Contr)$get_contrasts()
-    expect_setequal(unique(ctr_plain$modelName), "WaldTest")
+    expect_setequal(unique(ctr_plain$model_name), "WaldTest")
     expect_setequal(unique(ctr_plain$estimate_type), "observed")
   })
 })
@@ -135,8 +135,8 @@ test_that("lm_impute facade surfaces LOD-rescued rows via estimate_type", {
 
     fa <- ContrastsLMImputeFacade$new(lfqdata, "~ group_", contrasts)
     res <- fa$get_contrasts()
-    # modelName is the facade key; rescued rows are distinguished by estimate_type.
-    expect_setequal(unique(res$modelName), "lm_impute")
+    # model_name is the facade key; rescued rows are distinguished by estimate_type.
+    expect_setequal(unique(res$model_name), "lm_impute")
     expect_true("estimate_type" %in% colnames(res))
     expect_true("observed" %in% res$estimate_type)
     expect_true("lod_imputed" %in% res$estimate_type)
@@ -164,7 +164,7 @@ test_that("ContrastsLMImputeFacade works end-to-end", {
   missing_lm <- fa_lm$get_missing()
   expect_lte(nrow(missing_impute), nrow(missing_lm))
 
-  expect_s3_class(fa_impute$get_Plotter(), "ContrastsPlotter")
+  expect_s3_class(fa_impute$get_plotter(), "ContrastsPlotter")
   tw <- fa_impute$to_wide()
   expect_s3_class(tw, "data.frame")
 })
@@ -198,9 +198,9 @@ test_that("compute_borrowed_variance keeps fits missing a whole group as donors"
   bb <- sim_lfq_data(n_proteins = 10, with_missing = FALSE)
   first <- unique(bb$data$protein_Id)[1]
   bb$data$abundance[bb$data$protein_Id == first & bb$data$group_ == "A"] <- NA
-  mod <- .build_model_strategy(bb$data, strategy_lm("abundance ~ group_"), subject_id = "protein_Id")
+  mod <- .build_model_strategy(bb$data, strategy_lm("abundance ~ group_"), feature_id = "protein_Id")
   md <- mod$model_df
-  expect_false(md$isSingular[md$protein_Id == first])
+  expect_false(md$is_singular[md$protein_Id == first])
   borrowed <- compute_borrowed_variance(md, method = "sigma")
   expect_equal(borrowed$sigma, stats::median(md$sigma))
 })

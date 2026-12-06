@@ -8,7 +8,7 @@ An R6 class generator.
 }
 \description{
 Counts and summaries of an \link{LFQData} object: features per hierarchy level overall and per sample, missing values
-per protein and group, and the percentage abundance of proteins. Obtained with \code{LFQData$get_Summariser()}.
+per protein and group, and the percentage abundance of proteins. Obtained with \code{LFQData$get_summariser()}.
 }
 \examples{
 \dontshow{if (requireNamespace("UpSetR", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -16,7 +16,7 @@ istar <- prolfqua::sim_lfq_data(level = "peptide")
 
 data <- istar$data
 lfqdata <- LFQData$new(data, istar$config)
-sum <- lfqdata$get_Summariser()
+sum <- lfqdata$get_summariser()
 sum
 sum$hierarchy_counts()
 sum$hierarchy_counts_sample("wide")
@@ -63,6 +63,7 @@ Other LFQData:
   \itemize{
     \item \href{#method-LFQDataSummariser-initialize}{\code{LFQDataSummariser$new()}}
     \item \href{#method-LFQDataSummariser-hierarchy_counts}{\code{LFQDataSummariser$hierarchy_counts()}}
+    \item \href{#method-LFQDataSummariser-summarize_hierarchy}{\code{LFQDataSummariser$summarize_hierarchy()}}
     \item \href{#method-LFQDataSummariser-hierarchy_counts_sample}{\code{LFQDataSummariser$hierarchy_counts_sample()}}
     \item \href{#method-LFQDataSummariser-plot_hierarchy_counts_sample}{\code{LFQDataSummariser$plot_hierarchy_counts_sample()}}
     \item \href{#method-LFQDataSummariser-interaction_missing_stats}{\code{LFQDataSummariser$interaction_missing_stats()}}
@@ -98,11 +99,31 @@ Other LFQData:
 \if{html}{\out{<a id="method-LFQDataSummariser-hierarchy_counts"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQDataSummariser-hierarchy_counts}{}}}
 \subsection{\code{LFQDataSummariser$hierarchy_counts()}}{
-  summarize hierarchy
+  number of distinct elements at each hierarchy level
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQDataSummariser$hierarchy_counts()}
     \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    tibble with one column per hierarchy level
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LFQDataSummariser-summarize_hierarchy"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQDataSummariser-summarize_hierarchy}{}}}
+\subsection{\code{LFQDataSummariser$summarize_hierarchy()}}{
+  one row per feature (e.g. protein): the number of distinct entries of each deeper hierarchy level
+(\verb{<level>_n}, observed or not), and \code{nr_child_exp}, the largest number of observed children in any sample,
+taken from the \code{nr_children} column, so also defined for protein-level data
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LFQDataSummariser$summarize_hierarchy()}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    tibble with the feature columns, the \verb{<level>_n} columns and \code{nr_child_exp}
   }
 }
 

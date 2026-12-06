@@ -67,17 +67,17 @@ test_that("ContrastsRfitFacade initialises and returns the standard schema", {
   # complete fixture: one row per protein and contrast
   n_proteins <- dplyr::n_distinct(lfqdata$data_long()$protein_Id)
   expect_equal(nrow(res), n_proteins * length(RFIT_CONTRASTS))
-  for (col in c("modelName", "estimate_type", "contrast", "diff", "FDR", "p.value", "statistic", "std.error")) {
+  for (col in c("model_name", "estimate_type", "contrast", "estimate", "FDR", "p.value", "statistic", "std.error")) {
     expect_true(col %in% colnames(res), info = paste("missing column:", col))
   }
   expect_false("facade" %in% colnames(res))
-  expect_true(!any(is.na(res$diff)))
+  expect_true(!any(is.na(res$estimate)))
   expect_true(!any(is.na(res$statistic)))
-  expect_true(all(res$modelName == "rfit"))
+  expect_true(all(res$model_name == "rfit"))
 
   expect_true(is.data.frame(fa$get_missing()))
   expect_equal(nrow(fa$to_wide()), n_proteins)
-  expect_r6_class(fa$get_Plotter(), "ContrastsPlotter")
+  expect_r6_class(fa$get_plotter(), "ContrastsPlotter")
 })
 
 
@@ -88,15 +88,15 @@ test_that("rfit fold-changes agree in sign and correlate with lm", {
   res_lm <- ContrastsLMFacade$new(lfqdata, RFIT_MODELSTR, RFIT_CONTRASTS)$get_contrasts()
 
   mrg <- merge(
-    res_rfit[, c("protein_Id", "contrast", "diff")],
-    res_lm[, c("protein_Id", "contrast", "diff")],
+    res_rfit[, c("protein_Id", "contrast", "estimate")],
+    res_lm[, c("protein_Id", "contrast", "estimate")],
     by = c("protein_Id", "contrast"),
     suffixes = c(".rfit", ".lm")
   )
   # both backends estimate every protein and contrast of the complete fixture
   expect_equal(nrow(mrg), dplyr::n_distinct(lfqdata$data_long()$protein_Id) * length(RFIT_CONTRASTS))
-  expect_gt(mean(sign(mrg$diff.rfit) == sign(mrg$diff.lm)), 0.9)
-  expect_gt(cor(mrg$diff.rfit, mrg$diff.lm), 0.9)
+  expect_gt(mean(sign(mrg$estimate.rfit) == sign(mrg$estimate.lm)), 0.9)
+  expect_gt(cor(mrg$estimate.rfit, mrg$estimate.lm), 0.9)
 })
 
 
@@ -105,7 +105,7 @@ test_that("build_contrast_analysis dispatches method = 'rfit'", {
   lfqdata <- protein_lfqdata_fixture()
   fa <- prolfqua::build_contrast_analysis(lfqdata, RFIT_MODELSTR, RFIT_CONTRASTS, method = "rfit")
   expect_true(inherits(fa, "ContrastsRfitFacade"))
-  expect_true(all(fa$get_contrasts()$modelName == "rfit"))
+  expect_true(all(fa$get_contrasts()$model_name == "rfit"))
 })
 
 

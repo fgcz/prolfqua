@@ -17,13 +17,13 @@
 #'   \item Matrix backends (`limma`, `limma_impute`, `limma_voom`, `limma_voom_impute`, `deqms_voom`, `limpa`)
 #'     analyse 5,000 to 10,000 proteins in about a second or less; `limpa_nested`, which also aggregates, takes
 #'     about 1.5 s per 1,000 proteins.
-#'   \item Per-subject backends fit one model per protein or peptide on a single thread, contrasts included: about
+#'   \item Per-feature backends fit one model per protein or peptide on a single thread, contrasts included: about
 #'     1 ms per protein for `lm`, 1 ms per peptide for the ROPECA methods, 5 ms per protein for `hurdle_nested` and
 #'     10 to 16 ms for `lmer_nested`, which is two to three minutes at 10,000 proteins.
 #'   \item Aggregation of peptides to proteins takes about 1 ms per protein with median polish and with `rlm`.
 #'     The QC writers take about 0.1 s (`write_plots()`) and 0.2 s (`write_boxplots()`) per protein, one page each;
 #'     `write_plots(subset = )` limits their cost.
-#'   \item Per-subject backends keep every fitted model (about 9 KB per protein for `lm`, 40 KB for
+#'   \item Per-feature backends keep every fitted model (about 9 KB per protein for `lm`, 40 KB for
 #'     `lmer_nested`), so that `predict()`, `residuals()` and `vcov()` work on the analysis.
 #'   \item \code{null_split_check()} repeats the whole analysis `n_splits` times (default 20); `n_features`
 #'     limits its cost.
@@ -51,7 +51,7 @@
 #' classed error on `Inf`, `-Inf` or `NaN` intensities
 #' (`prolfqua_error_nonfinite_response`), on `NA` in hierarchy, factor or sample
 #' columns (`prolfqua_error_missing_key`), and on inputs without rows
-#' (`prolfqua_error_bad_argument`). A subject whose residual variance is zero
+#' (`prolfqua_error_bad_argument`). A feature whose residual variance is zero
 #' (constant or noiseless response) keeps its estimated difference, but its
 #' test statistics are `NA`, with a `prolfqua_zero_variance` warning, and it is
 #' left out of the variance moderation prior.
@@ -78,7 +78,7 @@
 #' \code{filter_proteins_by_peptide_count()}), estimation warnings in
 #' aggregation (e.g. `rlm` not converging), failed, warned, singular and
 #' LOD-refit fits, missing responses dropped per fit and, for an analysis, the
-#' subjects absent from the contrasts with the reason. Each step reports its
+#' features absent from the contrasts with the reason. Each step reports its
 #' new entries once: failures as one warning of class `prolfqua_fit_failed`,
 #' everything else as one `prolfqua_message`, which `prolfqua.verbose = FALSE`
 #' silences. Derived data (transformed, subset, rows removed) continues the
@@ -97,8 +97,8 @@
 #'     identifiers, sample identifiers, categorical factors and the response.}
 #'   \item{Hierarchy and hierarchy depth}{Ordered measurement levels, such as
 #'     protein, peptide and precursor. Depth selects the levels identifying a
-#'     modelled subject; deeper levels identify its child features.}
-#'   \item{subject_id}{The identifier columns of a modelled subject, usually
+#'     modelled feature; deeper levels identify its child features.}
+#'   \item{feature_id}{The identifier columns of a modelled feature, usually
 #'     one protein or a protein-peptide pair.}
 #'   \item{Factor}{An explanatory variable defining experimental groups.
 #'     \code{setup_analysis()} converts configured predictors to character
@@ -114,12 +114,20 @@
 #'     gives the estimates being tested.}
 #'   \item{Strategy}{The formula, fitting algorithm and methods for extracting
 #'     coefficients, residual variance, degrees of freedom and contrasts.}
-#'   \item{Model}{Fitted regressions and their diagnostics, either per subject
+#'   \item{Model}{Fitted regressions and their diagnostics, either per feature
 #'     or in a matrix representation used by limma.}
 #'   \item{Facade}{An analysis object composing a strategy, model and contrast
 #'     calculation behind the same result and plotting interface.}
+#'   \item{Naming}{Functions, methods, arguments and result columns are
+#'     snake_case, with broom's column names (\code{estimate},
+#'     \code{std.error}, \code{statistic}, \code{p.value}, \code{term}) and
+#'     established abbreviations (\code{FDR}, \code{R2}) kept. Only R6 class
+#'     names are UpperCamelCase. Getters are lowercase: \code{get_plotter()},
+#'     \code{get_summariser()}, \code{get_stats()}, \code{get_aggregator()}
+#'     return a helper object bound to the data, \code{get_config()} its
+#'     configuration.}
 #'   \item{Aggregated and nested input}{Aggregated input has the same hierarchy
-#'     keys as the output subject. Nested input also has child-feature keys;
+#'     keys as the output feature. Nested input also has child-feature keys;
 #'     the analysis reports parent-level contrasts.}
 #'   \item{nr_children}{The sample-wise number of measured child features,
 #'     such as peptides used to estimate a protein intensity. It may be used
@@ -127,7 +135,7 @@
 #'   \item{LOD and imputation}{The limit of detection on the working response
 #'     scale, supplied explicitly or estimated from low-observation group
 #'     means. Imputation replaces missing responses. The LOD methods refit
-#'     otherwise unestimable subjects and borrow variance from successful fits.}
+#'     otherwise unestimable features and borrow variance from successful fits.}
 #'   \item{estimate_type}{A result label identifying how an estimate was
 #'     obtained, for example from observed data or an imputed refit.}
 #'   \item{Moderation}{Empirical Bayes shrinkage of residual variances towards
@@ -151,7 +159,7 @@
 #'     models assume a linear mean, independent errors and constant residual
 #'     variance; exact t inference also assumes normal errors. Weights allow
 #'     specified relative variances and mixed models allow specified dependence
-#'     within subjects. Outliers and heavy-tailed errors pull least-squares
+#'     within features. Outliers and heavy-tailed errors pull least-squares
 #'     estimates; the robust methods rlm and rfit limit their influence.
 #'     Robust, detection and imputation methods have
 #'     different assumptions; diagnostics and the experimental design must

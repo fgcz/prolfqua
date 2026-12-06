@@ -22,3 +22,11 @@ NULL
   .Deprecated(msg = sprintf("Argument `%s` is deprecated; use `%s` instead.", old, new))
   value
 }
+
+#' Warn that an R6 method is deprecated
+#' @param old deprecated method name
+#' @param new replacement method name
+#' @noRd
+.deprecate_method <- function(old, new) {
+  .Deprecated(msg = sprintf("Method `$%s()` is deprecated; use `$%s()` instead.", old, new))
+}

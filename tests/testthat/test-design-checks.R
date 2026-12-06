@@ -11,7 +11,7 @@ aliased_data <- function(simulate) {
   data <- sim$data
   data$batch <- c(A = "x", B = "y", Ctrl = "z")[data$group_]
   sim$config$factors[["batch"]] <- "batch"
-  suppressMessages(LFQDataTransformer$new(LFQData$new(data, sim$config))$log2()$lfq)
+  suppressMessages(LFQData$new(data, sim$config))
 }
 
 test_that("a factor aliased with another is rejected by every built-in method", {

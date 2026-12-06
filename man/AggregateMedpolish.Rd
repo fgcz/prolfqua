@@ -16,7 +16,7 @@ data <- istar$data |> dplyr::filter(protein_Id \%in\% sample(protein_Id, 100))
 lfqdata <- LFQData$new(data, istar$config)
 lfqTrans <- transform_lfqdata(lfqdata$clone(), "robscale")
 
-agg <- lfqTrans$get_Aggregator("medpolish", prefix = "protein")
+agg <- lfqTrans$get_aggregator("medpolish", prefix = "protein")
 agg$aggregate()
 p <- agg$plot()
 p$plots[[1]]

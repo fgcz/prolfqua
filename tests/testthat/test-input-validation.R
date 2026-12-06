@@ -225,11 +225,14 @@ test_that("ANOVA extractors retain the supported GLM test choices", {
   model <- stats::glm(Sepal.Length ~ Sepal.Width, data = iris, family = gaussian())
   for (method in c("F", "Chisq", "LRT", "Rao", "Cp")) {
     expected <- stats::anova(model, test = method)
-    colnames(expected) <- make.names(colnames(expected))
-    expected <- data.frame(factor = rownames(expected), expected)
     for (extractor in list(.get_anova_df(method), AnovaExtractor$new(method))) {
-      expect_equal(extractor$fun(model), expected)
-      expect_equal(extractor$col_pval, grep("^Pr", names(expected), value = TRUE))
+      result <- extractor$fun(model)
+      expect_equal(result$term, rownames(expected))
+      expect_equal(unname(as.matrix(result[-1])), unname(as.matrix(expected)))
+      expect_true(all(c("df", "deviance", "df.residual", "deviance.residual") %in% names(result)))
+      p_value <- if (any(startsWith(colnames(expected), "Pr("))) "p.value" else character()
+      expect_equal(extractor$col_pval, p_value)
+      expect_true(all(extractor$col_pval %in% names(result)))
     }
   }
 })
@@ -248,7 +251,7 @@ test_that("scalar selectors reject even the complete vector of allowed choices",
     class = "prolfqua_error_bad_argument"
   )
   expect_error(
-    x$lfq$get_Aggregator(c("medpolish", "rlm", "topN", "limpa")),
+    x$lfq$get_aggregator(c("medpolish", "rlm", "topN", "limpa")),
     regexp = "`method` must be one character string",
     class = "prolfqua_error_bad_argument"
   )
@@ -265,7 +268,8 @@ test_that("Firth histogram choices match exactly", {
 
 test_that("robscale_subset aborts on mismatched transformation state", {
   x <- validation_fixture()
-  ref <- LFQDataTransformer$new(x$lfq$get_copy())$log2()$lfq
+  ref <- x$lfq$get_copy()
+  ref$is_transformed(!x$lfq$is_transformed())
   expect_error(LFQDataTransformer$new(x$lfq)$robscale_subset(ref), class = "prolfqua_error_bad_argument")
 })
 

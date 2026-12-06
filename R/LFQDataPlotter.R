@@ -16,7 +16,7 @@
   if (is.null(n_most_variable) || !is.finite(n_most_variable) || nrow(mat) <= n_most_variable) {
     return(mat)
   }
-  lfqstats <- lfqdata$get_Stats(stats = "all")
+  lfqstats <- lfqdata$get_stats(stats = "all")
   metric <- lfqstats$stat # "CV" (untransformed) or "sd" (transformed)
   keys <- lfqdata$hierarchy_keys()
   # wide$rowdata is in the same row order as the matrix, so joining the
@@ -44,7 +44,7 @@
 #' Plot LFQData
 #'
 #' Plots of an [LFQData] object: intensity distributions, boxplots per protein, heatmaps of intensities, correlations
-#' and missing values, PCA, pairs plots and UpSet plots of missingness. Obtained with `LFQData$get_Plotter()`; the
+#' and missing values, PCA, pairs plots and UpSet plots of missingness. Obtained with `LFQData$get_plotter()`; the
 #' `write_*` methods write per-protein plots to PDF files.
 #' Create various visualization of the LFQData
 #' @return An R6 class generator.
@@ -57,7 +57,7 @@
 #' lfqdata <- LFQData$new(
 #'  istar$data,
 #'  istar$config)
-#' lfqplotter <- lfqdata$get_Plotter()
+#' lfqplotter <- lfqdata$get_plotter()
 #'
 #' stopifnot(methods::is(lfqplotter$heatmap(), "Heatmap"))
 #' stopifnot(methods::is(lfqplotter$heatmap_cor(), "Heatmap"))

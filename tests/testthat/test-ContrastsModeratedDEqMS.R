@@ -60,7 +60,7 @@ test_that("moderated_p_deqms works on simulated data", {
   # Prior variance should vary per protein (count-dependent)
   expect_true(length(unique(result$moderated.var.prior)) > 1)
   expect_equal(
-    result$moderated.conf.high - result$diff,
+    result$moderated.conf.high - result$estimate,
     -stats::qt(0.025, df = result$moderated.df.total) * result$moderated.std.error,
     tolerance = 1e-12
   )
@@ -96,18 +96,20 @@ test_that("ContrastsModeratedDEqMS get_contrasts() moderates the wrapped contras
     # get_contrasts returns expected columns
     x <- fx$deqms$get_contrasts()
     expect_s3_class(x, "data.frame")
-    expect_true(all(c("diff", "p.value", "FDR", "sigma", "statistic", "df", "conf.low", "conf.high") %in% colnames(x)))
+    expect_true(all(
+      c("estimate", "p.value", "FDR", "sigma", "statistic", "df", "conf.low", "conf.high") %in% colnames(x)
+    ))
     expect_true(all(x$p.value > 0 & x$p.value <= 1))
     expect_true(all(x$FDR >= 0 & x$FDR <= 1))
     raw <- fx$contrast$get_contrasts()
     expect_equal(x$std.error.unmoderated, raw$std.error)
     expect_equal(x$df.unmoderated, raw$df)
-    expect_equal(x$statistic, x$diff / x$std.error, tolerance = 1e-12)
+    expect_equal(x$statistic, x$estimate / x$std.error, tolerance = 1e-12)
 
-    # modelName passes through the wrapped model identity unchanged (no _DEqMS
+    # model_name passes through the wrapped model identity unchanged (no _DEqMS
     # suffix); DEqMS moderation is documented in the methods text. estimate_type
     # is carried through from the wrapped contrast.
-    expect_false(any(grepl("_DEqMS", x$modelName)))
+    expect_false(any(grepl("_DEqMS", x$model_name)))
     expect_true("estimate_type" %in% colnames(x))
   })
 })
@@ -138,8 +140,8 @@ test_that("ContrastsModeratedDEqMS delegates to the wrapped contrasts", {
     tw <- fx$deqms$to_wide()
     expect_s3_class(tw, "data.frame")
 
-    # get_Plotter returns ContrastsPlotter
-    pl <- fx$deqms$get_Plotter()
+    # get_plotter returns ContrastsPlotter
+    pl <- fx$deqms$get_plotter()
     expect_s3_class(pl, "ContrastsPlotter")
   })
 })
@@ -222,7 +224,7 @@ test_that("ContrastsModeratedDEqMS volcano renders", {
     count_column = "nrPeptides"
   )
 
-  pl <- deqms$get_Plotter()
+  pl <- deqms$get_plotter()
   vp <- pl$volcano()
   # one volcano per configured score, FDR by default
   expect_named(vp, "FDR")
@@ -235,7 +237,7 @@ test_that("moderated_p_deqms predicts the prior for proteins left out of the loe
     df = c(rep(6, 9), 0),
     statistic = c(2.1, -1.8, 0.5, 3.0, -2.2, 1.1, -0.4, 2.6, 2, 1),
     std.error = rep(0.3, 10),
-    diff = c(0.6, -0.5, 0.2, 0.9, -0.7, 0.3, -0.1, 0.8, 0.6, 0.3),
+    estimate = c(0.6, -0.5, 0.2, 0.9, -0.7, 0.3, -0.1, 0.8, 0.6, 0.3),
     count = c(1, 2, 3, 4, 5, 6, 7, 8, 3, 4)
   )
   expect_no_warning(res <- .moderated_p_deqms(mm, count_col = "count"))
@@ -252,7 +254,7 @@ test_that("moderated_p_deqms stops with a classed error when all counts are equa
     df = 6,
     statistic = c(2.1, -1.8, 0.5, 3.0, -2.2, 1.1),
     std.error = 0.3,
-    diff = c(0.6, -0.5, 0.2, 0.9, -0.7, 0.3),
+    estimate = c(0.6, -0.5, 0.2, 0.9, -0.7, 0.3),
     count = 1
   )
   # all variances finite: before, every moderated p-value was NaN
@@ -271,7 +273,7 @@ test_that("the deqms method refuses protein data without peptide counts", {
 })
 
 test_that("moderated_p_deqms_long reports warnings of the per-contrast fits as prolfqua_fit_failed", {
-  mm <- data.frame(contrast = c("a", "a", "b", "b"), diff = c(1, -1, 2, 0), n = 1)
+  mm <- data.frame(contrast = c("a", "a", "b", "b"), estimate = c(1, -1, 2, 0), n = 1)
   local_mocked_bindings(.moderated_p_deqms = function(mm, ...) {
     warning("loess trouble")
     mm

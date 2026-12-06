@@ -19,8 +19,8 @@ hurdle_components_fixture <- function() {
     dplyr::pull("protein_Id")
   stopifnot(length(absent_A) == 3L)
   istar$data <- istar$data[!(istar$data$protein_Id %in% absent_A & istar$data$group_ == "A"), ]
-  lfq_peptide <- LFQDataTransformer$new(LFQData$new(istar$data, istar$config))$log2()$lfq
-  lfq_protein <- suppressWarnings(lfq_peptide$get_Aggregator()$aggregate())
+  lfq_peptide <- LFQData$new(istar$data, istar$config)
+  lfq_protein <- suppressWarnings(lfq_peptide$get_aggregator()$aggregate())
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl", "B_vs_Ctrl" = "group_B - group_Ctrl")
   fit <- function(lfqdata, method) {
     build_contrast_analysis(lfqdata, "~ group_", contrasts, method = method)
@@ -80,7 +80,7 @@ test_that("proteins absent from lm become detection-only rows", {
   expect_true(all(absent$hurdle_components == "detection"))
   expect_equal(absent$df.hurdle, rep(2, nrow(absent)))
   expect_equal(absent$p.value, absent$p.value.detection)
-  expect_true(all(is.na(absent$diff)))
+  expect_true(all(is.na(absent$estimate)))
 })
 
 test_that("fully detected proteins keep their intensity p-value", {
@@ -116,7 +116,7 @@ test_that("all intensity x detection pairings return the contrast schema", {
         c(
           "p.value.intensity",
           "FDR.intensity",
-          "diff.detection",
+          "estimate.detection",
           "p.value.detection",
           "FDR.detection",
           "chisq.hurdle",
@@ -125,20 +125,20 @@ test_that("all intensity x detection pairings return the contrast schema", {
         ) %in%
           colnames(res)
       ))
-      expect_setequal(unique(res$modelName), "hurdle")
+      expect_setequal(unique(res$model_name), "hurdle")
       expect_false(dplyr::is_grouped_df(res))
       expect_equal(anyDuplicated(res[, c("protein_Id", "contrast")]), 0)
     }
   }
   hurdle <- new_hurdle(fx$lm_impute, fx$binomial_firth_nested)
-  expect_equal(hurdle$get_config()$subject_id, "protein_Id")
+  expect_equal(hurdle$get_config()$feature_id, "protein_Id")
   wide <- hurdle$to_wide()
   expect_equal(nrow(wide), length(unique(hurdle$get_contrasts()$protein_Id)))
-  expect_r6_class(hurdle$get_Plotter(), "ContrastsPlotter")
+  expect_r6_class(hurdle$get_plotter(), "ContrastsPlotter")
   contrasts <- hurdle$get_contrasts()
   expect_identical(
     hurdle$filter_significant(FDR_threshold = 0.5, diff_threshold = 0),
-    contrasts[which(contrasts$FDR < 0.5 & abs(contrasts$diff) > 0), ]
+    contrasts[which(contrasts$FDR < 0.5 & abs(contrasts$estimate) > 0), ]
   )
 })
 
@@ -151,8 +151,8 @@ test_that("hurdle supports a two-factor design", {
     )
   istar$config$factors <- list(Treatment = "Treatment", Background = "Background")
   istar$config$factor_depth <- 2
-  lfq_peptide <- LFQDataTransformer$new(LFQData$new(istar$data, istar$config))$log2()$lfq
-  lfq_protein <- suppressWarnings(lfq_peptide$get_Aggregator()$aggregate())
+  lfq_peptide <- LFQData$new(istar$data, istar$config)
+  lfq_protein <- suppressWarnings(lfq_peptide$get_aggregator()$aggregate())
   contrasts <- c(
     "treatment" = "TreatmentB - TreatmentA",
     "background" = "BackgroundZ - BackgroundX"
@@ -178,8 +178,8 @@ test_that("mismatched components raise errors", {
   expect_error(new_hurdle(fx$lm, one_contrast), "same contrasts")
 
   renamed <- dplyr::rename(fx$binomial_firth_nested$get_contrasts(), protein = "protein_Id")
-  other_subject <- ContrastsTable$new(renamed, subject_id = "protein", model_name = "binomial_firth_nested")
-  expect_error(new_hurdle(fx$lm, other_subject), "same `subject_id`")
+  other_feature <- ContrastsTable$new(renamed, feature_id = "protein", model_name = "binomial_firth_nested")
+  expect_error(new_hurdle(fx$lm, other_feature), "same `feature_id`")
 
   expect_error(new_hurdle(fx$lm, fx$lm_impute), "`binomial_firth_nested` analysis")
 })
@@ -192,7 +192,7 @@ test_that("hurdle_nested builds both components from peptide input", {
   )
   expect_r6_class(facade, "ContrastsHurdleNestedFacade")
   res <- facade$get_contrasts()
-  expect_setequal(unique(res$modelName), "hurdle_nested")
+  expect_setequal(unique(res$model_name), "hurdle_nested")
   expect_true(all(ContrastsInterface$new()$column_description()$column_name %in% colnames(res)))
   expect_true(all(c("p.value.intensity", "p.value.detection", "hurdle_components") %in% colnames(res)))
 
@@ -200,16 +200,16 @@ test_that("hurdle_nested builds both components from peptide input", {
   expect_equal(nrow(res), nrow(manual))
   joined <- dplyr::inner_join(res, manual, by = c("protein_Id", "contrast"), suffix = c("", ".manual"))
   expect_equal(nrow(joined), nrow(manual))
-  expect_equal(joined$diff, joined$diff.manual)
+  expect_equal(joined$estimate, joined$estimate.manual)
   expect_equal(joined$p.value, joined$p.value.manual)
   expect_equal(joined$FDR, joined$FDR.manual)
 
   expect_s3_class(facade$get_missing(), "data.frame")
   expect_s3_class(facade$to_wide(), "data.frame")
-  expect_r6_class(facade$get_Plotter(), "ContrastsPlotter")
+  expect_r6_class(facade$get_plotter(), "ContrastsPlotter")
   expect_identical(
     facade$filter_significant(FDR_threshold = 0.5, diff_threshold = 0),
-    res[which(res$FDR < 0.5 & abs(res$diff) > 0), ]
+    res[which(res$FDR < 0.5 & abs(res$estimate) > 0), ]
   )
 
   entry <- lookup_facade("hurdle_nested")

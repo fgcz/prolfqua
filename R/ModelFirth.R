@@ -1,7 +1,7 @@
 # Model -----
 #' Firth logistic regression models of detection
 #'
-#' Holds one Firth logistic regression fit (logistf) per subject, modelling whether a protein is detected in a sample,
+#' Holds one Firth logistic regression fit (logistf) per feature, modelling whether a protein is detected in a sample,
 #' with the model table in `models$model_df`. Contrasts are computed from it with `ContrastsFirth`.
 #'
 #' @examplesIf requireNamespace("logistf", quietly = TRUE)
@@ -22,26 +22,26 @@ ModelFirth <- R6::R6Class(
   "ModelFirth",
   inherit = ModelInterface,
   public = list(
-    #' @field models list with \code{model_df}, one fitted model per subject, and the \code{strategy}
+    #' @field models list with \code{model_df}, one fitted model per feature, and the \code{strategy}
     models = NULL,
     #' @field model_name name of model
     model_name = character(),
-    #' @field subject_id e.g. protein_Id
-    subject_id = character(),
+    #' @field feature_id e.g. protein_Id
+    feature_id = character(),
     #' @field p.adjust function to adjust p-values
     p.adjust = NULL,
     #' @description
     #' initialize
-    #' @param models list with a \code{model_df} data.frame (one fitted model per subject) and the
+    #' @param models list with a \code{model_df} data.frame (one fitted model per feature) and the
     #'   \code{strategy}
     #' @param model_name name of model
-    #' @param subject_id subject column name
+    #' @param feature_id feature column name
     #' @param p.adjust method to adjust p-values
     #'
     initialize = function(
       models,
       model_name = "modelFirth",
-      subject_id = "protein_Id",
+      feature_id = "protein_Id",
       p.adjust = prolfqua::adjust_p_values
     ) {
       if (!is.list(models) || !is.data.frame(models$model_df)) {
@@ -49,7 +49,7 @@ ModelFirth <- R6::R6Class(
       }
       self$models <- models
       self$model_name <- model_name
-      self$subject_id <- subject_id
+      self$feature_id <- feature_id
       self$p.adjust <- p.adjust
     },
     #' @description
@@ -71,16 +71,16 @@ ModelFirth <- R6::R6Class(
         )
         dimnames(out) <- list(
           names(object$coefficients),
-          c("Estimate", "se(coef)", paste(c("lower", "upper"), 1 - object$alpha), "Chisq", "p", "method")
+          c("estimate", "std.error", "conf.low", "conf.high", "statistic", "p.value", "method")
         )
-        out <- data.frame(factor = row.names(out), out)
+        out <- data.frame(term = row.names(out), out)
         out
       }
 
       model_coeff <- .model_fits(self) |>
         dplyr::mutate(Coeffs_model = purrr::map(.data[[lmermodel]], .coef_df))
       model_coeff <- model_coeff |>
-        dplyr::select(dplyr::all_of(self$subject_id), "Coeffs_model", isSingular, nr_coef)
+        dplyr::select(dplyr::all_of(self$feature_id), "Coeffs_model", "is_singular", "nr_coef")
       model_coeff <- tidyr::unnest(model_coeff, cols = c(Coeffs_model))
       model_coeff
     },
@@ -100,6 +100,6 @@ ModelFirth <- R6::R6Class(
     }
   ),
   private = list(
-    coef_pvalue = "p"
+    coef_pvalue = "p.value"
   )
 )

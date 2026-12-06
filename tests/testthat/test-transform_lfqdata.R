@@ -1,5 +1,5 @@
 transform_sim <- function() {
-  sim <- sim_lfq_data(n_proteins = 20, with_missing = FALSE)
+  sim <- as_untransformed(sim_lfq_data(n_proteins = 20, with_missing = FALSE))
   LFQData$new(sim$data, sim$config)
 }
 
@@ -65,7 +65,7 @@ test_that("transform_lfqdata() asks for reference and offsets exactly where a me
 
 test_that("transform_lfqdata() vsn normalizes the matrix and falls back to log2 for one sample", {
   skip_if_not_installed("vsn")
-  sim <- sim_lfq_data(n_proteins = 100, with_missing = FALSE)
+  sim <- as_untransformed(sim_lfq_data(n_proteins = 100, with_missing = FALSE))
   lfq <- LFQData$new(sim$data, sim$config)
   res <- suppressMessages(transform_lfqdata(lfq, "vsn"))
   expect_true(res$is_transformed())

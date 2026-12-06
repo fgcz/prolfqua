@@ -90,8 +90,7 @@ strategy_limpa <- function(modelstr, model_name = "limpa", trend = FALSE, robust
 #' if (requireNamespace("limpa", quietly = TRUE)) {
 #'   istar <- sim_lfq_data(level = "peptide", n_proteins = 10)
 #'   lfq <- LFQData$new(istar$data, istar$config)
-#'   lfq <- transform_lfqdata(lfq, "log2")
-#'   lfq <- lfq$get_Aggregator("limpa", prefix = "protein")$aggregate()
+#'   lfq <- lfq$get_aggregator("limpa", prefix = "protein")$aggregate()
 #'   strat <- strategy_limpa("limpa ~ group_")
 #'   mod <- build_model_limpa(lfq, strat)
 #'   mod$model_name

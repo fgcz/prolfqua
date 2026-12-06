@@ -40,7 +40,7 @@ utils::globalVariables(c(
   "PC",
   "Replicate",
   "group",
-  "isSingular",
+  "is_singular",
   "meanAbundance",
   "moderated.var.post",
   "nrPeptides",

@@ -2,7 +2,7 @@
 % Please edit documentation in R/tidyMS_nested_model_test.R
 \name{nested_model_test}
 \alias{nested_model_test}
-\title{Test nested models per subject}
+\title{Test nested models per feature}
 \usage{
 nested_model_test(
   complete,
@@ -19,14 +19,14 @@ nested_model_test(
 \item{p.adjust}{function adjusting the p-values, called as \code{p.adjust(result, column = "p.value", group_by_col = character(0))}}
 }
 \value{
-a tibble with one row per subject: the subject columns, \code{test} (\code{"F"}, \code{"LRT"} or \code{"LRT_boundary"}),
+a tibble with one row per feature: the feature columns, \code{test} (\code{"F"}, \code{"LRT"} or \code{"LRT_boundary"}),
 \code{statistic}, \code{df1}, \code{df2} (\code{NA} for the LRT), \code{p.value} and \code{FDR}. The attribute \code{settings} lists the model
 names, formulas and methods, the test and its reference distribution, whether models were refitted by ML, the
-moderation prior (\code{df.prior}, \code{var.prior}), the adjustment and the numbers of subjects tested and not tested.
-The attribute \code{provenance} holds the record of subjects not tested.
+moderation prior (\code{df.prior}, \code{var.prior}), the adjustment and the numbers of features tested and not tested.
+The attribute \code{provenance} holds the record of features not tested.
 }
 \description{
-Compares two models from \code{\link[=build_model]{build_model()}} fitted on the same data, one nested in the other, for each subject (by
+Compares two models from \code{\link[=build_model]{build_model()}} fitted on the same data, one nested in the other, for each feature (by
 default each protein). This tests several coefficients at once, for example whether a factor with several levels
 has any effect. The argument order does not matter: the model whose fixed-effect design lies in the column space
 of the other is the reduced model.
@@ -37,7 +37,7 @@ The test depends on the two models:
 \item{\code{"lm"} and \code{"lm"}}{F-test of the extra residual sum of squares, \eqn{F = ((RSS_0 - RSS_1) / q) / s^2},
 with \eqn{q} the difference in the number of estimable coefficients and \eqn{s^2} the residual variance of the
 complete model, compared with \eqn{F(q, n - p)}. It gives the p-values of \code{anova(reduced, complete)}. With
-\code{moderate = TRUE}, \eqn{s^2} is the posterior variance of \code{\link[limma:squeezeVar]{limma::squeezeVar()}} over all subjects, and the
+\code{moderate = TRUE}, \eqn{s^2} is the posterior variance of \code{\link[limma:squeezeVar]{limma::squeezeVar()}} over all features, and the
 reference is \eqn{F(q, n - p + d_0)}, the moderated F-test of limma; the p-values then differ from
 \code{anova()}.}
 \item{\code{"lmer"} and \code{"lmer"}, same random effects}{likelihood ratio test (LRT) of the fixed effects. Both models
@@ -52,7 +52,7 @@ Other pairs stop with an error: models that are not nested, \code{"lm"} and \cod
 or by more than one variance component, \code{"lmer"} with different random effects, and \code{"rlm"} or \code{"rfit"} fits,
 which have neither a likelihood nor an F-test of nested models.
 
-Subjects present in one model only, without a fit in either model, or with the same design in both models (for
+Features present in one model only, without a fit in either model, or with the same design in both models (for
 example when missing values remove a factor level) are not tested; they are listed in the provenance and
 reported in one message. Comparisons that fail keep their row with \code{NA} and are reported in a warning.
 }
@@ -68,7 +68,7 @@ hist(res$p.value, breaks = 20)
 \dontshow{if (requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 # Does a random peptide effect improve the fit?
 pep <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)
-lfq_pep <- transform_lfqdata(LFQData$new(pep$data, pep$config), "log2")
+lfq_pep <- LFQData$new(pep$data, pep$config)
 mod_lmer <- build_model(lfq_pep, "~ group_ + (1 | peptide_Id)", method = "lmer")
 mod_lm <- build_model(lfq_pep, "~ group_", method = "lm")
 head(nested_model_test(mod_lmer, mod_lm))
@@ -92,7 +92,6 @@ Other modelling:
 \code{\link[=list_facades]{list_facades()}},
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 }

@@ -24,7 +24,7 @@ test_that("log transforms give one classed warning when negative values become N
 })
 
 test_that("repeated log transformation warns", {
-  x <- sim_lfq_data(n_proteins = 5, seed = 42)
+  x <- as_untransformed(sim_lfq_data(n_proteins = 5, seed = 42))
   trans <- LFQDataTransformer$new(LFQData$new(x$data, x$config))$log2()
   expect_warning(trans$log2(), "already transformed")
 })
@@ -35,25 +35,25 @@ test_that("zero MAD warns and skips division by zero", {
 })
 
 test_that("centering raw data warns about the required log scale", {
-  x <- sim_lfq_data(n_proteins = 5, seed = 42)
+  x <- as_untransformed(sim_lfq_data(n_proteins = 5, seed = 42))
   lfq <- LFQData$new(x$data, x$config)
   expect_warning(LFQDataTransformer$new(lfq)$center_to_reference(lfq), "should be log2-transformed")
 })
 
 test_that("median polish warns on raw intensities", {
-  x <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
-  expect_warning(LFQData$new(x$data, x$config)$get_Aggregator("medpolish"), "medpolish works best")
+  x <- as_untransformed(sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42))
+  expect_warning(LFQData$new(x$data, x$config)$get_aggregator("medpolish"), "medpolish works best")
 })
 
 test_that("robust aggregation warns on raw intensities", {
-  x <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
-  expect_warning(LFQData$new(x$data, x$config)$get_Aggregator("rlm"), "Robust regression works best")
+  x <- as_untransformed(sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42))
+  expect_warning(LFQData$new(x$data, x$config)$get_aggregator("rlm"), "Robust regression works best")
 })
 
 test_that("top-N aggregation warns on transformed intensities", {
   x <- sim_lfq_data(level = "peptide", n_proteins = 5, seed = 42)
-  lfq <- LFQDataTransformer$new(LFQData$new(x$data, x$config))$log2()$lfq
-  expect_warning(lfq$get_Aggregator("topN"), "top N works with raw data")
+  lfq <- LFQData$new(x$data, x$config)
+  expect_warning(lfq$get_aggregator("topN"), "top N works with raw data")
 })
 
 test_that("empty heatmaps warn with the plotting function name", {
@@ -85,7 +85,7 @@ test_that("Firth ANOVA histogram reports its unimplemented method", {
 })
 
 test_that("failed contrasts report how many proteins were dropped", {
-  models <- tibble::tibble(protein_Id = "p1", linear_model = list(NULL), isSingular = TRUE, sigma = 1, df.residual = 3)
+  models <- tibble::tibble(protein_Id = "p1", linear_model = list(NULL), is_singular = TRUE, sigma = 1, df.residual = 3)
   expect_warning(
     .contrasts_linfct(models, matrix(1), contrastfun = function(...) NA),
     "contrasts_linfct: dropped 1 of 1 proteins"
@@ -117,7 +117,7 @@ test_that("heatmaps warn when every feature has zero variation", {
 })
 
 test_that("MA plots warn when average abundance is unavailable", {
-  table <- data.frame(protein_Id = "p1", contrast = "a", diff = 1, p.value = 0.1, FDR = 0.1, modelName = "lm")
+  table <- data.frame(protein_Id = "p1", contrast = "a", estimate = 1, p.value = 0.1, FDR = 0.1, model_name = "lm")
   expect_warning(ContrastsPlotter$new(table, "protein_Id")$ma_plot(), "Can't draw an MA plot")
 })
 

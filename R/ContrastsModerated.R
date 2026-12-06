@@ -3,7 +3,7 @@
 #' Limma moderated contrasts
 #'
 #' Wraps a contrast object such as `Contrasts` and replaces its standard errors and p-values with limma's empirical
-#' Bayes moderation: per-subject residual variances are shrunk towards a common prior (`limma::squeezeVar()`), which
+#' Bayes moderation: per-feature residual variances are shrunk towards a common prior (`limma::squeezeVar()`), which
 #' adds prior degrees of freedom. Fold changes are unchanged.
 #' @return An R6 class generator.
 #' @examples
@@ -41,7 +41,7 @@
 #' cslf <- contrast$get_linfct()
 #' ctr <- contrast$get_contrasts()
 #' ctrwide <- contrast$to_wide()
-#' cp <- contrast$get_Plotter()
+#' cp <- contrast$get_plotter()
 #'
 #' print(cp$histogram()$p.value, vp=NULL)
 #' print(cp$histogram()$FDR, vp = NULL)
@@ -60,8 +60,8 @@ ContrastsModerated <- R6::R6Class(
     Contrast = NULL,
     #' @field model_name name of model
     model_name = character(),
-    #' @field subject_id columns with subject_id (proteinID)
-    subject_id = character(),
+    #' @field feature_id columns with feature_id (proteinID)
+    feature_id = character(),
     #' @field p.adjust function to adjust p-values
     p.adjust = NULL,
     #' @field variance_floor optional lower bound for posterior variances
@@ -82,7 +82,7 @@ ContrastsModerated <- R6::R6Class(
         abort_bad_argument("Contrast", "be a ContrastsInterface object")
       }
       self$Contrast <- Contrast
-      self$subject_id <- Contrast$subject_id
+      self$feature_id <- Contrast$feature_id
       self$model_name <- model_name
       self$p.adjust <- p.adjust
       self$variance_floor <- variance_floor
@@ -107,11 +107,11 @@ ContrastsModerated <- R6::R6Class(
       contrast_result <- self$Contrast$get_contrasts(all = FALSE) |>
         dplyr::group_by(dplyr::across(dplyr::all_of("contrast"))) |>
         dplyr::group_split() |>
-        purrr::map(.moderated_p_limma, estimate = "diff", variance_floor = self$variance_floor) |>
+        purrr::map(.moderated_p_limma, estimate = "estimate", variance_floor = self$variance_floor) |>
         purrr::list_rbind()
       contrast_result <- .finalize_moderated_columns(contrast_result, self$p.adjust, all)
       contrast_result <- dplyr::ungroup(contrast_result)
-      # modelName and estimate_type pass through from the wrapped contrast
+      # model_name and estimate_type pass through from the wrapped contrast
       # unchanged; the moderated-Wald-test wording belongs in the methods text,
       # not in the per-row model identity.
       .stop_if_missing_columns(contrast_result, super$column_description()$column_name, "return contrasts")

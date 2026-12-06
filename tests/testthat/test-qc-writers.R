@@ -3,7 +3,7 @@
 log2_peptide_lfqdata <- function(n_proteins) {
   sim <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = n_proteins, seed = 5)
   lfq <- suppressMessages(prolfqua::LFQData$new(sim$data, sim$config))
-  suppressMessages(LFQDataTransformer$new(lfq)$log2()$lfq)
+  lfq
 }
 
 test_that("one aggregation plot and one boxplot do not grow with the number of proteins", {
@@ -13,7 +13,7 @@ test_that("one aggregation plot and one boxplot do not grow with the number of p
     lfq_agg <- suppressMessages(prolfqua::LFQData$new(agg$data, agg$config))
     c(
       estimate = length(serialize(.plot_estimate(lfq, lfq_agg)$plots[[1]], NULL)),
-      boxplot = length(serialize(lfq$get_Plotter()$boxplots()$boxplot[[1]], NULL))
+      boxplot = length(serialize(lfq$get_plotter()$boxplots()$boxplot[[1]], NULL))
     )
   }
   small <- plot_sizes(4)
@@ -24,7 +24,7 @@ test_that("one aggregation plot and one boxplot do not grow with the number of p
 
 test_that("write_plots renders one plot per protein and passes show.legend", {
   lfq <- log2_peptide_lfqdata(8)
-  agg <- suppressMessages(lfq$get_Aggregator("medpolish", prefix = "protein"))
+  agg <- suppressMessages(lfq$get_aggregator("medpolish", prefix = "protein"))
   suppressMessages(agg$aggregate())
   rendered <- list()
   local_mocked_bindings(.render_plot_to_device = function(fig) rendered[[length(rendered) + 1]] <<- fig)
@@ -39,7 +39,7 @@ test_that("write_boxplots renders one plot per protein", {
   lfq <- log2_peptide_lfqdata(8)
   rendered <- 0L
   local_mocked_bindings(.render_plot_to_device = function(fig) rendered <<- rendered + 1L)
-  path <- suppressMessages(lfq$get_Plotter()$write_boxplots(withr::local_tempdir()))
+  path <- suppressMessages(lfq$get_plotter()$write_boxplots(withr::local_tempdir()))
   expect_true(file.exists(path))
   expect_identical(rendered, length(unique(lfq$data_long()$protein_Id)))
 })

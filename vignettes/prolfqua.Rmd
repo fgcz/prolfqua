@@ -53,12 +53,12 @@ knitr::include_graphics("../man/figures/prolfqua_factory.png")
 
 The `method` argument selects the model: linear models (`lm`, `rlm`, `rfit`), limma and limma-voom [@Smyth2004], DEqMS variance moderation, limpa's detection probability model, Firth logistic and binomial models of detection, mixed models [as in MSqRob, @Goeminne2016] and a derivation of ROPECA [@Suomi2017b] on peptide-level data, a hurdle model combining intensity and detection, and variants that impute groups without observations at the limit of detection.
 
-Every method returns an object with the same interface: `get_contrasts()`, `get_Plotter()`, `get_missing()` and `to_wide()`. Results of different methods therefore have the same columns and can be compared or combined directly.
+Every method returns an object with the same interface: `get_contrasts()`, `get_plotter()`, `get_missing()` and `to_wide()`. Results of different methods therefore have the same columns and can be compared or combined directly.
 
 `build_contrast_analysis()` takes its data as an `LFQData` object. The package works with data in long format, one row per measured feature (protein, peptide, precursor) and sample:
 
 - `AnalysisConfiguration` maps the columns of the table to their roles: the feature hierarchy (protein, peptide, ...), the explanatory factors, the sample and the intensity column.
-- `LFQData` holds the data together with its configuration. `transform_lfqdata()` normalizes it; its methods return helpers for aggregation (`get_Aggregator()`), summary statistics (`get_Stats()`), missing-value summaries (`get_Summariser()`) and plots (`get_Plotter()`).
+- `LFQData` holds the data together with its configuration. `transform_lfqdata()` normalizes it; its methods return helpers for aggregation (`get_aggregator()`), summary statistics (`get_stats()`), missing-value summaries (`get_summariser()`) and plots (`get_plotter()`).
 
 # Installation
 
@@ -93,11 +93,11 @@ We $\log_2$ transform the intensities, scale them robustly, and aggregate the pe
 
 ```{r transform}
 lfqdata <- transform_lfqdata(lfqdata, "robscale")
-lfqprot <- lfqdata$get_Aggregator()$aggregate()
+lfqprot <- lfqdata$get_aggregator()$aggregate()
 ```
 
 ```{r density, fig.cap = "Distribution of the normalized protein intensities per sample."}
-lfqprot$get_Plotter()$intensity_distribution_density()
+lfqprot$get_plotter()$intensity_distribution_density()
 ```
 
 We compare groups `A` and `B` with the control group using `lm_impute`: a linear model per protein with moderated variances. Proteins whose fit fails because a group has no observations are refitted with the missing values imputed at the limit of detection, borrowing the variance from the other proteins.
@@ -109,11 +109,11 @@ contrasts <- c(
 )
 fa <- build_contrast_analysis(lfqprot, "~ group_", contrasts, method = "lm_impute")
 res <- fa$get_contrasts()
-head(res[, c("protein_Id", "contrast", "diff", "p.value", "FDR")])
+head(res[, c("protein_Id", "contrast", "estimate", "p.value", "FDR")])
 ```
 
 ```{r volcano, fig.cap = "Volcano plot of the two contrasts."}
-fa$get_Plotter()$volcano()$FDR
+fa$get_plotter()$volcano()$FDR
 ```
 
 All available methods are listed by `list_facades()`; the vignette [All modelling methods at a glance](ModellingMethods.html) runs each of them on one small dataset.

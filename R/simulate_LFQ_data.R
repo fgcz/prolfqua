@@ -138,7 +138,8 @@
 #' @param weight_missing one number in \[0, 1\]; greater weight means more missingness
 #' @param paired one TRUE/FALSE: add a factor `subject_` pairing the samples across groups; `"one_factor"` only
 #' @param seed NULL or one whole number; NULL sets no seed
-#' @return A list with the simulated `data` and its analysis `config`.
+#' @return A list with the simulated `data` and its analysis `config`. The abundances are log2 intensities, and the
+#'   configuration marks the response as transformed.
 #' @export
 #' @examples
 #' x <- sim_lfq_data()
@@ -279,6 +280,8 @@ which_missing <- function(x, weight_missing = 0.2) {
     config$hierarchy[["peptide_Id"]] <- "peptideID"
   }
   config$set_response("abundance")
+  # the simulated abundances are log2 intensities
+  config$is_response_transformed <- TRUE
   list(data = setup_analysis(data, config), config = config)
 }
 
@@ -365,6 +368,6 @@ which_missing <- function(x, weight_missing = 0.2) {
 #' @noRd
 .sim_make_model_lmer <- function(model = c("parallel2", "parallel3", "factors", "interaction")) {
   model_df <- .sim_build_models_lmer(model = match.arg(model), n_proteins = 10, with_missing = FALSE)$model_df
-  # first protein with a successful fit (isSingular is NA where the fit failed)
-  model_df$linear_model[!is.na(model_df$isSingular)][[1]]
+  # first protein with a successful fit (is_singular is NA where the fit failed)
+  model_df$linear_model[!is.na(model_df$is_singular)][[1]]
 }

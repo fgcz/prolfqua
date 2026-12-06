@@ -10,6 +10,7 @@ register_facade(
   needs,
   package = "prolfqua",
   needs_saint_annotation = FALSE,
+  needs_log = TRUE,
   ...
 )
 }
@@ -20,7 +21,7 @@ register_facade(
 \item{class}{character; R6 facade class name to instantiate.}
 
 \item{needs}{the input the facade takes: \code{"aggregated"} (input at the
-level of the contrasts, \code{subject_id} equal to the hierarchy keys,
+level of the contrasts, \code{feature_id} equal to the hierarchy keys,
 \emph{e.g.} protein -> protein FC, peptide -> peptide FC) or
 \code{"nested"} (child-level input, parent-level contrasts, \emph{e.g.}
 peptide -> protein FC). Any other value is an error. It must match the class: a facade class for nested
@@ -32,6 +33,10 @@ input sets its private field \code{.needs = "nested"}, because the class checks 
 \item{needs_saint_annotation}{\code{TRUE} if the backend requires
 annotation reading in SAINT mode (bait / control columns).
 Default \code{FALSE}.}
+
+\item{needs_log}{\code{TRUE} (default) if the method models intensities and needs a log-transformed
+response; \code{\link[=build_contrast_analysis]{build_contrast_analysis()}} then stops on untransformed data. \code{FALSE} for methods on detection
+or counts.}
 
 \item{...}{additional fields stored on the registry entry, available
 to consumers via \code{\link{lookup_facade}}.}
@@ -68,7 +73,6 @@ Other modelling:
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}}
 }
 \concept{modelling}

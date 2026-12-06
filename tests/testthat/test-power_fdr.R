@@ -147,17 +147,17 @@ test_that("small prior df quadrature agrees with integrated normal-mixture power
 
 test_that("LFQData pilot planning pools observed within-group variances", {
   sim <- sim_lfq_data(n_proteins = 20, seed = 42)
-  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
+  lfq <- LFQData$new(sim$data, sim$config)
   pooled <- .poolvar(.summarize_stats(lfq), lfq$get_config())
   expected <- power_fdr_prior_n(pooled$var, pooled$df, delta_mean = 0.1, max_n = 30)
-  actual <- lfq$get_Stats(stats = "all")$power_fdr_pilot(delta_mean = 0.1, max_n = 30)
+  actual <- lfq$get_stats(stats = "all")$power_fdr_pilot(delta_mean = 0.1, max_n = 30)
   expect_equal(actual, expected)
-  expect_equal(lfq$get_Stats(stats = "interaction")$power_fdr_pilot(0.1, max_n = 30), expected)
+  expect_equal(lfq$get_stats(stats = "interaction")$power_fdr_pilot(0.1, max_n = 30), expected)
   expect_equal(sum(pooled$df), sum(pmax(.summarize_stats(lfq)$nrMeasured - 1, 0)))
   data <- lfq$data_long()
   first <- !duplicated(data[, c(lfq$hierarchy_keys(), lfq$relevant_factor_keys())])
   lfq$set_data(data[first, ])
-  expect_error(lfq$get_Stats()$power_fdr_pilot(0.1), "needs replicates", class = "prolfqua_error_bad_argument")
+  expect_error(lfq$get_stats()$power_fdr_pilot(0.1), "needs replicates", class = "prolfqua_error_bad_argument")
 })
 
 test_that("pooled variances equal the per-feature computation, also without replicates or measurements", {
@@ -242,8 +242,8 @@ test_that("variance-prior FDR sample sizes agree with ssize.fdr on the full grid
 })
 
 test_that("power methods error on untransformed data", {
-  x <- sim_lfq_data(n_proteins = 5, seed = 42)
-  stats <- LFQData$new(x$data, x$config)$get_Stats()
+  x <- as_untransformed(sim_lfq_data(n_proteins = 5, seed = 42))
+  stats <- LFQData$new(x$data, x$config)$get_stats()
   expect_error(stats$power_t_test_quantiles(), "power_t_test_quantiles", class = "prolfqua_error_bad_argument")
   expect_error(stats$power_t_test(), "power_t_test", class = "prolfqua_error_bad_argument")
   expect_error(stats$power_fdr_pilot(delta_mean = 0.1), "power_fdr_pilot", class = "prolfqua_error_bad_argument")
@@ -265,8 +265,7 @@ test_that("lfq_power_t_test_proteins gives the power.t.test sample size, floored
 test_that("LFQDataStats power methods equal power.t.test on the protein and quantile standard deviations", {
   x <- sim_lfq_data(n_proteins = 20, with_missing = FALSE, seed = 42)
   lfq <- LFQData$new(x$data, x$config)
-  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
-  stats <- lfq$get_Stats()
+  stats <- lfq$get_stats()
 
   per_protein <- stats$power_t_test(delta = 1)
   row <- per_protein[which.max(per_protein$sd), ]

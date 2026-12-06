@@ -35,7 +35,7 @@ test_that("nr_obs_sample sums nr_children per (hierarchy, sample) into the new_c
   expect_equal(chk$summed_children, chk$ref)
 })
 
-test_that("nr_children_experiment maxes the per-sample SUMMED count, not the un-aggregated column", {
+test_that("summarize_hierarchy()$nr_child_exp maxes the per-sample SUMMED count, not the un-aggregated column", {
   lfq <- .nr_child_fixture()
   d <- lfq$data_long()
   nr_col <- lfq$nr_children_col()
@@ -44,13 +44,18 @@ test_that("nr_children_experiment maxes the per-sample SUMMED count, not the un-
   observed <- d[!is.na(d[[lfq$response()]]), ]
   expect_equal(unique(observed[[nr_col]]), 1)
 
-  xd <- prolfqua::nr_children_experiment(
-    d,
-    lfq$response(),
-    lfq$relevant_hierarchy_keys(),
-    lfq$file_name(),
-    nr_children_col = nr_col
+  xd <- lfq$get_summariser()$summarize_hierarchy()
+  expect_warning(
+    old <- prolfqua::nr_children_experiment(
+      d,
+      lfq$response(),
+      lfq$relevant_hierarchy_keys(),
+      lfq$file_name(),
+      nr_children_col = nr_col
+    ),
+    "deprecated"
   )
+  expect_equal(old$nr_child_exp, xd$nr_child_exp[match(old$protein_Id, xd$protein_Id)])
 
   # Killer assertion: if the function maxed the un-aggregated all-1 column, every value would be 1.
   # It is > 1 only because it maxes the per-sample SUM (peptides observed per protein in a sample).
@@ -133,7 +138,6 @@ test_that("rlm and medpolish aggregation produce the same (protein, sample) rows
   muffle_warnings_matching(rlm_convergence_warning, expr = {
     dd <- prolfqua::sim_lfq_data(level = "peptide")
     lfq <- prolfqua::LFQData$new(dd$data, dd$config)
-    lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
 
     bbMed <- suppressMessages(.estimate_intensity(lfq, method = "medpolish"))
     bbRob <- suppressMessages(.estimate_intensity(lfq, method = "rlm"))
@@ -199,7 +203,6 @@ test_that("lm aggregation is the least-squares fit of sample and peptide effects
 test_that("medpolish, rlm and lm aggregation return unnamed estimates, so LFQData drops no attributes", {
   dd <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 10)
   lfq <- prolfqua::LFQData$new(dd$data, dd$config)
-  lfq <- suppressMessages(LFQDataTransformer$new(lfq)$log2()$lfq)
   for (method in c("medpolish", "rlm", "lm")) {
     res <- suppressWarnings(suppressMessages(.estimate_intensity(lfq, method = method)))
     response <- res$config$get_response()
@@ -210,7 +213,6 @@ test_that("medpolish, rlm and lm aggregation return unnamed estimates, so LFQDat
 test_that("estimate_intensity medpolish equals stats::medpolish on the pivoted feature x sample matrix", {
   sim <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 6, weight_missing = 0.3, seed = 11)
   lfq <- suppressMessages(prolfqua::LFQData$new(sim$data, sim$config))
-  lfq <- suppressMessages(LFQDataTransformer$new(lfq)$log2()$lfq)
   res <- .estimate_intensity(lfq, method = "medpolish")
   expect_identical(
     colnames(res$data)[1:4],

@@ -33,7 +33,7 @@
 #' linfct, also when some of them are aliased (an empty cell): contrasts keep their complete-design meaning and their
 #' estimability is checked per model. Models with other coefficients (dropped factor levels) get their own linfct from
 #' `linfct_fun`.
-#' @param model_df table with one fitted model and diagnostics per subject
+#' @param model_df table with one fitted model and diagnostics per feature
 #' @param contrasts named character vector of contrast expressions
 #' @param avg include average-abundance linear functions
 #' @param label progress label
@@ -62,33 +62,33 @@
 
 #' Wald-test finish shared by Contrasts and ContrastsFirth: name the contrast columns, join the `avg_` rows back as
 #'
-#' avgAbd, adjust p-values and keep the unmoderated standard error and df.
+#' avg_abundance, adjust p-values and keep the unmoderated standard error and df.
 #' @param contrast_result computed contrast table
 #' @param contrasts named character vector of contrast expressions
-#' @param subject_id column names identifying the modelled subjects
+#' @param feature_id column names identifying the modelled features
 #' @param p.adjust p-value adjustment function
 #' @param zero_residual_variance function(sigma, scale) flagging rows whose tests are set to NA, or NULL
 #' @noRd
-.finalize_wald_contrasts <- function(contrast_result, contrasts, subject_id, p.adjust, zero_residual_variance = NULL) {
-  contrast_result <- dplyr::rename(ungroup(contrast_result), contrast = "lhs", diff = "estimate")
+.finalize_wald_contrasts <- function(contrast_result, contrasts, feature_id, p.adjust, zero_residual_variance = NULL) {
+  contrast_result <- dplyr::rename(ungroup(contrast_result), contrast = "lhs")
 
   differences <- contrast_result |>
     dplyr::filter(.data$contrast %in% names(contrasts))
 
   avg_abd <- contrast_result |>
-    dplyr::select(dplyr::all_of(c(subject_id, "contrast", "diff"))) |>
+    dplyr::select(dplyr::all_of(c(feature_id, "contrast", "estimate"))) |>
     dplyr::filter(startsWith(.data$contrast, "avg_"))
 
   avg_abd$contrast <- gsub("^avg_", "", avg_abd$contrast)
-  avg_abd <- avg_abd |> dplyr::rename(avgAbd = "diff")
-  contrast_result <- left_join(differences, avg_abd, by = c(subject_id, "contrast"), relationship = "one-to-one")
+  avg_abd <- avg_abd |> dplyr::rename(avg_abundance = "estimate")
+  contrast_result <- left_join(differences, avg_abd, by = c(feature_id, "contrast"), relationship = "one-to-one")
   if (!is.null(zero_residual_variance)) {
-    zero <- zero_residual_variance(contrast_result$sigma, contrast_result$avgAbd)
-    contrast_result <- .na_zero_variance(contrast_result, zero, subject_id)
+    zero <- zero_residual_variance(contrast_result$sigma, contrast_result$avg_abundance)
+    contrast_result <- .na_zero_variance(contrast_result, zero, feature_id)
   }
 
   contrast_result <- p.adjust(contrast_result, column = "p.value", group_by_col = "contrast")
-  contrast_result <- contrast_result |> relocate("FDR", .after = "diff")
+  contrast_result <- contrast_result |> relocate("FDR", .after = "estimate")
   contrast_result |>
     dplyr::mutate(
       std.error.unmoderated = .data$std.error,
@@ -104,7 +104,7 @@
   if (all) {
     return(contrast_result)
   }
-  dplyr::select(contrast_result, -dplyr::all_of(c("sigma.model", "df.residual.model", "isSingular")))
+  dplyr::select(contrast_result, -dplyr::all_of(c("sigma.model", "df.residual.model", "is_singular")))
 }
 
 # Contrasts -----
@@ -129,7 +129,7 @@
 #' mod <- build_model(
 #'   istar$data,
 #'   modelFunction,
-#'   subject_id = config$hierarchy_keys_depth()
+#'   feature_id = config$hierarchy_keys_depth()
 #' )
 #'
 #' ref_lfc <- data.frame(
@@ -150,7 +150,7 @@
 #'
 #' x <- contrastX$get_contrasts()
 #' stopifnot(all(x$p.value < 1 & x$p.value > 0))
-#' stopifnot(all(x$avgAbd > 0))
+#' stopifnot(all(x$avg_abundance > 0))
 #' stopifnot(all(x$FDR > 0 & x$FDR < 1))
 #'
 #' x <- contrastX$get_contrast_sides()
@@ -160,7 +160,7 @@
 #' mod <- build_model(
 #'   istar$data,
 #'   modelFunction,
-#'   subject_id = config$hierarchy_keys_depth()
+#'   feature_id = config$hierarchy_keys_depth()
 #' )
 #' contrastX <- prolfqua::Contrasts$new(mod, Contr)
 #' y <- contrastX$get_linfct(avg = FALSE)
@@ -168,7 +168,7 @@
 #'
 #' @noRd
 Contrasts <- R6::R6Class(
-  "Contrast",
+  "Contrasts",
   inherit = ContrastsInterface,
   public = list(
     #' @field models Model
@@ -179,8 +179,8 @@ Contrasts <- R6::R6Class(
     contrastfun = NULL,
     #' @field model_name model name
     model_name = character(),
-    #' @field subject_id name of column containing e.g., protein Id's
-    subject_id = character(),
+    #' @field feature_id name of column containing e.g., protein Id's
+    feature_id = character(),
     #' @field p.adjust function to adjust p-values (default prolfqua::adjust_p_values)
     p.adjust = NULL,
     #' @field contrast_result data frame containing results of contrast computation
@@ -211,7 +211,7 @@ Contrasts <- R6::R6Class(
       self$contrastfun <- model$model_strategy$contrast_fun
       private$zero_residual_variance <- model$model_strategy$zero_residual_variance
       self$model_name <- model_name
-      self$subject_id <- model$subject_id
+      self$feature_id <- model$feature_id
       self$p.adjust <- p.adjust
       self$global <- global
     },
@@ -243,28 +243,28 @@ Contrasts <- R6::R6Class(
         contrast_result <- .contrasts_linfct(
           self$models,
           linfct,
-          subject_id = self$subject_id,
+          feature_id = self$feature_id,
           contrastfun = self$contrastfun
         )
         contrast_result <- .finalize_wald_contrasts(
           contrast_result,
           self$contrasts,
-          self$subject_id,
+          self$feature_id,
           self$p.adjust,
           zero_residual_variance = private$zero_residual_variance
         )
-        # Stamp modelName uniformly with the model identity. Rescue/imputation
+        # Stamp model_name uniformly with the model identity. Rescue/imputation
         # state lives in a separate `estimate_type` column: rows refit from an
         # LOD-imputed model (flagged by impute_refit_singular) get
         # "lod_imputed", everything else "observed".
         estimate_type <- "observed"
         if ("imputed" %in% colnames(self$models)) {
           imputed_lookup <- self$models |>
-            dplyr::select(dplyr::all_of(c(self$subject_id, "imputed")))
+            dplyr::select(dplyr::all_of(c(self$feature_id, "imputed")))
           contrast_result <- dplyr::left_join(
             contrast_result,
             imputed_lookup,
-            by = self$subject_id,
+            by = self$feature_id,
             relationship = "many-to-one"
           )
           estimate_type <- ifelse(

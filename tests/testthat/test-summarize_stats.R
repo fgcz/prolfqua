@@ -42,7 +42,7 @@ test_that("summarize_stats equals per-group summaries, including empty and singl
   expect_type(empty$nrMeasured, "integer")
 })
 
-test_that("get_Stats() drops to the first factor when every design cell has one sample", {
+test_that("get_stats() drops to the first factor when every design cell has one sample", {
   sim <- sim_lfq_data(design = "two_factor", n_proteins = 5, with_missing = FALSE)
   first_per_cell <- sim$data |>
     dplyr::distinct(.data$sample, .data$Treatment, .data$Background) |>
@@ -51,7 +51,7 @@ test_that("get_Stats() drops to the first factor when every design cell has one 
   lfq <- LFQData$new(sim$data, sim$config)
   expect_equal(lfq$get_config()$factor_depth, 2)
 
-  stats <- lfq$get_Stats()
+  stats <- lfq$get_stats()
   expect_equal(stats$lfq$get_config()$factor_depth, 1)
   expect_equal(lfq$get_config()$factor_depth, 2)
   result <- stats$stats()

@@ -11,7 +11,7 @@ lookup_facade(name)
 }
 \value{
 Registry entry list with at least \code{class},
-\code{needs}, \code{package}, \code{needs_saint_annotation}; or
+\code{needs}, \code{package}, \code{needs_saint_annotation}, \code{needs_log}; or
 \code{NULL} if no entry exists.
 }
 \description{
@@ -35,7 +35,6 @@ Other modelling:
 \code{\link[=list_facades]{list_facades()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 }

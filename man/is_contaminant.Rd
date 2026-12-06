@@ -25,7 +25,7 @@ is_contaminant(c("zz|Cont00001|X", "sp|P2|X", "CON__ALBU"))
 \seealso{
 Other utilities:
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link[=is_decoy]{is_decoy()}},
-\code{\link[=table_facade]{table_facade()}}
+\code{\link[=format_table]{format_table()}},
+\code{\link[=is_decoy]{is_decoy()}}
 }
 \concept{utilities}

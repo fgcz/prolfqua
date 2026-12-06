@@ -1,4 +1,4 @@
-# predict() on fitted analyses: new combinations of subject and group (srr RE4.16).
+# predict() on fitted analyses: new combinations of feature and group (srr RE4.16).
 
 predict_fixture <- function() {
   sim <- sim_lfq_data(n_proteins = 6, with_missing = FALSE, seed = 1)
@@ -27,10 +27,10 @@ test_that("predict() reproduces fitted values on observed cells", {
   }
 })
 
-test_that("nested methods predict per subject of their model", {
+test_that("nested methods predict per feature of their model", {
   withr::local_options(prolfqua.verbose = FALSE)
   sim <- sim_lfq_data(level = "peptide", n_proteins = 5, with_missing = FALSE, seed = 1)
-  peptide <- suppressMessages(LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq)
+  peptide <- suppressMessages(LFQData$new(sim$data, sim$config))
   contrasts <- c(AvsC = "group_A - group_Ctrl")
   ropeca <- build_contrast_analysis(peptide, "~ group_", contrasts, "ropeca_nested")
   joined <- join_fitted(predict(ropeca), fitted(ropeca))
@@ -48,9 +48,9 @@ test_that("nested methods predict per subject of their model", {
     build_contrast_analysis(peptide, "~ group_ + (1 | peptide_Id)", contrasts, "lmer_nested")
   ))
   prediction <- predict(lmer)
-  fitted_subjects <- lmer$model$model_df$protein_Id[lmer$model$model_df$has_model_fit]
-  expect_false(anyNA(prediction$prediction[prediction$protein_Id %in% fitted_subjects]))
-  expect_true(all(is.na(prediction$prediction[!prediction$protein_Id %in% fitted_subjects])))
+  fitted_features <- lmer$model$model_df$protein_Id[lmer$model$model_df$has_model_fit]
+  expect_false(anyNA(prediction$prediction[prediction$protein_Id %in% fitted_features]))
+  expect_true(all(is.na(prediction$prediction[!prediction$protein_Id %in% fitted_features])))
 })
 
 test_that("a group absent from one protein is predicted from the LOD refit, NA without it", {
@@ -72,13 +72,13 @@ test_that("a group absent from one protein is predicted from the LOD refit, NA w
   expect_false(anyNA(limma$prediction))
 })
 
-test_that("unknown groups and subjects give NA; newdata must name the subject", {
+test_that("unknown groups and features give NA; newdata must name the feature", {
   withr::local_options(prolfqua.verbose = FALSE)
   lfq <- predict_fixture()
   fit <- build_contrast_analysis(lfq, "~ group_", c(AvsC = "group_A - group_Ctrl"), "lm")
-  subject <- unique(lfq$data_long()$protein_Id)[1]
-  newdata <- data.frame(protein_Id = c(subject, subject, "unknown"), group_ = c("A", "Z", "A"))
+  feature <- unique(lfq$data_long()$protein_Id)[1]
+  newdata <- data.frame(protein_Id = c(feature, feature, "unknown"), group_ = c("A", "Z", "A"))
   expect_identical(is.na(predict(fit, newdata)$prediction), c(FALSE, TRUE, TRUE))
   expect_error(predict(fit, data.frame(group_ = "A")), class = "prolfqua_error")
-  expect_error(predict(fit, list(protein_Id = subject)), class = "prolfqua_error_bad_argument")
+  expect_error(predict(fit, list(protein_Id = feature)), class = "prolfqua_error_bad_argument")
 })

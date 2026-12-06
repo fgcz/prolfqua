@@ -2,7 +2,7 @@
 #' Summarize LFQData
 #'
 #' Counts and summaries of an [LFQData] object: features per hierarchy level overall and per sample, missing values
-#' per protein and group, and the percentage abundance of proteins. Obtained with `LFQData$get_Summariser()`.
+#' per protein and group, and the percentage abundance of proteins. Obtained with `LFQData$get_summariser()`.
 #'
 #' @return An R6 class generator.
 #' @family LFQData
@@ -11,7 +11,7 @@
 #'
 #' data <- istar$data
 #' lfqdata <- LFQData$new(data, istar$config)
-#' sum <- lfqdata$get_Summariser()
+#' sum <- lfqdata$get_summariser()
 #' sum
 #' sum$hierarchy_counts()
 #' sum$hierarchy_counts_sample("wide")
@@ -39,9 +39,31 @@ LFQDataSummariser <- R6::R6Class(
       self$lfq <- lfqdata$clone(deep = TRUE)
     },
     #' @description
-    #' summarize hierarchy
+    #' number of distinct elements at each hierarchy level
+    #' @return tibble with one column per hierarchy level
     hierarchy_counts = function() {
-      self$lfq$hierarchy_counts()
+      .hierarchy_counts(self$lfq$data_long(), self$lfq$hierarchy_keys())
+    },
+    #' @description
+    #' one row per feature (e.g. protein): the number of distinct entries of each deeper hierarchy level
+    #' (`<level>_n`, observed or not), and `nr_child_exp`, the largest number of observed children in any sample,
+    #' taken from the `nr_children` column, so also defined for protein-level data
+    #' @return tibble with the feature columns, the `<level>_n` columns and `nr_child_exp`
+    summarize_hierarchy = function() {
+      lfq <- self$lfq
+      keys <- lfq$relevant_hierarchy_keys()
+      levels <- .summarize_hierarchy(lfq$data_long(), lfq$hierarchy_keys(), hierarchy = keys)
+      children <- .nr_children_experiment(
+        lfq$data_long(),
+        lfq$response(),
+        keys,
+        lfq$file_name(),
+        lfq$nr_children_col()
+      )
+      res <- dplyr::left_join(levels, children, by = keys)
+      # a feature without any observed value has no observed child in any sample
+      res$nr_child_exp[is.na(res$nr_child_exp)] <- 0
+      res
     },
     #' @description
     #' number of elements at each level in every sample

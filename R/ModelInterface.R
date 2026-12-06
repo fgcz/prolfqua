@@ -47,10 +47,10 @@ ModelInterface <- R6::R6Class(
     #' histogram of coefficient p-values
     #' @return list with \code{plot} (ggplot) and file \code{name}
     coef_histogram = function() {
-      histogram_coeff <- ggplot(private$coef_table(), aes(x = .data[[private$coef_pvalue]], group = factor)) +
+      histogram_coeff <- ggplot(private$coef_table(), aes(x = .data[[private$coef_pvalue]], group = .data$term)) +
         theme_prolfqua() +
         geom_histogram(breaks = seq(0, 1, by = 0.05)) +
-        facet_wrap(~factor)
+        facet_wrap(~term)
       list(plot = histogram_coeff, name = paste0("Coef_Histogram_", self$model_name, ".pdf"))
     },
     #' @description
@@ -58,12 +58,12 @@ ModelInterface <- R6::R6Class(
     #' @return list with \code{plot} (ggplot) and file \code{name}
     coef_volcano = function() {
       volcano_plot <- private$coef_table() |>
-        dplyr::filter(factor != "(Intercept)") |>
+        dplyr::filter(.data$term != "(Intercept)") |>
         .multigroup_volcano_labelled(
-          effect = "Estimate",
+          effect = "estimate",
           significance = private$coef_pvalue,
-          contrast = "factor",
-          label = "subject_id",
+          contrast = "term",
+          label = "feature_id",
           xintercept = c(-1, 1),
           colour = private$volcano_colour
         )
@@ -74,8 +74,8 @@ ModelInterface <- R6::R6Class(
     #' @return list with \code{plot} (data.frame) and file \code{name}
     coef_pairs = function() {
       for_pairs <- private$coef_table() |>
-        dplyr::select(all_of(c("subject_id", "factor", "Estimate"))) |>
-        tidyr::pivot_wider(names_from = "factor", values_from = "Estimate")
+        dplyr::select(all_of(c("feature_id", "term", "estimate"))) |>
+        tidyr::pivot_wider(names_from = "term", values_from = "estimate")
       list(plot = for_pairs, name = paste0("Coef_Pairsplot_", self$model_name, ".pdf"))
     },
     #' @description
@@ -84,20 +84,20 @@ ModelInterface <- R6::R6Class(
     #' @return list with \code{plot} (ggplot) and file \code{name}
     anova_histogram = function(what = c("p.value", "FDR")) {
       what <- match.arg(what)
-      histogram_anova <- ggplot(self$get_anova(), aes(x = .data[[what]], group = factor)) +
+      histogram_anova <- ggplot(self$get_anova(), aes(x = .data[[what]], group = .data$term)) +
         theme_prolfqua() +
         geom_histogram(breaks = seq(0, 1, by = 0.05)) +
-        facet_wrap(~factor)
+        facet_wrap(~term)
       list(plot = histogram_anova, name = paste0("Anova_p.values_", self$model_name, ".pdf"))
     }
   ),
   private = list(
     .provenance = NULL,
     # coefficient p-value column of get_coefficients()
-    coef_pvalue = "Pr...t..",
+    coef_pvalue = "p.value",
     # colour column of the coefficient volcano plot
-    volcano_colour = "isSingular",
+    volcano_colour = "is_singular",
     volcano_prefix = "Coef_volcano_plot_",
-    coef_table = function() tidyr::unite(self$get_coefficients(), "subject_id", dplyr::all_of(self$subject_id))
+    coef_table = function() tidyr::unite(self$get_coefficients(), "feature_id", dplyr::all_of(self$feature_id))
   )
 )

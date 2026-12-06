@@ -69,8 +69,8 @@ lfqdata$factors()
 ```
 
 ```{r plot_heatmap}
-pl <- lfqdata$get_Plotter()
-lfqdata$hierarchy_counts()
+pl <- lfqdata$get_plotter()
+lfqdata$get_summariser()$hierarchy_counts()
 lfqdata$relevant_hierarchy_keys()
 
 pl$heatmap()
@@ -95,7 +95,7 @@ contr_spec <- c(
 )
 fa_pep <- build_contrast_analysis(lfqdata, "~ group_", contr_spec, method = "lm")
 res_pep <- fa_pep$get_contrasts()
-fa_pep$get_Plotter()$volcano()$FDR
+fa_pep$get_plotter()$volcano()$FDR
 ```
 
 Proteins with at least one peptide with FDR < 0.05:
@@ -104,19 +104,19 @@ Proteins with at least one peptide with FDR < 0.05:
 xx <- dplyr::filter(res_pep, FDR < 0.05)
 signif <- lfqdata$get_copy()
 signif$set_data(signif$data_long() |> dplyr::filter(protein_Id %in% xx$protein_Id))
-signif$get_Plotter()$heatmap()
+signif$get_plotter()$heatmap()
 ```
 
 # Aggregate data
 
 ```{r aggregate_data}
 lfqdata$set_config_value("hierarchy_depth", 1)
-protData <- lfqdata$get_Aggregator()$aggregate()
+protData <- lfqdata$get_aggregator()$aggregate()
 ```
 
 ```{r protein_model_contrasts}
 fa_prot <- build_contrast_analysis(protData, "~ group_", contr_spec, method = "lm_impute")
-fa_prot$get_Plotter()$volcano()$FDR
+fa_prot$get_plotter()$volcano()$FDR
 ctr <- fa_prot$get_contrasts()
 ```
 

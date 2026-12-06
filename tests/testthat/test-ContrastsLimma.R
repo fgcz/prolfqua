@@ -34,12 +34,12 @@ test_that("ModelLimma$get_coefficients works", {
 
   coeffs <- mod$get_coefficients()
   expect_true(is.data.frame(coeffs))
-  expect_true("Estimate" %in% colnames(coeffs))
-  expect_true("Pr...t.." %in% colnames(coeffs))
-  expect_true("factor" %in% colnames(coeffs))
+  expect_true("estimate" %in% colnames(coeffs))
+  expect_true("p.value" %in% colnames(coeffs))
+  expect_true("term" %in% colnames(coeffs))
   # 20 proteins x 3 coefficients
   expect_equal(nrow(coeffs), 20 * 3)
-  expect_setequal(coeffs$factor, c("(Intercept)", "group_B", "group_Ctrl"))
+  expect_setequal(coeffs$term, c("(Intercept)", "group_B", "group_Ctrl"))
 })
 
 test_that("ModelLimma$get_anova works", {
@@ -53,10 +53,10 @@ test_that("ModelLimma$get_anova works", {
   anova_tbl <- mod$get_anova()
   expect_true(is.data.frame(anova_tbl))
   expect_true("p.value" %in% colnames(anova_tbl))
-  expect_true("F.value" %in% colnames(anova_tbl))
+  expect_true("statistic" %in% colnames(anova_tbl))
   # one F-test of the group_ coefficients per protein
   expect_equal(nrow(anova_tbl), 20)
-  expect_setequal(anova_tbl$factor, "group_B+group_Ctrl")
+  expect_setequal(anova_tbl$term, "group_B+group_Ctrl")
 })
 
 test_that("ContrastsLimma produces valid results", {
@@ -74,7 +74,7 @@ test_that("ContrastsLimma produces valid results", {
   expect_true(is.data.frame(res))
   expect_true(all(
     c(
-      "diff",
+      "estimate",
       "FDR",
       "p.value",
       "statistic",
@@ -85,19 +85,19 @@ test_that("ContrastsLimma produces valid results", {
       "df.unmoderated",
       "conf.low",
       "conf.high",
-      "avgAbd",
-      "modelName",
+      "avg_abundance",
+      "model_name",
       "contrast"
     ) %in%
       colnames(res)
   ))
   expect_true(all(res$p.value >= 0 & res$p.value <= 1, na.rm = TRUE))
   expect_true(all(res$FDR >= 0 & res$FDR <= 1, na.rm = TRUE))
-  # avgAbd can be NA for proteins with incomplete data (NA coefficients)
-  expect_true(sum(!is.na(res$avgAbd)) > 0)
+  # avg_abundance can be NA for proteins with incomplete data (NA coefficients)
+  expect_true(sum(!is.na(res$avg_abundance)) > 0)
   expect_equal(
     unname(res$statistic),
-    unname(res$diff / res$std.error),
+    unname(res$estimate / res$std.error),
     tolerance = 1e-12
   )
   expect_true(any(abs(res$std.error - res$std.error.unmoderated) > 1e-12, na.rm = TRUE))
@@ -143,8 +143,8 @@ test_that("ContrastsLimma fold changes match prolfqua lm", {
   res_lm <- contr_lm$get_contrasts()
 
   merged <- dplyr::inner_join(
-    dplyr::select(res_limma, protein_Id, diff_limma = diff),
-    dplyr::select(res_lm, protein_Id, diff_prolfqua = diff),
+    dplyr::select(res_limma, protein_Id, diff_limma = estimate),
+    dplyr::select(res_lm, protein_Id, diff_prolfqua = estimate),
     by = "protein_Id"
   )
 
@@ -183,14 +183,14 @@ test_that("limma_impute contrasts use annotation matched to matrix columns", {
     dplyr::mutate(expected_diff = .data$A - .data$Ctrl)
 
   comparison <- dplyr::inner_join(
-    dplyr::select(res, "protein_Id", diff_limma = "diff"),
+    dplyr::select(res, "protein_Id", diff_limma = "estimate"),
     dplyr::select(observed, "protein_Id", "expected_diff"),
     by = "protein_Id"
   )
   expect_equal(comparison$diff_limma, comparison$expected_diff, tolerance = 1e-8)
 })
 
-test_that("ContrastsLimma get_Plotter works", {
+test_that("ContrastsLimma get_plotter works", {
   istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)
   lProt$rename_response("transformedIntensity")
@@ -200,7 +200,7 @@ test_that("ContrastsLimma get_Plotter works", {
   Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
   contr_limma <- ContrastsLimma$new(mod, Contr)
 
-  pl <- contr_limma$get_Plotter()
+  pl <- contr_limma$get_plotter()
   expect_true(inherits(pl, "ContrastsPlotter"))
 })
 
@@ -303,7 +303,7 @@ test_that("build_model_limma passes weights from column name", {
   contr_wt <- ContrastsLimma$new(mod_wt, Contr)
   res_wt <- contr_wt$get_contrasts()
   expect_true(is.data.frame(res_wt))
-  expect_true(all(c("diff", "FDR", "p.value", "statistic") %in% colnames(res_wt)))
+  expect_true(all(c("estimate", "FDR", "p.value", "statistic") %in% colnames(res_wt)))
 
   contr_nw <- ContrastsLimma$new(mod_nw, Contr)
   res_nw <- contr_nw$get_contrasts()
@@ -330,7 +330,7 @@ test_that("ContrastsLimma works with 2-factor design", {
   res <- contr_limma$get_contrasts()
 
   expect_equal(length(unique(res$contrast)), 2)
-  expect_true(all(c("diff", "FDR", "p.value") %in% colnames(res)))
+  expect_true(all(c("estimate", "FDR", "p.value") %in% colnames(res)))
 })
 
 
@@ -365,10 +365,10 @@ test_that("ContrastsLimmaImputeFacade end-to-end", {
   # imputation gives every protein an estimate
   n_proteins <- dplyr::n_distinct(lfqdata$data_long()$protein_Id)
   expect_equal(nrow(res), n_proteins)
-  expect_true(all(c("diff", "FDR", "p.value", "statistic") %in% colnames(res)))
+  expect_true(all(c("estimate", "FDR", "p.value", "statistic") %in% colnames(res)))
 
-  # get_Plotter returns a ContrastsPlotter
-  pl <- fa$get_Plotter()
+  # get_plotter returns a ContrastsPlotter
+  pl <- fa$get_plotter()
   expect_true(inherits(pl, "ContrastsPlotter"))
 
   # to_wide works
@@ -393,8 +393,8 @@ test_that("limma_impute fold changes match plain limma for non-imputed proteins"
 
   # Fold changes for shared proteins should correlate highly
   merged <- dplyr::inner_join(
-    dplyr::select(res_plain, protein_Id, diff_plain = diff),
-    dplyr::select(res_imp, protein_Id, diff_imp = diff),
+    dplyr::select(res_plain, protein_Id, diff_plain = estimate),
+    dplyr::select(res_imp, protein_Id, diff_imp = estimate),
     by = "protein_Id"
   )
   if (nrow(merged) >= 3) {
@@ -511,7 +511,7 @@ test_that("limma_voom and limma_voom_impute equal limma::vooma() on complete dat
     expect_equal(unname(fa$model$weights), unname(ref$voom$weights))
     expect_equal(unname(fa$model$fit$stdev.unscaled), unname(ref$fit$stdev.unscaled))
     res <- fa$get_contrasts()
-    expect_equal(res$diff, ref$top[res$protein_Id, "logFC"])
+    expect_equal(res$estimate, ref$top[res$protein_Id, "logFC"])
     expect_equal(res$p.value, ref$top[res$protein_Id, "P.Value"])
   }
 })
@@ -536,7 +536,7 @@ test_that("vooma weights change p-values but not one-factor fold changes", {
   res_voom <- res_voom[match(res_limma$protein_Id, res_voom$protein_Id), ]
 
   # all samples of a group share one weight, so the group means stay unweighted means
-  expect_equal(res_voom$diff, res_limma$diff)
+  expect_equal(res_voom$estimate, res_limma$estimate)
   expect_gt(max(abs(res_voom$p.value - res_limma$p.value)), 1e-3)
 })
 
@@ -551,7 +551,7 @@ test_that("build_contrast_analysis dispatches limma_voom", {
   res <- fa$get_contrasts()
   # every protein is observed in groups A and Ctrl
   expect_equal(nrow(res), dplyr::n_distinct(lfqdata$data_long()$protein_Id))
-  expect_equal(unique(res$modelName), "limma_voom")
+  expect_equal(unique(res$model_name), "limma_voom")
 })
 
 test_that("build_contrast_analysis dispatches limma_voom_impute", {
@@ -564,7 +564,7 @@ test_that("build_contrast_analysis dispatches limma_voom_impute", {
   expect_true(inherits(fa, "ContrastsLimmaVoomImputeFacade"))
   res <- fa$get_contrasts()
   expect_equal(nrow(res), dplyr::n_distinct(lfqdata$data_long()$protein_Id))
-  expect_equal(unique(res$modelName), "limma_voom_impute")
+  expect_equal(unique(res$model_name), "limma_voom_impute")
 })
 
 test_that("limma_voom_impute recovers more proteins than limma_voom", {
@@ -593,8 +593,8 @@ test_that("build_contrast_analysis dispatches deqms_voom", {
   expect_no_warning(res <- fa$get_contrasts())
   # one row per protein that can estimate the contrast; get_missing() lists the others (an empty group)
   expect_equal(nrow(res) + nrow(fa$get_missing()), 30)
-  expect_false(anyNA(res$diff))
-  expect_equal(unique(res$modelName), "deqms_voom")
+  expect_false(anyNA(res$estimate))
+  expect_equal(unique(res$model_name), "deqms_voom")
   # proteins without residual degrees of freedom get NA p-values, all others finite ones
   no_df <- res$df.unmoderated == 0
   expect_true(all(is.na(res$p.value[no_df])))
@@ -631,19 +631,19 @@ test_that("limma_impute flags LOD-rescued proteins via estimate_type", {
   lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
-  # Plain limma: no imputed_proteins, modelName is the facade key, all observed.
+  # Plain limma: no imputed_proteins, model_name is the facade key, all observed.
   fa_plain <- ContrastsLimmaFacade$new(lfqdata, "~ group_", contrasts)
   res_plain <- fa_plain$get_contrasts()
-  expect_setequal(unique(res_plain$modelName), "limma")
+  expect_setequal(unique(res_plain$model_name), "limma")
   expect_setequal(unique(res_plain$estimate_type), "observed")
   expect_length(fa_plain$model$imputed_proteins, 0)
 
-  # limma_impute: modelName is the facade key; refit proteins are flagged
+  # limma_impute: model_name is the facade key; refit proteins are flagged
   # in estimate_type as "lod_imputed".
   fa_imp <- ContrastsLimmaImputeFacade$new(lfqdata, "~ group_", contrasts)
   expect_gt(length(fa_imp$model$imputed_proteins), 0)
   res_imp <- fa_imp$get_contrasts()
-  expect_setequal(unique(res_imp$modelName), "limma_impute")
+  expect_setequal(unique(res_imp$model_name), "limma_impute")
   expect_setequal(unique(res_imp$estimate_type), c("observed", "lod_imputed"))
   # Refit count should match imputed_proteins (one row per contrast,
   # and we asked for one contrast).
@@ -663,7 +663,7 @@ test_that("limma_voom_impute also flags LOD-rescued proteins", {
   fa <- ContrastsLimmaVoomImputeFacade$new(lfqdata, "~ group_", contrasts)
   expect_gt(length(fa$model$imputed_proteins), 0)
   res <- fa$get_contrasts()
-  expect_setequal(unique(res$modelName), "limma_voom_impute")
+  expect_setequal(unique(res$model_name), "limma_voom_impute")
   expect_true("lod_imputed" %in% res$estimate_type)
 })
 
@@ -813,7 +813,7 @@ protein_contrasts <- function(lfq, modelstr, contrasts, method, protein) {
   res <- res[res$protein_Id == protein, ]
   missing <- suppressWarnings(suppressMessages(fa$get_missing()))
   list(
-    diff = stats::setNames(res$diff, res$contrast),
+    estimate = stats::setNames(res$estimate, res$contrast),
     missing = sort(missing$contrast[missing$protein_Id == protein])
   )
 }
@@ -834,7 +834,7 @@ test_that("a protein without its reference group gets only its estimable contras
 
   for (method in c("lm", "limma", "limma_voom", "deqms_voom")) {
     res <- protein_contrasts(lfq, "~ group_", one_factor_contrasts, method, protein)
-    expect_equal(res$diff, c(B_vs_Ctrl = unname(means["B"] - means["Ctrl"])), info = method)
+    expect_equal(res$estimate, c(B_vs_Ctrl = unname(means["B"] - means["Ctrl"])), info = method)
     expect_equal(res$missing, c("A_vs_Ctrl", "B_vs_A"), info = method)
   }
 })
@@ -849,7 +849,7 @@ test_that("a protein without a non-reference group gets only its estimable contr
 
   for (method in c("lm", "limma", "limma_voom", "deqms_voom")) {
     res <- protein_contrasts(lfq, "~ group_", one_factor_contrasts, method, protein)
-    expect_equal(res$diff, c(B_vs_A = unname(means["B"] - means["A"])), info = method)
+    expect_equal(res$estimate, c(B_vs_A = unname(means["B"] - means["A"])), info = method)
     expect_equal(res$missing, c("A_vs_Ctrl", "B_vs_Ctrl"), info = method)
   }
 })
@@ -874,8 +874,8 @@ test_that("a 2x2 protein without its reference cell gets the estimable cell cont
 
   for (method in c("lm", "limma", "limma_voom", "deqms_voom")) {
     res <- protein_contrasts(lfq, "~ Treatment * Background", contrasts, method, protein)
-    expect_setequal(names(res$diff), names(expected))
-    expect_equal(res$diff[names(expected)], expected, info = method)
+    expect_setequal(names(res$estimate), names(expected))
+    expect_equal(res$estimate[names(expected)], expected, info = method)
     # AX is empty, and the main effect averages over it
     expect_equal(res$missing, c("background_in_A", "treatment"), info = method)
   }
@@ -898,7 +898,7 @@ test_that("limma contrasts and their unmoderated standard errors equal lm's for 
   long <- lfq$data_long()
   with_missing <- unique(long$protein_Id[is.na(long[[lfq$response()]])])
   expect_gt(sum(joined$protein_Id %in% with_missing), 20)
-  expect_equal(joined$diff.limma, joined$diff.lm)
+  expect_equal(joined$estimate.limma, joined$estimate.lm)
   expect_equal(unname(joined$std.error.unmoderated.limma), joined$std.error.unmoderated.lm)
   expect_equal(joined$df.unmoderated.limma, joined$df.unmoderated.lm)
 })

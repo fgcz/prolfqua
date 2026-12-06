@@ -19,7 +19,7 @@
 .moderated_p_limma <- function(
   contrast_df,
   df = "df",
-  estimate = "diff",
+  estimate = "estimate",
   robust = FALSE,
   confint = 0.95,
   variance_floor = NULL
@@ -34,7 +34,7 @@
   # rlm, lmer_nested and the imputation facades) without the min_df workaround
   # that prolfqua's former squeezeVarRob() fork carried over from MSqRob.
   if (all(is.na(contrast_df$sigma))) {
-    # no subject has a variance (all failed or with zero residual variance): no prior, nothing to moderate
+    # no feature has a variance (all failed or with zero residual variance): no prior, nothing to moderate
     squeezed_var <- list(var.post = rep(NA_real_, nrow(contrast_df)), var.prior = NA_real_, df.prior = NA_real_)
   } else {
     squeezed_var <- .squeeze_var(contrast_df$sigma^2, contrast_df[[df]], robust)
@@ -229,7 +229,7 @@ adjust_p_values <- function(
 #'
 #' @param contrasts_data data frame
 #' @param contrast name of column with contrast identifier
-#' @param subject_id name of column with typically protein Id
+#' @param feature_id name of column with typically protein Id
 #' @param estimate name of column with effect size estimate
 #' @param statistic statistic name of column with statistic (typically t-statistics)
 #' @param p.value name of column with moderated.p.value
@@ -243,8 +243,8 @@ adjust_p_values <- function(
 .summary_ropeca_median_p_scaled <- function(
   contrasts_data,
   contrast = "contrast",
-  subject_id = "protein_Id",
-  estimate = "diff",
+  feature_id = "protein_Id",
+  estimate = "estimate",
   statistic = "statistic",
   p.value = "moderated.p.value",
   max.n = 10
@@ -255,7 +255,7 @@ adjust_p_values <- function(
     )
 
   summarized.protein <- contrasts_data |>
-    group_by(across(all_of(c(subject_id, contrast)))) |>
+    group_by(across(all_of(c(feature_id, contrast)))) |>
     dplyr::summarize(
       n = dplyr::n(),
       n_not_na = sum(!is.na(.data$scaled.p)),
@@ -263,7 +263,7 @@ adjust_p_values <- function(
       estimate = median(.data[[estimate]], na.rm = TRUE),
       statistic = median(.data[[statistic]], na.rm = TRUE),
       median.p.scaled = median(.data$scaled.p, na.rm = TRUE),
-      avgAbd = median(.data$avgAbd, na.rm = TRUE)
+      avg_abundance = median(.data$avg_abundance, na.rm = TRUE)
     )
 
   summarized.protein <- summarized.protein |>
@@ -271,7 +271,7 @@ adjust_p_values <- function(
       median.p.value = 1 - abs(.data$median.p.scaled),
       beta.based.significance = .get_p_values_pbeta(.data$median.p.value, .data$n_not_na, max.n = max.n),
       n.beta = pmin(.data$n_not_na, max.n),
-      isSingular = FALSE
+      is_singular = FALSE
     )
   ungroup(summarized.protein)
 }

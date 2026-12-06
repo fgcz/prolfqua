@@ -23,8 +23,8 @@ Combinations giving a significance level outside (0, 1) are rejected.
 \description{
 Convert a target false discovery rate and average power into the per-test
 significance level used by an ordinary two-sided t-test. Pass the result to
-\code{\link[stats:power.t.test]{stats::power.t.test()}}, \code{LFQData$get_Stats()$power_t_test()}, or
-\code{LFQData$get_Stats()$power_t_test_quantiles()}.
+\code{\link[stats:power.t.test]{stats::power.t.test()}}, \code{LFQData$get_stats()$power_t_test()}, or
+\code{LFQData$get_stats()$power_t_test_quantiles()}.
 }
 \details{
 The Jung/Liu--Hwang planning relationship assumes independent tests

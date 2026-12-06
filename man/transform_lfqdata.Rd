@@ -32,19 +32,20 @@ the normalized column; \code{lfqdata} is not changed.
 }
 \details{
 \describe{
-\item{\code{"robscale"}}{log2, then each sample is centred at its median and scaled by its MAD, with the overall mean
-added back; with \code{reference}, the medians and MADs come from the reference features}
+\item{\code{"robscale"}}{log2 (untransformed data only), then each sample is centred at its median and scaled by its
+MAD, with the overall mean added back; with \code{reference}, the medians and MADs come from the reference features}
 \item{\code{"vsn"}}{variance-stabilizing normalization of the intensity matrix, \code{vsn::justvsn()}; with fewer than 2
 samples log2 only, with a warning}
-\item{\code{"log2"}, \code{"none"}}{log2 only, no normalization}
+\item{\code{"log2"}}{log2 only, no normalization}
+\item{\code{"none"}}{no normalization; log2 for untransformed data}
 \item{\code{"center_to_reference"}}{subtracts from each sample the median of the \code{reference} features in that
 sample; stops if a sample has no finite reference value}
 \item{\code{"subtract_offsets"}}{subtracts one given log2 offset per sample, e.g. from external calibrants}
 }
 
-\code{"robscale"}, \code{"vsn"}, \code{"log2"} and \code{"none"} expect untransformed intensities and warn on transformed ones.
+\code{"vsn"} and \code{"log2"} expect untransformed intensities and warn on transformed ones. \code{"robscale"}, \code{"none"},
 \code{"center_to_reference"} and \code{"subtract_offsets"} work on log2 data: untransformed data are log2-transformed first,
-transformed data (for example after \code{"robscale"}) are shifted as they are.
+transformed data (for example from \code{\link[=sim_lfq_data]{sim_lfq_data()}}) are used as they are.
 }
 \section{Centring and contrasts}{
 
@@ -52,7 +53,7 @@ Centring is an explicit transformation step, never applied by a model. \code{"ro
 median (and scales it by its MAD) and adds the overall mean back, so abundances stay on the original level.
 \code{"center_to_reference"} and \code{"subtract_offsets"} shift each sample by one offset. A per-sample shift moves every
 feature of that sample by the same amount: a contrast between groups changes by the difference of the mean offsets
-of the groups, and a shift common to all samples changes the average abundance (\code{avgAbd}) but not the contrast
+of the groups, and a shift common to all samples changes the average abundance (\code{avg_abundance}) but not the contrast
 estimates, standard errors or p-values.
 }
 
@@ -61,10 +62,9 @@ sim <- sim_lfq_data(level = "peptide", n_proteins = 20)
 lfqdata <- LFQData$new(sim$data, sim$config)
 normalized <- transform_lfqdata(lfqdata, "robscale")
 normalized$response()
-logged <- transform_lfqdata(lfqdata, "log2")
 reference <- lfqdata$get_subset(head(lfqdata$hierarchy(), 5))
 centred <- transform_lfqdata(lfqdata, "center_to_reference", reference = reference)
-samples <- unique(logged$data_long()[[logged$sample_name()]])
+samples <- unique(lfqdata$data_long()[[lfqdata$sample_name()]])
 offsets <- setNames(numeric(length(samples)), samples)
 offsets[1] <- 1
 shifted <- transform_lfqdata(lfqdata, "subtract_offsets", offsets = offsets)

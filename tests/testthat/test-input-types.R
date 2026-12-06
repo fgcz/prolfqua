@@ -8,6 +8,7 @@ types_input <- function(factor_column = "group") {
   config$factors[paste0(factor_column, "_")] <- factor_column
   config$hierarchy[["protein_Id"]] <- "proteinID"
   config$set_response("abundance")
+  config$is_response_transformed <- TRUE # the simulated abundances are log2 values
   list(data = as.data.frame(raw), config = config)
 }
 
@@ -54,7 +55,7 @@ test_that("null_split_check takes whole split and feature counts and one seed", 
 test_that("sample size planning checks delta, power, significance level and quantiles", {
   withr::local_options(prolfqua.verbose = FALSE)
   sim <- sim_lfq_data(n_proteins = 10, seed = 1)
-  stats <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq$get_Stats()
+  stats <- LFQData$new(sim$data, sim$config)$get_stats()
   bad <- function(expr, arg) {
     expect_error(expr, paste0("`", arg, "`"), class = "prolfqua_error_bad_argument")
   }
@@ -78,7 +79,7 @@ test_that("a factor column keeps its level order, which sets the reference level
   fit <- as_factor$model$model_df$linear_model[[1]]
   expect_identical(names(stats::coef(fit)), c("(Intercept)", "group_B", "group_A"))
   # the reference level changes the coefficients, not the contrasts
-  expect_equal(as_factor$get_contrasts()$diff, as_character$get_contrasts()$diff, tolerance = 1e-10)
+  expect_equal(as_factor$get_contrasts()$estimate, as_character$get_contrasts()$estimate, tolerance = 1e-10)
 
   withr::local_options(prolfqua.verbose = TRUE)
   x$data$group <- factor(x$data$group, levels = c("Ctrl", "B", "A", "unused"), ordered = TRUE)
@@ -111,7 +112,7 @@ test_that("factor and hierarchy columns of class Date or AsIs are used by their 
   lfq <- LFQData$new(x$data, x$config, setup = TRUE)
   expect_setequal(unique(lfq$data_long()$day_), unname(days))
   expect_type(lfq$data_long()$protein_Id, "character")
-  expect_setequal(lfq$get_Stats()$stats()$day_, c(unname(days), "All"))
+  expect_setequal(lfq$get_stats()$stats()$day_, c(unname(days), "All"))
 })
 
 test_that("list columns in configured roles are refused; other list columns are dropped", {

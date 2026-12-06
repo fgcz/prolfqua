@@ -130,6 +130,65 @@ abort_prolfqua <- function(..., class = NULL, call = rlang::caller_env()) {
   )
 }
 
+#' Parse and check a right-hand-side model formula
+#'
+#' Every entry point takes the right-hand side only (`"~ group_"`); the response of `lfqdata` is prepended later.
+#' Terms may use only `+ * : - / |` and parentheses on columns of `lfqdata`, so a formula cannot call R functions
+#' (model.frame() evaluates calls in the formula once per feature) nor pick up objects outside the data.
+#' @param modelstr one formula string
+#' @param lfqdata LFQData whose columns the terms must name
+#' @param call the call shown in the error header
+#' @return the parsed one-sided formula, invisibly
+#' @noRd
+.as_model_rhs <- function(modelstr, lfqdata, call = rlang::caller_env()) {
+  formula <- .as_model_formula(modelstr, call = call)
+  if (!is.character(modelstr) || length(formula) != 2) {
+    abort_bad_argument("modelstr", "be one right-hand-side formula string, e.g. `~ group_`", call = call)
+  }
+  rhs <- formula[[2]]
+  refused <- setdiff(all.names(rhs), c(all.vars(rhs), "+", "*", ":", "-", "/", "|", "("))
+  if (length(refused) > 0) {
+    abort_bad_argument(
+      "modelstr",
+      "use only + * : - / | and parentheses on column names",
+      not = sprintf("`%s`, which calls %s", modelstr, toString(paste0("`", refused, "`"))),
+      call = call
+    )
+  }
+  unknown <- setdiff(all.vars(rhs), colnames(lfqdata$data_long()))
+  if (length(unknown) > 0) {
+    abort_bad_argument(
+      "modelstr",
+      "name columns of `lfqdata`",
+      not = sprintf("`%s`, which names %s", modelstr, toString(paste0("`", unknown, "`"))),
+      call = call
+    )
+  }
+  invisible(formula)
+}
+
+#' Require a log-transformed response
+#'
+#' The intensity models assume additive, homoscedastic errors, which hold on the log scale; on raw intensities the
+#' multiplicative noise dominates. Transform with [transform_lfqdata()], or mark a response that is already on the
+#' log scale with `lfqdata$is_transformed(TRUE)`.
+#' @param lfqdata LFQData to check
+#' @param call the call shown in the error header
+#' @noRd
+.assert_log_scale <- function(lfqdata, call = rlang::caller_env()) {
+  if (!lfqdata$is_transformed()) {
+    abort_bad_argument(
+      "lfqdata",
+      paste0(
+        "be log-transformed; transform it with `transform_lfqdata()`, or mark a log-scale response with ",
+        "`lfqdata$is_transformed(TRUE)`"
+      ),
+      call = call
+    )
+  }
+  invisible(lfqdata)
+}
+
 #' Require named contrast expressions
 #' @param contrasts named character vector
 #' @param call the call shown in the error header
@@ -209,16 +268,16 @@ abort_prolfqua <- function(..., class = NULL, call = rlang::caller_env()) {
   values <- data[[response]]
   nonfinite <- !is.na(values) & !is.finite(values) | is.nan(values)
   if (any(nonfinite)) {
-    subjects <- unique(do.call(paste, c(data[nonfinite, lfqdata$subject_id(), drop = FALSE], sep = "~")))
+    features <- unique(do.call(paste, c(data[nonfinite, lfqdata$feature_id(), drop = FALSE], sep = "~")))
     abort_prolfqua(
       "Response `",
       response,
       "` has ",
       sum(nonfinite),
       " non-finite values (Inf, -Inf or NaN) in ",
-      length(subjects),
-      " subjects, e.g. ",
-      toString(utils::head(subjects, 5)),
+      length(features),
+      " features, e.g. ",
+      toString(utils::head(features, 5)),
       ". Remove or replace them before modelling; NA marks a missing observation.",
       class = "prolfqua_error_nonfinite_response",
       call = call
@@ -243,7 +302,7 @@ abort_prolfqua <- function(..., class = NULL, call = rlang::caller_env()) {
 #' Abort when the fixed-effect design is not of full rank across samples
 #'
 #' The check runs once per analysis on one row per sample, before any model is fitted. Random-effect terms
-#' (`(1 | peptide_Id)`) are left out. Rank deficiency of single subjects caused by missing values is detected after
+#' (`(1 | peptide_Id)`) are left out. Rank deficiency of single features caused by missing values is detected after
 #' fitting instead (failed fit, listed by `get_missing()`).
 #' @param lfqdata LFQData to fit
 #' @param modelstr right-hand-side model formula string

@@ -70,7 +70,7 @@ The factory of prolfqua's modelling: \code{method} selects a facade class
 from the facade registry, and the facade runs the full pipeline from
 strategy construction through modelling to contrast computation. Every
 facade returns its results through the same interface
-(\code{get_contrasts()}, \code{get_Plotter()}, \code{get_missing()},
+(\code{get_contrasts()}, \code{get_plotter()}, \code{get_missing()},
 \code{to_wide()}), so the results of different methods have the same
 columns and can be compared or combined.
 }
@@ -211,7 +211,6 @@ head(fa_deqms$get_contrasts())
 
 istar_pep <- sim_lfq_data(level = "peptide")
 lfqdata_pep <- LFQData$new(istar_pep$data, istar_pep$config)
-lfqdata_pep <- transform_lfqdata(lfqdata_pep, "log2")
 
 fa_lmer <- build_contrast_analysis(
   lfqdata_pep,
@@ -241,7 +240,6 @@ Other modelling:
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 }

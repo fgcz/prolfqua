@@ -16,14 +16,14 @@ istar <- prolfqua::sim_lfq_data(level = "peptide")
 data <- istar$data |> dplyr::filter(protein_Id \%in\% sample(protein_Id, 100))
 lfqdata <- LFQData$new(data, istar$config)
 
-agg <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "sum")
+agg <- lfqdata$get_aggregator("topN", prefix = "protein", N = 3, func = "sum")
 agg$aggregate()
 p <- agg$plot()
 p$plots[[1]]
 
-agg_mean <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "mean")
+agg_mean <- lfqdata$get_aggregator("topN", prefix = "protein", N = 3, func = "mean")
 agg_mean$aggregate()
-protPlotter <- agg_mean$lfq_agg$get_Plotter()
+protPlotter <- agg_mean$lfq_agg$get_plotter()
 protPlotter$heatmap()
 agg_mean$write_plots(tempdir())
 \dontshow{\}) # examplesIf}

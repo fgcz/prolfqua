@@ -62,13 +62,13 @@ test_that("build_model_impute rescues failed/singular rfit fits (vcov, fail-hard
 
     n_good_plain <- sum(
       mod_plain$model_df$has_model_fit &
-        !is.na(mod_plain$model_df$isSingular) &
-        !mod_plain$model_df$isSingular
+        !is.na(mod_plain$model_df$is_singular) &
+        !mod_plain$model_df$is_singular
     )
     n_good_impute <- sum(
       mod_impute$model_df$has_model_fit &
-        !is.na(mod_impute$model_df$isSingular) &
-        !mod_impute$model_df$isSingular
+        !is.na(mod_impute$model_df$is_singular) &
+        !mod_impute$model_df$is_singular
     )
     expect_gte(n_good_impute, n_good_plain)
   })
@@ -89,10 +89,10 @@ test_that("ContrastsRfitImputeFacade returns the standard schema with facade tag
     n_estimable <- sum(tapply(observed$group_, observed$protein_Id, dplyr::n_distinct) >= 2)
     expect_equal(nrow(res), n_estimable)
     for (col in c(
-      "modelName",
+      "model_name",
       "estimate_type",
       "contrast",
-      "diff",
+      "estimate",
       "FDR",
       "p.value",
       "statistic",
@@ -105,13 +105,13 @@ test_that("ContrastsRfitImputeFacade returns the standard schema with facade tag
       expect_true(col %in% colnames(res), info = paste("missing column:", col))
     }
     expect_false("facade" %in% colnames(res))
-    expect_true(!any(is.na(res$diff)))
-    expect_true(all(res$modelName == "rfit_impute"))
+    expect_true(!any(is.na(res$estimate)))
+    expect_true(all(res$model_name == "rfit_impute"))
 
     # Interface methods all work.
     expect_true(is.data.frame(fa$get_missing()))
     expect_equal(nrow(fa$to_wide()), n_estimable)
-    expect_s3_class(fa$get_Plotter(), "ContrastsPlotter")
+    expect_s3_class(fa$get_plotter(), "ContrastsPlotter")
   })
 })
 
@@ -122,8 +122,8 @@ test_that("rfit_impute flags rescued rows via estimate_type", {
     lfqdata <- protein_lfqdata_fixture(n_proteins = 50, weight_missing = 0.5)
     fa <- ContrastsRfitImputeFacade$new(lfqdata, RFITIMP_MODELSTR, RFITIMP_CONTRASTS)
     res <- fa$get_contrasts()
-    # modelName is the facade key; rescued rows are tagged in estimate_type.
-    expect_setequal(unique(res$modelName), "rfit_impute")
+    # model_name is the facade key; rescued rows are tagged in estimate_type.
+    expect_setequal(unique(res$model_name), "rfit_impute")
     expect_true("observed" %in% res$estimate_type)
     expect_true("lod_imputed" %in% res$estimate_type)
   })
@@ -204,7 +204,7 @@ test_that("build_contrast_analysis dispatches method = 'rfit_impute'", {
       method = "rfit_impute"
     )
     expect_true(inherits(fa, "ContrastsRfitImputeFacade"))
-    expect_true(all(fa$get_contrasts()$modelName == "rfit_impute"))
+    expect_true(all(fa$get_contrasts()$model_name == "rfit_impute"))
   })
 })
 

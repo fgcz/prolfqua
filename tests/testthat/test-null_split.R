@@ -17,7 +17,7 @@ test_that("one row per split with summary and list-columns", {
   expect_true(all(res$p_below_0.05 >= 0 & res$p_below_0.05 <= 1))
   expect_true(all(res$ks_D >= 0 & res$ks_D <= 1))
   ct <- res$contrasts[[1]]
-  expect_true(all(c("protein_Id", "diff", "p.value", "FDR") %in% colnames(ct)))
+  expect_true(all(c("protein_Id", "estimate", "p.value", "FDR") %in% colnames(ct)))
   expect_equal(res$n[1], sum(!is.na(ct$p.value)))
   expect_equal(res$p_below_0.05[1], mean(ct$p.value < 0.05, na.rm = TRUE))
 })
@@ -88,7 +88,7 @@ test_that("null_split_check() leaves the caller's LFQData unchanged", {
   expect_identical(lfq$factor_keys(), keys_before)
   expect_false("pseudo_group_" %in% names(lfq$get_config()$factors))
   expect_identical(lfq$data_wide()$data, wide_before)
-  expect_s3_class(lfq$get_Stats()$stats(), "data.frame")
+  expect_s3_class(lfq$get_stats()$stats(), "data.frame")
 })
 
 test_that("non-LFQData input raises", {
@@ -114,4 +114,15 @@ test_that("calibrated methods give about 5% of p-values below 0.05 under the nul
     expect_gt(stats::median(res$p_below_0.05), 0.01, label = method)
     expect_lt(stats::median(res$p_below_0.05), 0.12, label = method)
   }
+})
+
+test_that("null_split_check records its settings", {
+  bb <- prolfqua::sim_lfq_data(n_proteins = 5, with_missing = FALSE)
+  lfq <- LFQData$new(bb$data, bb$config)
+  lfq$is_transformed(TRUE)
+  res <- suppressMessages(null_split_check(lfq, n_splits = 2, seed = 1))
+  settings <- attr(res, "settings")
+  expect_identical(settings$method, "lm")
+  expect_identical(settings$modelstr, "~ group_ + pseudo_group_")
+  expect_identical(settings$seed, 1)
 })

@@ -8,8 +8,8 @@ NULL
 
 conv_protein <- function() {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 42)
-  peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
-  list(peptide = peptide, protein = suppressWarnings(peptide$get_Aggregator()$aggregate()))
+  peptide <- LFQData$new(sim$data, sim$config)
+  list(peptide = peptide, protein = suppressWarnings(peptide$get_aggregator()$aggregate()))
 }
 
 test_that("strategies keep their documented defaults and merge user controls", {
@@ -65,13 +65,13 @@ test_that("binomial, Firth and rfit honour their controls", {
 test_that("aggregation iteration limits reach medpolish and rlm", {
   withr::local_options(prolfqua.verbose = FALSE)
   peptide <- conv_protein()$peptide
-  expect_error(peptide$get_Aggregator("rlm", control = list(maxiter = 1)), class = "prolfqua_error_bad_argument")
-  expect_error(peptide$get_Aggregator("lm", control = list(maxit = 1)), class = "prolfqua_error_bad_argument")
+  expect_error(peptide$get_aggregator("rlm", control = list(maxiter = 1)), class = "prolfqua_error_bad_argument")
+  expect_error(peptide$get_aggregator("lm", control = list(maxit = 1)), class = "prolfqua_error_bad_argument")
   for (method in c("medpolish", "rlm")) {
     control <- if (method == "medpolish") list(maxiter = 1, eps = 0) else list(maxit = 1)
     messages <- character(0)
     withCallingHandlers(
-      peptide$get_Aggregator(method, control = control)$aggregate(),
+      peptide$get_aggregator(method, control = control)$aggregate(),
       prolfqua_fit_failed = function(w) {
         messages <<- c(messages, conditionMessage(w))
         invokeRestart("muffleWarning")
@@ -85,17 +85,17 @@ test_that("aggregation iteration limits reach medpolish and rlm", {
 test_that("default controls leave aggregation and rlm results unchanged", {
   withr::local_options(prolfqua.verbose = FALSE)
   peptide <- conv_protein()$peptide
-  default <- suppressWarnings(peptide$get_Aggregator("rlm")$aggregate())
-  explicit <- suppressWarnings(peptide$get_Aggregator("rlm", control = list(maxit = 20, acc = 1e-4))$aggregate())
+  default <- suppressWarnings(peptide$get_aggregator("rlm")$aggregate())
+  explicit <- suppressWarnings(peptide$get_aggregator("rlm", control = list(maxit = 20, acc = 1e-4))$aggregate())
   expect_equal(default$data_long(), explicit$data_long())
 })
 
-#' @srrstats {RE4.7} Tests read per-subject convergence status and iteration counts from the model table and the
+#' @srrstats {RE4.7} Tests read per-feature convergence status and iteration counts from the model table and the
 #'   not_converged count from the fit status.
 #' @noRd
 NULL
 
-test_that("model tables record convergence and iterations per subject", {
+test_that("model tables record convergence and iterations per feature", {
   withr::local_options(prolfqua.verbose = FALSE)
   fixture <- conv_protein()
   contrasts <- c(AvsC = "group_A - group_Ctrl")
@@ -123,7 +123,7 @@ test_that("model tables record convergence and iterations per subject", {
 test_that("binomial and Firth detection models record glm and Firth iterations", {
   withr::local_options(prolfqua.verbose = FALSE)
   sim <- sim_lfq_data(level = "peptide", n_proteins = 10, weight_missing = 0.4, seed = 42)
-  peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
+  peptide <- LFQData$new(sim$data, sim$config)
   contrasts <- c(AvsC = "group_A - group_Ctrl")
   for (method in c("binomial_nested", "binomial_firth_nested")) {
     facade <- suppressWarnings(build_contrast_analysis(peptide, "~ group_", contrasts, method))
@@ -172,7 +172,7 @@ test_that("a logistf iteration limit reaches logistf through build_contrast_anal
   skip_if_not_installed("logistf")
   withr::local_options(prolfqua.verbose = FALSE)
   sim <- sim_lfq_data(n_proteins = 10, weight_missing = 0.4, seed = 42)
-  protein <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
+  protein <- LFQData$new(sim$data, sim$config)
   contrasts <- c(AvsC = "group_A - group_Ctrl")
 
   default <- suppressWarnings(build_contrast_analysis(protein, "~ group_", contrasts, "firth"))

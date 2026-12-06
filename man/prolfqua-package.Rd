@@ -34,13 +34,13 @@ sample grid, adding \code{NA} rows for absent combinations.
 \item Matrix backends (\code{limma}, \code{limma_impute}, \code{limma_voom}, \code{limma_voom_impute}, \code{deqms_voom}, \code{limpa})
 analyse 5,000 to 10,000 proteins in about a second or less; \code{limpa_nested}, which also aggregates, takes
 about 1.5 s per 1,000 proteins.
-\item Per-subject backends fit one model per protein or peptide on a single thread, contrasts included: about
+\item Per-feature backends fit one model per protein or peptide on a single thread, contrasts included: about
 1 ms per protein for \code{lm}, 1 ms per peptide for the ROPECA methods, 5 ms per protein for \code{hurdle_nested} and
 10 to 16 ms for \code{lmer_nested}, which is two to three minutes at 10,000 proteins.
 \item Aggregation of peptides to proteins takes about 1 ms per protein with median polish and with \code{rlm}.
 The QC writers take about 0.1 s (\code{write_plots()}) and 0.2 s (\code{write_boxplots()}) per protein, one page each;
 \code{write_plots(subset = )} limits their cost.
-\item Per-subject backends keep every fitted model (about 9 KB per protein for \code{lm}, 40 KB for
+\item Per-feature backends keep every fitted model (about 9 KB per protein for \code{lm}, 40 KB for
 \code{lmer_nested}), so that \code{predict()}, \code{residuals()} and \code{vcov()} work on the analysis.
 \item \code{null_split_check()} repeats the whole analysis \code{n_splits} times (default 20); \code{n_features}
 limits its cost.
@@ -74,7 +74,7 @@ intensities (not detected) into \code{NA}. Fitting and aggregation stop with a
 classed error on \code{Inf}, \code{-Inf} or \code{NaN} intensities
 (\code{prolfqua_error_nonfinite_response}), on \code{NA} in hierarchy, factor or sample
 columns (\code{prolfqua_error_missing_key}), and on inputs without rows
-(\code{prolfqua_error_bad_argument}). A subject whose residual variance is zero
+(\code{prolfqua_error_bad_argument}). A feature whose residual variance is zero
 (constant or noiseless response) keeps its estimated difference, but its
 test statistics are \code{NA}, with a \code{prolfqua_zero_variance} warning, and it is
 left out of the variance moderation prior.
@@ -107,7 +107,7 @@ features and proteins (\code{remove_decoys()}, \code{remove_contaminants()},
 \code{filter_proteins_by_peptide_count()}), estimation warnings in
 aggregation (e.g. \code{rlm} not converging), failed, warned, singular and
 LOD-refit fits, missing responses dropped per fit and, for an analysis, the
-subjects absent from the contrasts with the reason. Each step reports its
+features absent from the contrasts with the reason. Each step reports its
 new entries once: failures as one warning of class \code{prolfqua_fit_failed},
 everything else as one \code{prolfqua_message}, which \code{prolfqua.verbose = FALSE}
 silences. Derived data (transformed, subset, rows removed) continues the
@@ -131,8 +131,8 @@ affecting analyses are recorded in NEWS.
 identifiers, sample identifiers, categorical factors and the response.}
 \item{Hierarchy and hierarchy depth}{Ordered measurement levels, such as
 protein, peptide and precursor. Depth selects the levels identifying a
-modelled subject; deeper levels identify its child features.}
-\item{subject_id}{The identifier columns of a modelled subject, usually
+modelled feature; deeper levels identify its child features.}
+\item{feature_id}{The identifier columns of a modelled feature, usually
 one protein or a protein-peptide pair.}
 \item{Factor}{An explanatory variable defining experimental groups.
 \code{setup_analysis()} converts configured predictors to character
@@ -148,12 +148,20 @@ column per model coefficient. Multiplying it by the coefficient vector
 gives the estimates being tested.}
 \item{Strategy}{The formula, fitting algorithm and methods for extracting
 coefficients, residual variance, degrees of freedom and contrasts.}
-\item{Model}{Fitted regressions and their diagnostics, either per subject
+\item{Model}{Fitted regressions and their diagnostics, either per feature
 or in a matrix representation used by limma.}
 \item{Facade}{An analysis object composing a strategy, model and contrast
 calculation behind the same result and plotting interface.}
+\item{Naming}{Functions, methods, arguments and result columns are
+snake_case, with broom's column names (\code{estimate},
+\code{std.error}, \code{statistic}, \code{p.value}, \code{term}) and
+established abbreviations (\code{FDR}, \code{R2}) kept. Only R6 class
+names are UpperCamelCase. Getters are lowercase: \code{get_plotter()},
+\code{get_summariser()}, \code{get_stats()}, \code{get_aggregator()}
+return a helper object bound to the data, \code{get_config()} its
+configuration.}
 \item{Aggregated and nested input}{Aggregated input has the same hierarchy
-keys as the output subject. Nested input also has child-feature keys;
+keys as the output feature. Nested input also has child-feature keys;
 the analysis reports parent-level contrasts.}
 \item{nr_children}{The sample-wise number of measured child features,
 such as peptides used to estimate a protein intensity. It may be used
@@ -161,7 +169,7 @@ as a fitting weight; DEqMS separately pools counts per protein.}
 \item{LOD and imputation}{The limit of detection on the working response
 scale, supplied explicitly or estimated from low-observation group
 means. Imputation replaces missing responses. The LOD methods refit
-otherwise unestimable subjects and borrow variance from successful fits.}
+otherwise unestimable features and borrow variance from successful fits.}
 \item{estimate_type}{A result label identifying how an estimate was
 obtained, for example from observed data or an imputed refit.}
 \item{Moderation}{Empirical Bayes shrinkage of residual variances towards
@@ -185,7 +193,7 @@ a probability to a fixed parameter after observing the data.}
 models assume a linear mean, independent errors and constant residual
 variance; exact t inference also assumes normal errors. Weights allow
 specified relative variances and mixed models allow specified dependence
-within subjects. Outliers and heavy-tailed errors pull least-squares
+within features. Outliers and heavy-tailed errors pull least-squares
 estimates; the robust methods rlm and rfit limit their influence.
 Robust, detection and imputation methods have
 different assumptions; diagnostics and the experimental design must

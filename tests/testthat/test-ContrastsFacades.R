@@ -5,7 +5,6 @@ make_peptide_lfqdata <- function(n_proteins = 30) {
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = n_proteins, with_missing = FALSE, seed = 42)
 
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
   keep <- lfqdata$data_long() |>
     dplyr::group_by(protein_Id) |>
     dplyr::summarise(n_peptides = dplyr::n_distinct(peptide_Id), .groups = "drop") |>
@@ -27,17 +26,17 @@ MODELSTR_LMER <- "~ group_ + (1 | peptide_Id) + (1 | sampleName)"
 check_facade_interface <- function(fa) {
   res <- fa$get_contrasts()
   expect_true(is.data.frame(res))
-  # the fixtures are complete: one row per subject and contrast
-  n_subjects <- dplyr::n_distinct(fa$.lfqdata$data_long()[fa$.lfqdata$subject_id()])
-  expect_equal(nrow(res), n_subjects * length(fa$.contrast_names))
-  expected_cols <- c("modelName", "estimate_type", "contrast", "diff", "FDR", "p.value")
+  # the fixtures are complete: one row per feature and contrast
+  n_features <- dplyr::n_distinct(fa$.lfqdata$data_long()[fa$.lfqdata$feature_id()])
+  expect_equal(nrow(res), n_features * length(fa$.contrast_names))
+  expected_cols <- c("model_name", "estimate_type", "contrast", "estimate", "FDR", "p.value")
   for (col in expected_cols) {
     expect_true(col %in% colnames(res), info = paste("missing column:", col))
   }
-  # clean break: the legacy `facade` column is gone; modelName carries identity
+  # clean break: the legacy `facade` column is gone; model_name carries identity
   expect_false("facade" %in% colnames(res))
   # get_contrasts must not contain NA diff
-  expect_true(!any(is.na(res$diff)), info = "get_contrasts() must not return NA diff rows")
+  expect_true(!any(is.na(res$estimate)), info = "get_contrasts() must not return NA estimate rows")
 
   missing <- fa$get_missing()
   expect_true(is.data.frame(missing))
@@ -45,26 +44,26 @@ check_facade_interface <- function(fa) {
 
   wide <- fa$to_wide()
   expect_true(is.data.frame(wide))
-  expect_equal(nrow(wide), n_subjects)
+  expect_equal(nrow(wide), n_features)
 
-  expect_r6_class(fa$get_Plotter(), "ContrastsPlotter")
+  expect_r6_class(fa$get_plotter(), "ContrastsPlotter")
 }
 
-# Regression: get_contrasts(), to_wide(), and get_Plotter() must all report the
+# Regression: get_contrasts(), to_wide(), and get_plotter() must all report the
 # selected facade key, not the inner model name (e.g. "WaldTest"). lm wraps
 # Contrasts -> ContrastsModerated, the same path that previously leaked.
-test_that("facade modelName is consistent across get_contrasts/to_wide/get_Plotter", {
+test_that("facade model_name is consistent across get_contrasts/to_wide/get_plotter", {
   lfqdata <- make_protein_lfqdata()$lfqdata
   fa <- prolfqua::build_contrast_analysis(lfqdata, MODELSTR, CONTRASTS, method = "lm")
 
-  expect_setequal(unique(fa$get_contrasts()$modelName), "lm")
+  expect_setequal(unique(fa$get_contrasts()$model_name), "lm")
 
-  wide <- fa$to_wide(columns = "modelName")
-  wide_modelname <- unique(unlist(wide[grep("^modelName", names(wide))]))
+  wide <- fa$to_wide(columns = "model_name")
+  wide_modelname <- unique(unlist(wide[grep("^model_name", names(wide))]))
   expect_setequal(wide_modelname, "lm")
 
   # the plotter's data, read through one of its plots
-  expect_setequal(unique(fa$get_Plotter()$histogram_diff()$data$modelName), "lm")
+  expect_setequal(unique(fa$get_plotter()$histogram_diff()$data$model_name), "lm")
 })
 
 # ---- ContrastsLimmaFacade ----
@@ -77,7 +76,7 @@ test_that("ContrastsLimmaFacade initialises and returns correct structure", {
   expect_r6_class(fa$model, "ModelLimma")
   expect_r6_class(fa$contrast, "ContrastsLimma")
   check_facade_interface(fa)
-  expect_true(all(fa$get_contrasts()$modelName == "limma"))
+  expect_true(all(fa$get_contrasts()$model_name == "limma"))
 })
 
 # ---- ContrastsLMFacade ----
@@ -90,7 +89,7 @@ test_that("ContrastsLMFacade initialises and returns correct structure", {
   expect_r6_class(fa$model, "Model")
   expect_r6_class(fa$contrast, "ContrastsModerated")
   check_facade_interface(fa)
-  expect_true(all(fa$get_contrasts()$modelName == "lm"))
+  expect_true(all(fa$get_contrasts()$model_name == "lm"))
 })
 
 # ---- ContrastsRLMFacade ----
@@ -104,7 +103,7 @@ test_that("ContrastsRLMFacade initialises and returns correct structure", {
     expect_r6_class(fa$model, "Model")
     expect_r6_class(fa$contrast, "ContrastsModerated")
     check_facade_interface(fa)
-    expect_true(all(fa$get_contrasts()$modelName == "rlm"))
+    expect_true(all(fa$get_contrasts()$model_name == "rlm"))
   })
 })
 
@@ -120,7 +119,7 @@ test_that("ContrastsLmerNestedFacade initialises and returns correct structure",
   expect_r6_class(fa$model, "Model")
   expect_r6_class(fa$contrast, "ContrastsModerated")
   check_facade_interface(fa)
-  expect_true(all(fa$get_contrasts()$modelName == "lmer_nested"))
+  expect_true(all(fa$get_contrasts()$model_name == "lmer_nested"))
 })
 
 test_that("ContrastsLmerNestedFacade augments fixed-effects-only modelstr with random effects", {
@@ -140,8 +139,8 @@ test_that("ContrastsLmerNestedFacade augments fixed-effects-only modelstr with r
   )
   # And the contrast results should match.
   expect_equal(
-    fa_auto$get_contrasts()$diff,
-    fa_full$get_contrasts()$diff
+    fa_auto$get_contrasts()$estimate,
+    fa_full$get_contrasts()$estimate
   )
 })
 
@@ -157,7 +156,7 @@ test_that("ContrastsDEqMSFacade initialises and returns correct structure", {
   expect_r6_class(fa$contrast, "ContrastsModeratedDEqMS")
   expect_equal(fa$contrast$count_column, "nrPeptides")
   check_facade_interface(fa)
-  expect_true(all(fa$get_contrasts()$modelName == "deqms"))
+  expect_true(all(fa$get_contrasts()$model_name == "deqms"))
 })
 
 # ---- ContrastsROPECANestedFacade ----
@@ -172,7 +171,7 @@ test_that("ContrastsROPECANestedFacade initialises and returns correct structure
 
   # Facade normalises ROPECA output to standard column names
   check_facade_interface(fa)
-  expect_true(all(fa$get_contrasts()$modelName == "ropeca_nested"))
+  expect_true(all(fa$get_contrasts()$model_name == "ropeca_nested"))
 
   res <- fa$get_contrasts()
   # Heuristically derived columns should have real values (not all NA)
@@ -183,7 +182,7 @@ test_that("ContrastsROPECANestedFacade initialises and returns correct structure
   expect_true(!all(is.na(res$conf.high)))
   # std.error = diff / statistic
   nonzero <- res$statistic != 0 & !is.na(res$statistic)
-  expect_equal(res$std.error[nonzero], res$diff[nonzero] / res$statistic[nonzero])
+  expect_equal(res$std.error[nonzero], res$estimate[nonzero] / res$statistic[nonzero])
   # df = number of contributing peptides (positive integers)
   expect_true(all(res$df > 0 & res$df == floor(res$df)))
   # ROPECA raw columns should NOT appear in facade output
@@ -207,9 +206,9 @@ test_that("ropecaV2_nested is registered and returns the standard schema", {
   check_facade_interface(fa)
 
   res <- fa$get_contrasts()
-  expect_true(all(res$modelName == "ropecaV2_nested"))
+  expect_true(all(res$model_name == "ropecaV2_nested"))
   expect_setequal(unique(res$contrast), names(contrasts))
-  standard <- c("avgAbd", "statistic", "std.error", "df", "conf.low", "conf.high", "sigma")
+  standard <- c("avg_abundance", "statistic", "std.error", "df", "conf.low", "conf.high", "sigma")
   expect_true(all(standard %in% colnames(res)))
   expect_true(all(res$p.value >= 0 & res$p.value <= 1))
   expect_true(fa$contrast$rho >= 0 && fa$contrast$rho <= 0.95)
@@ -228,7 +227,6 @@ test_that("ropecaV2_nested handles missing values and two-factor contrasts", {
     istar$config$factors <- list(Treatment = "Treatment", Background = "Background")
     istar$config$factor_depth <- 2
     lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-    lfqdata <- LFQDataTransformer$new(lfqdata)$log2()$lfq
     contrasts <- c(
       "treatment" = "TreatmentB - TreatmentA",
       "background_in_A" = "`TreatmentA:BackgroundZ` - `TreatmentA:BackgroundX`",
@@ -238,7 +236,7 @@ test_that("ropecaV2_nested handles missing values and two-factor contrasts", {
     fa <- prolfqua::build_contrast_analysis(lfqdata, "~ Treatment * Background", contrasts, method = "ropecaV2_nested")
     res <- fa$get_contrasts()
     expect_setequal(unique(res$contrast), names(contrasts))
-    expect_false(anyNA(res$diff))
+    expect_false(anyNA(res$estimate))
     expect_true(all(res$p.value >= 0 & res$p.value <= 1))
   })
 })
@@ -354,8 +352,7 @@ test_that("get_missing returns non-empty for data with missing groups", {
   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 80, seed = 42)
 
   lfq_peptide <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfq_peptide <- LFQDataTransformer$new(lfq_peptide)$log2()$lfq
-  aggregator <- lfq_peptide$get_Aggregator("medpolish", prefix = "protein")
+  aggregator <- lfq_peptide$get_aggregator("medpolish", prefix = "protein")
   lfq_protein <- aggregator$aggregate()
 
   contrasts2 <- c("A_vs_Ctrl" = "group_A - group_Ctrl", "B_vs_Ctrl" = "group_B - group_Ctrl")
@@ -376,7 +373,7 @@ test_that("get_missing returns non-empty for data with missing groups", {
 
   # limma get_contrasts must have no NA diff
   limma_res <- fa_limma$get_contrasts()
-  expect_true(!any(is.na(limma_res$diff)))
+  expect_true(!any(is.na(limma_res$estimate)))
 
   # get_missing + get_contrasts should cover all input proteins x contrasts
   n_input_proteins <- dplyr::n_distinct(lfq_protein$data_long()$protein_Id)
@@ -402,11 +399,11 @@ test_that("nested facades error on aggregated LFQData", {
 
   expect_error(
     ContrastsROPECANestedFacade$new(lfqdata, MODELSTR, CONTRASTS),
-    "requires LFQData with additional hierarchy below `subject_id\\(\\)`"
+    "requires LFQData with additional hierarchy below `feature_id\\(\\)`"
   )
   expect_error(
     ContrastsLmerNestedFacade$new(lfqdata, MODELSTR_LMER, CONTRASTS),
-    "requires LFQData with additional hierarchy below `subject_id\\(\\)`"
+    "requires LFQData with additional hierarchy below `feature_id\\(\\)`"
   )
 })
 
@@ -420,8 +417,8 @@ test_that("ContrastsROPECANestedFacade get_contrasts(all = TRUE) appends the ROP
 
 test_that("ContrastsTable$new stores a passed ContrastConfiguration", {
   fa <- ContrastsLMFacade$new(make_protein_lfqdata()$lfqdata, MODELSTR, CONTRASTS)
-  cfg <- prolfqua::ContrastConfiguration$new(subject_id = "protein_Id", fdr_col = "FDR")
-  tab <- ContrastsTable$new(fa$get_contrasts(), subject_id = "protein_Id", config = cfg)
+  cfg <- prolfqua::ContrastConfiguration$new(feature_id = "protein_Id", fdr_col = "FDR")
+  tab <- ContrastsTable$new(fa$get_contrasts(), feature_id = "protein_Id", config = cfg)
   expect_identical(tab$get_config(), cfg)
   expect_error(
     ContrastsTable$new(fa$get_contrasts(), config = list()),
@@ -469,8 +466,8 @@ test_that("contrasts that are not group arithmetic are refused when the facade i
   )
   res <- fa$get_contrasts()
   expect_equal(
-    res$diff[res$contrast == "half"],
-    res$diff[res$contrast == "AvsCtrl"] / 2,
+    res$estimate[res$contrast == "half"],
+    res$estimate[res$contrast == "AvsCtrl"] / 2,
     tolerance = 1e-12
   )
 })
@@ -483,7 +480,7 @@ test_that("the firth facade keeps a protein key not named protein_Id", {
   names(config$hierarchy) <- "prot"
   lfq <- prolfqua::LFQData$new(data, config)
   fa <- ContrastsFirthFacade$new(lfq, MODELSTR, CONTRASTS)
-  expect_equal(fa$contrast$subject_id, "prot")
+  expect_equal(fa$contrast$feature_id, "prot")
   res <- fa$get_contrasts()
   expect_true("prot" %in% colnames(res))
   expect_false("protein_Id" %in% colnames(res))
@@ -520,7 +517,7 @@ test_that("limma trend and robust and the rlm controls reach the fit", {
   default <- build_contrast_analysis(lfq, MODELSTR, contrasts, method = "limma")$get_contrasts()
   trended <- build_contrast_analysis(lfq, MODELSTR, contrasts, method = "limma", trend = TRUE)$get_contrasts()
   expect_false(isTRUE(all.equal(default$p.value, trended$p.value)))
-  expect_equal(default$diff, trended$diff)
+  expect_equal(default$estimate, trended$estimate)
   expect_error(
     build_contrast_analysis(lfq, MODELSTR, contrasts, method = "rlm", control = list(no_such_control = 1)),
     "no_such_control",

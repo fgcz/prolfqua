@@ -29,7 +29,6 @@ Other modelling:
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 
@@ -46,9 +45,9 @@ Other stats:
 \code{\link[=summarize_variance_explained]{summarize_variance_explained()}}
 
 Other utilities:
+\code{\link[=format_table]{format_table()}},
 \code{\link[=is_contaminant]{is_contaminant()}},
-\code{\link[=is_decoy]{is_decoy()}},
-\code{\link[=table_facade]{table_facade()}}
+\code{\link[=is_decoy]{is_decoy()}}
 }
 \concept{aggregation}
 \concept{configuration}

@@ -9,15 +9,16 @@ summarize_variance_explained(lfqdata, modelstr = NULL)
 \arguments{
 \item{lfqdata}{a log-transformed \link{LFQData} object.}
 
-\item{modelstr}{model formula string, as in \code{strategy_lm()}. \code{NULL} (default)
-uses the full factorial of \code{lfqdata$relevant_factor_keys()}, for example
-\code{"log2_abundance ~ Treatment * Background"}.}
+\item{modelstr}{right-hand side of the model formula, as in \code{\link[=build_model]{build_model()}}, e.g. \code{"~ Treatment + Background"};
+the response of \code{lfqdata} is prepended. \code{NULL} (default) uses the full factorial of
+\code{lfqdata$relevant_factor_keys()}, for example \code{"~ Treatment * Background"}.}
 }
 \value{
 A tibble with one row per feature and ANOVA term, residuals included:
-the feature keys, \code{factor}, \code{Df}, \code{Sum.Sq}, \code{SS_total} (the feature's total
-sum of squares), \code{eta2} (\code{Sum.Sq / SS_total}) and \code{R2} (the feature's model
-R^2, \code{1 - SS_residual / SS_total}, repeated on each of its rows).
+the feature keys, \code{term}, \code{df}, \code{sumsq}, \code{sumsq_total} (the feature's total
+sum of squares), \code{eta2} (\code{sumsq / sumsq_total}) and \code{R2} (the feature's model
+R^2, \code{1 - SS_residual / sumsq_total}, repeated on each of its rows). The attribute \code{settings} holds the
+formula and the numbers of features fitted and used; the attribute \code{provenance} lists the features left out.
 }
 \description{
 Fits a least-squares model to every feature of a log-transformed \link{LFQData}
@@ -28,7 +29,7 @@ rises.
 }
 \details{
 One model is fitted per lowest-level feature (all hierarchy keys), the
-grouping of \code{LFQData$get_Stats()$stats()}. Missing responses are
+grouping of \code{LFQData$get_stats()$stats()}. Missing responses are
 omitted within each fit. Only full-rank fits with more than one residual
 degree of freedom are kept,
 so all features share the same terms; a message reports how many features

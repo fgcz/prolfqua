@@ -8,7 +8,7 @@ An R6 class generator.
 }
 \description{
 Volcano plots, MA plots, histograms of p-values and fold changes, score plots and threshold bar plots for a
-table of contrasts with one row per subject and contrast. Obtained from \verb{$get_Plotter()} of any contrast object.
+table of contrasts with one row per feature and contrast. Obtained from \verb{$get_plotter()} of any contrast object.
 }
 \examples{
 istar <- sim_lfq_data(n_proteins = 20)
@@ -18,7 +18,7 @@ Contr <- c("group_A_vs_Ctrl" = "group_A - group_Ctrl",
 fa <- build_contrast_analysis(lfqdata, "~ group_", Contr, method = "lm")
 contr <- fa$get_contrasts()
 cp <- ContrastsPlotter$new(contr,
-  fa$contrast$subject_id,
+  fa$contrast$feature_id,
   volcano = list(list(score = "FDR", thresh = 0.1)),
   histogram = list(list(score = "p.value", breaks = seq(0, 1, by = 0.05)),
                  list(score = "FDR", breaks = seq(0, 1, by = 0.05))),
@@ -54,7 +54,6 @@ Other modelling:
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 
@@ -68,15 +67,15 @@ Other plotting:
 \section{Public fields}{
   \if{html}{\out{<div class="r6-fields">}}
   \describe{
-    \item{\code{model_name}}{of column with model name}
+    \item{\code{color}}{name of the colour column}
 
-    \item{\code{subject_id}}{hierarchy key columns}
+    \item{\code{feature_id}}{hierarchy key columns}
 
-    \item{\code{diff}}{column with fold change differences}
+    \item{\code{estimate}}{column with the log2 fold change estimates}
 
     \item{\code{contrast}}{column with contrasts names, default "contrast"}
 
-    \item{\code{group}}{crosstalk group name for linked brushing, default "BB"}
+    \item{\code{crosstalk_group}}{crosstalk group linking the plotly plots (brushing), default "contrast_plots"}
 
     \item{\code{volcano_spec}}{volcano plot specification}
 
@@ -84,9 +83,9 @@ Other plotting:
 
     \item{\code{histogram_spec}}{plot specification}
 
-    \item{\code{fcthresh}}{fold change threshold}
+    \item{\code{fc_threshold}}{log2 fold change threshold}
 
-    \item{\code{avg.abundance}}{name of column containing avg abundance values.}
+    \item{\code{avg_abundance}}{name of column containing avg abundance values.}
   }
   \if{html}{\out{</div>}}
 }
@@ -114,17 +113,23 @@ Other plotting:
     \if{html}{\out{<div class="r">}}
     \preformatted{ContrastsPlotter$new(
   contrast_df,
-  subject_id,
+  feature_id,
   volcano = list(list(score = "FDR", thresh = 0.1)),
   histogram = list(list(score = "p.value", breaks = seq(0, 1, by = 0.05)), list(score =
     "FDR", breaks = seq(0, 1, by = 0.05))),
   score = list(list(score = "statistic", thresh = NULL)),
-  fcthresh = 1,
-  modelName = "modelName",
-  diff = "diff",
+  fc_threshold = 1,
+  color = "model_name",
+  estimate = "estimate",
   contrast = "contrast",
-  avg.abundance = "avgAbd",
-  group = "BB"
+  avg_abundance = "avg_abundance",
+  crosstalk_group = "contrast_plots",
+  fcthresh,
+  modelName,
+  diff,
+  avg.abundance,
+  group,
+  subject_id
 )}
     \if{html}{\out{</div>}}
   }
@@ -132,20 +137,22 @@ Other plotting:
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{contrast_df}}{frame with contrast data}
-      \item{\code{subject_id}}{columns containing subject Identifier}
+      \item{\code{feature_id}}{columns containing feature Identifier}
       \item{\code{volcano}}{which score to plot and which ablines to add.}
       \item{\code{histogram}}{which scores to plot, each \code{list(score = , breaks = )}; \code{breaks} are the bin
 boundaries passed to \code{ggplot2::geom_histogram()}, e.g. \code{seq(0, 1, by = 0.05)}}
       \item{\code{score}}{score parameters}
-      \item{\code{fcthresh}}{default 1 (log2 FC threshold)}
-      \item{\code{modelName}}{name of the colour column. Defaults to \code{"modelName"};
+      \item{\code{fc_threshold}}{default 1 (log2 FC threshold)}
+      \item{\code{color}}{name of the colour column. Defaults to \code{"model_name"};
 when left at the default and the contrast carries an \code{estimate_type}
 column, that column is used for colouring instead (so observed vs
 imputed/fallback rows stay distinguishable).}
-      \item{\code{diff}}{fold change (difference) diff column}
+      \item{\code{estimate}}{log2 fold change column}
       \item{\code{contrast}}{contrast column}
-      \item{\code{avg.abundance}}{name of column with average abundance}
-      \item{\code{group}}{crosstalk group name for linked brushing, default "BB"}
+      \item{\code{avg_abundance}}{name of column with average abundance}
+      \item{\code{crosstalk_group}}{crosstalk group linking the plotly plots (brushing), default "contrast_plots"}
+      \item{\code{fcthresh, modelName, diff, avg.abundance, group, subject_id}}{deprecated, use \code{fc_threshold}, \code{color},
+\code{estimate}, \code{avg_abundance}, \code{crosstalk_group} and \code{feature_id}}
     }
     \if{html}{\out{</div>}}
   }
@@ -190,7 +197,7 @@ imputed/fallback rows stay distinguishable).}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{ContrastsPlotter$volcano(
-  colour = self$model_name,
+  colour = self$color,
   legend = TRUE,
   scales = c("fixed", "free", "free_x", "free_y"),
   min_score = NULL
@@ -219,7 +226,7 @@ observed value in the same score column.}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{ContrastsPlotter$volcano_plotly(
-  colour = self$model_name,
+  colour = self$color,
   legend = TRUE,
   scales = c("fixed", "free", "free_x", "free_y"),
   min_score = NULL
@@ -260,8 +267,8 @@ Such systematic effects can be explored using MA-plots.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{ContrastsPlotter$ma_plot(
-  fc = self$fcthresh,
-  colour = self$model_name,
+  fc = self$fc_threshold,
+  colour = self$color,
   legend = TRUE,
   rank = TRUE
 )}
@@ -290,8 +297,8 @@ Such systematic effects can be explored using MA-plots.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{ContrastsPlotter$ma_plotly(
-  fc = self$fcthresh,
-  colour = self$model_name,
+  fc = self$fc_threshold,
+  colour = self$color,
   legend = TRUE,
   rank = FALSE
 )}
@@ -319,7 +326,7 @@ Such systematic effects can be explored using MA-plots.
   plot a score against the log2 fc e.g. t-statistic
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{ContrastsPlotter$score_plot(scorespec, colour = self$model_name, legend = TRUE)}
+    \preformatted{ContrastsPlotter$score_plot(scorespec, colour = self$color, legend = TRUE)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{

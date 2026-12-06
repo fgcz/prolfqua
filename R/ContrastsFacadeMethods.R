@@ -16,39 +16,39 @@
 #'   `per_contrast` table of estimated, missing, significant, up and down counts
 #'   and median sigma and degrees of freedom when available.
 #'   Matrix models report `NA` for singularity because it is not recorded by limma.
-#'   `coef()` returns subject identifiers, term, estimate, standard error and df.
+#'   `coef()` returns feature identifiers, term, estimate, standard error and df.
 #'   `confint()` adds Wald t confidence limits (`conf.low`, `conf.high`).
 #'   Limma uses moderated standard errors and degrees of freedom; Firth logistic
 #'   fits use normal Wald intervals (infinite df). `formula()` returns the fitted
-#'   model specification and `nobs()` returns a subject-keyed observation-count table.
+#'   model specification and `nobs()` returns a feature-keyed observation-count table.
 #'   Counts exclude LOD-filled responses. Combined hurdle results have no single
 #'   coefficient table, formula or observation count; inspect their intensity
 #'   and detection facades through `analysis$contrast` instead.
-#'   `fitted()` and `residuals()` return subject, sample, factor and available
-#'   child identifiers, `response`, `fitted` or `residual`, and a subject-level
+#'   `fitted()` and `residuals()` return feature, sample, factor and available
+#'   child identifiers, `response`, `fitted` or `residual`, and a feature-level
 #'   `imputed` flag. Only observed responses from successful fits are included.
 #'   Values use the fitting scale: transformed intensity or detection probability.
 #'   Binomial responses are the fitted model's adjusted detection proportions;
 #'   response residuals equal response minus fitted value. Hurdle results require
 #'   selecting an intensity or detection component for these methods too.
 #'   `plot()` returns a ggplot visibly. By default, observed responses and fitted
-#'   cell means with confidence intervals are shown for six subjects selected by
+#'   cell means with confidence intervals are shown for six features selected by
 #'   the smallest FDR in the first contrast. Mixed-model means use fixed effects
 #'   and Satterthwaite uncertainty; detection means and limits are probabilities.
 #'   ROPECA displays one panel per peptide of each selected protein. Hurdle
 #'   analyses default to the volcano plot; request a component for fitted plots.
-#'   `vcov()` returns subject identifiers, `term`, `term2` and `covariance`.
+#'   `vcov()` returns feature identifiers, `term`, `term2` and `covariance`.
 #'   It uses backend covariance (borrowed for LOD refits) or, for matrix models,
-#'   the moderated variance times the inverse of the per-subject weighted design
+#'   the moderated variance times the inverse of the per-feature weighted design
 #'   crossproduct. Failed matrix fits are omitted.
 #'   `predict()` returns `newdata` with `prediction` on the fitting scale (probabilities for detection models;
-#'   mixed models at population level, without random effects) and `imputed` (the subject's fit is a
+#'   mixed models at population level, without random effects) and `imputed` (the feature's fit is a
 #'   limit-of-detection refit). Hurdle results predict per component.
-#'   The fit status counts subjects that did not converge (`not_converged`). Per subject, `converged` and
-#'   `iterations` are columns of the model table: `analysis$model$model_df` for per-subject backends,
+#'   The fit status counts features that did not converge (`not_converged`). Per feature, `converged` and
+#'   `iterations` are columns of the model table: `analysis$model$model_df` for per-feature backends,
 #'   `analysis$model$models$model_df` for `firth`; hurdle results keep one table per component
 #'   (`analysis$contrast$intensity$model`, `analysis$contrast$detection$model`). Matrix backends (limma, deqms,
-#'   limpa) keep no per-subject status.
+#'   limpa) keep no per-feature status.
 #' @name prolfqua_analysis_methods
 #' @family modelling
 #' @examples
@@ -118,7 +118,7 @@ print.ContrastsFacadeBase <- function(x, digits = 3, ...) {
   .print_analysis_formulas(.facade_formulas(x))
   cat("Contrasts:", paste(x$.contrast_names, collapse = ", "), "\n")
   input <- x$.lfqdata
-  cat("Input subjects:", nrow(unique(input$data_long()[, input$subject_id(), drop = FALSE])), "\n")
+  cat("Input features:", nrow(unique(input$data_long()[, input$feature_id(), drop = FALSE])), "\n")
   print(.facade_fit_status(x))
   cat(.provenance_line(x$.recorded_provenance()), "\n")
   if (is.null(x$model)) {
@@ -205,7 +205,7 @@ coef.ContrastsFacadeBase <- function(object, ...) .model_coef(object$model)
 
 #' @rdname prolfqua_analysis_methods
 #' @exportS3Method stats::vcov
-#' @srrstats {RE4.6} Subject-keyed covariance tables expose backend, borrowed and moderated matrix covariances.
+#' @srrstats {RE4.6} Feature-keyed covariance tables expose backend, borrowed and moderated matrix covariances.
 vcov.ContrastsFacadeBase <- function(object, ...) .model_vcov(object$model)
 
 #' Resolve requested coefficient names or indices
@@ -254,12 +254,12 @@ formula.ContrastsFacadeBase <- function(x, ...) .model_formula(x$model)
 
 #' @rdname prolfqua_analysis_methods
 #' @exportS3Method stats::nobs
-#' @srrstats {RE4.5} Subject-keyed observation counts exclude imputed responses and unavailable matrix cells.
+#' @srrstats {RE4.5} Feature-keyed observation counts exclude imputed responses and unavailable matrix cells.
 nobs.ContrastsFacadeBase <- function(object, ...) .model_nobs(object$model)
 
 #' @rdname prolfqua_analysis_methods
 #' @exportS3Method stats::fitted
-#' @srrstats {RE4.9} Fitted responses retain subject, sample, factor and child identifiers on the documented fitting
+#' @srrstats {RE4.9} Fitted responses retain feature, sample, factor and child identifiers on the documented fitting
 #'   scale.
 fitted.ContrastsFacadeBase <- function(object, ...) {
   values <- .model_values(object$model, object$.lfqdata)
@@ -267,26 +267,26 @@ fitted.ContrastsFacadeBase <- function(object, ...) {
 }
 
 #' @rdname prolfqua_analysis_methods
-#' @param newdata for `predict()`: data frame with the subject identifier and predictor columns; `NULL` (default)
-#'   predicts every subject in every sample of the analysis input, including samples with missing responses.
+#' @param newdata for `predict()`: data frame with the feature identifier and predictor columns; `NULL` (default)
+#'   predicts every feature in every sample of the analysis input, including samples with missing responses.
 #' @exportS3Method stats::predict
-#' @srrstats {RE4.16} `predict()` accepts any combination of subject and group, also groups absent from a subject's
+#' @srrstats {RE4.16} `predict()` accepts any combination of feature and group, also groups absent from a feature's
 #'   fit: methods with a limit-of-detection refit (`_impute`) predict them from the refit, others give NA. Limit: a
 #'   group absent from the whole experiment has no coefficient. Tested in test-predict.R.
 predict.ContrastsFacadeBase <- function(object, newdata = NULL, ...) {
   if (is.null(object$model)) {
     .model_not_available()
   }
-  subject_id <- object$model$subject_id
+  feature_id <- object$model$feature_id
   if (is.null(newdata)) {
     input <- object$.lfqdata
-    subjects <- dplyr::distinct(input$data_long()[, subject_id, drop = FALSE])
-    newdata <- tidyr::crossing(subjects, .sample_template(input))
+    features <- dplyr::distinct(input$data_long()[, feature_id, drop = FALSE])
+    newdata <- tidyr::crossing(features, .sample_template(input))
   }
   if (!is.data.frame(newdata)) {
     abort_bad_argument("newdata", "be a data frame or NULL")
   }
-  missing <- setdiff(subject_id, names(newdata))
+  missing <- setdiff(feature_id, names(newdata))
   if (length(missing) > 0L) {
     abort_missing_columns(missing)
   }
@@ -304,21 +304,32 @@ residuals.ContrastsFacadeBase <- function(object, ...) {
 #' @rdname prolfqua_analysis_methods
 #' @param type plot type: fitted responses (default), FDR volcano or MA.
 #'   Hurdle analyses default to volcano because they have two models.
-#' @param subject character vector of identifiers from the first model subject
+#' @param feature character vector of identifiers from the first model feature
 #'   column for fitted plots; `NULL` selects up to six by FDR in the first contrast.
+#' @param subject deprecated, use `feature`
 #' @exportS3Method graphics::plot
 #' @srrstats {RE6.0} The default plot shows fitted responses, or an FDR volcano for combined hurdle analyses.
 #' @srrstats {RE6.1} S3 plot dispatch connects analysis results to the existing contrast plotter.
 #' @srrstats {RE6.2} Default fitted plots show observations and group means with configurable confidence limits.
-plot.ContrastsFacadeBase <- function(x, type = c("fitted", "volcano", "ma"), subject = NULL, level = 0.95, ...) {
+plot.ContrastsFacadeBase <- function(
+  x,
+  type = c("fitted", "volcano", "ma"),
+  feature = NULL,
+  level = 0.95,
+  ...,
+  subject
+) {
+  if (!missing(subject)) {
+    feature <- .deprecate_arg("subject", "feature", subject)
+  }
   if (missing(type)) {
     type <- if (is.null(x$model)) "volcano" else "fitted"
   }
   type <- .arg_match_prolfqua(type, c("fitted", "volcano", "ma"), "type")
   if (type == "fitted") {
-    return(.plot_fitted_analysis(x, subject, level))
+    return(.plot_fitted_analysis(x, feature, level))
   }
-  plotter <- x$get_Plotter()
+  plotter <- x$get_plotter()
   if (type == "volcano") {
     plotter$volcano(...)$FDR
   } else {
@@ -326,44 +337,44 @@ plot.ContrastsFacadeBase <- function(x, type = c("fitted", "volcano", "ma"), sub
   }
 }
 
-#' Resolve explicitly requested subjects or the six smallest first-contrast FDRs
+#' Resolve explicitly requested features or the six smallest first-contrast FDRs
 #' @param x a fitted analysis facade
-#' @param subject requested identifiers or NULL for selection by FDR
+#' @param feature requested identifiers or NULL for selection by FDR
 #' @noRd
-.fitted_plot_subjects <- function(x, subject) {
+.fitted_plot_features <- function(x, feature) {
   available <- .model_nobs(x$model)
-  key <- x$model$subject_id[1]
-  if (is.null(subject)) {
+  key <- x$model$feature_id[1]
+  if (is.null(feature)) {
     contrasts <- x$get_contrasts()
     config <- x$get_config()
     contrasts <- contrasts[contrasts[[config$contrast_col]] == x$.contrast_names[1], , drop = FALSE]
     ordered <- contrasts[[key]][order(contrasts[[config$fdr_col]])]
-    subject <- head(unique(as.character(ordered[ordered %in% available[[key]]])), 6L)
+    feature <- head(unique(as.character(ordered[ordered %in% available[[key]]])), 6L)
   }
-  if (!is.character(subject) || length(subject) == 0L || anyNA(subject) || !all(subject %in% available[[key]])) {
-    abort_bad_argument("subject", "contain one or more identifiers from the first model subject column")
+  if (!is.character(feature) || length(feature) == 0L || anyNA(feature) || !all(feature %in% available[[key]])) {
+    abort_bad_argument("feature", "contain one or more identifiers from the first model feature column")
   }
-  unique(subject)
+  unique(feature)
 }
 
 #' Plot observed responses and estimated cell means on the fitted response scale
 #' @param x a fitted analysis facade
-#' @param subject selected first-column subject identifiers or NULL
+#' @param feature selected first-column feature identifiers or NULL
 #' @param level confidence level
 #' @noRd
-.plot_fitted_analysis <- function(x, subject, level) {
+.plot_fitted_analysis <- function(x, feature, level) {
   if (!.is_finite_number(level) || level <= 0 || level >= 1) {
     abort_bad_argument("level", "be one finite number strictly between zero and one")
   }
-  subject <- .fitted_plot_subjects(x, subject)
-  keys <- x$model$subject_id
+  feature <- .fitted_plot_features(x, feature)
+  keys <- x$model$feature_id
   observed <- .model_values(x$model, x$.lfqdata)
-  observed <- observed[observed[[keys[1]]] %in% subject, , drop = FALSE]
+  observed <- observed[observed[[keys[1]]] %in% feature, , drop = FALSE]
   factors <- intersect(attr(stats::terms(.model_formula(x$model)), "term.labels"), x$.lfqdata$factor_keys())
   observed$group <- as.character(.make_interaction_column(observed, factors, sep = ":")$interaction)
-  means <- .model_group_means(x$model, subject, level)
-  observed$subject <- do.call(paste, c(observed[keys], sep = " / "))
-  means$subject <- do.call(paste, c(means[keys], sep = " / "))
+  means <- .model_group_means(x$model, feature, level)
+  observed$feature <- do.call(paste, c(observed[keys], sep = " / "))
+  means$feature <- do.call(paste, c(means[keys], sep = " / "))
   ggplot2::ggplot(observed, ggplot2::aes(x = .data$group, y = .data$response)) +
     theme_prolfqua(grid = TRUE) +
     ggplot2::geom_point(position = ggplot2::position_jitter(width = 0.15, height = 0, seed = 1), alpha = 0.5) +
@@ -373,7 +384,7 @@ plot.ContrastsFacadeBase <- function(x, type = c("fitted", "volcano", "ma"), sub
       inherit.aes = FALSE,
       colour = "#0072B2"
     ) +
-    ggplot2::facet_wrap(ggplot2::vars(.data$subject), scales = "free_y") +
+    ggplot2::facet_wrap(ggplot2::vars(.data$feature), scales = "free_y") +
     ggplot2::labs(x = "Group", y = "Modelled response")
 }
 

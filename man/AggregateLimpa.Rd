@@ -28,9 +28,8 @@ a changed setting could not be checked; the fit status of limpa analyses reports
 \dontshow{if (requireNamespace("limpa", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 istar <- prolfqua::sim_lfq_data(level = "peptide")
 lfqdata <- LFQData$new(istar$data, istar$config)
-lfqdata <- transform_lfqdata(lfqdata, "log2")
 
-agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
+agg <- lfqdata$get_aggregator("limpa", prefix = "protein")
 agg$aggregate()
 agg$lfq_agg$data_wide()
 \dontshow{\}) # examplesIf}

@@ -1,9 +1,9 @@
 # ContrastsComparison -----
 
-#' Compare the contrasts of several methods on their subject and contrast pairs
+#' Compare the contrasts of several methods on their feature and contrast pairs
 #'
 #' Aligns the contrast results of several methods, e.g. facades of [build_contrast_analysis()] or `ContrastsTable`s
-#' holding another tool's results, on the subject (e.g. protein) and the contrast, and reports which pairs each method
+#' holding another tool's results, on the feature (e.g. protein) and the contrast, and reports which pairs each method
 #' estimates and where their inferences contradict each other. The columns of each result are read through its
 #' [ContrastConfiguration], so tables with other column names can be compared too.
 #'
@@ -31,8 +31,8 @@
 ContrastsComparison <- R6::R6Class(
   "ContrastsComparison",
   public = list(
-    #' @field subject_id columns identifying the subjects, shared by all methods
-    subject_id = character(),
+    #' @field feature_id columns identifying the features, shared by all methods
+    feature_id = character(),
     #' @field fdr_threshold FDR below which a contrast is significant
     fdr_threshold = 0.05,
     #' @description
@@ -44,14 +44,14 @@ ContrastsComparison <- R6::R6Class(
       if (!is.numeric(fdr_threshold) || length(fdr_threshold) != 1 || !(fdr_threshold > 0 && fdr_threshold < 1)) {
         abort_bad_argument("fdr_threshold", "be one number between 0 and 1")
       }
-      self$subject_id <- .comparison_subject_id(contrasts)
+      self$feature_id <- .comparison_feature_id(contrasts)
       self$fdr_threshold <- fdr_threshold
       private$methods <- names(contrasts)
       tables <- Map(.comparison_table, contrasts, names(contrasts))
-      private$long <- .align_comparison_tables(tables, self$subject_id, fdr_threshold)
+      private$long <- .align_comparison_tables(tables, self$feature_id, fdr_threshold)
     },
     #' @description
-    #' one row per subject, contrast and method over all pairs any method reports: `effect`, `statistic`, `p.value`,
+    #' one row per feature, contrast and method over all pairs any method reports: `effect`, `statistic`, `p.value`,
     #' `FDR`, `estimate_type` (NA for tables without it) and `status`
     #' @return data.frame
     aligned = function() {
@@ -62,12 +62,12 @@ ContrastsComparison <- R6::R6Class(
     #' fold change and a p-value
     #' @param method method label, one of the names of `contrasts`
     #' @param columns one or more of `"effect"`, `"statistic"`, `"p.value"`
-    #' @return data.frame with the subject columns and `contrast`
+    #' @return data.frame with the feature columns and `contrast`
     pairs = function(method, columns = "effect") {
       method <- match.arg(method, private$methods)
       columns <- match.arg(columns, c("effect", "statistic", "p.value"), several.ok = TRUE)
       rows <- private$long[private$long$method == method, ]
-      rows[stats::complete.cases(rows[columns]), c(self$subject_id, "contrast")]
+      rows[stats::complete.cases(rows[columns]), c(self$feature_id, "contrast")]
     },
     #' @description
     #' number of pairs per set of methods that estimate them (`none`: reported, but without an effect)
@@ -76,7 +76,7 @@ ContrastsComparison <- R6::R6Class(
       private$long |>
         dplyr::summarize(
           estimated_by = paste(.data$method[.data$status != "not estimated"], collapse = " & "),
-          .by = dplyr::all_of(c(self$subject_id, "contrast"))
+          .by = dplyr::all_of(c(self$feature_id, "contrast"))
         ) |>
         dplyr::mutate(estimated_by = dplyr::if_else(.data$estimated_by == "", "none", .data$estimated_by)) |>
         dplyr::count(.data$estimated_by, name = "pairs", sort = TRUE)
@@ -94,7 +94,7 @@ ContrastsComparison <- R6::R6Class(
           not_significant = sum(.data$status == "not significant"),
           not_tested = sum(.data$status == "not tested"),
           not_estimated = sum(.data$status == "not estimated"),
-          .by = dplyr::all_of(c(self$subject_id, "contrast"))
+          .by = dplyr::all_of(c(self$feature_id, "contrast"))
         ) |>
         dplyr::mutate(
           sign_conflict = .data$up > 0 & .data$down > 0,
@@ -108,7 +108,7 @@ ContrastsComparison <- R6::R6Class(
     upset = function() {
       rlang::check_installed("UpSetR", reason = "for UpSet plots.")
       estimated <- private$long[private$long$status != "not estimated", ]
-      keys <- do.call(paste, c(estimated[c(self$subject_id, "contrast")], sep = "~"))
+      keys <- do.call(paste, c(estimated[c(self$feature_id, "contrast")], sep = "~"))
       sets <- split(keys, factor(estimated$method, levels = private$methods))
       UpSetR::upset(UpSetR::fromList(sets), nsets = length(sets), order.by = "freq")
     }
@@ -119,32 +119,32 @@ ContrastsComparison <- R6::R6Class(
   )
 )
 
-#' Check the arguments of ContrastsComparison and return the subject columns all methods share
+#' Check the arguments of ContrastsComparison and return the feature columns all methods share
 #' @param contrasts named list of contrast objects
 #' @noRd
-.comparison_subject_id <- function(contrasts) {
+.comparison_feature_id <- function(contrasts) {
   # unique, non-empty names, one per element (missing names give none)
   labels <- unique(names(contrasts))
   if (!is.list(contrasts) || length(contrasts) < 2 || length(labels[nzchar(labels)]) != length(contrasts)) {
     abort_bad_argument("contrasts", "be a list of at least two contrast objects with unique names")
   }
-  subject_ids <- unique(lapply(contrasts, function(contrast) contrast$get_config()$subject_id))
-  if (length(subject_ids) != 1) {
+  feature_ids <- unique(lapply(contrasts, function(contrast) contrast$get_config()$feature_id))
+  if (length(feature_ids) != 1) {
     abort_bad_argument(
       "contrasts",
-      "share their subject columns",
-      not = toString(vapply(subject_ids, function(x) paste0("(", toString(x), ")"), ""))
+      "share their feature columns",
+      not = toString(vapply(feature_ids, function(x) paste0("(", toString(x), ")"), ""))
     )
   }
-  subject_ids[[1]]
+  feature_ids[[1]]
 }
 
-#' One row per subject, contrast and method over all pairs any method reports, with the status of the pair
+#' One row per feature, contrast and method over all pairs any method reports, with the status of the pair
 #' @param tables one table per method from .comparison_table()
-#' @param subject_id subject columns
+#' @param feature_id feature columns
 #' @param fdr_threshold FDR below which a contrast is significant
 #' @noRd
-.align_comparison_tables <- function(tables, subject_id, fdr_threshold) {
+.align_comparison_tables <- function(tables, feature_id, fdr_threshold) {
   contrast_names <- unique(lapply(tables, function(table) sort(unique(table$contrast))))
   if (length(contrast_names) != 1) {
     abort_bad_argument(
@@ -154,11 +154,11 @@ ContrastsComparison <- R6::R6Class(
     )
   }
   rows <- dplyr::bind_rows(tables)
-  pairs <- dplyr::distinct(rows[c(subject_id, "contrast")])
+  pairs <- dplyr::distinct(rows[c(feature_id, "contrast")])
   aligned <- dplyr::left_join(
     tidyr::expand_grid(pairs, method = names(tables)),
     rows,
-    by = c(subject_id, "contrast", "method"),
+    by = c(feature_id, "contrast", "method"),
     relationship = "one-to-one"
   )
   aligned$status <- .contrast_status(aligned$effect, aligned$FDR, fdr_threshold)
@@ -181,10 +181,10 @@ ContrastsComparison <- R6::R6Class(
   )
   .stop_if_missing_columns(
     result,
-    c(config$subject_id, config$contrast_col, roles[nzchar(roles)]),
+    c(config$feature_id, config$contrast_col, roles[nzchar(roles)]),
     paste0("compare the contrasts of `", method, "`")
   )
-  table <- result[config$subject_id]
+  table <- result[config$feature_id]
   table$contrast <- result[[config$contrast_col]]
   table$method <- method
   for (role in names(roles)) {

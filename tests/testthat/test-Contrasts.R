@@ -13,7 +13,7 @@ test_that("Contrasts (Wald test)", {
     mod <- .build_model_strategy(
       istar$data,
       modelFunction,
-      subject_id = config$hierarchy_keys_depth()
+      feature_id = config$hierarchy_keys_depth()
     )
 
     Contr <- c(
@@ -30,7 +30,7 @@ test_that("Contrasts (Wald test)", {
     # get_contrasts returns data.frame with expected columns
     x <- contrastX$get_contrasts()
     expect_s3_class(x, "data.frame")
-    expect_true(all(c("contrast", "diff", "statistic", "p.value", "FDR") %in% colnames(x)))
+    expect_true(all(c("contrast", "estimate", "statistic", "p.value", "FDR") %in% colnames(x)))
     expect_equal(x$std.error.unmoderated, x$std.error)
     expect_equal(x$df.unmoderated, x$df)
     expect_true(all(x$p.value > 0 & x$p.value < 1))
@@ -49,8 +49,8 @@ test_that("Contrasts (Wald test)", {
     tw <- contrastX$to_wide()
     expect_s3_class(tw, "data.frame")
 
-    # get_Plotter
-    pl <- contrastX$get_Plotter()
+    # get_plotter
+    pl <- contrastX$get_plotter()
     expect_s3_class(pl, "ContrastsPlotter")
   })
 })
@@ -70,17 +70,17 @@ test_that("ContrastsModerated", {
   raw <- contrast$get_contrasts()
   x <- moderated$get_contrasts()
   expect_s3_class(x, "data.frame")
-  expect_true(all(c("diff", "p.value", "FDR") %in% colnames(x)))
+  expect_true(all(c("estimate", "p.value", "FDR") %in% colnames(x)))
   expect_equal(x$std.error.unmoderated, raw$std.error)
   expect_equal(x$df.unmoderated, raw$df)
-  expect_equal(x$statistic, x$diff / x$std.error, tolerance = 1e-12)
+  expect_equal(x$statistic, x$estimate / x$std.error, tolerance = 1e-12)
   expect_equal(
     x$p.value,
     2 * stats::pt(abs(x$statistic), df = x$df, lower.tail = FALSE),
     tolerance = 1e-12
   )
   expect_equal(
-    x$conf.high - x$diff,
+    x$conf.high - x$estimate,
     -stats::qt(0.025, df = x$df) * x$std.error,
     tolerance = 1e-12
   )
@@ -88,7 +88,7 @@ test_that("ContrastsModerated", {
   tw <- moderated$to_wide()
   expect_s3_class(tw, "data.frame")
 
-  pl <- moderated$get_Plotter()
+  pl <- moderated$get_plotter()
   expect_s3_class(pl, "ContrastsPlotter")
 })
 
@@ -101,7 +101,7 @@ test_that("ContrastsROPECA", {
   mod <- .build_model_strategy(
     istar$data,
     modelFunction,
-    subject_id = config$hierarchy_keys_depth()
+    feature_id = config$hierarchy_keys_depth()
   )
 
   Contr <- c("AvsCtrl" = "group_A - group_Ctrl")
@@ -114,7 +114,7 @@ test_that("ContrastsROPECA", {
   tw <- ropeca$to_wide()
   expect_s3_class(tw, "data.frame")
 
-  pl <- ropeca$get_Plotter()
+  pl <- ropeca$get_plotter()
   expect_s3_class(pl, "ContrastsPlotter")
 
   # Delegates
@@ -125,12 +125,12 @@ test_that("summary_ropeca_median_p_scaled counts only peptides with a p-value", 
   peptides <- data.frame(
     contrast = "c1",
     protein_Id = "P1",
-    diff = c(1, 1.2, 0.8),
+    estimate = c(1, 1.2, 0.8),
     statistic = c(3, 4, NA),
     p.value = c(0.01, 0.02, NA),
-    avgAbd = 20
+    avg_abundance = 20
   )
-  res <- .summary_ropeca_median_p_scaled(peptides, estimate = "diff", p.value = "p.value")
+  res <- .summary_ropeca_median_p_scaled(peptides, estimate = "estimate", p.value = "p.value")
   expect_equal(res$n, 3)
   expect_equal(res$n_not_na, 2)
   # scaled p-values 0.99 and 0.98, median 0.985; the median of 2 p-values is Beta(1.5, 1.5)
@@ -142,12 +142,12 @@ test_that("summary_ropeca_median_p_scaled matches a hand computation", {
   peptides <- data.frame(
     contrast = "c1",
     protein_Id = "P1",
-    diff = c(1, 2, -0.5),
+    estimate = c(1, 2, -0.5),
     statistic = c(4, 3, -1),
     p.value = c(0.01, 0.04, 0.5),
-    avgAbd = c(18, 20, 22)
+    avg_abundance = c(18, 20, 22)
   )
-  res <- .summary_ropeca_median_p_scaled(peptides, estimate = "diff", p.value = "p.value")
+  res <- .summary_ropeca_median_p_scaled(peptides, estimate = "estimate", p.value = "p.value")
   # signed scaled p-values 1 - 0.01, 1 - 0.04 and 0.5 - 1; their median is 0.96
   expect_equal(res$median.p.scaled, 0.96)
   expect_equal(res$median.p.value, 0.04)
@@ -156,7 +156,7 @@ test_that("summary_ropeca_median_p_scaled matches a hand computation", {
   expect_equal(res$estimate, 1)
   expect_equal(res$mad.estimate, 1.4826)
   expect_equal(res$statistic, 3)
-  expect_equal(res$avgAbd, 20)
+  expect_equal(res$avg_abundance, 20)
 })
 
 test_that("summary_ropeca_median_p_scaled is conservative for uniform p-values with random signs", {
@@ -166,43 +166,42 @@ test_that("summary_ropeca_median_p_scaled is conservative for uniform p-values w
   peptides <- data.frame(
     contrast = "c1",
     protein_Id = rep(seq_len(n_proteins), each = 10),
-    diff = stats::rnorm(n_proteins * 10),
+    estimate = stats::rnorm(n_proteins * 10),
     statistic = 0,
     p.value = stats::runif(n_proteins * 10),
-    avgAbd = 1
+    avg_abundance = 1
   )
-  res <- .summary_ropeca_median_p_scaled(peptides, estimate = "diff", p.value = "p.value")
+  res <- .summary_ropeca_median_p_scaled(peptides, estimate = "estimate", p.value = "p.value")
   expect_lt(mean(res$beta.based.significance < 0.05), 0.01)
 })
 
 test_that("ropeca_nested equals per-peptide lm fits summarised by median and beta p-value", {
   istar <- sim_lfq_data(level = "peptide", n_proteins = 15, with_missing = FALSE, seed = 4)
   lfq <- LFQData$new(istar$data, istar$config)
-  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
   ct <- ContrastsROPECANestedFacade$new(lfq, "~ group_", c(A_vs_Ctrl = "group_A - group_Ctrl"))$get_contrasts()
 
   # reference: one stats::lm per peptide; group A is the baseline level, so A - Ctrl is minus group_Ctrl
   data <- lfq$data_long()
   peptide_fits <- lapply(split(data, data$peptide_Id), function(d) {
-    coefs <- summary(stats::lm(log2_abundance ~ group_, data = d))$coefficients
-    data.frame(protein_Id = d$protein_Id[1], diff = -coefs["group_Ctrl", "Estimate"], p = coefs["group_Ctrl", 4])
+    coefs <- summary(stats::lm(abundance ~ group_, data = d))$coefficients
+    data.frame(protein_Id = d$protein_Id[1], estimate = -coefs["group_Ctrl", "Estimate"], p = coefs["group_Ctrl", 4])
   })
   peptide_fits <- do.call(rbind, peptide_fits)
   reference <- do.call(
     rbind,
     lapply(split(peptide_fits, peptide_fits$protein_Id), function(p) {
-      scaled <- ifelse(p$diff > 0, 1 - p$p, p$p - 1)
+      scaled <- ifelse(p$estimate > 0, 1 - p$p, p$p - 1)
       median_p <- 1 - abs(stats::median(scaled))
       shape <- min(nrow(p), 10) / 2 + 0.5
       data.frame(
         protein_Id = p$protein_Id[1],
-        diff = stats::median(p$diff),
+        estimate = stats::median(p$estimate),
         p.value = stats::pbeta(median_p, shape, shape)
       )
     })
   )
   ct <- ct[match(reference$protein_Id, ct$protein_Id), ]
-  expect_equal(ct$diff, reference$diff, tolerance = 1e-8)
+  expect_equal(ct$estimate, reference$estimate, tolerance = 1e-8)
   expect_equal(ct$p.value, reference$p.value, tolerance = 1e-8)
 })
 
@@ -216,7 +215,7 @@ test_that("ContrastsTable (passive container)", {
   fa <- ContrastsLMImputeFacade$new(lProt, "~ group_", Contr)
   ctr <- fa$get_contrasts()
 
-  ct <- ContrastsTable$new(ctr, subject_id = fa$contrast$subject_id, model_name = "TableTest")
+  ct <- ContrastsTable$new(ctr, feature_id = fa$contrast$feature_id, model_name = "TableTest")
 
   x <- ct$get_contrasts()
   expect_s3_class(x, "data.frame")
@@ -227,7 +226,7 @@ test_that("ContrastsTable (passive container)", {
   tw <- ct$to_wide()
   expect_s3_class(tw, "data.frame")
 
-  pl <- ct$get_Plotter()
+  pl <- ct$get_plotter()
   expect_s3_class(pl, "ContrastsPlotter")
 })
 
@@ -236,24 +235,24 @@ test_that("contrasts_table() returns the ContrastsTable for a result table", {
   lProt <- LFQData$new(istar$data, istar$config)
   fa <- build_contrast_analysis(lProt, "~ group_", c("AvsCtrl" = "group_A - group_Ctrl"), method = "lm")
   ctr <- fa$get_contrasts()
-  ct <- contrasts_table(ctr, subject_id = fa$contrast$subject_id, model_name = "TableTest")
+  ct <- contrasts_table(ctr, feature_id = fa$contrast$feature_id, model_name = "TableTest")
   expect_s3_class(ct, "ContrastsTable")
   expect_s3_class(ct, "ContrastsInterface")
   expect_identical(ct$model_name, "TableTest")
-  expect_equal(ct$get_contrasts()$diff, ctr$diff)
+  expect_equal(ct$get_contrasts()$estimate, ctr$estimate)
 })
 
 test_that("ContrastsTable plotter uses available score columns", {
   ctr <- data.frame(
     protein_Id = paste0("P", seq_len(4)),
     contrast = "A_vs_B",
-    diff = c(-2, -0.5, 0.5, 2),
+    estimate = c(-2, -0.5, 0.5, 2),
     FDR = c(0.01, 0.2, 0.3, 0.02),
-    modelName = "TableTest"
+    model_name = "TableTest"
   )
 
-  ct <- ContrastsTable$new(ctr, subject_id = "protein_Id", model_name = "TableTest")
-  pl <- ct$get_Plotter()
+  ct <- ContrastsTable$new(ctr, feature_id = "protein_Id", model_name = "TableTest")
+  pl <- ct$get_plotter()
 
   volcano_scores <- vapply(pl$volcano_spec, `[[`, character(1), "score")
   histogram_scores <- vapply(pl$histogram_spec, `[[`, character(1), "score")
@@ -268,13 +267,13 @@ test_that("ContrastsTable provides rank and ORA input tables", {
   ctr <- data.frame(
     protein_Id = paste0("P", seq_len(6)),
     contrast = c(rep("A_vs_B", 3), rep("C_vs_D", 3)),
-    diff = c(1.5, -1.4, 0.2, 2.1, -2.2, 1.2),
+    estimate = c(1.5, -1.4, 0.2, 2.1, -2.2, 1.2),
     FDR = c(0.01, 0.02, 0.01, 0.2, 0.03, 0.04),
     statistic = c(5, -4, 1, 3, -6, 7),
-    modelName = "TableTest"
+    model_name = "TableTest"
   )
 
-  ct <- ContrastsTable$new(ctr, subject_id = "protein_Id", model_name = "TableTest")
+  ct <- ContrastsTable$new(ctr, feature_id = "protein_Id", model_name = "TableTest")
 
   rank_table <- ct$get_rank(score = "statistic")
   expect_named(rank_table, c("protein_Id", "contrast", "score"))
@@ -283,7 +282,7 @@ test_that("ContrastsTable provides rank and ORA input tables", {
   # Default rank score: falls back to the effect column (diff) when no p.value
   # column is present in the contrast table.
   rank_default <- ct$get_rank()
-  expect_equal(rank_default$score, ctr$diff)
+  expect_equal(rank_default$score, ctr$estimate)
 
   ora_up <- ct$get_ora(up = TRUE, FDR_threshold = 0.05, diff_threshold = 1)
   expect_equal(ora_up$protein_Id, c("P1", "P6"))
@@ -296,20 +295,20 @@ test_that("merge_contrasts_results labels rows when both inputs share a model na
   prefer_df <- data.frame(
     protein_Id = c("P1", "P2"),
     contrast = "A_vs_B",
-    modelName = "lm",
-    diff = c(1, 2),
+    model_name = "lm",
+    estimate = c(1, 2),
     p.value = c(0.01, 0.2),
     FDR = c(0.02, 0.2),
     statistic = c(3, NA)
   )
-  add_df <- transform(prefer_df, diff = c(1.1, 2.1), statistic = c(2.8, 2.5))
-  prefer <- ContrastsTable$new(prefer_df, subject_id = "protein_Id", model_name = "lm")
-  add <- ContrastsTable$new(add_df, subject_id = "protein_Id", model_name = "lm")
+  add_df <- transform(prefer_df, estimate = c(1.1, 2.1), statistic = c(2.8, 2.5))
+  prefer <- ContrastsTable$new(prefer_df, feature_id = "protein_Id", model_name = "lm")
+  add <- ContrastsTable$new(add_df, feature_id = "protein_Id", model_name = "lm")
 
   merged <- merge_contrasts_results(prefer, add)$merged
   res <- merged$get_contrasts()
-  expect_equal(as.character(res$modelName), c("lm_prefer", "lm_add"))
-  expect_equal(res$diff, c(1, 2.1))
+  expect_equal(as.character(res$model_name), c("lm_prefer", "lm_add"))
+  expect_equal(res$estimate, c(1, 2.1))
   expect_equal(merged$model_name, "lm_prefer_lm_add")
 })
 
@@ -325,19 +324,19 @@ test_that("ContrastsFirth and ContrastsFirthFacade", {
 
   res <- ctr$get_contrasts()
   expect_s3_class(res, "data.frame")
-  expect_true(all(c("contrast", "diff", "statistic", "p.value", "FDR") %in% colnames(res)))
+  expect_true(all(c("contrast", "estimate", "statistic", "p.value", "FDR") %in% colnames(res)))
 
   tw <- ctr$to_wide()
   expect_s3_class(tw, "data.frame")
 
-  pl <- ctr$get_Plotter()
+  pl <- ctr$get_plotter()
   expect_s3_class(pl, "ContrastsPlotter")
 
   fa <- build_contrast_analysis(lfqdata, "~ group_", Contr, method = "firth")
   expect_true(inherits(fa, "ContrastsFirthFacade"))
   fa_res <- fa$get_contrasts()
   expect_false("facade" %in% colnames(fa_res))
-  expect_true(all(fa_res$modelName == "firth"))
+  expect_true(all(fa_res$model_name == "firth"))
 })
 
 test_that("ContrastsFirth$get_linfct does not mutate the shared model", {
@@ -378,7 +377,7 @@ test_that("ContrastsFirth drops failed logistf fits before contrasts", {
   res <- ctr$get_contrasts()
 
   expect_s3_class(res, "data.frame")
-  expect_true(all(c("protein_Id", "contrast", "diff", "p.value", "FDR") %in% colnames(res)))
+  expect_true(all(c("protein_Id", "contrast", "estimate", "p.value", "FDR") %in% colnames(res)))
   expect_false(any(is.na(res$protein_Id)))
 })
 
@@ -397,12 +396,12 @@ test_that("compute_lmer_contrast reports an empty contrast matrix instead of fai
   expect_true(is.na(res))
 })
 
-test_that("merge_contrasts_results errors on duplicated subject-contrast rows instead of multiplying them (review B3)", {
+test_that("merge_contrasts_results errors on duplicated feature-contrast rows instead of multiplying them (review B3)", {
   prefer_df <- data.frame(
     protein_Id = c("P1", "P2"),
     contrast = "A_vs_B",
-    modelName = "prefer",
-    diff = c(1, 2),
+    model_name = "prefer",
+    estimate = c(1, 2),
     p.value = c(0.01, 0.2),
     FDR = c(0.02, 0.2),
     statistic = c(3, NA)
@@ -410,14 +409,14 @@ test_that("merge_contrasts_results errors on duplicated subject-contrast rows in
   add_df <- data.frame(
     protein_Id = c("P1", "P1", "P2"),
     contrast = "A_vs_B",
-    modelName = "add",
-    diff = c(1.1, 1.2, 2.1),
+    model_name = "add",
+    estimate = c(1.1, 1.2, 2.1),
     p.value = c(0.02, 0.02, 0.03),
     FDR = c(0.03, 0.03, 0.04),
     statistic = c(2.8, 2.7, 2.5)
   )
-  prefer <- ContrastsTable$new(prefer_df, subject_id = "protein_Id", model_name = "prefer")
-  add <- ContrastsTable$new(add_df, subject_id = "protein_Id", model_name = "add")
+  prefer <- ContrastsTable$new(prefer_df, feature_id = "protein_Id", model_name = "prefer")
+  add <- ContrastsTable$new(add_df, feature_id = "protein_Id", model_name = "add")
   expect_error(merge_contrasts_results(prefer, add), "must match at most 1 row")
 })
 
@@ -425,14 +424,14 @@ test_that("get_rank scores by signed -log10 p-value; filter_significant is one-s
   df <- data.frame(
     protein_Id = c("P1", "P2", "P3", "P4"),
     contrast = "c1",
-    modelName = "m",
-    diff = c(2, -2, 0.5, NA),
+    model_name = "m",
+    estimate = c(2, -2, 0.5, NA),
     statistic = c(5, -5, 1, NA),
     p.value = c(0.001, 0.01, 0.5, NA),
     FDR = c(0.004, 0.02, 0.5, NA),
-    avgAbd = 1
+    avg_abundance = 1
   )
-  ct <- ContrastsTable$new(df, subject_id = "protein_Id")
+  ct <- ContrastsTable$new(df, feature_id = "protein_Id")
   rank <- ct$get_rank()
   expect_identical(rank$protein_Id, c("P1", "P2", "P3"))
   expect_equal(rank$score, c(3, -2, -log10(0.5)))
@@ -440,8 +439,8 @@ test_that("get_rank scores by signed -log10 p-value; filter_significant is one-s
 
   directional <- ContrastsTable$new(
     df,
-    subject_id = "protein_Id",
-    config = ContrastConfiguration$new(subject_id = "protein_Id", significance_directional = TRUE)
+    feature_id = "protein_Id",
+    config = ContrastConfiguration$new(feature_id = "protein_Id", significance_directional = TRUE)
   )
   expect_identical(directional$filter_significant(FDR_threshold = 0.05, diff_threshold = 1)$protein_Id, "P1")
 })

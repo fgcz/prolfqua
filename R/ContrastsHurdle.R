@@ -5,25 +5,25 @@
 #' Joins the contrasts of a fitted intensity facade (e.g. \code{lm_impute}) and a
 #' fitted detection facade (\code{binomial_nested} or
 #' \code{binomial_firth_nested}) by
-#' subject and contrast, and replaces \code{p.value} and \code{FDR} with Fisher's
+#' feature and contrast, and replaces \code{p.value} and \code{FDR} with Fisher's
 #' combined test, as in msqrob2's \code{hypothesisTestHurdle}. No model is fitted.
 #'
-#' For each subject and contrast, \eqn{X^2 = -2 \sum \log p} over the available
+#' For each feature and contrast, \eqn{X^2 = -2 \sum \log p} over the available
 #' component p-values, with two degrees of freedom per component, so a row with a
 #' single component keeps that component's p-value. The detection p-value is left
-#' out for subjects whose child features are detected in every sample, because
+#' out for features whose child features are detected in every sample, because
 #' detection carries no information there. \code{FDR} is the Benjamini-Hochberg
 #' adjustment within each contrast.
 #'
-#' \code{diff}, \code{avgAbd}, \code{std.error}, \code{statistic}, \code{df},
+#' \code{estimate}, \code{avg_abundance}, \code{std.error}, \code{statistic}, \code{df},
 #' the confidence interval, \code{sigma} and \code{estimate_type} come from the
-#' intensity component. They are \code{NA} for subjects only the detection
+#' intensity component. They are \code{NA} for features only the detection
 #' component estimates; with \code{lm} these are the proteins detected in one
 #' group only, so \code{filter_significant()} and \code{get_ora()} drop them.
-#' Pair with \code{lm_impute}, which estimates their \code{diff}.
+#' Pair with \code{lm_impute}, which estimates their \code{estimate}.
 #'
 #' Added columns: \code{p.value.intensity}, \code{FDR.intensity},
-#' \code{diff.detection} (log odds ratio), \code{p.value.detection},
+#' \code{estimate.detection} (log odds ratio), \code{p.value.detection},
 #' \code{FDR.detection} (all as reported by the components),
 #' \code{chisq.hurdle}, \code{df.hurdle}, and \code{hurdle_components}
 #' (\code{both}, \code{intensity} or \code{detection}: the p-values combined).
@@ -32,8 +32,7 @@
 #' @examples
 #' istar <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.5, seed = 3)
 #' lfq_peptide <- LFQData$new(istar$data, istar$config)
-#' lfq_peptide <- transform_lfqdata(lfq_peptide, "log2")
-#' lfq_protein <- lfq_peptide$get_Aggregator()$aggregate()
+#' lfq_protein <- lfq_peptide$get_aggregator()$aggregate()
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' intensity <- build_contrast_analysis(lfq_protein, "~ group_", contrasts, method = "lm_impute")
 #' detection <- build_contrast_analysis(lfq_peptide, "~ group_", contrasts, method = "binomial_nested")
@@ -52,17 +51,17 @@ ContrastsHurdleFacade <- R6::R6Class(
     #' @field detection fitted detection facade (\code{binomial_nested} or
     #'   \code{binomial_firth_nested})
     detection = NULL,
-    #' @field model_name name stamped into the \code{modelName} column
+    #' @field model_name name stamped into the \code{model_name} column
     model_name = NULL,
-    #' @field subject_id columns identifying the subject (e.g. protein_Id)
-    subject_id = NULL,
+    #' @field feature_id columns identifying the feature (e.g. protein_Id)
+    feature_id = NULL,
     #' @description
     #' Combine a fitted intensity facade and a fitted detection facade.
     #' @param intensity fitted intensity facade, e.g. from
     #'   \code{build_contrast_analysis(method = "lm_impute")}
     #' @param detection fitted \code{binomial_nested} or
-    #'   \code{binomial_firth_nested} facade with the same subject id and contrasts
-    #' @param model_name name stamped into the \code{modelName} column
+    #'   \code{binomial_firth_nested} facade with the same feature id and contrasts
+    #' @param model_name name stamped into the \code{model_name} column
     initialize = function(intensity, detection, model_name = "hurdle") {
       if (!inherits(intensity, "ContrastsInterface")) {
         abort_bad_argument("intensity", "be a ContrastsInterface object")
@@ -70,13 +69,13 @@ ContrastsHurdleFacade <- R6::R6Class(
       if (!inherits(detection, "ContrastsInterface")) {
         abort_bad_argument("detection", "be a ContrastsInterface object")
       }
-      subject_id <- intensity$get_config()$subject_id
-      if (!identical(subject_id, detection$get_config()$subject_id)) {
+      feature_id <- intensity$get_config()$feature_id
+      if (!identical(feature_id, detection$get_config()$feature_id)) {
         abort_prolfqua(
-          "`intensity` and `detection` must have the same `subject_id`: ",
-          toString(subject_id),
+          "`intensity` and `detection` must have the same `feature_id`: ",
+          toString(feature_id),
           " vs ",
-          toString(detection$get_config()$subject_id)
+          toString(detection$get_config()$feature_id)
         )
       }
       intensity_contrasts <- dplyr::ungroup(intensity$get_contrasts())
@@ -89,7 +88,7 @@ ContrastsHurdleFacade <- R6::R6Class(
           toString(unique(detection_contrasts$contrast))
         )
       }
-      detection_model <- unique(as.character(detection_contrasts$modelName))
+      detection_model <- unique(as.character(detection_contrasts$model_name))
       if (!all(detection_model %in% c("binomial_nested", "binomial_firth_nested"))) {
         abort_prolfqua(
           "`detection` must be a `binomial_nested` or `binomial_firth_nested` analysis, not: ",
@@ -99,7 +98,7 @@ ContrastsHurdleFacade <- R6::R6Class(
       self$intensity <- intensity
       self$detection <- detection
       self$model_name <- model_name
-      self$subject_id <- subject_id
+      self$feature_id <- feature_id
       self$config <- intensity$get_config()
       private$intensity_contrasts <- intensity_contrasts
       private$detection_contrasts <- detection_contrasts
@@ -109,21 +108,21 @@ ContrastsHurdleFacade <- R6::R6Class(
     #' @param all accepted for the \code{\link{ContrastsInterface}} signature;
     #'   the result always has every column, including the component ones
     get_contrasts = function(all = FALSE) {
-      by <- c(self$subject_id, "contrast")
+      by <- c(self$feature_id, "contrast")
       intensity <- private$intensity_contrasts |>
-        dplyr::select(-"modelName") |>
+        dplyr::select(-"model_name") |>
         dplyr::rename(p.value.intensity = "p.value", FDR.intensity = "FDR")
       detection <- private$detection_contrasts |>
         dplyr::select(
           dplyr::all_of(by),
-          diff.detection = "diff",
+          estimate.detection = "estimate",
           p.value.detection = "p.value",
           FDR.detection = "FDR"
         )
       res <- dplyr::full_join(intensity, detection, by = by, relationship = "one-to-one") |>
         dplyr::left_join(
           .informative_detection(self$detection$.lfqdata),
-          by = self$subject_id,
+          by = self$feature_id,
           relationship = "many-to-one"
         )
 
@@ -140,13 +139,13 @@ ContrastsHurdleFacade <- R6::R6Class(
       )
       res <- adjust_p_values(res) |>
         dplyr::select(-".detection_informative") |>
-        dplyr::mutate(modelName = self$model_name, .before = 1) |>
-        dplyr::relocate("estimate_type", .after = "modelName") |>
+        dplyr::mutate(model_name = self$model_name, .before = 1) |>
+        dplyr::relocate("estimate_type", .after = "model_name") |>
         dplyr::relocate(
           dplyr::all_of(c(
             "p.value.intensity",
             "FDR.intensity",
-            "diff.detection",
+            "estimate.detection",
             "p.value.detection",
             "FDR.detection",
             "chisq.hurdle",
@@ -182,7 +181,6 @@ ContrastsHurdleFacade <- R6::R6Class(
 #' @examples
 #' istar <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.5, seed = 3)
 #' lfq_peptide <- LFQData$new(istar$data, istar$config)
-#' lfq_peptide <- transform_lfqdata(lfq_peptide, "log2")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' facade <- build_contrast_analysis(lfq_peptide, "~ group_", contrasts, method = "hurdle_nested")
 #' head(facade$get_contrasts())
@@ -198,7 +196,7 @@ ContrastsHurdleNestedFacade <- R6::R6Class(
     #' @param contrasts named character vector of contrasts
     initialize = function(lfqdata, modelstr, contrasts) {
       private$.setup(lfqdata, contrasts, "hurdle_nested", modelstr)
-      lfq_protein <- lfqdata$get_Aggregator("medpolish")$aggregate()
+      lfq_protein <- lfqdata$get_aggregator("medpolish")$aggregate()
       # get_missing() compares against the aggregated protein-level data.
       self$.lfqdata <- lfq_protein
       intensity <- ContrastsLMImputeFacade$new(lfq_protein, modelstr, contrasts)
@@ -211,12 +209,12 @@ ContrastsHurdleNestedFacade <- R6::R6Class(
   )
 )
 
-#' Subjects with at least one undetected child feature in some sample; detection
+#' Features with at least one undetected child feature in some sample; detection
 #'
 #' carries no information for the others.
 #' @param lfqdata [LFQData] object with the data and its configuration
 #' @noRd
 .informative_detection <- function(lfqdata) {
   .summarize_detection_counts(.prepare_detection_lfqdata(lfqdata)) |>
-    dplyr::summarise(.detection_informative = any(.data$undetected > 0), .by = dplyr::all_of(lfqdata$subject_id()))
+    dplyr::summarise(.detection_informative = any(.data$undetected > 0), .by = dplyr::all_of(lfqdata$feature_id()))
 }

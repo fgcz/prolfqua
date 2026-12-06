@@ -16,7 +16,7 @@ merge_contrasts_results(prefer, add, model_name)
 }
 \value{
 A list of three \code{ContrastsTable} objects: \code{merged}, all contrasts of \code{prefer} plus those of \code{add} for
-subjects missing from \code{prefer}; \code{more}, only the added contrasts; \code{same}, the contrasts of \code{add} for subjects
+features missing from \code{prefer}; \code{more}, only the added contrasts; \code{same}, the contrasts of \code{add} for features
 that \code{prefer} already has.
 }
 \description{
@@ -27,8 +27,8 @@ estimates from another model, e.g. the LOD-imputed refits of \code{build_contras
 prefer_df <- data.frame(
   protein_Id = c("P1", "P2"),
   contrast = "A_vs_B",
-  modelName = "prefer",
-  diff = c(1, 2),
+  model_name = "prefer",
+  estimate = c(1, 2),
   p.value = c(0.01, 0.2),
   FDR = c(0.02, 0.2),
   statistic = c(3, NA)
@@ -36,14 +36,14 @@ prefer_df <- data.frame(
 add_df <- data.frame(
   protein_Id = c("P1", "P2"),
   contrast = "A_vs_B",
-  modelName = "add",
-  diff = c(1.1, 2.1),
+  model_name = "add",
+  estimate = c(1.1, 2.1),
   p.value = c(0.02, 0.03),
   FDR = c(0.03, 0.04),
   statistic = c(2.8, 2.5)
 )
-prefer <- contrasts_table(prefer_df, subject_id = "protein_Id", model_name = "prefer")
-add <- contrasts_table(add_df, subject_id = "protein_Id", model_name = "add")
+prefer <- contrasts_table(prefer_df, feature_id = "protein_Id", model_name = "prefer")
+add <- contrasts_table(add_df, feature_id = "protein_Id", model_name = "add")
 merged <- merge_contrasts_results(prefer, add)
 merged$merged$get_contrasts()
 }
@@ -60,7 +60,6 @@ Other modelling:
 \code{\link[=list_facades]{list_facades()}},
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 }

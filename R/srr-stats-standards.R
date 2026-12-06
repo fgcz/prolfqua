@@ -33,7 +33,7 @@ NULL
 #'   such a workflow is added.
 #' @srrstatsNA {RE4.14} No extrapolation or forecasting: all predictors are categorical design factors, so the public
 #'   `predict()` (`?prolfqua_analysis_methods`) returns values for observed design cells only; levels unknown to a
-#'   subject's fit give NA, and the `_impute` methods predict them from the LOD refit.
+#'   feature's fit give NA, and the `_impute` methods predict them from the LOD refit.
 #' @srrstatsNA {RE4.15} No forecast horizon: predictors are categorical design factors, so there is no forecast
 #'   interval whose growth with the horizon could be characterised.
 #' @srrstatsNA {RE6.3} No forecast to plot: predictors are categorical design factors, and `predict()` covers observed

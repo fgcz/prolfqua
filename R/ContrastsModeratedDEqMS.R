@@ -32,7 +32,7 @@ find_d0_deqms <- function(mean_myfct) {
 #' @param confint confidence level for intervals (default 0.95)
 #' @return data.frame with added moderated.* columns
 #' @noRd
-.moderated_p_deqms <- function(mm, count_col, df = "df", estimate = "diff", loess_span = 0.75, confint = 0.95) {
+.moderated_p_deqms <- function(mm, count_col, df = "df", estimate = "estimate", loess_span = 0.75, confint = 0.95) {
   logvar <- log(mm$sigma^2)
   log2count <- log2(mm[[count_col]])
   df_res <- mm[[df]]
@@ -133,7 +133,13 @@ find_d0_deqms <- function(mean_myfct) {
 #' @param loess_span span parameter for LOESS fit (default 0.75)
 #' @return data.frame with moderated columns added
 #' @noRd
-.moderated_p_deqms_long <- function(mm, count_col, group_by_col = "contrast", estimate = "diff", loess_span = 0.75) {
+.moderated_p_deqms_long <- function(
+  mm,
+  count_col,
+  group_by_col = "contrast",
+  estimate = "estimate",
+  loess_span = 0.75
+) {
   dfg <- mm |>
     dplyr::group_by(dplyr::across(dplyr::all_of(group_by_col))) |>
     tidyr::nest()
@@ -245,7 +251,7 @@ find_d0_deqms <- function(mean_myfct) {
 #'   count_column = "nrPeptides")
 #'
 #' bb <- deqms$get_contrasts()
-#' stopifnot(all(c("diff", "p.value", "FDR", "sigma") %in% colnames(bb)))
+#' stopifnot(all(c("estimate", "p.value", "FDR", "sigma") %in% colnames(bb)))
 #'
 #' # Merge with LOD-imputed refits for proteins the plain lm cannot estimate
 #' imp <- ContrastsLMImputeFacade$new(lProt, "~ group_", Contr)$contrast
@@ -254,7 +260,7 @@ find_d0_deqms <- function(mean_myfct) {
 #' cs <- deqms$get_contrast_sides()
 #' cslf <- deqms$get_linfct()
 #' ctrwide <- deqms$to_wide()
-#' cp <- deqms$get_Plotter()
+#' cp <- deqms$get_plotter()
 #' cp$volcano()
 #'
 #' @noRd
@@ -264,7 +270,7 @@ ContrastsModeratedDEqMS <- R6::R6Class(
   public = list(
     #' @field Contrast Class implementing the Contrast interface
     Contrast = NULL,
-    #' @field count_df data.frame with subject_id + count column
+    #' @field count_df data.frame with feature_id + count column
     count_df = NULL,
     #' @field count_column name of the count column in count_df
     count_column = character(),
@@ -272,14 +278,14 @@ ContrastsModeratedDEqMS <- R6::R6Class(
     loess_span = numeric(),
     #' @field model_name name of model
     model_name = character(),
-    #' @field subject_id columns with subject_id (proteinID)
-    subject_id = character(),
+    #' @field feature_id columns with feature_id (proteinID)
+    feature_id = character(),
     #' @field p.adjust function to adjust p-values
     p.adjust = NULL,
     #' @description
     #' initialize
     #' @param Contrast class implementing the ContrastInterface
-    #' @param count_df data.frame with subject_id columns and a count column
+    #' @param count_df data.frame with feature_id columns and a count column
     #' @param count_column name of the count column in count_df
     #' @param loess_span span for LOESS variance fit (default 0.75)
     #' @param model_name name of the model
@@ -295,7 +301,7 @@ ContrastsModeratedDEqMS <- R6::R6Class(
       if (!is.data.frame(count_df)) {
         abort_bad_argument("count_df", "be a data frame")
       }
-      missing <- setdiff(c(Contrast$subject_id, count_column), names(count_df))
+      missing <- setdiff(c(Contrast$feature_id, count_column), names(count_df))
       if (length(missing) > 0) {
         abort_missing_columns(missing, data_nm = "count_df")
       }
@@ -306,10 +312,10 @@ ContrastsModeratedDEqMS <- R6::R6Class(
         abort_bad_argument("loess_span", "be one finite number in (0, 1]")
       }
       self$Contrast <- Contrast
-      self$subject_id <- Contrast$subject_id
-      # Aggregate count_df to one row per subject_id (max count)
+      self$feature_id <- Contrast$feature_id
+      # Aggregate count_df to one row per feature_id (max count)
       count_df <- count_df |>
-        dplyr::group_by(dplyr::across(dplyr::all_of(Contrast$subject_id))) |>
+        dplyr::group_by(dplyr::across(dplyr::all_of(Contrast$feature_id))) |>
         dplyr::summarise(!!count_column := max(.data[[count_column]], na.rm = TRUE), .groups = "drop")
       # Replace -Inf (from all-NA groups) with NA
       count_df[[count_column]][is.infinite(count_df[[count_column]])] <- NA
@@ -341,7 +347,7 @@ ContrastsModeratedDEqMS <- R6::R6Class(
       contrast_result <- dplyr::inner_join(
         contrast_result,
         self$count_df,
-        by = self$subject_id,
+        by = self$feature_id,
         relationship = "many-to-one"
       )
 
@@ -355,7 +361,7 @@ ContrastsModeratedDEqMS <- R6::R6Class(
         contrast_result,
         count_col = self$count_column,
         group_by_col = "contrast",
-        estimate = "diff",
+        estimate = "estimate",
         loess_span = self$loess_span
       )
 
@@ -366,7 +372,7 @@ ContrastsModeratedDEqMS <- R6::R6Class(
 
       contrast_result <- dplyr::ungroup(contrast_result)
 
-      # modelName and estimate_type pass through from the wrapped contrast
+      # model_name and estimate_type pass through from the wrapped contrast
       # unchanged; the DEqMS moderation is described in the methods text.
       .stop_if_missing_columns(contrast_result, super$column_description()$column_name, "return contrasts")
 

@@ -4,8 +4,8 @@
 #'
 #' The data container of prolfqua: one table in long format, one row per feature (for example peptide) and sample,
 #' plus an [AnalysisConfiguration] that names the hierarchy, factor, sample and response columns.
-#' [transform_lfqdata()] normalizes it; its decorators (`get_Aggregator()`, `get_Stats()`, `get_Plotter()`,
-#' `get_Summariser()`) aggregate, summarise and plot the data, and [build_contrast_analysis()] fits models to it.
+#' [transform_lfqdata()] normalizes it; its decorators (`get_aggregator()`, `get_stats()`, `get_plotter()`,
+#' `get_summariser()`) aggregate, summarise and plot the data, and [build_contrast_analysis()] fits models to it.
 #'
 #' @section Missing Data Assumptions:
 #' The filtering and imputation methods in this package assume that
@@ -33,24 +33,24 @@
 #' stopifnot("data.frame" %in% class(tmp$data))
 #' tmp <- lfqdata$data_wide(as.matrix = TRUE)
 #' stopifnot("matrix" %in% class(tmp$data))
-#' stopifnot(lfqdata$is_transformed()==FALSE)
+#' stopifnot(lfqdata$is_transformed())
 #' lfqdata$summarize_hierarchy()
 #'
 #' lfqdata$response()
 #' lfqdata$rename_response("peptide.intensity")
 #' lfqdata$response()
 #' stopifnot("LFQData" %in% class(lfqdata$get_copy()))
-#' stopifnot("LFQDataStats" %in% class(lfqdata$get_Stats()))
-#' stopifnot("LFQDataSummariser" %in% class(lfqdata$get_Summariser()))
-#' stopifnot("LFQDataPlotter" %in% class(lfqdata$get_Plotter()))
-#' stopifnot("AggregateMedpolish" %in% class(lfqdata$get_Aggregator("medpolish")))
+#' stopifnot("LFQDataStats" %in% class(lfqdata$get_stats()))
+#' stopifnot("LFQDataSummariser" %in% class(lfqdata$get_summariser()))
+#' stopifnot("LFQDataPlotter" %in% class(lfqdata$get_plotter()))
+#' stopifnot("AggregateMedpolish" %in% class(lfqdata$get_aggregator("medpolish")))
 #'
 #' tmp <-lfqdata$get_sample(5, seed = 4)
 #' stopifnot(nrow(tmp$hierarchy()) == 5)
 #'
 #' @srrstats {G2.8} LFQData wraps validated numeric measurements and their AnalysisConfiguration for all facades.
 #' @srrstats {RE4.13} LFQData exposes categorical predictor values, factor keys and configuration.
-#' @srrstats {RE7.2} Tests preserve subject IDs and sample alignment, including wide-to-long roundtrips.
+#' @srrstats {RE7.2} Tests preserve feature IDs and sample alignment, including wide-to-long roundtrips.
 LFQData <- R6::R6Class(
   "LFQData",
   private = list(
@@ -66,11 +66,11 @@ LFQData <- R6::R6Class(
       log$report()
       result
     },
-    # proportion of distinct modelling-level keys (subject_id) whose top-level
+    # proportion of distinct modelling-level keys (feature_id) whose top-level
     # hierarchy id (protein_Id) is flagged by `detector` (is_decoy / is_contaminant).
     .prefix_proportion = function(detector, pattern) {
       top <- self$hierarchy_keys()[1]
-      sid <- self$subject_id()
+      sid <- self$feature_id()
       keys <- self$data_long() |>
         dplyr::select(dplyr::all_of(unique(c(top, sid)))) |>
         dplyr::distinct()
@@ -236,19 +236,25 @@ LFQData <- R6::R6Class(
     },
     #' @description
     #' get subset of data
-    #' @param x data frame with columns containing subject_id
+    #' @param x data frame with columns containing feature_id
     get_subset = function(x) {
-      x <- select(x, any_of(self$subject_id())) |> distinct()
+      x <- select(x, any_of(self$feature_id())) |> distinct()
       if (ncol(x) == 0L) {
-        abort_missing_columns(self$subject_id(), data_nm = "x")
+        abort_missing_columns(self$feature_id(), data_nm = "x")
       }
       subset <- inner_join(x, self$data_long(), by = colnames(x), relationship = "one-to-many")
       LFQData$new(subset, self$get_config(), provenance = private$.provenance)
     },
     #' @description
-    #' get subject ID columns
-    subject_id = function() {
+    #' get feature ID columns
+    feature_id = function() {
       private$.config$hierarchy_keys_depth()
+    },
+    #' @description
+    #' deprecated, use `feature_id()`
+    subject_id = function() {
+      .deprecate_method("subject_id", "feature_id")
+      self$feature_id()
     },
     #' @description
     #' is data transformed
@@ -349,7 +355,7 @@ LFQData <- R6::R6Class(
       private$.remove_rows(pdata, keep, "remove_contaminants", "contaminant")
     },
     #' @description
-    #' proportion of modelling-level keys (subject_id, e.g. protein or peptide by
+    #' proportion of modelling-level keys (feature_id, e.g. protein or peptide by
     #' `hierarchy_depth`) that are decoys - an empirical-FDR / target-decoy QC
     #' signal. Decoy status derives from the top-level hierarchy id (protein_Id).
     #' @return numeric in \[0, 1\]
@@ -407,7 +413,7 @@ LFQData <- R6::R6Class(
       private$.config$hierarchy_keys()
     },
     #' @description
-    #' return hierarchy column names at current depth (alias for subject_id)
+    #' return hierarchy column names at current depth (alias for feature_id)
     relevant_hierarchy_keys = function() {
       private$.config$hierarchy_keys_depth()
     },
@@ -464,14 +470,20 @@ LFQData <- R6::R6Class(
       invisible(self)
     },
     #' @description
-    #' number of elements at each level
+    #' deprecated, use `get_summariser()$hierarchy_counts()`
     hierarchy_counts = function() {
+      .Deprecated(
+        msg = "Method `$hierarchy_counts()` of LFQData is deprecated; use `$get_summariser()$hierarchy_counts()`."
+      )
       .hierarchy_counts(self$data_long(), self$hierarchy_keys())
     },
     #' @description
-    #' e.g. number of peptides per protein etc
+    #' deprecated, use `get_summariser()$summarize_hierarchy()`
     #' @return data.frame
     summarize_hierarchy = function() {
+      .Deprecated(
+        msg = "Method `$summarize_hierarchy()` of LFQData is deprecated; use `$get_summariser()$summarize_hierarchy()`."
+      )
       .summarize_hierarchy(
         self$data_long(),
         self$hierarchy_keys(),
@@ -479,22 +491,48 @@ LFQData <- R6::R6Class(
       )
     },
     #' @description
+    #' deprecated, use `get_plotter()`
+    get_Plotter = function() {
+      .deprecate_method("get_Plotter", "get_plotter")
+      self$get_plotter()
+    },
+    #' @description
+    #' deprecated, use `get_summariser()`
+    get_Summariser = function() {
+      .deprecate_method("get_Summariser", "get_summariser")
+      self$get_summariser()
+    },
+    #' @description
+    #' deprecated, use `get_stats()`
+    #' @param stats as in `get_stats()`
+    get_Stats = function(stats = c("everything", "interaction", "all")) {
+      .deprecate_method("get_Stats", "get_stats")
+      self$get_stats(stats)
+    },
+    #' @description
+    #' deprecated, use `get_aggregator()`
+    #' @param method,... as in `get_aggregator()`
+    get_Aggregator = function(method = "medpolish", ...) {
+      .deprecate_method("get_Aggregator", "get_aggregator")
+      self$get_aggregator(method, ...)
+    },
+    #' @description
     #' get Plotter
     #' @return LFQDataPlotter
-    get_Plotter = function() {
+    get_plotter = function() {
       LFQDataPlotter$new(self, self$prefix)
     },
     #' @description
     #' get Summariser
     #' @return LFQDataSummariser
-    get_Summariser = function() {
+    get_summariser = function() {
       LFQDataSummariser$new(self)
     },
     #' @description
     #' Get \code{\link{LFQDataStats}}. For more details see \code{\link{LFQDataStats}}.
     #' @param stats default interaction, computes statistics within interaction.
     #' @return LFQDataStats
-    get_Stats = function(stats = c("everything", "interaction", "all")) {
+    get_stats = function(stats = c("everything", "interaction", "all")) {
       stats <- match.arg(stats)
       LFQDataStats$new(self, stats = stats)
     },
@@ -504,7 +542,7 @@ LFQData <- R6::R6Class(
     #'   strategy), "topN", or "limpa"
     #' @param ... passed to aggregator constructor (e.g. prefix, N, func, dpc_slope)
     #' @return AggregateMedpolish, AggregateLinearModel, AggregateTopN, or AggregateLimpa
-    get_Aggregator = function(method = "medpolish", ...) {
+    get_aggregator = function(method = "medpolish", ...) {
       method <- .arg_match_prolfqua(method, c("medpolish", "rlm", "lm", "topN", "limpa"), "method")
       switch(
         method,
@@ -548,7 +586,7 @@ LFQData <- R6::R6Class(
 #' Plot an LFQData object
 #'
 #' Default plot: distribution of the response per sample (violin plot), on a log scale when the response is not
-#' transformed. Other plots are available from `x$get_Plotter()`.
+#' transformed. Other plots are available from `x$get_plotter()`.
 #' @param x LFQData object
 #' @param ... unused
 #' @return ggplot
@@ -563,7 +601,7 @@ LFQData <- R6::R6Class(
 #' lfqdata
 #' plot(lfqdata)
 plot.LFQData <- function(x, ...) {
-  x$get_Plotter()$intensity_distribution_violin()
+  x$get_plotter()$intensity_distribution_violin()
 }
 
 #' Convert an LFQData object to a SummarizedExperiment

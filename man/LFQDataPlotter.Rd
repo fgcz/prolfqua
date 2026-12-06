@@ -8,7 +8,7 @@ An R6 class generator.
 }
 \description{
 Plots of an \link{LFQData} object: intensity distributions, boxplots per protein, heatmaps of intensities, correlations
-and missing values, PCA, pairs plots and UpSet plots of missingness. Obtained with \code{LFQData$get_Plotter()}; the
+and missing values, PCA, pairs plots and UpSet plots of missingness. Obtained with \code{LFQData$get_plotter()}; the
 \verb{write_*} methods write per-protein plots to PDF files.
 Create various visualization of the LFQData
 }
@@ -20,7 +20,7 @@ istar <- sim_lfq_data(level = "peptide")
 lfqdata <- LFQData$new(
  istar$data,
  istar$config)
-lfqplotter <- lfqdata$get_Plotter()
+lfqplotter <- lfqdata$get_plotter()
 
 stopifnot(methods::is(lfqplotter$heatmap(), "Heatmap"))
 stopifnot(methods::is(lfqplotter$heatmap_cor(), "Heatmap"))

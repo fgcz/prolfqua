@@ -417,60 +417,58 @@ parse_contrast_sides <- function(contrasts) {
 }
 
 # computing contrast ----
-#' Pivot long-format model contrasts to wide format
+#' Pivot long-format model contrasts to wide format (deprecated)
 #'
-#' Turns a contrast table with one row per subject and contrast into one row per subject, as used by the `to_wide()`
-#' method of the contrast classes.
-#' @return A tibble with one row per subject and one column per value column and contrast, named
+#' Deprecated: use the `to_wide()` method of the contrast objects.
+#' @return A tibble with one row per feature and one column per value column and contrast, named
 #'   `<column>.<contrast>`.
 #' @export
-#' @family modelling
+#' @keywords internal
 #' @param model_interaction_contrasts data.frame with contrast results in long format
-#' @param subject_id column name(s) identifying subjects (e.g. protein_Id)
+#' @param feature_id column name(s) identifying features (e.g. protein_Id)
 #' @param columns character vector of value columns to pivot wide
 #' @param contrast column name containing contrast labels
-#' @examples
-#'
-#' # this function is used by the contrast classes to implement the to wide method
-#' contrast_df <- data.frame(
-#'   protein_Id = c("P1", "P1", "P2", "P2"),
-#'   lhs = c("A_vs_B", "C_vs_D", "A_vs_B", "C_vs_D"),
-#'   estimate = c(1.0, 0.5, -0.2, 0.7),
-#'   p.value = c(0.01, 0.2, 0.4, 0.05),
-#'   p.value.adjusted = c(0.02, 0.25, 0.4, 0.08)
-#' )
-#' pivot_model_contrasts_to_wide(contrast_df)
-#'
 pivot_model_contrasts_to_wide <- function(
   model_interaction_contrasts,
-  subject_id = "protein_Id",
-  columns = c("estimate", "p.value", "p.value.adjusted"),
-  contrast = "lhs"
+  feature_id = "protein_Id",
+  columns = c("estimate", "p.value", "FDR"),
+  contrast = "contrast"
 ) {
-  res <- model_interaction_contrasts |>
-    dplyr::select(dplyr::all_of(c(subject_id, contrast, columns))) |>
+  .Deprecated(msg = "`pivot_model_contrasts_to_wide()` is deprecated; use the `$to_wide()` method of the contrasts.")
+  .pivot_contrasts_to_wide(model_interaction_contrasts, feature_id, columns, contrast)
+}
+
+#' One row per feature, one column per value column and contrast, named `<column>.<contrast>`
+#' @param contrasts long contrast table
+#' @param feature_id feature columns
+#' @param columns value columns to spread
+#' @param contrast column with the contrast labels
+#' @noRd
+.pivot_contrasts_to_wide <- function(contrasts, feature_id, columns, contrast = "contrast") {
+  contrasts |>
+    dplyr::select(dplyr::all_of(c(feature_id, contrast, columns))) |>
     tidyr::pivot_wider(
       names_from = dplyr::all_of(contrast),
       values_from = dplyr::all_of(columns),
       names_glue = paste0("{.value}.{", contrast, "}")
     )
-  res
 }
+
 #' Compute group averages or contrasts for each model
 #'
 #' used in p2621, p2109
 #'
-#' @param models model table with one fit per subject in the column `linear_model`, e.g. the `model_df` of
+#' @param models model table with one fit per feature in the column `linear_model`, e.g. the `model_df` of
 #'   `.model_analyse()`
 #' @param linfct linear functions: a matrix with one row per contrast and one column per model coefficient, or
 #'   a list with one such matrix per model
-#' @param subject_id columns identifying a subject
+#' @param feature_id columns identifying a feature
 #' @param contrastfun function computing the contrasts of one fit, e.g. `.compute_lmer_contrast()`
-#' @return a tibble with one row per subject and row of `linfct`, holding the `subject_id` columns, the columns
-#'   returned by `contrastfun`, and `isSingular`, `sigma.model` and `df.residual.model`; subjects whose contrasts
+#' @return a tibble with one row per feature and row of `linfct`, holding the `feature_id` columns, the columns
+#'   returned by `contrastfun`, and `is_singular`, `sigma.model` and `df.residual.model`; features whose contrasts
 #'   failed are dropped with a warning
 #' @noRd
-.contrasts_linfct <- function(models, linfct, subject_id = "protein_Id", contrastfun = .compute_lmer_contrast) {
+.contrasts_linfct <- function(models, linfct, feature_id = "protein_Id", contrastfun = .compute_lmer_contrast) {
   modelcol <- "linear_model"
 
   # Normalize: if linfct is a matrix, replicate it for each model
@@ -495,7 +493,7 @@ pivot_model_contrasts_to_wide <- function(
   failed <- purrr::map_lgl(interaction_models, is.logical)
   n_failed <- sum(failed)
   if (n_failed > 0) {
-    failed_ids <- interaction_model_matrix[[subject_id[1]]][failed]
+    failed_ids <- interaction_model_matrix[[feature_id[1]]][failed]
     reasons <- table(contrast_warnings)
     rlang::warn(
       paste0(
@@ -512,14 +510,14 @@ pivot_model_contrasts_to_wide <- function(
   }
 
   contrasts <- interaction_model_matrix[!failed, ] |>
-    dplyr::select(all_of(c(subject_id, "contrast"))) |>
+    dplyr::select(all_of(c(feature_id, "contrast"))) |>
     tidyr::unnest(cols = "contrast")
 
   # take sigma and df from somewhere else.
   model_infos <- models |>
-    dplyr::select(all_of(c(subject_id, "isSingular", "sigma.model" = "sigma", "df.residual.model" = "df.residual"))) |>
+    dplyr::select(all_of(c(feature_id, "is_singular", "sigma.model" = "sigma", "df.residual.model" = "df.residual"))) |>
 
     dplyr::distinct()
-  contrasts <- dplyr::inner_join(contrasts, model_infos, by = subject_id, relationship = "many-to-one")
+  contrasts <- dplyr::inner_join(contrasts, model_infos, by = feature_id, relationship = "many-to-one")
   ungroup(contrasts)
 }

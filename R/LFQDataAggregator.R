@@ -116,7 +116,7 @@ AggregatorBase <- R6::R6Class(
 #' lfqdata <- LFQData$new(data, istar$config)
 #' lfqTrans <- transform_lfqdata(lfqdata$clone(), "robscale")
 #'
-#' agg <- lfqTrans$get_Aggregator("medpolish", prefix = "protein")
+#' agg <- lfqTrans$get_aggregator("medpolish", prefix = "protein")
 #' agg$aggregate()
 #' p <- agg$plot()
 #' p$plots[[1]]
@@ -182,12 +182,12 @@ AggregateMedpolish <- R6::R6Class(
 #' lfqdata <- LFQData$new(data, istar$config)
 #' lfqTrans <- transform_lfqdata(lfqdata$clone(), "robscale")
 #'
-#' agg <- lfqTrans$get_Aggregator("rlm", prefix = "protein")
+#' agg <- lfqTrans$get_aggregator("rlm", prefix = "protein")
 #' agg$aggregate()
 #' p <- agg$plot()
 #' p$plots[[1]]
 #'
-#' agg_lm <- lfqTrans$get_Aggregator("lm", prefix = "protein")
+#' agg_lm <- lfqTrans$get_aggregator("lm", prefix = "protein")
 #' agg_lm$aggregate()
 #'
 #' @keywords internal
@@ -250,14 +250,14 @@ AggregateLinearModel <- R6::R6Class(
 #' data <- istar$data |> dplyr::filter(protein_Id %in% sample(protein_Id, 100))
 #' lfqdata <- LFQData$new(data, istar$config)
 #'
-#' agg <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "sum")
+#' agg <- lfqdata$get_aggregator("topN", prefix = "protein", N = 3, func = "sum")
 #' agg$aggregate()
 #' p <- agg$plot()
 #' p$plots[[1]]
 #'
-#' agg_mean <- lfqdata$get_Aggregator("topN", prefix = "protein", N = 3, func = "mean")
+#' agg_mean <- lfqdata$get_aggregator("topN", prefix = "protein", N = 3, func = "mean")
 #' agg_mean$aggregate()
-#' protPlotter <- agg_mean$lfq_agg$get_Plotter()
+#' protPlotter <- agg_mean$lfq_agg$get_plotter()
 #' protPlotter$heatmap()
 #' agg_mean$write_plots(tempdir())
 #'
@@ -380,9 +380,8 @@ AggregateTopN <- R6::R6Class(
 #' @examplesIf requireNamespace("limpa", quietly = TRUE)
 #' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- transform_lfqdata(lfqdata, "log2")
 #'
-#' agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
+#' agg <- lfqdata$get_aggregator("limpa", prefix = "protein")
 #' agg$aggregate()
 #' agg$lfq_agg$data_wide()
 #' @keywords internal
@@ -493,7 +492,7 @@ AggregateLimpa <- R6::R6Class(
   for (reason in unique(res$failures$warning)) {
     log$record(
       paste0("aggregate (", method, ")"),
-      "subjects with estimation warning",
+      "features with estimation warning",
       res$failures$id[res$failures$warning == reason],
       reason,
       failure = TRUE,

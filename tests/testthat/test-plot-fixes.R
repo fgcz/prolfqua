@@ -2,8 +2,8 @@
 
 .plot_fix_contrasts <- function() {
   istar <- sim_lfq_data(level = "peptide", n_proteins = 20, with_missing = FALSE, seed = 1)
-  lfq <- LFQDataTransformer$new(LFQData$new(istar$data, istar$config))$log2()$lfq
-  agg <- lfq$get_Aggregator()
+  lfq <- LFQData$new(istar$data, istar$config)
+  agg <- lfq$get_aggregator()
   agg$aggregate()
   facade <- build_contrast_analysis(
     agg$lfq_agg,
@@ -32,7 +32,7 @@ test_that("histogram_diff() draws each contrast's own median once per panel", {
   contrasts <- .plot_fix_contrasts()
   cp <- ContrastsPlotter$new(contrasts, "protein_Id")
   vline <- ggplot2::layer_data(cp$histogram_diff(), 2)
-  medians <- tapply(contrasts$diff, contrasts$contrast, stats::median, na.rm = TRUE)
+  medians <- tapply(contrasts$estimate, contrasts$contrast, stats::median, na.rm = TRUE)
   expect_equal(nrow(vline), length(medians))
   panels <- as.character(ggplot2::ggplot_build(cp$histogram_diff())$layout$layout$contrast)
   expect_equal(vline$xintercept[order(vline$PANEL)], as.vector(medians[panels]))
@@ -61,7 +61,7 @@ test_that("volcano accepts a non-syntactic significance column", {
 test_that("plot_stat_violin_median() shows median and quartiles as one point range", {
   istar <- sim_lfq_data(level = "peptide", n_proteins = 20, with_missing = FALSE, seed = 1)
   lfq <- LFQData$new(istar$data, istar$config)
-  stats <- lfq$get_Stats()$stats()
+  stats <- lfq$get_stats()$stats()
   p <- .plot_stat_violin_median(stats, "group_", stat = "meanAbundance")
   expect_length(p$layers, 2)
   summary_layer <- ggplot2::layer_data(p, 2)

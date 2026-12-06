@@ -20,10 +20,10 @@
   if (grepl("|", modelstr, fixed = TRUE)) {
     return(modelstr)
   }
-  child_keys <- setdiff(lfqdata$hierarchy_keys(), lfqdata$subject_id())
+  child_keys <- setdiff(lfqdata$hierarchy_keys(), lfqdata$feature_id())
   if (length(child_keys) == 0) {
     abort_prolfqua(
-      "Can't derive random effects: there is no hierarchy level below `subject_id()`."
+      "Can't derive random effects: there is no hierarchy level below `feature_id()`."
     )
   }
   deepest_child <- child_keys[length(child_keys)]
@@ -48,7 +48,6 @@
 #' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
 #' istar <- sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- transform_lfqdata(lfqdata, "log2")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' # Random effects derived from lfqdata; equivalent to passing the full
 #' # mixed-model formula explicitly.
@@ -63,7 +62,7 @@ ContrastsLmerNestedFacade <- R6::R6Class(
   public = list(
     #' @description
     #' initialize
-    #' @param lfqdata nested LFQData (subject_id strict subset of hierarchy_keys)
+    #' @param lfqdata nested LFQData (feature_id strict subset of hierarchy_keys)
     #' @param modelstr model formula RHS as string. Fixed effects only
     #'   (e.g. "~ group_") - random effects are derived from \code{lfqdata}
     #'   as \code{(1 | <deepest child key>) + (1 | <sample name>)}. A
@@ -91,7 +90,7 @@ ContrastsLmerNestedFacade <- R6::R6Class(
 #' \code{\link{build_model}} -> \code{Contrasts} ->
 #' \code{ContrastsROPECA}.
 #'
-#' Input must be nested LFQData (peptide subject_id strictly below the protein hierarchy).
+#' Input must be nested LFQData (peptide feature_id strictly below the protein hierarchy).
 #'
 #' The method and its differences from PECA are documented in the section "ropeca_nested and PECA" of
 #' [build_contrast_analysis()].
@@ -99,7 +98,6 @@ ContrastsLmerNestedFacade <- R6::R6Class(
 #' @examples
 #' istar <- sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- transform_lfqdata(lfqdata, "log2")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsROPECANestedFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
@@ -118,11 +116,11 @@ ContrastsROPECANestedFacade <- R6::R6Class(
     initialize = function(lfqdata, modelstr, contrasts) {
       full_formula <- private$.setup(lfqdata, contrasts, "ropeca_nested", modelstr)
       strat <- strategy_lm(full_formula)
-      subject_id <- lfqdata$hierarchy_keys()
-      self$model <- .build_model_strategy(lfqdata, strat, subject_id = subject_id)
+      feature_id <- lfqdata$hierarchy_keys()
+      self$model <- .build_model_strategy(lfqdata, strat, feature_id = feature_id)
       self$contrast <- ContrastsROPECA$new(Contrasts$new(self$model, contrasts))
       self$config <- self$contrast$get_config()
-      self$config$subject_id <- self$contrast$subject_id[1]
+      self$config$feature_id <- self$contrast$feature_id[1]
     },
     #' @description
     #' Get contrast results with standardized column names.
@@ -142,7 +140,7 @@ ContrastsROPECANestedFacade <- R6::R6Class(
     get_contrasts = function(all = FALSE) {
       res <- .ropeca_standard_columns(
         self$contrast$get_contrasts(all = TRUE),
-        self$contrast$subject_id[1],
+        self$contrast$feature_id[1],
         all = all
       )
       .stamp_facade_identity(res, self$facade_name)
@@ -150,13 +148,13 @@ ContrastsROPECANestedFacade <- R6::R6Class(
     #' @description get ContrastsPlotter (uses standardized column names)
     #' @param fc_threshold fold change threshold
     #' @param fdr_threshold FDR threshold
-    get_Plotter = function(fc_threshold = 2, fdr_threshold = 0.1) {
+    get_plotter = function(fc_threshold = 2, fdr_threshold = 0.1) {
       contrast_result <- self$get_contrasts()
-      protein_Id <- self$contrast$subject_id[1]
+      protein_Id <- self$contrast$feature_id[1]
       ContrastsPlotter$new(
         contrast_result,
-        subject_id = protein_Id,
-        fcthresh = fc_threshold,
+        feature_id = protein_Id,
+        fc_threshold = fc_threshold,
         volcano = list(list(score = "FDR", thresh = fdr_threshold))
       )
     },
@@ -164,11 +162,11 @@ ContrastsROPECANestedFacade <- R6::R6Class(
     #' @param columns value columns to pivot, default \code{c("p.value", "FDR", "statistic")}
     to_wide = function(columns = c("p.value", "FDR", "statistic")) {
       contrast_result <- self$get_contrasts()
-      protein_Id <- self$contrast$subject_id[1]
-      pivot_model_contrasts_to_wide(
+      protein_Id <- self$contrast$feature_id[1]
+      .pivot_contrasts_to_wide(
         contrast_result,
-        subject_id = protein_Id,
-        columns = c("diff", columns),
+        feature_id = protein_Id,
+        columns = c("estimate", columns),
         contrast = "contrast"
       )
     }
@@ -190,12 +188,11 @@ ContrastsROPECANestedFacade <- R6::R6Class(
 #' p-value tests the median of the moderated peptide z-scores against its exact
 #' null distribution, allowing for the correlation of the peptides of a protein,
 #' which is estimated once from the peptide model residuals. Input must be nested
-#' LFQData (peptide subject_id strictly below the protein hierarchy).
+#' LFQData (peptide feature_id strictly below the protein hierarchy).
 #'
 #' @examples
 #' istar <- sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- transform_lfqdata(lfqdata, "log2")
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsROPECAV2NestedFacade$new(lfqdata, "~ group_", contrasts)
 #' head(fa$get_contrasts())
@@ -215,13 +212,13 @@ ContrastsROPECAV2NestedFacade <- R6::R6Class(
     initialize = function(lfqdata, modelstr, contrasts) {
       full_formula <- private$.setup(lfqdata, contrasts, "ropecaV2_nested", modelstr)
       strat <- strategy_lm(full_formula)
-      subject_id <- lfqdata$hierarchy_keys()
-      self$model <- .build_model_strategy(lfqdata, strat, subject_id = subject_id)
-      rho <- .ropeca_v2_rho(self$model$model_df, subject_id, lfqdata$sample_name())
+      feature_id <- lfqdata$hierarchy_keys()
+      self$model <- .build_model_strategy(lfqdata, strat, feature_id = feature_id)
+      rho <- .ropeca_v2_rho(self$model$model_df, feature_id, lfqdata$sample_name())
       peptide_contrasts <- ContrastsModerated$new(Contrasts$new(self$model, contrasts))
       self$contrast <- ContrastsROPECAV2$new(peptide_contrasts, rho = rho)
       self$config <- self$contrast$get_config()
-      self$config$subject_id <- self$contrast$subject_id[1]
+      self$config$feature_id <- self$contrast$feature_id[1]
     },
     #' @description
     #' Get protein-level contrasts with the standard columns.
@@ -233,21 +230,21 @@ ContrastsROPECAV2NestedFacade <- R6::R6Class(
     #' @description get ContrastsPlotter (uses standardized column names)
     #' @param fc_threshold fold change threshold
     #' @param fdr_threshold FDR threshold
-    get_Plotter = function(fc_threshold = 2, fdr_threshold = 0.1) {
+    get_plotter = function(fc_threshold = 2, fdr_threshold = 0.1) {
       ContrastsPlotter$new(
         self$get_contrasts(),
-        subject_id = self$contrast$subject_id[1],
-        fcthresh = fc_threshold,
+        feature_id = self$contrast$feature_id[1],
+        fc_threshold = fc_threshold,
         volcano = list(list(score = "FDR", thresh = fdr_threshold))
       )
     },
     #' @description convert results to wide format
     #' @param columns value columns to pivot, default \code{c("p.value", "FDR", "statistic")}
     to_wide = function(columns = c("p.value", "FDR", "statistic")) {
-      pivot_model_contrasts_to_wide(
+      .pivot_contrasts_to_wide(
         self$get_contrasts(),
-        subject_id = self$contrast$subject_id[1],
-        columns = c("diff", columns),
+        feature_id = self$contrast$feature_id[1],
+        columns = c("estimate", columns),
         contrast = "contrast"
       )
     }
@@ -263,8 +260,8 @@ ContrastsROPECAV2NestedFacade <- R6::R6Class(
 #' Completes the child-feature rows, encodes detection as 0/1, then collapses
 #' the binary rows into
 #' detected and undetected counts per parent and sample. The resulting
-#' quasibinomial model reports parent-level log odds ratios in \code{diff};
-#' \code{avgAbd} is the average linear predictor on the log-odds scale.
+#' quasibinomial model reports parent-level log odds ratios in \code{estimate};
+#' \code{avg_abundance} is the average linear predictor on the log-odds scale.
 #'
 #' Child features are treated as exchangeable binomial trials. The symmetric
 #' pseudo-count stabilizes complete separation but is not equivalent to Firth's
@@ -367,12 +364,12 @@ ContrastsBinomialFirthNestedFacade <- R6::R6Class(
   model <- .build_model_strategy(
     counts,
     strategy,
-    subject_id = lfqdata$subject_id(),
+    feature_id = lfqdata$feature_id(),
     model_name = strategy$model_name
   )
   base_contrast <- Contrasts$new(model, contrasts, model_name = strategy$model_name)
   base_contrast$config <- ContrastConfiguration$new(
-    subject_id = lfqdata$subject_id(),
+    feature_id = lfqdata$feature_id(),
     supports_dea_qc = FALSE
   )
   variance_floor <- if (isTRUE(binomial_bound)) 1 else NULL
@@ -405,7 +402,6 @@ ContrastsBinomialFirthNestedFacade <- R6::R6Class(
 #' if (requireNamespace("limpa", quietly = TRUE)) {
 #'   istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 10)
 #'   lfqdata <- LFQData$new(istar$data, istar$config)
-#'   lfqdata <- transform_lfqdata(lfqdata, "log2")
 #'   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #'   fa <- ContrastsLimpaNestedFacade$new(lfqdata, "~ group_", contrasts)
 #'   head(fa$get_contrasts())

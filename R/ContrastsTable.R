@@ -11,21 +11,21 @@ ContrastsTable <- R6::R6Class(
     contrast_result = NULL,
     #' @field model_name model name
     model_name = character(),
-    #' @field subject_id default protein_Id
-    subject_id = character(),
+    #' @field feature_id default protein_Id
+    feature_id = character(),
     #' @description
     #' initialize
     #' @param contrastsdf data.frame
-    #' @param subject_id default protein_Id
+    #' @param feature_id default protein_Id
     #' @param model_name default ContrastTable
     #' @param config optional \code{\link{ContrastConfiguration}} describing the
     #'   result columns; default \code{NULL} builds an LM-flavoured one on demand
-    initialize = function(contrastsdf, subject_id = "protein_Id", model_name = "ContrastTable", config = NULL) {
+    initialize = function(contrastsdf, feature_id = "protein_Id", model_name = "ContrastTable", config = NULL) {
       if (!is.null(config) && !inherits(config, "ContrastConfiguration")) {
         abort_bad_argument("config", "be a ContrastConfiguration or NULL", not = paste(class(config), collapse = "/"))
       }
       self$contrast_result <- contrastsdf
-      self$subject_id <- subject_id
+      self$feature_id <- feature_id
       self$model_name <- model_name
       self$config <- config
     },
@@ -52,7 +52,7 @@ ContrastsTable <- R6::R6Class(
     #' @param fdr_threshold fdr threshold
     #' @return \code{\link{ContrastsPlotter}}
     #'
-    get_Plotter = function(fc_threshold = 1, fdr_threshold = 0.1) {
+    get_plotter = function(fc_threshold = 1, fdr_threshold = 0.1) {
       score_columns <- colnames(self$contrast_result)
       volcano <- list()
       histogram <- list()
@@ -70,8 +70,8 @@ ContrastsTable <- R6::R6Class(
       }
       res <- ContrastsPlotter$new(
         self$contrast_result,
-        subject_id = self$subject_id,
-        fcthresh = fc_threshold,
+        feature_id = self$feature_id,
+        fc_threshold = fc_threshold,
         volcano = volcano,
         histogram = histogram,
         score = score
@@ -88,11 +88,12 @@ ContrastsTable <- R6::R6Class(
 #' contrast object with the shared methods of [ContrastsInterface] (plots, wide format, ranking). It has no linear
 #' functions, because no model stands behind it.
 #'
-#' @param contrastsdf data.frame with one row per subject and contrast
-#' @param subject_id subject columns, default `"protein_Id"`
+#' @param contrastsdf data.frame with one row per feature and contrast
+#' @param feature_id feature columns, default `"protein_Id"`
 #' @param model_name model name, default `"ContrastTable"`
 #' @param config optional [ContrastConfiguration] describing the result columns; default `NULL` builds an
 #'   LM-flavoured one on demand
+#' @param subject_id deprecated, use `feature_id`
 #' @return a contrast object; see [ContrastsInterface] for its methods
 #' @export
 #' @family modelling
@@ -102,13 +103,22 @@ ContrastsTable <- R6::R6Class(
 #' lfqdata$rename_response("transformedIntensity")
 #' contrasts <- c(aC = "group_A - group_Ctrl", bC = "group_B - group_Ctrl")
 #' fa <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "lm")
-#' xcx <- contrasts_table(fa$get_contrasts(), subject_id = fa$contrast$subject_id,
+#' xcx <- contrasts_table(fa$get_contrasts(), feature_id = fa$contrast$feature_id,
 #'   model_name = "TableTest")
 #' xcx$get_contrasts()
-#' xcx$get_Plotter()$volcano()
+#' xcx$get_plotter()$volcano()
 #' stopifnot(is.null(xcx$get_contrast_sides()))
 #' stopifnot(is.null(xcx$get_linfct()))
 #' stopifnot(ncol(xcx$to_wide()) == 9)
-contrasts_table <- function(contrastsdf, subject_id = "protein_Id", model_name = "ContrastTable", config = NULL) {
-  ContrastsTable$new(contrastsdf, subject_id = subject_id, model_name = model_name, config = config)
+contrasts_table <- function(
+  contrastsdf,
+  feature_id = "protein_Id",
+  model_name = "ContrastTable",
+  config = NULL,
+  subject_id
+) {
+  if (!missing(subject_id)) {
+    feature_id <- .deprecate_arg("subject_id", "feature_id", subject_id)
+  }
+  ContrastsTable$new(contrastsdf, feature_id = feature_id, model_name = model_name, config = config)
 }

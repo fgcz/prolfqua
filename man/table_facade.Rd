@@ -2,7 +2,7 @@
 % Please edit documentation in R/utilities.R
 \name{table_facade}
 \alias{table_facade}
-\title{Format a table for reports}
+\title{Format a table for reports (deprecated)}
 \usage{
 table_facade(df, caption, digits = getOption("digits"), kable = TRUE)
 }
@@ -16,21 +16,9 @@ table_facade(df, caption, digits = getOption("digits"), kable = TRUE)
 \item{kable}{if TRUE use knitr::kable (requires knitr)}
 }
 \value{
-a \code{knitr_kable} table, or \code{df} unchanged when \code{kable = FALSE}
+as \code{\link[=format_table]{format_table()}}
 }
 \description{
-Formats a table for reports with \code{knitr::kable()}, or returns it unchanged, so report code does not depend on the
-table package.
+Deprecated: use \code{\link[=format_table]{format_table()}}.
 }
-\examples{
-\dontshow{if (requireNamespace("knitr", quietly = TRUE)) withAutoprint(\{ # examplesIf}
-table_facade(head(iris, 3), caption = "Iris preview")
-\dontshow{\}) # examplesIf}
-}
-\seealso{
-Other utilities:
-\code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link[=is_contaminant]{is_contaminant()}},
-\code{\link[=is_decoy]{is_decoy()}}
-}
-\concept{utilities}
+\keyword{internal}

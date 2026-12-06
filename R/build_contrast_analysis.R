@@ -6,7 +6,7 @@
 #' from the facade registry, and the facade runs the full pipeline from
 #' strategy construction through modelling to contrast computation. Every
 #' facade returns its results through the same interface
-#' (\code{get_contrasts()}, \code{get_Plotter()}, \code{get_missing()},
+#' (\code{get_contrasts()}, \code{get_plotter()}, \code{get_missing()},
 #' \code{to_wide()}), so the results of different methods have the same
 #' columns and can be compared or combined.
 #'
@@ -190,7 +190,6 @@
 #'
 #' istar_pep <- sim_lfq_data(level = "peptide")
 #' lfqdata_pep <- LFQData$new(istar_pep$data, istar_pep$config)
-#' lfqdata_pep <- transform_lfqdata(lfqdata_pep, "log2")
 #'
 #' fa_lmer <- build_contrast_analysis(
 #'   lfqdata_pep,
@@ -235,6 +234,9 @@ build_contrast_analysis <- function(
   }
   method <- .arg_match_prolfqua(method, choices, "method")
   entry <- lookup_facade(method)
+  if (isTRUE(entry$needs_log)) {
+    .assert_log_scale(lfqdata)
+  }
   # Decoys must not enter the fit or the shared variance pool (limma prior /
   # DEqMS variance-count trend), where they would perturb *target* q-values.
   # Opt-in: only when the config declares `pattern_decoys` (NULL leaves existing

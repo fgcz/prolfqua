@@ -34,9 +34,8 @@ What each method models is described in the vignette [All modelling methods at a
 ```{r simulate}
 sim <- sim_lfq_data(level = "peptide", n_proteins = 80, seed = 42)
 lfq_peptide <- LFQData$new(sim$data, sim$config)
-lfq_peptide <- transform_lfqdata(lfq_peptide, "log2")
-lfq_protein <- lfq_peptide$get_Aggregator()$aggregate()
-lfq_limpa <- lfq_peptide$get_Aggregator("limpa", prefix = "protein")$aggregate()
+lfq_protein <- lfq_peptide$get_aggregator()$aggregate()
+lfq_limpa <- lfq_peptide$get_aggregator("limpa", prefix = "protein")$aggregate()
 contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl")
 
 peptides <- lfq_peptide$data_long()
@@ -334,7 +333,7 @@ plain_limma <- dplyr::bind_rows(lapply(colnames(contrast_matrix), function(name)
 head(plain_limma, 3)
 
 limma_columns <- ContrastConfiguration$new(
-  subject_id = "protein_Id",
+  feature_id = "protein_Id",
   contrast_col = "comparison",
   effect_col = "logFC",
   score_col = "t",

@@ -10,12 +10,12 @@ pooled_variance_explained(x)
 \item{x}{the tibble returned by \code{summarize_variance_explained()}.}
 }
 \value{
-A data.frame with columns \code{factor} and \code{eta2}, one row per term in
+A data.frame with columns \code{term} and \code{eta2}, one row per term in
 the order of the ANOVA table, residuals included.
 }
 \description{
 Sums the sums of squares of \code{summarize_variance_explained()} over features.
-For each term the result is \code{sum(Sum.Sq) / sum(SS_total)}; one minus the
+For each term the result is \code{sum(sumsq) / sum(sumsq_total)}; one minus the
 share of the residuals is the pooled R^2. On features without missing values
 the pooled R^2 equals the PERMANOVA R^2 with Euclidean distances between
 samples. Features with a large total variance weigh more than in the median
@@ -29,7 +29,7 @@ lfqdata$is_transformed(TRUE)
 pooled <- pooled_variance_explained(summarize_variance_explained(lfqdata))
 pooled
 # pooled R^2
-1 - pooled$eta2[pooled$factor == "Residuals"]
+1 - pooled$eta2[pooled$term == "Residuals"]
 }
 \seealso{
 \code{summarize_variance_explained()}

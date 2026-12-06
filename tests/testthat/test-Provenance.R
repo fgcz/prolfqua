@@ -80,7 +80,7 @@ test_that("a log transform records zeros set to NA; the log continues through tr
   lfq <- prov_peptide()
   data <- lfq$data_long()
   data[[lfq$response()]][1:3] <- 0
-  lfq <- LFQData$new(data, lfq$get_config())
+  lfq <- LFQData$new(data, lfq$get_config())$is_transformed(FALSE)
   expect_message(
     transformed <- LFQDataTransformer$new(lfq)$log2()$robscale()$lfq,
     "log transform: 3 values set to NA",
@@ -99,7 +99,7 @@ test_that("prolfqua.verbose = FALSE silences the provenance message, not the rec
   lfq <- prov_peptide()
   data <- lfq$data_long()
   data[[lfq$response()]][1] <- 0
-  lfq <- LFQData$new(data, lfq$get_config())
+  lfq <- LFQData$new(data, lfq$get_config())$is_transformed(FALSE)
   withr::local_options(prolfqua.verbose = FALSE)
   expect_silent(transformed <- LFQDataTransformer$new(lfq)$log2()$lfq)
   expect_equal(nrow(transformed$provenance()), 1L)
@@ -108,10 +108,10 @@ test_that("prolfqua.verbose = FALSE silences the provenance message, not the rec
 test_that("rlm aggregation gives one warning naming the non-converged proteins and records them", {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 20, seed = 42)
   withr::local_options(prolfqua.verbose = FALSE)
-  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
+  lfq <- LFQData$new(sim$data, sim$config)
   n_warnings <- 0L
   protein <- withCallingHandlers(
-    lfq$get_Aggregator("rlm")$aggregate(),
+    lfq$get_aggregator("rlm")$aggregate(),
     prolfqua_fit_failed = function(w) {
       n_warnings <<- n_warnings + 1L
       expect_match(conditionMessage(w), "'rlm' failed to converge")
@@ -132,7 +132,7 @@ prov_one_group <- function() {
   data <- sim$data
   target <- unique(data$protein_Id)[1]
   data$abundance[data$protein_Id == target & data$group_ != "Ctrl"] <- NA
-  lfq <- LFQDataTransformer$new(LFQData$new(data, sim$config))$log2()$lfq
+  lfq <- LFQData$new(data, sim$config)
   list(lfq = lfq, target = target)
 }
 
@@ -227,8 +227,8 @@ test_that("a limma warning without singular rows is a fit failure with limma's t
 test_that("rlm non-convergence and lmer failures each give one warning for the fitting step", {
   withr::local_options(prolfqua.verbose = FALSE)
   sim <- sim_lfq_data(level = "peptide", n_proteins = 20, seed = 42)
-  peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
-  protein <- suppressWarnings(peptide$get_Aggregator()$aggregate())
+  peptide <- LFQData$new(sim$data, sim$config)
+  protein <- suppressWarnings(peptide$get_aggregator()$aggregate())
   rlm <- prov_fit_warnings(build_contrast_analysis(protein, "~ group_", c(AvsC = "group_A - group_Ctrl"), "rlm"))
   expect_length(rlm$messages, 1L)
   expect_match(rlm$messages, "fits with a warning.*'rlm' failed to converge")
@@ -261,7 +261,7 @@ test_that("an analysis lists a protein observed in one group only as absent, wit
 })
 
 test_that("an analysis reads the input data record, e.g. zeros set to NA by log2", {
-  sim <- sim_lfq_data(n_proteins = 10, with_missing = FALSE, seed = 42)
+  sim <- as_untransformed(sim_lfq_data(n_proteins = 10, with_missing = FALSE, seed = 42))
   sim$data$abundance[1:2] <- 0
   withr::local_options(prolfqua.verbose = FALSE)
   lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
@@ -276,7 +276,7 @@ test_that("an analysis reads the input data record, e.g. zeros set to NA by log2
 test_that("hurdle_nested reads the input, the aggregated data and both component models", {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.4, seed = 42)
   withr::local_options(prolfqua.verbose = FALSE)
-  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
+  lfq <- LFQData$new(sim$data, sim$config)
   facade <- build_contrast_analysis(
     lfq,
     "~ group_",

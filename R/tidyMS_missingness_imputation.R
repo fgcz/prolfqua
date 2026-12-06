@@ -8,12 +8,12 @@
 #' @export
 #' @examples
 #' dd <- prolfqua::sim_lfq_data(n_proteins = 100,weight_missing = 1)
-#' mh <- prolfqua::MissingHelpers$new(dd$data, dd$config, prob = 0.8)
+#' mh <- prolfqua::MissingHelpers$new(LFQData$new(dd$data, dd$config), prob = 0.8)
 #' xx <- mh$get_stats()
 #' xx <- mh$get_lod()
 #'
 #' dd <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 100,weight_missing = 0.1)
-#' mh <- prolfqua::MissingHelpers$new(dd$data, dd$config, prob = 0.8)
+#' mh <- prolfqua::MissingHelpers$new(LFQData$new(dd$data, dd$config), prob = 0.8)
 #' mh$get_stats()$interaction |> table()
 #' mh$get_lod()
 #'
@@ -21,9 +21,9 @@ MissingHelpers <- R6::R6Class(
   "MissingHelpers",
 
   public = list(
-    #' @field data data
+    #' @field data long-format data of the LFQData
     data = NULL,
-    #' @field config config
+    #' @field config AnalysisConfiguration of the LFQData
     config = NULL,
     #' @field prob quantile of groups with one observed value to estimate LOD
     prob = 0.5,
@@ -31,12 +31,14 @@ MissingHelpers <- R6::R6Class(
     stats = NULL,
     #' @description
     #' initialize
-    #' @param data data
-    #' @param config config
+    #' @param lfqdata [LFQData] object
     #' @param prob default 0.5, median of groups with one observed value
-    initialize = function(data, config, prob = 0.5) {
-      self$data <- data
-      self$config <- config
+    initialize = function(lfqdata, prob = 0.5) {
+      if (!inherits(lfqdata, "LFQData")) {
+        abort_bad_argument("lfqdata", "be an LFQData object")
+      }
+      self$data <- lfqdata$data_long()
+      self$config <- lfqdata$get_config()
       self$prob <- prob
     },
     #' @description

@@ -31,15 +31,8 @@ a tibble with one row per hierarchy element: \code{hierarchy_keys_depth} and \co
 per-sample count of observed children.
 }
 \description{
-Aggregates nr_children per sample (via nr_obs_sample), then takes the max per hierarchy unit.
-Counts experiment-wide, observed values only.
-}
-\examples{
-dd <- prolfqua::sim_lfq_data(level = "peptide")
-lfq <- LFQData$new(dd$data, dd$config)
-xd <- nr_children_experiment(lfq$data_long(), lfq$response(),
-  lfq$relevant_hierarchy_keys(), lfq$file_name(), lfq$nr_children_col())
-stopifnot(min(xd$nr_child_exp) == 1)
-
+Deprecated: use \code{lfqdata$get_summariser()$summarize_hierarchy()}, whose column \code{nr_child_exp} holds the same
+counts.
 }
 \concept{hierarchy counting}
+\keyword{internal}

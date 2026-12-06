@@ -1,3 +1,30 @@
+# prolfqua 1.11.0
+
+The public API follows one naming scheme: snake_case functions, methods, arguments and result columns, broom's column names where broom has one, and UpperCamelCase only for R6 class names. Renamed functions, methods and arguments keep working for one Bioconductor release with a deprecation warning; renamed result columns change without warning.
+
+## Breaking changes
+
+- Result columns: contrasts `diff`, `modelName`, `avgAbd` are now `estimate`, `model_name`, `avg_abundance`; the hurdle column `diff.detection` is `estimate.detection`. `get_coefficients()` returns `term`, `estimate`, `std.error`, `df`, `statistic`, `p.value`, `is_singular` (was `factor`, `Estimate`, `Std..Error`, `t.value`, `Pr...t..`, `isSingular`); Firth coefficients use the same names. `get_anova()` returns `term`, `df`, `sumsq`, `meansq`, `statistic`, `p.value`, `FDR` (was `factor`, `Df`, `Sum.Sq`, `Mean.Sq`, `F.value`); lmer and glm tables use `df.residual`, `deviance` and `deviance.residual` for their other columns. `summarize_variance_explained()` returns `term`, `df`, `sumsq`, `sumsq_total` (was `factor`, `Df`, `Sum.Sq`, `SS_total`), and `pooled_variance_explained()` `term`. The model table column `isSingular` is `is_singular`.
+- `ContrastConfiguration` defaults follow the new columns: `effect_col = "estimate"`, `model_name_col = "model_name"`, `avg_abundance_col = "avg_abundance"`.
+- `subject_id` is `feature_id` everywhere: arguments, the `ContrastConfiguration` and model fields, messages and provenance ("features", not "subjects"). `LFQData$subject_id()`, `ContrastConfiguration$new(subject_id = )`, `contrasts_table(subject_id = )`, `ContrastsPlotter$new(subject_id = )` and `plot(subject = )` warn and keep working; `list_to_contrast_configuration()` reads the key `subject_id` of configurations saved before 1.11.0.
+- Every `modelstr` is the right-hand side only (`"~ group_"`). `summarize_variance_explained()` took a full formula with the response; it now takes the right-hand side like `build_model()` and `build_contrast_analysis()`. Formula terms may use only `+ * : - / |` and parentheses on columns of the data: a formula can no longer call R functions (these ran once per protein) or pick up objects outside the data.
+- `build_model()`, `build_contrast_analysis()`, `null_split_check()` and `summarize_variance_explained()` stop on a response that is not log-transformed, except for methods on detection (`binomial_nested`, `binomial_firth_nested`, `firth`). `register_facade()` takes `needs_log` (default `TRUE`) for methods registered by other packages. `sim_lfq_data()` marks its log2 abundances as transformed. `transform_lfqdata()` with `"robscale"` or `"none"` log2-transforms only untransformed data and normalizes transformed data as they are, like `"center_to_reference"`; before, it warned and skipped the log2 step.
+- `MissingHelpers$new(lfqdata, prob)` takes an `LFQData` instead of a data table and its configuration.
+
+## Renamed, old name deprecated
+
+- `LFQData` getters are lowercase: `get_plotter()`, `get_summariser()`, `get_stats()`, `get_aggregator()`; contrast objects have `get_plotter()`. The upper-case names warn.
+- `ContrastsPlotter$new()` arguments: `fc_threshold` (was `fcthresh`), `color` (was `modelName`, it names the colour column), `estimate` (was `diff`), `avg_abundance` (was `avg.abundance`), `crosstalk_group` (was `group`, default `"contrast_plots"`, was `"BB"`), `feature_id` (was `subject_id`). Its fields have the same names.
+- `volcano_plotly()` defaults follow prolfqua's contrast tables (`effect = "estimate"`, `significance = "FDR"`, `contrast = "contrast"`, `feature_id = "protein_Id"`); they were those of SAINT results. `proteinID` is `feature_id`, `group` is `crosstalk_group`.
+- `table_facade()` is `format_table()`.
+- `hierarchy_counts()` moves to the summariser, `lfqdata$get_summariser()$hierarchy_counts()`. `LFQData$summarize_hierarchy()` and `nr_children_experiment()` are replaced by `lfqdata$get_summariser()$summarize_hierarchy()`, which adds the column `nr_child_exp`, the largest number of observed children in any sample.
+- `pivot_model_contrasts_to_wide()` is deprecated; use the `$to_wide()` method of the contrasts. Its defaults now match the contrast tables (`contrast`, `estimate`, `p.value`, `FDR`).
+
+## Other changes
+
+- `summarize_variance_explained()` records the formula and the features left out in the attributes `settings` and `provenance`; `null_split_check()` records its settings. The provenance of the `LFQData` returned by `impute_from_model()` lists the features of each imputation route.
+- The help page of the package states the naming rule (Glossary).
+
 # prolfqua 1.10.3
 
 - `lr_test()` is renamed `nested_model_test(complete, reduced, moderate = TRUE)`. It takes the two models from `build_model()`, finds which one is nested in the other and stops when neither is. Pairs of `lm` fits get the F-test, by default with the residual variance moderated across subjects as in limma; `moderate = FALSE` gives the p-values of `anova()`. Pairs of `lmer` fits get the likelihood ratio test after refitting by maximum likelihood. An `lm` and an `lmer` that differ by one random intercept get the likelihood ratio test with the boundary correction (half the chi-squared p-value); before, this pair returned `NA` for every protein. The result has the columns `test`, `statistic`, `df1`, `df2`, `p.value` and `FDR`, and records the formulas, the test and its reference distribution in the attribute `settings`. The `path` argument and its PDF of diagnostic plots are gone.

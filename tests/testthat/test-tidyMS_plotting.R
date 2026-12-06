@@ -437,7 +437,7 @@ test_that("write_pdf renders a ComplexHeatmap to a non-empty PDF", {
   skip_if_not_installed("circlize")
   istar <- sim_lfq_data(level = "peptide")
   lfq <- LFQData$new(istar$data, istar$config)
-  pl <- lfq$get_Plotter()
+  pl <- lfq$get_plotter()
 
   out_dir <- withr::local_tempdir()
   fpath <- pl$write_pdf(pl$heatmap(), out_dir, "heatmap_smoke")
@@ -450,11 +450,11 @@ test_that("volcano_plotly does not cap small non-zero FDR values by default", {
   skip_if_not_installed("plotly")
   skip_if_not_installed("crosstalk")
   data <- data.frame(
-    fc = c(-2, 0, 2),
-    BFDR = c(1e-8, 1e-3, 0),
-    condition = "A",
-    Prey = c("P1", "P2", "P3"),
-    modelName = "model"
+    estimate = c(-2, 0, 2),
+    FDR = c(1e-8, 1e-3, 0),
+    contrast = "A",
+    protein_Id = c("P1", "P2", "P3"),
+    model_name = "model"
   )
 
   default_plot <- volcano_plotly(data)[[1]]
@@ -489,7 +489,7 @@ test_that("heatmap keeps only the top_n most variable features", {
   sub <- prolfqua:::.select_most_variable_features(lfq, wide, n_most_variable = k)
   expect_equal(nrow(sub), k)
 
-  st <- lfq$get_Stats(stats = "all")
+  st <- lfq$get_stats(stats = "all")
   keys <- lfq$hierarchy_keys()
   ranked <- dplyr::left_join(
     wide$rowdata,
@@ -502,9 +502,9 @@ test_that("heatmap keeps only the top_n most variable features", {
   expect_gte(min(kept, na.rm = TRUE), max(dropped, na.rm = TRUE))
 
   # end-to-end through the plotter: no hclust blow-up, returns a Heatmap.
-  p <- lfq$get_Plotter()$heatmap(n_most_variable = k)
+  p <- lfq$get_plotter()$heatmap(n_most_variable = k)
   expect_s4_class(p, "Heatmap")
-  expect_warning(p <- lfq$get_Plotter()$heatmap(top_n = k), "n_most_variable", class = "deprecatedWarning")
+  expect_warning(p <- lfq$get_plotter()$heatmap(top_n = k), "n_most_variable", class = "deprecatedWarning")
   expect_equal(nrow(p@matrix), k)
 })
 
@@ -513,7 +513,7 @@ test_that("heatmap row_order shows exactly the given features in that order, wit
   skip_if_not_installed("circlize")
   istar <- sim_lfq_data(n_proteins = 20)
   lfq <- LFQData$new(istar$data, istar$config)
-  plotter <- lfq$get_Plotter()
+  plotter <- lfq$get_plotter()
   ids <- rownames(lfq$data_wide(as.matrix = TRUE)$data)
   wanted <- rev(ids[c(2, 5, 9, 11)])
   p <- plotter$heatmap(row_order = wanted)
@@ -538,7 +538,7 @@ test_that("heatmap row_order shows exactly the given features in that order, wit
 
 test_that("write_pdf keeps the caller's graphics devices", {
   istar <- sim_lfq_data(level = "peptide", n_proteins = 5)
-  pl <- LFQData$new(istar$data, istar$config)$get_Plotter()
+  pl <- LFQData$new(istar$data, istar$config)$get_plotter()
   out_dir <- withr::local_tempdir()
   before <- .open_caller_device()
   fpath <- pl$write_pdf(ggplot2::ggplot(), out_dir, "device_test")
@@ -552,11 +552,11 @@ test_that("write_boxplots and write_plots close their device when rendering fail
   istar <- sim_lfq_data(level = "peptide", n_proteins = 5)
   lfq <- LFQData$new(istar$data, istar$config)
   out_dir <- withr::local_tempdir()
-  agg <- LFQDataTransformer$new(lfq)$log2()$lfq$get_Aggregator("medpolish")
+  agg <- lfq$get_aggregator("medpolish")
   agg$aggregate()
   before <- .open_caller_device()
 
-  expect_error(lfq$get_Plotter()$write_boxplots(out_dir), "boom")
+  expect_error(lfq$get_plotter()$write_boxplots(out_dir), "boom")
   expect_equal(grDevices::dev.list(), before$list)
   expect_equal(grDevices::dev.cur(), before$cur)
 
@@ -569,7 +569,7 @@ test_that("default density and box plots work without plotly and ggbeeswarm", {
   local_mocked_bindings(.has_package = function(pkg) FALSE)
   istar <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 1)
   lfq <- LFQData$new(istar$data, istar$config)
-  pl <- lfq$get_Plotter()
+  pl <- lfq$get_plotter()
   density <- pl$intensity_distribution_density()
   expect_s3_class(density, "ggplot")
   expect_no_error(ggplot2::ggplot_build(density))
@@ -603,7 +603,7 @@ test_that("volcano labels and correlation plot text use readable default sizes",
 test_that("PDF writers append .pdf only when the name lacks it", {
   withr::local_options(prolfqua.verbose = FALSE)
   istar <- sim_lfq_data(n_proteins = 3, with_missing = FALSE)
-  pl <- LFQData$new(istar$data, istar$config)$get_Plotter()
+  pl <- LFQData$new(istar$data, istar$config)$get_plotter()
   out_dir <- withr::local_tempdir()
   expect_identical(basename(pl$write_pdf(ggplot2::ggplot(), out_dir, "fig")), paste0(pl$prefix, "fig.pdf"))
   expect_identical(basename(pl$write_pdf(ggplot2::ggplot(), out_dir, "fig.pdf")), paste0(pl$prefix, "fig.pdf"))
@@ -624,7 +624,7 @@ test_that("sample correlations accept a cor() method or a function", {
   skip_if_not_installed("ComplexHeatmap")
   skip_if_not_installed("circlize")
   istar <- sim_lfq_data(n_proteins = 10, with_missing = FALSE)
-  pl <- LFQData$new(istar$data, istar$config)$get_Plotter()
+  pl <- LFQData$new(istar$data, istar$config)$get_plotter()
   expect_true(methods::is(pl$heatmap_cor(method = "spearman"), "Heatmap"))
 })
 
@@ -681,17 +681,17 @@ test_that("pca_plotly plots the requested principal components", {
   skip_if_not_installed("plotly")
   istar <- sim_lfq_data(with_missing = FALSE)
   lfq <- LFQData$new(istar$data, istar$config)
-  layout <- plotly::plotly_build(lfq$get_Plotter()$pca_plotly(PC = c(2, 3)))$x$layout
+  layout <- plotly::plotly_build(lfq$get_plotter()$pca_plotly(PC = c(2, 3)))$x$layout
   expect_match(layout$xaxis$title$text, "PC2")
   expect_match(layout$yaxis$title$text, "PC3")
 })
 
 test_that("intensity density and aggregation plots drop missing intensities without a warning", {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 5, weight_missing = 0.5, seed = 1)
-  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
+  lfq <- LFQData$new(sim$data, sim$config)
   expect_true(anyNA(lfq$data_long()[[lfq$response()]]))
-  expect_no_warning(ggplot2::ggplot_build(lfq$get_Plotter()$intensity_distribution_density()))
-  aggregator <- lfq$get_Aggregator()
+  expect_no_warning(ggplot2::ggplot_build(lfq$get_plotter()$intensity_distribution_density()))
+  aggregator <- lfq$get_aggregator()
   aggregator$aggregate()
   expect_no_warning(ggplot2::ggplot_build(aggregator$plot()$plots[[1]]))
 })
@@ -712,9 +712,9 @@ test_that("the missing-value heatmap and the pairs plot select the same rows and
 
   seen <- new.env()
   local_mocked_bindings(.pairs_smooth = function(dat) assign("samples", colnames(dat), envir = seen))
-  lfq$get_Plotter()$pairs_smooth(max = 3)
+  lfq$get_plotter()$pairs_smooth(max = 3)
   first <- seen$samples
-  lfq$get_Plotter()$pairs_smooth(max = 3)
+  lfq$get_plotter()$pairs_smooth(max = 3)
   expect_length(first, 3L)
   expect_identical(seen$samples, first)
 })

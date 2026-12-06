@@ -18,7 +18,7 @@ RECOVERY_CONTRASTS <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B
   ctrl <- means[means$group == "Ctrl", c("id", "value")]
   diffs <- merge(means[means$group != "Ctrl", ], ctrl, by = "id", suffixes = c("", "_ctrl"))
   diffs$contrast <- paste0(diffs$group, "_vs_Ctrl")
-  diffs$diff <- diffs$value - diffs$value_ctrl
+  diffs$estimate <- diffs$value - diffs$value_ctrl
   diffs
 }
 
@@ -31,11 +31,11 @@ sim_with_truth <- function(n_proteins = 200, n_per_group = 4, seed = 1, peptide 
   # counts = TRUE uses the simulated peptide counts as child counts (needed by deqms)
   raw$nr_children <- if (counts) raw$nrPeptides else 1
   proteins <- .true_differences(protein_id, raw$group, raw$average_prot_abundance)
-  truth <- data.frame(protein_Id = proteins$id, contrast = proteins$contrast, true_diff = proteins$diff)
+  truth <- data.frame(protein_Id = proteins$id, contrast = proteins$contrast, true_diff = proteins$estimate)
   if (peptide) {
     peptides <- .true_differences(paste(protein_id, raw$peptideID, sep = "|"), raw$group, raw$avg_peptide_abd)
     peptides$protein_Id <- sub("\\|.*$", "", peptides$id)
-    by_protein <- split(peptides$diff, paste(peptides$protein_Id, peptides$contrast))
+    by_protein <- split(peptides$estimate, paste(peptides$protein_Id, peptides$contrast))
     key <- paste(truth$protein_Id, truth$contrast)
     truth$peptide_mean <- vapply(by_protein[key], mean, numeric(1))
     truth$peptide_median <- vapply(by_protein[key], stats::median, numeric(1))
@@ -48,7 +48,7 @@ sim_with_truth <- function(n_proteins = 200, n_per_group = 4, seed = 1, peptide 
 # Join estimated contrasts with one truth column; one row per protein and contrast.
 with_truth <- function(contrasts, truth, column = "true_diff") {
   truth <- data.frame(protein_Id = truth$protein_Id, contrast = truth$contrast, true_diff = truth[[column]])
-  merge(contrasts[, c("protein_Id", "contrast", "diff")], truth, by = c("protein_Id", "contrast"))
+  merge(contrasts[, c("protein_Id", "contrast", "estimate")], truth, by = c("protein_Id", "contrast"))
 }
 
 # Bias, slope of estimate on truth and RMSE, per contrast.
@@ -58,9 +58,9 @@ recovery_stats <- function(joined) {
     lapply(split(joined, joined$contrast), function(d) {
       data.frame(
         contrast = d$contrast[1],
-        bias = mean(d$diff - d$true_diff),
-        slope = unname(stats::coef(stats::lm(diff ~ true_diff, data = d))[2]),
-        rmse = sqrt(mean((d$diff - d$true_diff)^2))
+        bias = mean(d$estimate - d$true_diff),
+        slope = unname(stats::coef(stats::lm(estimate ~ true_diff, data = d))[2]),
+        rmse = sqrt(mean((d$estimate - d$true_diff)^2))
       )
     })
   )

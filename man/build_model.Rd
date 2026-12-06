@@ -11,7 +11,7 @@ build_model(lfqdata, modelstr, method = "lm", ...)
 
 \item{modelstr}{right-hand side of the model formula, e.g. \code{"~ group_"}; the response of \code{lfqdata} is prepended}
 
-\item{method}{model fitted per subject: \code{"lm"} (linear model), \code{"lmer"} (linear mixed model, \code{lme4::lmer}),
+\item{method}{model fitted per feature: \code{"lm"} (linear model), \code{"lmer"} (linear mixed model, \code{lme4::lmer}),
 \code{"rlm"} (robust linear model, \code{MASS::rlm}) or \code{"rfit"} (rank-based regression, \code{Rfit::rfit})}
 
 \item{...}{arguments of the method:
@@ -30,7 +30,7 @@ a model object with the methods of \link{ModelInterface} (\verb{$get_coefficient
 and the table of fits \verb{$model_df}
 }
 \description{
-Fits one model per subject (by default per protein) and returns the fits with their status. Failed fits are kept
+Fits one model per feature (by default per protein) and returns the fits with their status. Failed fits are kept
 as rows without a model. Use it for coefficients and ANOVA tables; for contrasts use
 \code{\link[=build_contrast_analysis]{build_contrast_analysis()}}.
 }
@@ -57,7 +57,6 @@ Other modelling:
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 }

@@ -2,60 +2,29 @@
 % Please edit documentation in R/tidyMS_contrasts.R
 \name{pivot_model_contrasts_to_wide}
 \alias{pivot_model_contrasts_to_wide}
-\title{Pivot long-format model contrasts to wide format}
+\title{Pivot long-format model contrasts to wide format (deprecated)}
 \usage{
 pivot_model_contrasts_to_wide(
   model_interaction_contrasts,
-  subject_id = "protein_Id",
-  columns = c("estimate", "p.value", "p.value.adjusted"),
-  contrast = "lhs"
+  feature_id = "protein_Id",
+  columns = c("estimate", "p.value", "FDR"),
+  contrast = "contrast"
 )
 }
 \arguments{
 \item{model_interaction_contrasts}{data.frame with contrast results in long format}
 
-\item{subject_id}{column name(s) identifying subjects (e.g. protein_Id)}
+\item{feature_id}{column name(s) identifying features (e.g. protein_Id)}
 
 \item{columns}{character vector of value columns to pivot wide}
 
 \item{contrast}{column name containing contrast labels}
 }
 \value{
-A tibble with one row per subject and one column per value column and contrast, named
+A tibble with one row per feature and one column per value column and contrast, named
 \verb{<column>.<contrast>}.
 }
 \description{
-Turns a contrast table with one row per subject and contrast into one row per subject, as used by the \code{to_wide()}
-method of the contrast classes.
+Deprecated: use the \code{to_wide()} method of the contrast objects.
 }
-\examples{
-
-# this function is used by the contrast classes to implement the to wide method
-contrast_df <- data.frame(
-  protein_Id = c("P1", "P1", "P2", "P2"),
-  lhs = c("A_vs_B", "C_vs_D", "A_vs_B", "C_vs_D"),
-  estimate = c(1.0, 0.5, -0.2, 0.7),
-  p.value = c(0.01, 0.2, 0.4, 0.05),
-  p.value.adjusted = c(0.02, 0.25, 0.4, 0.08)
-)
-pivot_model_contrasts_to_wide(contrast_df)
-
-}
-\seealso{
-Other modelling:
-\code{\link{ContrastsComparison}},
-\code{\link{ContrastsFacadeBase}},
-\code{\link{ContrastsPlotter}},
-\code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link[=build_contrast_analysis]{build_contrast_analysis()}},
-\code{\link[=build_model]{build_model()}},
-\code{\link[=contrasts_table]{contrasts_table()}},
-\code{\link[=impute_from_model]{impute_from_model()}},
-\code{\link[=list_facades]{list_facades()}},
-\code{\link[=lookup_facade]{lookup_facade()}},
-\code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
-\code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link{prolfqua_analysis_methods}},
-\code{\link[=register_facade]{register_facade()}}
-}
-\concept{modelling}
+\keyword{internal}

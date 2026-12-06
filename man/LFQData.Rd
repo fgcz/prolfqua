@@ -9,8 +9,8 @@ An R6 class generator.
 \description{
 The data container of prolfqua: one table in long format, one row per feature (for example peptide) and sample,
 plus an \link{AnalysisConfiguration} that names the hierarchy, factor, sample and response columns.
-\code{\link[=transform_lfqdata]{transform_lfqdata()}} normalizes it; its decorators (\code{get_Aggregator()}, \code{get_Stats()}, \code{get_Plotter()},
-\code{get_Summariser()}) aggregate, summarise and plot the data, and \code{\link[=build_contrast_analysis]{build_contrast_analysis()}} fits models to it.
+\code{\link[=transform_lfqdata]{transform_lfqdata()}} normalizes it; its decorators (\code{get_aggregator()}, \code{get_stats()}, \code{get_plotter()},
+\code{get_summariser()}) aggregate, summarise and plot the data, and \code{\link[=build_contrast_analysis]{build_contrast_analysis()}} fits models to it.
 }
 \section{Missing Data Assumptions}{
 
@@ -37,17 +37,17 @@ stopifnot(ncol(tmp$data) == nrow(tmp$annotation) + ncol(tmp$rowdata))
 stopifnot("data.frame" \%in\% class(tmp$data))
 tmp <- lfqdata$data_wide(as.matrix = TRUE)
 stopifnot("matrix" \%in\% class(tmp$data))
-stopifnot(lfqdata$is_transformed()==FALSE)
+stopifnot(lfqdata$is_transformed())
 lfqdata$summarize_hierarchy()
 
 lfqdata$response()
 lfqdata$rename_response("peptide.intensity")
 lfqdata$response()
 stopifnot("LFQData" \%in\% class(lfqdata$get_copy()))
-stopifnot("LFQDataStats" \%in\% class(lfqdata$get_Stats()))
-stopifnot("LFQDataSummariser" \%in\% class(lfqdata$get_Summariser()))
-stopifnot("LFQDataPlotter" \%in\% class(lfqdata$get_Plotter()))
-stopifnot("AggregateMedpolish" \%in\% class(lfqdata$get_Aggregator("medpolish")))
+stopifnot("LFQDataStats" \%in\% class(lfqdata$get_stats()))
+stopifnot("LFQDataSummariser" \%in\% class(lfqdata$get_summariser()))
+stopifnot("LFQDataPlotter" \%in\% class(lfqdata$get_plotter()))
+stopifnot("AggregateMedpolish" \%in\% class(lfqdata$get_aggregator("medpolish")))
 
 tmp <-lfqdata$get_sample(5, seed = 4)
 stopifnot(nrow(tmp$hierarchy()) == 5)
@@ -91,6 +91,7 @@ Other LFQData:
     \item \href{#method-LFQData-is_aggregatable}{\code{LFQData$is_aggregatable()}}
     \item \href{#method-LFQData-get_sample}{\code{LFQData$get_sample()}}
     \item \href{#method-LFQData-get_subset}{\code{LFQData$get_subset()}}
+    \item \href{#method-LFQData-feature_id}{\code{LFQData$feature_id()}}
     \item \href{#method-LFQData-subject_id}{\code{LFQData$subject_id()}}
     \item \href{#method-LFQData-is_transformed}{\code{LFQData$is_transformed()}}
     \item \href{#method-LFQData-remove_small_intensities}{\code{LFQData$remove_small_intensities()}}
@@ -118,6 +119,10 @@ Other LFQData:
     \item \href{#method-LFQData-get_Summariser}{\code{LFQData$get_Summariser()}}
     \item \href{#method-LFQData-get_Stats}{\code{LFQData$get_Stats()}}
     \item \href{#method-LFQData-get_Aggregator}{\code{LFQData$get_Aggregator()}}
+    \item \href{#method-LFQData-get_plotter}{\code{LFQData$get_plotter()}}
+    \item \href{#method-LFQData-get_summariser}{\code{LFQData$get_summariser()}}
+    \item \href{#method-LFQData-get_stats}{\code{LFQData$get_stats()}}
+    \item \href{#method-LFQData-get_aggregator}{\code{LFQData$get_aggregator()}}
     \item \href{#method-LFQData-clone}{\code{LFQData$clone()}}
   }
 }
@@ -317,8 +322,20 @@ modelled one (\code{hierarchy_depth})
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{x}}{data frame with columns containing subject_id}
+      \item{\code{x}}{data frame with columns containing feature_id}
     }
+    \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LFQData-feature_id"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-feature_id}{}}}
+\subsection{\code{LFQData$feature_id()}}{
+  get feature ID columns
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LFQData$feature_id()}
     \if{html}{\out{</div>}}
   }
 }
@@ -327,7 +344,7 @@ modelled one (\code{hierarchy_depth})
 \if{html}{\out{<a id="method-LFQData-subject_id"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-subject_id}{}}}
 \subsection{\code{LFQData$subject_id()}}{
-  get subject ID columns
+  deprecated, use \code{feature_id()}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQData$subject_id()}
@@ -452,7 +469,7 @@ protein_Id, is a contaminant). Detection uses the configured
 \if{html}{\out{<a id="method-LFQData-decoy_proportion"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-decoy_proportion}{}}}
 \subsection{\code{LFQData$decoy_proportion()}}{
-  proportion of modelling-level keys (subject_id, e.g. protein or peptide by
+  proportion of modelling-level keys (feature_id, e.g. protein or peptide by
 \code{hierarchy_depth}) that are decoys - an empirical-FDR / target-decoy QC
 signal. Decoy status derives from the top-level hierarchy id (protein_Id).
   \subsection{Usage}{
@@ -561,7 +578,7 @@ signal. Decoy status derives from the top-level hierarchy id (protein_Id).
 \if{html}{\out{<a id="method-LFQData-relevant_hierarchy_keys"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-relevant_hierarchy_keys}{}}}
 \subsection{\code{LFQData$relevant_hierarchy_keys()}}{
-  return hierarchy column names at current depth (alias for subject_id)
+  return hierarchy column names at current depth (alias for feature_id)
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQData$relevant_hierarchy_keys()}
@@ -675,7 +692,7 @@ changes nothing; renaming to another existing column is an error.
 \if{html}{\out{<a id="method-LFQData-hierarchy_counts"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-hierarchy_counts}{}}}
 \subsection{\code{LFQData$hierarchy_counts()}}{
-  number of elements at each level
+  deprecated, use \code{get_summariser()$hierarchy_counts()}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQData$hierarchy_counts()}
@@ -687,7 +704,7 @@ changes nothing; renaming to another existing column is an error.
 \if{html}{\out{<a id="method-LFQData-summarize_hierarchy"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-summarize_hierarchy}{}}}
 \subsection{\code{LFQData$summarize_hierarchy()}}{
-  e.g. number of peptides per protein etc
+  deprecated, use \code{get_summariser()$summarize_hierarchy()}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQData$summarize_hierarchy()}
@@ -702,10 +719,72 @@ changes nothing; renaming to another existing column is an error.
 \if{html}{\out{<a id="method-LFQData-get_Plotter"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-get_Plotter}{}}}
 \subsection{\code{LFQData$get_Plotter()}}{
-  get Plotter
+  deprecated, use \code{get_plotter()}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQData$get_Plotter()}
+    \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LFQData-get_Summariser"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-get_Summariser}{}}}
+\subsection{\code{LFQData$get_Summariser()}}{
+  deprecated, use \code{get_summariser()}
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LFQData$get_Summariser()}
+    \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LFQData-get_Stats"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-get_Stats}{}}}
+\subsection{\code{LFQData$get_Stats()}}{
+  deprecated, use \code{get_stats()}
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LFQData$get_Stats(stats = c("everything", "interaction", "all"))}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{stats}}{as in \code{get_stats()}}
+    }
+    \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LFQData-get_Aggregator"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-get_Aggregator}{}}}
+\subsection{\code{LFQData$get_Aggregator()}}{
+  deprecated, use \code{get_aggregator()}
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LFQData$get_Aggregator(method = "medpolish", ...)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{method, ...}}{as in \code{get_aggregator()}}
+    }
+    \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LFQData-get_plotter"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-get_plotter}{}}}
+\subsection{\code{LFQData$get_plotter()}}{
+  get Plotter
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LFQData$get_plotter()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
@@ -714,13 +793,13 @@ changes nothing; renaming to another existing column is an error.
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LFQData-get_Summariser"></a>}}
-\if{latex}{\out{\hypertarget{method-LFQData-get_Summariser}{}}}
-\subsection{\code{LFQData$get_Summariser()}}{
+\if{html}{\out{<a id="method-LFQData-get_summariser"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-get_summariser}{}}}
+\subsection{\code{LFQData$get_summariser()}}{
   get Summariser
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$get_Summariser()}
+    \preformatted{LFQData$get_summariser()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
@@ -729,13 +808,13 @@ changes nothing; renaming to another existing column is an error.
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LFQData-get_Stats"></a>}}
-\if{latex}{\out{\hypertarget{method-LFQData-get_Stats}{}}}
-\subsection{\code{LFQData$get_Stats()}}{
+\if{html}{\out{<a id="method-LFQData-get_stats"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-get_stats}{}}}
+\subsection{\code{LFQData$get_stats()}}{
   Get \code{\link{LFQDataStats}}. For more details see \code{\link{LFQDataStats}}.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$get_Stats(stats = c("everything", "interaction", "all"))}
+    \preformatted{LFQData$get_stats(stats = c("everything", "interaction", "all"))}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -751,13 +830,13 @@ changes nothing; renaming to another existing column is an error.
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LFQData-get_Aggregator"></a>}}
-\if{latex}{\out{\hypertarget{method-LFQData-get_Aggregator}{}}}
-\subsection{\code{LFQData$get_Aggregator()}}{
+\if{html}{\out{<a id="method-LFQData-get_aggregator"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-get_aggregator}{}}}
+\subsection{\code{LFQData$get_aggregator()}}{
   get Aggregator
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$get_Aggregator(method = "medpolish", ...)}
+    \preformatted{LFQData$get_aggregator(method = "medpolish", ...)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{

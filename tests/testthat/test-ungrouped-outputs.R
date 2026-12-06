@@ -15,7 +15,7 @@ test_that("adjust_p_values() returns ungrouped data with per-contrast BH adjustm
 
 test_that("summarize_hierarchy() and HierarchyCountsSample return ungrouped data", {
   lfq <- .ungrouped_lfq()
-  expect_false(dplyr::is_grouped_df(lfq$summarize_hierarchy()))
+  expect_false(dplyr::is_grouped_df(lfq$get_summariser()$summarize_hierarchy()))
   by_group <- .summarize_hierarchy(lfq$data_long(), lfq$hierarchy_keys(), factors = "group_")
   expect_false(dplyr::is_grouped_df(by_group))
   counts <- HierarchyCountsSample$new(lfq$data_long(), lfq$get_config())
@@ -31,8 +31,7 @@ test_that("missingness_per_condition() and _cumsum() return ungrouped data", {
 
 test_that("barplot_threshold() summaries and duplicate counts are ungrouped", {
   lfq <- .ungrouped_lfq()
-  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
-  agg <- lfq$get_Aggregator()
+  agg <- lfq$get_aggregator()
   agg$aggregate()
   facade <- build_contrast_analysis(
     agg$lfq_agg,

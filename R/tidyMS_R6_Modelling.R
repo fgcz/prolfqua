@@ -28,7 +28,7 @@ sigma.rlm <- function(object, ...) {
   sqrt(sum(object$w * object$resid^2) / (sum(object$w) - object$rank))
 }
 
-#' Base class for per-subject model strategies
+#' Base class for per-feature model strategies
 #'
 #' Holds the fields, constructor and default methods shared by \code{StrategyLM},
 #' \code{StrategyRLM}, \code{StrategyLmer}, \code{StrategyRfit},
@@ -38,7 +38,7 @@ sigma.rlm <- function(object, ...) {
 #' @return An R6 class generator.
 #' @keywords internal
 #' @srrstats {RE3.0} Failed fits and warnings raised while fitting or aggregating, including non-convergence of rlm,
-#'   lmer, Firth and medpolish, give one `prolfqua_fit_failed` warning per step naming the subjects and the reason.
+#'   lmer, Firth and medpolish, give one `prolfqua_fit_failed` warning per step naming the features and the reason.
 #' @srrstats {RE4.1} Strategies expose a formula and fitting specification without fitting a model.
 StrategyBase <- R6::R6Class(
   "StrategyBase",
@@ -66,8 +66,8 @@ StrategyBase <- R6::R6Class(
       self$control <- .merge_control(control, private$control_defaults(), allowed)
     },
 
-    #' @description Fit the model to one subject's data. A failed fit returns the error message.
-    #' @param x data.frame for one subject
+    #' @description Fit the model to one feature's data. A failed fit returns the error message.
+    #' @param x data.frame for one feature
     #' @param pb optional progress bar
     model_fun = function(x, pb) {
       if (!missing(pb)) {
@@ -104,7 +104,7 @@ StrategyBase <- R6::R6Class(
     zero_residual_variance = function(sigma, scale) .zero_residual_variance(sigma, scale)
   ),
   private = list(
-    # Suggests packages the backend needs, checked once when the strategy is created, not per subject
+    # Suggests packages the backend needs, checked once when the strategy is created, not per feature
     check_packages = function() invisible(NULL),
     # convergence controls of the backend and their defaults; non-iterative fits have none
     control_defaults = function() list(),
@@ -304,7 +304,7 @@ strategy_rlm <- function(modelstr, model_name = "Model", control = list()) {
 #' extractor <- AnovaExtractor$new(test = "F")
 #' fit <- stats::lm(Sepal.Length ~ Species, data = iris)
 #' res <- extractor$fun(fit)
-#' stopifnot("factor" %in% colnames(res))
+#' stopifnot(all(c("term", "df", "sumsq", "statistic", "p.value") %in% colnames(res)))
 #' @noRd
 AnovaExtractor <- R6::R6Class(
   "AnovaExtractor",
@@ -318,18 +318,36 @@ AnovaExtractor <- R6::R6Class(
     #'   The fitted model's ANOVA method must support the chosen test.
     initialize = function(test = "F") {
       self$test <- .arg_match_prolfqua(test, c("F", "Chisq", "LRT", "Rao", "Cp"), "test")
-      self$col_pval <- switch(self$test, F = "Pr..F.", Cp = character(), "Pr..Chi.")
+      self$col_pval <- switch(self$test, Cp = character(), "p.value")
     },
     #' @description Extract ANOVA table from a fitted model
     #' @param x a fitted model
-    #' @return data.frame with factor column and ANOVA statistics
+    #' @return data.frame with a `term` column and the ANOVA statistics under broom names (`df`, `sumsq`, `meansq`,
+    #'   `statistic`, `p.value`; `df.residual`, `deviance`, `deviance.residual` where the test reports them)
     fun = function(x) {
       x <- anova(x, test = self$test)
+      known <- colnames(x) %in% names(.anova_column_names)
+      colnames(x)[known] <- .anova_column_names[colnames(x)[known]]
       colnames(x) <- make.names(colnames(x))
-      x <- data.frame(factor = rownames(x), x)
-      x
+      data.frame(term = rownames(x), x)
     }
   )
+)
+
+#' broom names of the columns of anova() tables for lm, lmer (lmerTest) and glm fits
+#' @noRd
+.anova_column_names <- c(
+  Df = "df",
+  `Sum Sq` = "sumsq",
+  `Mean Sq` = "meansq",
+  `F value` = "statistic",
+  `Pr(>F)` = "p.value",
+  NumDF = "df",
+  DenDF = "df.residual",
+  Deviance = "deviance",
+  `Resid. Df` = "df.residual",
+  `Resid. Dev` = "deviance.residual",
+  `Pr(>Chi)` = "p.value"
 )
 
 #' Create an ANOVA extractor returning a data frame

@@ -24,7 +24,7 @@ test_that("one factor: R2 equals lm R-squared per feature, with missing values",
   bb <- prolfqua::sim_lfq_data(n_proteins = 30)
   lfq <- .ve_lfq(bb$data, bb$config)
   ve <- suppressMessages(summarize_variance_explained(lfq))
-  expect_setequal(unique(ve$factor), c("group_", "Residuals"))
+  expect_setequal(unique(ve$term), c("group_", "Residuals"))
   r2 <- ve$R2[match(unique(ve$protein_Id), ve$protein_Id)]
   expect_equal(r2, unname(.ve_r2_lm(lfq, ve, "~ group_")), tolerance = 1e-10)
 })
@@ -35,7 +35,7 @@ test_that("two factors: default formula is the factorial; R2 equals the one-way 
   lfq <- .ve_lfq(bb$data, bb$config)
   ve <- suppressMessages(summarize_variance_explained(lfq))
   fk <- lfq$relevant_factor_keys()
-  expect_identical(unique(ve$factor), c(fk, paste(fk, collapse = ":"), "Residuals"))
+  expect_identical(unique(ve$term), c(fk, paste(fk, collapse = ":"), "Residuals"))
   r2 <- ve$R2[match(unique(ve$protein_Id), ve$protein_Id)]
   cells <- paste0("~ interaction(", paste(fk, collapse = ", "), ")")
   expect_equal(r2, unname(.ve_r2_lm(lfq, ve, cells)), tolerance = 1e-10)
@@ -45,8 +45,8 @@ test_that("sums of squares add up and shares lie in [0, 1]", {
   bb <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 30)
   bb$config$factor_depth <- 2
   ve <- suppressMessages(summarize_variance_explained(.ve_lfq(bb$data, bb$config)))
-  total <- tapply(ve$Sum.Sq, ve$protein_Id, sum)
-  expect_equal(unname(total), unname(tapply(ve$SS_total, ve$protein_Id, unique)), tolerance = 1e-10)
+  total <- tapply(ve$sumsq, ve$protein_Id, sum)
+  expect_equal(unname(total), unname(tapply(ve$sumsq_total, ve$protein_Id, unique)), tolerance = 1e-10)
   expect_true(all(ve$eta2 >= 0 & ve$eta2 <= 1))
   expect_true(all(ve$R2 >= 0 & ve$R2 <= 1))
 })
@@ -55,7 +55,7 @@ test_that("pooled R2 equals PERMANOVA R2 with Euclidean distances on complete fe
   bb <- prolfqua::sim_lfq_data(n_proteins = 30, with_missing = FALSE)
   lfq <- .ve_lfq(bb$data, bb$config)
   pooled <- pooled_variance_explained(summarize_variance_explained(lfq))
-  r2_pooled <- 1 - pooled$eta2[pooled$factor == "Residuals"]
+  r2_pooled <- 1 - pooled$eta2[pooled$term == "Residuals"]
 
   wide <- tidyr::pivot_wider(
     lfq$data_long(),
@@ -84,7 +84,7 @@ test_that("peptide-level data is fitted per peptide, not pooled per protein", {
   ve <- suppressMessages(summarize_variance_explained(lfq))
   expect_true(all(lfq$hierarchy_keys() %in% names(ve)))
   observed <- dplyr::count(dplyr::filter(lfq$data_long(), !is.na(.data[[lfq$response()]])), .data$peptide_Id)
-  df_total <- tapply(ve$Df, ve$peptide_Id, sum)
+  df_total <- tapply(ve$df, ve$peptide_Id, sum)
   expect_equal(as.vector(df_total) + 1, observed$n[match(names(df_total), observed$peptide_Id)])
   r2 <- ve$R2[match(unique(ve$peptide_Id), ve$peptide_Id)]
   expect_equal(r2, unname(.ve_r2_lm(lfq, ve, "~ group_")), tolerance = 1e-10)
@@ -95,8 +95,8 @@ test_that("a custom modelstr is used", {
   bb$config$factor_depth <- 2
   lfq <- .ve_lfq(bb$data, bb$config)
   fk <- lfq$relevant_factor_keys()
-  ve <- suppressMessages(summarize_variance_explained(lfq, paste(lfq$response(), "~", fk[1])))
-  expect_identical(unique(ve$factor), c(fk[1], "Residuals"))
+  ve <- suppressMessages(summarize_variance_explained(lfq, paste("~", fk[1])))
+  expect_identical(unique(ve$term), c(fk[1], "Residuals"))
 })
 
 test_that("features without a usable fit are left out with a message", {
@@ -109,21 +109,21 @@ test_that("features without a usable fit are left out with a message", {
 })
 
 test_that("untransformed data and saturated models stop", {
-  bb <- prolfqua::sim_lfq_data(n_proteins = 5, with_missing = FALSE)
+  bb <- as_untransformed(prolfqua::sim_lfq_data(n_proteins = 5, with_missing = FALSE))
   expect_error(
     summarize_variance_explained(LFQData$new(bb$data, bb$config)),
     class = "prolfqua_error_bad_argument"
   )
   lfq <- .ve_lfq(bb$data, bb$config)
   expect_error(
-    summarize_variance_explained(lfq, paste(lfq$response(), "~", lfq$sample_name())),
+    summarize_variance_explained(lfq, paste("~", lfq$sample_name())),
     "No feature has a full-rank fit",
     class = "prolfqua_error"
   )
 })
 
 test_that("pooled_variance_explained requires the columns of summarize_variance_explained", {
-  expect_error(pooled_variance_explained(data.frame(factor = "a")), class = "prolfqua_error_missing_column")
+  expect_error(pooled_variance_explained(data.frame(term = "a")), class = "prolfqua_error_missing_column")
 })
 
 test_that("R2 rises after removing per-sample shifts", {
@@ -139,4 +139,17 @@ test_that("R2 rises after removing per-sample shifts", {
     stats::median(ve$R2[match(unique(ve$protein_Id), ve$protein_Id)])
   }
   expect_gt(r2(normalized), r2(lfq))
+})
+
+test_that("the result records its formula and the features left out", {
+  bb <- prolfqua::sim_lfq_data(n_proteins = 10, with_missing = FALSE)
+  first <- bb$data$protein_Id == unique(bb$data$protein_Id)[1] & bb$data$group_ == "A"
+  bb$data$abundance[first] <- NA
+  lfq <- .ve_lfq(bb$data, bb$config)
+  ve <- suppressMessages(summarize_variance_explained(lfq))
+  expect_identical(attr(ve, "settings")$formula, paste(lfq$response(), "~ group_"))
+  expect_identical(attr(ve, "settings")$n_used, 9L)
+  entries <- attr(ve, "provenance")$entries()
+  expect_identical(entries$event, "features left out")
+  expect_length(unlist(entries$ids), 1)
 })

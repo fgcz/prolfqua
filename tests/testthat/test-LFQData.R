@@ -1,14 +1,14 @@
 # Test LFQData R6 class and decorator classes
 
 # Shared setup
-istar <- sim_lfq_data(level = "peptide")
+istar <- as_untransformed(sim_lfq_data(level = "peptide"))
 lfqdata <- LFQData$new(istar$data, istar$config)
 
 test_that("LFQData creation and basic accessors", {
   expect_s3_class(lfqdata, "LFQData")
   expect_true("data.frame" %in% class(lfqdata$data_long()))
   expect_s3_class(lfqdata$get_config(), "AnalysisConfiguration")
-  expect_type(lfqdata$subject_id(), "character")
+  expect_type(lfqdata$feature_id(), "character")
   expect_s3_class(lfqdata$hierarchy(), "data.frame")
   expect_s3_class(lfqdata$factors(), "data.frame")
   expect_type(lfqdata$response(), "character")
@@ -78,7 +78,7 @@ test_that("filter_proteins_by_peptide_count counts the second hierarchy level wi
 test_that("the packaged IonStar peptides aggregate to proteins", {
   ionstar <- prolfqua_data("data_ionstar")$filtered()
   peptides <- LFQDataTransformer$new(LFQData$new(ionstar$data, ionstar$config))$log2()$lfq
-  proteins <- muffle_warnings_matching(peptides$get_Aggregator()$aggregate(), "medpolish")
+  proteins <- muffle_warnings_matching(peptides$get_aggregator()$aggregate(), "medpolish")
   n_proteins <- dplyr::n_distinct(ionstar$data[[ionstar$config$hierarchy_keys()[1]]])
   expect_equal(dplyr::n_distinct(proteins$data_long()[[proteins$hierarchy_keys()]]), n_proteins)
   observed <- proteins$data_long()[!is.na(proteins$data_long()[[proteins$response()]]), ]
@@ -154,19 +154,19 @@ test_that("LFQData get_copy and rename", {
   # Original unchanged
   expect_equal(lfqdata$response(), old_response)
 
-  hc <- lfqdata$hierarchy_counts()
+  hc <- lfqdata$get_summariser()$hierarchy_counts()
   expect_s3_class(hc, "data.frame")
 
-  sh <- lfqdata$summarize_hierarchy()
+  sh <- lfqdata$get_summariser()$summarize_hierarchy()
   expect_s3_class(sh, "data.frame")
 })
 
 test_that("LFQData decorator factory methods", {
-  expect_s3_class(lfqdata$get_Stats(), "LFQDataStats")
-  expect_s3_class(lfqdata$get_Summariser(), "LFQDataSummariser")
-  expect_s3_class(lfqdata$get_Plotter(), "LFQDataPlotter")
+  expect_s3_class(lfqdata$get_stats(), "LFQDataStats")
+  expect_s3_class(lfqdata$get_summariser(), "LFQDataSummariser")
+  expect_s3_class(lfqdata$get_plotter(), "LFQDataPlotter")
   expect_warning(
-    expect_s3_class(lfqdata$get_Aggregator("medpolish"), "AggregateMedpolish"),
+    expect_s3_class(lfqdata$get_aggregator("medpolish"), "AggregateMedpolish"),
     "did not transform the intensities"
   )
 })
@@ -253,7 +253,7 @@ test_that("sample offsets require one finite numeric value per sample ID", {
 
 test_that("LFQDataStats", {
   lfq_copy <- lfqdata$get_copy()
-  stats <- lfq_copy$get_Stats()
+  stats <- lfq_copy$get_stats()
   expect_equal(stats$stat, "CV")
 
   sdf <- stats$stats()
@@ -269,7 +269,7 @@ test_that("LFQDataStats", {
   # With transformed data, stat should be "sd"
   lfq_t <- lfqdata$get_copy()
   lfq_t$is_transformed(TRUE)
-  stats_t <- lfq_t$get_Stats()
+  stats_t <- lfq_t$get_stats()
   expect_equal(stats_t$stat, "sd")
 })
 
@@ -279,7 +279,7 @@ test_that("AggregateMedpolish", {
   tr$log2()
   tr$robscale()
 
-  agg <- tr$lfq$get_Aggregator("medpolish", prefix = "protein")
+  agg <- tr$lfq$get_aggregator("medpolish", prefix = "protein")
   result <- agg$aggregate()
   expect_s3_class(result, "LFQData")
   expect_true(nrow(result$data_long()) < nrow(lfqdata$data_long()))
@@ -296,7 +296,7 @@ test_that("AggregateLinearModel with the rlm and the lm strategy", {
   tr$robscale()
 
   for (strategy in c("rlm", "lm")) {
-    agg <- tr$lfq$get_copy()$get_Aggregator(strategy, prefix = "protein")
+    agg <- tr$lfq$get_copy()$get_aggregator(strategy, prefix = "protein")
     expect_identical(agg$strategy, strategy)
     result <- suppressWarnings(agg$aggregate())
     expect_s3_class(result, "LFQData")
@@ -332,7 +332,7 @@ test_that("Transformer and Summariser deep-clone their input", {
   expect_false(lfq_copy$is_transformed())
   expect_true(tr$lfq$is_transformed())
 
-  sm <- lfq_copy$get_Summariser()
+  sm <- lfq_copy$get_summariser()
   expect_false(identical(sm$lfq, lfq_copy))
 })
 
@@ -349,11 +349,11 @@ test_that("tidy_to_wide_config takes the row keys", {
   )
 })
 
-test_that("get_Aggregator offers limpa", {
+test_that("get_aggregator offers limpa", {
   skip_if_not_installed("limpa")
   lfq_log2 <- LFQDataTransformer$new(lfqdata)$log2()$lfq
-  expect_s3_class(lfq_log2$get_Aggregator("limpa"), "AggregateLimpa")
-  expect_error(lfq_log2$get_Aggregator("nope"), class = "prolfqua_error_bad_argument")
+  expect_s3_class(lfq_log2$get_aggregator("limpa"), "AggregateLimpa")
+  expect_error(lfq_log2$get_aggregator("nope"), class = "prolfqua_error_bad_argument")
 })
 
 test_that("lfqdata_to_summarized_experiment returns a SummarizedExperiment", {
@@ -438,7 +438,7 @@ test_that("hierarchy counts work without an nr_children column", {
   data <- sim$data
   data[[sim$config$nr_children]] <- NULL
   lfq <- LFQData$new(data, sim$config)
-  summariser <- lfq$get_Summariser()
+  summariser <- lfq$get_summariser()
   counts <- summariser$hierarchy_counts_sample("long")
   expect_gt(nrow(counts), 0)
   expect_s3_class(summariser$plot_hierarchy_counts_sample(), "ggplot")
@@ -448,7 +448,7 @@ test_that("hierarchy counts work without an nr_children column", {
 test_that("LFQDataSummariser$percentage_abundance gives each protein's share of the total mean abundance", {
   x <- sim_lfq_data(n_proteins = 5, with_missing = TRUE, seed = 1)
   lfq <- LFQData$new(x$data, x$config)
-  res <- lfq$get_Summariser()$percentage_abundance()
+  res <- lfq$get_summariser()$percentage_abundance()
   expect_setequal(unique(res$interaction), c("All", "group_A", "group_B", "group_Ctrl"))
 
   data <- lfq$data_long()

@@ -211,7 +211,7 @@
 }
 
 #' Reject duplicate measurements or return their diagnostic counts
-#' @param counts counts of measurements per subject and sample
+#' @param counts counts of measurements per feature and sample
 #' @param configuration AnalysisConfiguration defining the column roles
 #' @param debug return diagnostic duplicate counts instead of aborting
 #' @noRd

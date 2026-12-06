@@ -3,11 +3,11 @@
 
 md_peptide <- function(with_missing = TRUE) {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = with_missing, seed = 42)
-  LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
+  LFQData$new(sim$data, sim$config)
 }
 
 md_protein <- function(with_missing = TRUE) {
-  md_peptide(with_missing)$get_Aggregator()$aggregate()
+  md_peptide(with_missing)$get_aggregator()$aggregate()
 }
 
 md_replace <- function(lfq, column, value, rows = 1L) {
@@ -34,7 +34,7 @@ test_that("Inf, -Inf and NaN responses raise before fitting and aggregation", {
     )
     bad_peptide <- md_replace(peptide, peptide$response(), value)
     for (method in c("medpolish", "rlm", "topN")) {
-      expect_error(bad_peptide$get_Aggregator(method), class = "prolfqua_error_nonfinite_response")
+      expect_error(bad_peptide$get_aggregator(method), class = "prolfqua_error_nonfinite_response")
     }
   }
   expect_error(
@@ -67,7 +67,7 @@ test_that("an input without rows raises", {
 })
 
 test_that("a zero intensity becomes NA after the log transform and keeps its protein", {
-  sim <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 42)
+  sim <- as_untransformed(sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 42))
   sim$data[[sim$config$get_response()]][1] <- 0
   expect_message(
     peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq,
@@ -76,7 +76,7 @@ test_that("a zero intensity becomes NA after the log transform and keeps its pro
   expect_true(is.na(peptide$data_long()[[peptide$response()]][1]))
   withr::local_options(prolfqua.verbose = FALSE)
   contrasts <- build_contrast_analysis(
-    peptide$get_Aggregator()$aggregate(),
+    peptide$get_aggregator()$aggregate(),
     "~ group_",
     MD_CONTRASTS,
     "lm"
@@ -136,10 +136,10 @@ test_that("zero residual variance keeps the difference and sets the test to NA, 
     expect_true(all(is.na(rows$p.value)), label = method)
     expect_true(all(is.na(rows$std.error)), label = method)
     constant <- rows[rows$protein_Id == degenerate$constant, ]
-    expect_equal(constant$diff, 0, tolerance = 1e-8, label = method)
+    expect_equal(constant$estimate, 0, tolerance = 1e-8, label = method)
     if (method != "rlm") {
       noiseless <- rows[rows$protein_Id == degenerate$noiseless, ]
-      expect_equal(noiseless$diff, 2, tolerance = 1e-8, label = method)
+      expect_equal(noiseless$estimate, 2, tolerance = 1e-8, label = method)
     }
   }
 })
@@ -160,7 +160,7 @@ test_that("proteins with zero residual variance do not change the variance prior
   }
 })
 
-test_that("every subject with zero residual variance gives NA tests, no error", {
+test_that("every feature with zero residual variance gives NA tests, no error", {
   withr::local_options(prolfqua.verbose = FALSE)
   protein <- md_protein(with_missing = FALSE)
   data <- protein$data_long()
@@ -170,7 +170,7 @@ test_that("every subject with zero residual variance gives NA tests, no error", 
     res <- md_contrasts_counting_zero_variance(noiseless, method)
     expect_equal(res$n_zero, 1L, label = method)
     expect_true(all(is.na(res$contrasts$p.value)), label = method)
-    expect_equal(unname(res$contrasts$diff), rep(2, nrow(res$contrasts)), tolerance = 1e-8, label = method)
+    expect_equal(unname(res$contrasts$estimate), rep(2, nrow(res$contrasts)), tolerance = 1e-8, label = method)
   }
 })
 
@@ -180,7 +180,7 @@ test_that("moderated_p_limma leaves NA variances out of the prior", {
     df = rep(6, 6),
     statistic = c(2.1, -1.8, 0.5, 3.0, -2.2, NA),
     std.error = c(0.38, 0.33, 0.4, 0.4, 0.41, NA),
-    diff = c(0.8, -0.6, 0.2, 1.2, -0.9, 2)
+    estimate = c(0.8, -0.6, 0.2, 1.2, -0.9, 2)
   )
   with_na <- .moderated_p_limma(contrast_df)
   reference <- .moderated_p_limma(contrast_df[1:5, ])
@@ -220,7 +220,7 @@ test_that("moderation with equal variances ignores an NA residual df for the pri
     df = c(6, 6, NA, 6, 6),
     statistic = c(2, -1, 0.5, 3, -2),
     std.error = rep(0.3, 5),
-    diff = c(0.6, -0.3, 0.15, 0.9, -0.6)
+    estimate = c(0.6, -0.3, 0.15, 0.9, -0.6)
   )
   res <- .moderated_p_limma(contrast_df)
   expect_true(all(is.finite(res$moderated.df.prior)))

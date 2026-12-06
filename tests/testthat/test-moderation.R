@@ -10,7 +10,7 @@ test_that("moderated_p_limma moderates via limma::squeezeVar", {
     df = sample(3:9, n, replace = TRUE), # unequal df exercises the modern estimator
     statistic = diff / std_error,
     std.error = std_error,
-    diff = diff
+    estimate = diff
   )
   res <- .moderated_p_limma(contrast_df)
   sv <- limma::squeezeVar(contrast_df$sigma^2, df = contrast_df$df)
@@ -65,7 +65,7 @@ test_that("moderated_p_limma rejects invalid variance floors", {
     df = rep(6, 5),
     statistic = c(2.1, -1.8, 0.5, 3.0, -2.2),
     std.error = c(0.8 / 2.1, 0.6 / 1.8, 0.2 / 0.5, 1.2 / 3.0, 0.9 / 2.2),
-    diff = c(0.8, -0.6, 0.2, 1.2, -0.9)
+    estimate = c(0.8, -0.6, 0.2, 1.2, -0.9)
   )
   invalid_floors <- list(0, -1, c(1, 2), NA_real_, Inf, "1")
 

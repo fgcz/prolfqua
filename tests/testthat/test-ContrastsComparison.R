@@ -1,4 +1,4 @@
-# ContrastsComparison: aligning several methods on their subject and contrast pairs
+# ContrastsComparison: aligning several methods on their feature and contrast pairs
 
 comparison_tables <- function() {
   # P1 up in a, down in b; P2 up in a, not significant in b; P3 not significant in a, up in b; P4 without effect in a,
@@ -6,7 +6,7 @@ comparison_tables <- function() {
   a <- data.frame(
     protein_Id = c("P1", "P2", "P3", "P4", "P5"),
     contrast = "c1",
-    diff = c(1, 1, 0.2, NA, 2),
+    estimate = c(1, 1, 0.2, NA, 2),
     statistic = c(5, 5, 0.5, NA, 6),
     p.value = c(0.001, 0.001, 0.6, NA, 0.001),
     FDR = c(0.01, 0.01, 0.7, NA, 0.01)
@@ -14,12 +14,12 @@ comparison_tables <- function() {
   b <- data.frame(
     protein_Id = c("P1", "P2", "P3"),
     contrast = "c1",
-    diff = c(-1, 0.5, 1),
+    estimate = c(-1, 0.5, 1),
     statistic = c(-5, 1, 5),
     p.value = c(0.001, 0.4, 0.001),
     FDR = c(0.01, 0.5, 0.01)
   )
-  list(a = ContrastsTable$new(a, subject_id = "protein_Id"), b = ContrastsTable$new(b, subject_id = "protein_Id"))
+  list(a = ContrastsTable$new(a, feature_id = "protein_Id"), b = ContrastsTable$new(b, feature_id = "protein_Id"))
 }
 
 test_that("ContrastsComparison aligns the methods on every reported pair with a status", {
@@ -49,7 +49,7 @@ test_that("ContrastsComparison counts the pairs per set of estimating methods", 
 
 test_that("ContrastsComparison reads other column names through the ContrastConfiguration", {
   config <- ContrastConfiguration$new(
-    subject_id = "protein_id",
+    feature_id = "protein_id",
     effect_col = "log_fc",
     score_col = "t_statistic",
     pvalue_col = "p_value",
@@ -64,7 +64,7 @@ test_that("ContrastsComparison reads other column names through the ContrastConf
       p_value = p_value,
       p_value_adjusted = p_value * 2
     )
-    ContrastsTable$new(table, subject_id = "protein_id", config = config)
+    ContrastsTable$new(table, feature_id = "protein_id", config = config)
   }
   comparison <- ContrastsComparison$new(list(
     x = tool(c(1, -1, 0.5), c(0.001, NA, 0.2)),
@@ -101,21 +101,21 @@ test_that("ContrastsComparison finds the pairs an imputing method adds to those 
   expect_equal(added$estimate_type, "lod_imputed")
 })
 
-test_that("ContrastsComparison refuses methods that do not share subjects and contrasts", {
+test_that("ContrastsComparison refuses methods that do not share features and contrasts", {
   tables <- comparison_tables()
   expect_error(ContrastsComparison$new(unname(tables)), "unique names")
   expect_error(ContrastsComparison$new(tables["a"]), "at least two")
   expect_error(ContrastsComparison$new(tables, fdr_threshold = 5), "between 0 and 1")
 
-  other_subject <- tables$b$get_contrasts()
-  names(other_subject)[1] <- "protein_id"
-  tables$b <- ContrastsTable$new(other_subject, subject_id = "protein_id")
-  expect_error(ContrastsComparison$new(tables), "share their subject columns")
+  other_feature <- tables$b$get_contrasts()
+  names(other_feature)[1] <- "protein_id"
+  tables$b <- ContrastsTable$new(other_feature, feature_id = "protein_id")
+  expect_error(ContrastsComparison$new(tables), "share their feature columns")
 
   tables <- comparison_tables()
   other_contrast <- tables$b$get_contrasts()
   other_contrast$contrast <- "c2"
-  tables$b <- ContrastsTable$new(other_contrast, subject_id = "protein_Id")
+  tables$b <- ContrastsTable$new(other_contrast, feature_id = "protein_Id")
   expect_error(ContrastsComparison$new(tables), "same contrast names")
 })
 

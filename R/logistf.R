@@ -40,12 +40,12 @@ build_model_glm_protein <- function(lfqdata, modelstr, control = list()) {
 
 #' Fit Firth logistic regression to binary detection data
 #'
-#' Fits Firth's logistic regression per subject to the binary detection
-#' response of aggregated data, one row per subject and sample.
+#' Fits Firth's logistic regression per feature to the binary detection
+#' response of aggregated data, one row per feature and sample.
 #' @param data aggregated LFQData with a binary detection response
 #' @param formula model formula with the binary response
 #' @param control convergence controls, see \code{strategy_logistf}
-#' @return a `ModelFirth` object holding one Firth logistic model per subject
+#' @return a `ModelFirth` object holding one Firth logistic model per feature
 #' @noRd
 .build_model_logistf <- function(data, formula, control = list()) {
   if (!inherits(data, "LFQData")) {
@@ -58,11 +58,11 @@ build_model_glm_protein <- function(lfqdata, modelstr, control = list()) {
     strategy,
     model_name = "logistf",
     label = "firth",
-    subject_id = data$subject_id()
+    feature_id = data$feature_id()
   )
   models$strategy <- strategy
-  model <- ModelFirth$new(models, subject_id = data$subject_id())
-  .record_model_fits(model$get_provenance_log(), models$model_df, data$subject_id(), strategy, model$model_name)
+  model <- ModelFirth$new(models, feature_id = data$feature_id())
+  .record_model_fits(model$get_provenance_log(), models$model_df, data$feature_id(), strategy, model$model_name)
   model$get_provenance_log()$report()
   model
 }

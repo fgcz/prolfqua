@@ -87,13 +87,13 @@ test_that("volcano score names can differ from score columns", {
   contrast_df <- data.frame(
     protein_Id = c("P1", "P2", "P3"),
     contrast = "A_vs_B",
-    modelName = "model",
-    diff = c(-2, 0, 2),
+    model_name = "model",
+    estimate = c(-2, 0, 2),
     BFDR = c(0.01, 0.1, 0.2)
   )
   cp <- ContrastsPlotter$new(
     contrast_df,
-    subject_id = "protein_Id",
+    feature_id = "protein_Id",
     volcano = list(list(score = "BFDR", name = "FDR", thresh = 0.1))
   )
 
@@ -111,16 +111,16 @@ test_that("estimate types use stable colours across contrast plots", {
   contrast_df <- data.frame(
     protein_Id = c("P1", "P2", "P3"),
     contrast = "A_vs_B",
-    modelName = "lm_impute",
+    model_name = "lm_impute",
     estimate_type = c("observed", "lod_imputed", "missing_fallback"),
-    diff = c(-2, 0, 2),
+    estimate = c(-2, 0, 2),
     FDR = c(0.01, 0.1, 0.2),
     statistic = c(-3, 0, 3),
-    avgAbd = c(10, 11, 12)
+    avg_abundance = c(10, 11, 12)
   )
   cp <- ContrastsPlotter$new(
     contrast_df,
-    subject_id = "protein_Id",
+    feature_id = "protein_Id",
     volcano = list(list(score = "FDR", thresh = 0.1)),
     score = list(list(score = "statistic", thresh = 2))
   )
@@ -141,33 +141,33 @@ test_that("estimate types use stable colours across contrast plots", {
 test_that("volcano_plotly shares the crosstalk group with linked tables", {
   skip_if_not_installed("plotly")
   skip_if_not_installed("crosstalk")
-  # Regression: the DT results table uses crosstalk::SharedData group "BB" so
+  # Regression: the DT results table of the DEA report uses crosstalk::SharedData group "contrast_plots" so
   # brushing the volcano highlights table rows (and vice versa). The plotly
-  # volcano must publish into the same group, keyed on the united subject_id.
+  # volcano must publish into the same group, keyed on the united feature_id.
   contrast_df <- data.frame(
     protein_Id = c("P1", "P2", "P3"),
     contrast = "A_vs_B",
-    modelName = "model",
-    diff = c(-2, 0, 2),
+    model_name = "model",
+    estimate = c(-2, 0, 2),
     FDR = c(0.01, 0.1, 0.2)
   )
   cp <- ContrastsPlotter$new(
     contrast_df,
-    subject_id = "protein_Id",
+    feature_id = "protein_Id",
     volcano = list(list(score = "FDR", thresh = 0.1))
   )
-  expect_equal(cp$group, "BB")
+  expect_equal(cp$crosstalk_group, "contrast_plots")
 
   built <- plotly::plotly_build(cp$volcano_plotly()$FDR)
-  expect_equal(built$x$data[[1]]$set, "BB")
+  expect_equal(built$x$data[[1]]$set, "contrast_plots")
   expect_setequal(unlist(built$x$data[[1]]$key), c("P1", "P2", "P3"))
 
-  # group is configurable for callers that link against a different set
+  # crosstalk_group is configurable for callers that link against a different set
   cp2 <- ContrastsPlotter$new(
     contrast_df,
-    subject_id = "protein_Id",
+    feature_id = "protein_Id",
     volcano = list(list(score = "FDR", thresh = 0.1)),
-    group = "OTHER"
+    crosstalk_group = "OTHER"
   )
   built2 <- plotly::plotly_build(cp2$volcano_plotly()$FDR)
   expect_equal(built2$x$data[[1]]$set, "OTHER")
@@ -177,13 +177,13 @@ test_that("volcano plots do not cap small non-zero FDR values by default", {
   contrast_df <- data.frame(
     protein_Id = c("P1", "P2", "P3"),
     contrast = "A_vs_B",
-    modelName = "model",
-    diff = c(-2, 0, 2),
+    model_name = "model",
+    estimate = c(-2, 0, 2),
     FDR = c(1e-8, 1e-3, 0)
   )
   cp <- ContrastsPlotter$new(
     contrast_df,
-    subject_id = "protein_Id",
+    feature_id = "protein_Id",
     volcano = list(list(score = "FDR", thresh = 0.1))
   )
 

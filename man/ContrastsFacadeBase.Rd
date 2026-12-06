@@ -11,7 +11,7 @@ The extension point for new modelling backends. Every method of \code{\link{buil
 facade class that inherits from \code{ContrastsFacadeBase}; a package adds a method by writing such a class and
 registering it with \code{\link{register_facade}} (usually from its \code{.onLoad()}). The base class provides
 the uniform API: \code{get_contrasts()} (stamped with the method name), \code{get_missing()},
-\code{get_Plotter()}, \code{to_wide()} and \code{get_config()}.
+\code{get_plotter()}, \code{to_wide()} and \code{get_config()}.
 
 A subclass implements \code{initialize(lfqdata, modelstr, contrasts, ...)}:
 \itemize{
@@ -62,7 +62,6 @@ Other modelling:
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link{prolfqua_analysis_methods}},
 \code{\link[=register_facade]{register_facade()}}
 }
@@ -81,7 +80,7 @@ Other modelling:
 
     \item{\code{.contrast_names}}{names of the requested contrasts}
 
-    \item{\code{facade_name}}{registry key stamped into the modelName column}
+    \item{\code{facade_name}}{registry key stamped into the model_name column}
 
     \item{\code{.drop_na_diff}}{drop rows with NA diff (limma family); default FALSE}
   }
@@ -93,7 +92,7 @@ Other modelling:
     \item \href{#method-ContrastsFacadeBase-get_config}{\code{ContrastsFacadeBase$get_config()}}
     \item \href{#method-ContrastsFacadeBase-get_contrasts}{\code{ContrastsFacadeBase$get_contrasts()}}
     \item \href{#method-ContrastsFacadeBase-get_missing}{\code{ContrastsFacadeBase$get_missing()}}
-    \item \href{#method-ContrastsFacadeBase-get_Plotter}{\code{ContrastsFacadeBase$get_Plotter()}}
+    \item \href{#method-ContrastsFacadeBase-get_plotter}{\code{ContrastsFacadeBase$get_plotter()}}
     \item \href{#method-ContrastsFacadeBase-to_wide}{\code{ContrastsFacadeBase$to_wide()}}
     \item \href{#method-ContrastsFacadeBase-provenance}{\code{ContrastsFacadeBase$provenance()}}
     \item \href{#method-ContrastsFacadeBase-.recorded_provenance}{\code{ContrastsFacadeBase$.recorded_provenance()}}
@@ -106,6 +105,7 @@ Other modelling:
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="contrast_summary_table"><a href='../../prolfqua/html/ContrastsInterface.html#method-ContrastsInterface-contrast_summary_table'><code>ContrastsInterface$contrast_summary_table()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="extra_artifacts"><a href='../../prolfqua/html/ContrastsInterface.html#method-ContrastsInterface-extra_artifacts'><code>ContrastsInterface$extra_artifacts()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="filter_significant"><a href='../../prolfqua/html/ContrastsInterface.html#method-ContrastsInterface-filter_significant'><code>ContrastsInterface$filter_significant()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_Plotter"><a href='../../prolfqua/html/ContrastsInterface.html#method-ContrastsInterface-get_Plotter'><code>ContrastsInterface$get_Plotter()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_contrast_sides"><a href='../../prolfqua/html/ContrastsInterface.html#method-ContrastsInterface-get_contrast_sides'><code>ContrastsInterface$get_contrast_sides()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_ora"><a href='../../prolfqua/html/ContrastsInterface.html#method-ContrastsInterface-get_ora'><code>ContrastsInterface$get_ora()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_rank"><a href='../../prolfqua/html/ContrastsInterface.html#method-ContrastsInterface-get_rank'><code>ContrastsInterface$get_rank()</code></a></span></li>
@@ -147,7 +147,7 @@ the inner contrast object's configuration
 \if{html}{\out{<a id="method-ContrastsFacadeBase-get_missing"></a>}}
 \if{latex}{\out{\hypertarget{method-ContrastsFacadeBase-get_missing}{}}}
 \subsection{\code{ContrastsFacadeBase$get_missing()}}{
-  get subject x contrast pairs that could not be estimated
+  get feature x contrast pairs that could not be estimated
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{ContrastsFacadeBase$get_missing()}
@@ -156,19 +156,19 @@ the inner contrast object's configuration
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ContrastsFacadeBase-get_Plotter"></a>}}
-\if{latex}{\out{\hypertarget{method-ContrastsFacadeBase-get_Plotter}{}}}
-\subsection{\code{ContrastsFacadeBase$get_Plotter()}}{
+\if{html}{\out{<a id="method-ContrastsFacadeBase-get_plotter"></a>}}
+\if{latex}{\out{\hypertarget{method-ContrastsFacadeBase-get_plotter}{}}}
+\subsection{\code{ContrastsFacadeBase$get_plotter()}}{
   get \code{\link{ContrastsPlotter}}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{ContrastsFacadeBase$get_Plotter(...)}
+    \preformatted{ContrastsFacadeBase$get_plotter(...)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{...}}{passed to the inner contrast object's get_Plotter}
+      \item{\code{...}}{passed to the inner contrast object's get_plotter}
     }
     \if{html}{\out{</div>}}
   }
@@ -198,7 +198,7 @@ the inner contrast object's configuration
 \if{latex}{\out{\hypertarget{method-ContrastsFacadeBase-provenance}{}}}
 \subsection{\code{ContrastsFacadeBase$provenance()}}{
   problems and dropped items of this analysis, read from the input data, the aggregated data
-(\code{hurdle_nested}, \code{limpa_nested}) and the model(s), plus the subjects absent from the contrasts
+(\code{hurdle_nested}, \code{limpa_nested}) and the model(s), plus the features absent from the contrasts
 with the reason
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
@@ -222,7 +222,7 @@ without evaluating contrasts (used by \code{print()})
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    tibble as \code{provenance()}, without the absent subjects
+    tibble as \code{provenance()}, without the absent features
   }
 }
 

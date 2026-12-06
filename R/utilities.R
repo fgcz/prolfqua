@@ -277,13 +277,25 @@
 #' @param digits number of digits (default from options)
 #' @param kable if TRUE use knitr::kable (requires knitr)
 #' @examplesIf requireNamespace("knitr", quietly = TRUE)
-#' table_facade(head(iris, 3), caption = "Iris preview")
-table_facade <- function(df, caption, digits = getOption("digits"), kable = TRUE) {
+#' format_table(head(iris, 3), caption = "Iris preview")
+format_table <- function(df, caption, digits = getOption("digits"), kable = TRUE) {
   if (!kable) {
     return(df)
   }
   rlang::check_installed("knitr", reason = "for kable tables.")
   knitr::kable(df, digits = digits, caption = caption)
+}
+
+#' Format a table for reports (deprecated)
+#'
+#' Deprecated: use [format_table()].
+#' @inheritParams format_table
+#' @return as [format_table()]
+#' @export
+#' @keywords internal
+table_facade <- function(df, caption, digits = getOption("digits"), kable = TRUE) {
+  .Deprecated("format_table")
+  format_table(df, caption, digits = digits, kable = kable)
 }
 
 
@@ -309,7 +321,7 @@ table_facade <- function(df, caption, digits = getOption("digits"), kable = TRUE
   x_annot = min(data[[effect]], na.rm = TRUE),
   y_annot = min(data[[significance]], na.rm = TRUE),
   proteinID = "Prey",
-  color = "modelName",
+  color = "model_name",
   palette = NULL,
   xintercept = c(-1, 1),
   yintercept = 0.1,
@@ -373,7 +385,7 @@ table_facade <- function(df, caption, digits = getOption("digits"), kable = TRUE
 #' @param effect effect size x-axis
 #' @param significance significance
 #' @param contrast column with contrast labels
-#' @param proteinID column with protein ids
+#' @param feature_id column with the feature ids
 #' @param color column used for colouring points
 #' @param palette named colour vector for the colour aesthetic
 #' @param xintercept vertical abline at x
@@ -382,38 +394,50 @@ table_facade <- function(df, caption, digits = getOption("digits"), kable = TRUE
 #'   -log10 axis). If NULL, only exact zero and negative values are replaced
 #'   with the smallest positive observed value in the same score column.
 #' @param title_size font size of the subplot title annotation
-#' @param group crosstalk group name for linked brushing
-#' @param .data deprecated; use `data`
+#' @param crosstalk_group crosstalk group linking the plots with other widgets (brushing)
+#' @param proteinID,group,.data deprecated; use `feature_id`, `crosstalk_group` and `data`
 #' @return A list of plotly objects, one per contrast; combine them with `plotly::subplot()`.
 #' @export
 #' @examplesIf requireNamespace("plotly", quietly = TRUE) && requireNamespace("crosstalk", quietly = TRUE)
 #'
 #' data <- data.frame(fc = c(-1,0,1,2,8), BFDR = c(0.01,1, 0.01, 0.005,0),
-#' condition = rep("A",5), Prey = LETTERS[1:5], modelName = c("A","A","B","A","A"))
+#' condition = rep("A",5), Prey = LETTERS[1:5], model_name = c("A","A","B","A","A"))
 #'
 #' dataB <- data.frame(fc = c(-1,0,1,2,8), BFDR = c(0.01,1, 0.01, 0.005,0),
-#' condition = rep("B",5), Prey = LETTERS[1:5],modelName = c("A","A","B","B","B"))
+#' condition = rep("B",5), Prey = LETTERS[1:5],model_name = c("A","A","B","B","B"))
 #' data <- dplyr::bind_rows(data, dataB)
-#' bc <- volcano_plotly(data, xintercept = 1, yintercept= 0.01, palette = c(A = "black" , B = "red"))
+#' bc <- volcano_plotly(
+#'   data,
+#'   effect = "fc", significance = "BFDR", contrast = "condition", feature_id = "Prey",
+#'   xintercept = 1, yintercept = 0.01, palette = c(A = "black", B = "red")
+#' )
 #' bc |> plotly::subplot()
 #'
 volcano_plotly <- function(
   data,
-  effect = "fc",
-  significance = "BFDR",
-  contrast = "condition",
-  proteinID = "Prey",
-  color = "modelName",
+  effect = "estimate",
+  significance = "FDR",
+  contrast = "contrast",
+  feature_id = "protein_Id",
+  color = "model_name",
   palette = NULL,
   xintercept = c(-2, 2),
   yintercept = 0.1,
   minsignificance = NULL,
   title_size = 25,
-  group = "BB",
+  crosstalk_group = "contrast_plots",
+  proteinID,
+  group,
   .data
 ) {
   if (!missing(.data)) {
     data <- .deprecate_arg(".data", "data", .data)
+  }
+  if (!missing(proteinID)) {
+    feature_id <- .deprecate_arg("proteinID", "feature_id", proteinID)
+  }
+  if (!missing(group)) {
+    crosstalk_group <- .deprecate_arg("group", "crosstalk_group", group)
   }
   rlang::check_installed(c("plotly", "crosstalk"), reason = "for volcano_plotly().")
   data[[significance]] <- .floor_significance_values(data[[significance]], minsignificance)
@@ -422,10 +446,10 @@ volcano_plotly <- function(
     dplyr::group_by(dplyr::across(dplyr::all_of(contrast))) |>
     tidyr::nest()
 
-  makeshared <- function(x, proteinID = "Prey") {
-    crosstalk::SharedData$new(x, as.formula(paste0("~", proteinID)), group = group)
+  makeshared <- function(x) {
+    crosstalk::SharedData$new(x, as.formula(paste0("~", feature_id)), group = crosstalk_group)
   }
-  xx <- dplyr::mutate(xx, shared_data = purrr::map(.data$data, makeshared, proteinID = proteinID))
+  xx <- dplyr::mutate(xx, shared_data = purrr::map(.data$data, makeshared))
 
   x_annot <- min(data[[effect]], na.rm = TRUE)
   y_annot <- min(data[[significance]], na.rm = TRUE)
@@ -438,7 +462,7 @@ volcano_plotly <- function(
     significance = significance,
     x_annot = x_annot,
     y_annot = y_annot,
-    proteinID = proteinID,
+    proteinID = feature_id,
     color = color,
     palette = palette,
     xintercept = xintercept,
@@ -569,15 +593,15 @@ is_contaminant <- function(ids, pattern = NULL) {
 
 #' Set the test columns of rows with zero residual variance to NA and warn once
 #'
-#' The estimate (`diff`) is kept; the scale and everything derived from it is not defined.
+#' The estimate (`estimate`) is kept; the scale and everything derived from it is not defined.
 #' @param contrast_result contrast table
 #' @param zero logical, rows with zero residual variance
-#' @param subject_id columns identifying the modelled subjects
+#' @param feature_id columns identifying the modelled features
 #' @noRd
-#' @srrstats {RE2.4b} A perfect fit of response to predictors shows as zero residual variance of a subject; it is
-#'   detected per subject, because the response differs per protein, and gives a `prolfqua_zero_variance` warning
+#' @srrstats {RE2.4b} A perfect fit of response to predictors shows as zero residual variance of a feature; it is
+#'   detected per feature, because the response differs per protein, and gives a `prolfqua_zero_variance` warning
 #'   with the test statistics set to NA (test-missing-nonfinite.R).
-.na_zero_variance <- function(contrast_result, zero, subject_id) {
+.na_zero_variance <- function(contrast_result, zero, feature_id) {
   if (!any(zero)) {
     return(contrast_result)
   }
@@ -586,12 +610,12 @@ is_contaminant <- function(ids, pattern = NULL) {
   for (col in cols) {
     contrast_result[[col]][zero] <- NA
   }
-  subjects <- unique(do.call(paste, c(as.data.frame(contrast_result)[zero, subject_id, drop = FALSE], sep = "~")))
+  features <- unique(do.call(paste, c(as.data.frame(contrast_result)[zero, feature_id, drop = FALSE], sep = "~")))
   rlang::warn(
     paste0(
-      length(subjects),
-      " subjects with zero residual variance (constant or noiseless response), e.g. ",
-      toString(utils::head(subjects, 5)),
+      length(features),
+      " features with zero residual variance (constant or noiseless response), e.g. ",
+      toString(utils::head(features, 5)),
       ": test statistics set to NA."
     ),
     class = "prolfqua_zero_variance"

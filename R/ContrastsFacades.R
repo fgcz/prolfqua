@@ -5,30 +5,30 @@
 #' @param facade_name facade identity for messages and results
 #' @noRd
 .assert_aggregated_facade_input <- function(lfqdata, facade_name) {
-  subject_id <- lfqdata$subject_id()
+  feature_id <- lfqdata$feature_id()
   hierarchy_keys <- lfqdata$hierarchy_keys()
-  if (!identical(subject_id, hierarchy_keys)) {
+  if (!identical(feature_id, hierarchy_keys)) {
     abort_prolfqua(
       facade_name,
       " requires aggregated LFQData. ",
-      "`lfqdata$subject_id()` must equal `lfqdata$hierarchy_keys()`. ",
+      "`lfqdata$feature_id()` must equal `lfqdata$hierarchy_keys()`. ",
       "Aggregate first."
     )
   }
 }
 
-#' Require child-level input below the modelling subject
+#' Require child-level input below the modelling feature
 #' @param lfqdata [LFQData] object with the data and its configuration
 #' @param facade_name facade identity for messages and results
 #' @noRd
 .assert_nested_facade_input <- function(lfqdata, facade_name) {
-  subject_id <- lfqdata$subject_id()
+  feature_id <- lfqdata$feature_id()
   hierarchy_keys <- lfqdata$hierarchy_keys()
-  if (!(all(subject_id %in% hierarchy_keys) && length(subject_id) < length(hierarchy_keys))) {
+  if (!(all(feature_id %in% hierarchy_keys) && length(feature_id) < length(hierarchy_keys))) {
     abort_prolfqua(
       facade_name,
-      " requires LFQData with additional hierarchy below `subject_id()`. ",
-      "`lfqdata$subject_id()` must be a strict subset of ",
+      " requires LFQData with additional hierarchy below `feature_id()`. ",
+      "`lfqdata$feature_id()` must be a strict subset of ",
       "`lfqdata$hierarchy_keys()`. Do not aggregate first."
     )
   }
@@ -119,18 +119,18 @@
 #' @param contrast_col column identifying contrasts
 #' @noRd
 .compute_missing <- function(lfqdata, contrast_names, contrast_result, contrast_col = "contrast") {
-  subject_id <- lfqdata$subject_id()
-  all_subjects <- lfqdata$data_long() |>
-    dplyr::select(dplyr::all_of(subject_id)) |>
+  feature_id <- lfqdata$feature_id()
+  all_features <- lfqdata$data_long() |>
+    dplyr::select(dplyr::all_of(feature_id)) |>
     dplyr::distinct()
-  expected <- tidyr::crossing(all_subjects, !!contrast_col := contrast_names)
+  expected <- tidyr::crossing(all_features, !!contrast_col := contrast_names)
   estimated <- contrast_result |>
-    dplyr::select(dplyr::all_of(c(subject_id, contrast_col))) |>
+    dplyr::select(dplyr::all_of(c(feature_id, contrast_col))) |>
     dplyr::distinct()
-  dplyr::anti_join(expected, estimated, by = c(subject_id, contrast_col))
+  dplyr::anti_join(expected, estimated, by = c(feature_id, contrast_col))
 }
 
-#' Stamp the selected facade key as the row's model identity. `modelName` is the
+#' Stamp the selected facade key as the row's model identity. `model_name` is the
 #'
 #' single identity column: the inner contrast classes set it to their own model
 #' name (e.g. "WaldTest", "limma") and this overwrites it with the facade key
@@ -140,8 +140,8 @@
 #' @param facade_name facade identity for messages and results
 #' @noRd
 .stamp_facade_identity <- function(res, facade_name) {
-  res$modelName <- facade_name
-  dplyr::relocate(res, dplyr::any_of(c("modelName", "estimate_type")))
+  res$model_name <- facade_name
+  dplyr::relocate(res, dplyr::any_of(c("model_name", "estimate_type")))
 }
 
 #' Limma contrast analysis facade
@@ -383,8 +383,7 @@ ContrastsLimmaVoomImputeFacade <- R6::R6Class(
 #' @examplesIf requireNamespace("limpa", quietly = TRUE)
 #' istar <- prolfqua::sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata <- transform_lfqdata(lfqdata, "log2")
-#' agg <- lfqdata$get_Aggregator("limpa", prefix = "protein")
+#' agg <- lfqdata$get_aggregator("limpa", prefix = "protein")
 #' lfq_agg <- agg$aggregate()
 #' contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 #' fa <- ContrastsLimpaFacade$new(lfq_agg, "~ group_", contrasts)
@@ -619,7 +618,7 @@ ContrastsLMImputeFacade <- R6::R6Class(
 #'     matching plain \code{rfit}.
 #' }
 #'
-#' \code{modelName} is the facade key \code{"rfit_impute"}; rescued rows are
+#' \code{model_name} is the facade key \code{"rfit_impute"}; rescued rows are
 #' flagged in the \code{estimate_type} column as \code{"lod_imputed"}, the same
 #' convention used by \code{ContrastsLMImputeFacade}.
 #'
@@ -748,7 +747,7 @@ ContrastsDEqMSFacade <- R6::R6Class(
       base_contrast <- Contrasts$new(self$model, contrasts, model_name = "deqms")
       count_column <- lfqdata$nr_children_col()
       count_df <- lfqdata$data_long() |>
-        dplyr::select(dplyr::all_of(c(base_contrast$subject_id, count_column)))
+        dplyr::select(dplyr::all_of(c(base_contrast$feature_id, count_column)))
       self$contrast <- ContrastsModeratedDEqMS$new(base_contrast, count_df = count_df, count_column = count_column)
       self$.drop_na_diff <- TRUE
     }
@@ -796,7 +795,7 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
       base_contrast <- ContrastsLimma$new(self$model, contrasts, eBayes = FALSE, model_name = "deqms_voom")
       count_column <- lfqdata$nr_children_col()
       count_df <- lfqdata$data_long() |>
-        dplyr::select(dplyr::all_of(c(base_contrast$subject_id, count_column)))
+        dplyr::select(dplyr::all_of(c(base_contrast$feature_id, count_column)))
       self$contrast <- ContrastsModeratedDEqMS$new(base_contrast, count_df = count_df, count_column = count_column)
       self$.drop_na_diff <- TRUE
     }
@@ -823,10 +822,10 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
     rfit_impute = list(class = "ContrastsRfitImputeFacade", needs = "aggregated"),
     deqms = list(class = "ContrastsDEqMSFacade", needs = "aggregated"),
     deqms_voom = list(class = "ContrastsDEqMSVoomFacade", needs = "aggregated"),
-    binomial_nested = list(class = "ContrastsBinomialNestedFacade", needs = "nested"),
-    binomial_firth_nested = list(class = "ContrastsBinomialFirthNestedFacade", needs = "nested"),
+    binomial_nested = list(class = "ContrastsBinomialNestedFacade", needs = "nested", needs_log = FALSE),
+    binomial_firth_nested = list(class = "ContrastsBinomialFirthNestedFacade", needs = "nested", needs_log = FALSE),
     hurdle_nested = list(class = "ContrastsHurdleNestedFacade", needs = "nested"),
-    firth = list(class = "ContrastsFirthFacade", needs = "aggregated"),
+    firth = list(class = "ContrastsFirthFacade", needs = "aggregated", needs_log = FALSE),
     lmer_nested = list(class = "ContrastsLmerNestedFacade", needs = "nested"),
     ropeca_nested = list(class = "ContrastsROPECANestedFacade", needs = "nested"),
     ropecaV2_nested = list(class = "ContrastsROPECAV2NestedFacade", needs = "nested")
@@ -841,6 +840,7 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
     entry <- entries[[nm]]
     entry$package <- "prolfqua"
     entry$needs_saint_annotation <- FALSE
+    entry$needs_log <- entry$needs_log %||% TRUE
     assign(nm, entry, envir = .facade_registry_env)
   }
 }
@@ -859,7 +859,7 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
 #'   \code{"limma"}, ...) are refused.
 #' @param class character; R6 facade class name to instantiate.
 #' @param needs the input the facade takes: \code{"aggregated"} (input at the
-#'   level of the contrasts, \code{subject_id} equal to the hierarchy keys,
+#'   level of the contrasts, \code{feature_id} equal to the hierarchy keys,
 #'   \emph{e.g.} protein -> protein FC, peptide -> peptide FC) or
 #'   \code{"nested"} (child-level input, parent-level contrasts, \emph{e.g.}
 #'   peptide -> protein FC). Any other value is an error. It must match the class: a facade class for nested
@@ -869,6 +869,9 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
 #' @param needs_saint_annotation \code{TRUE} if the backend requires
 #'   annotation reading in SAINT mode (bait / control columns).
 #'   Default \code{FALSE}.
+#' @param needs_log \code{TRUE} (default) if the method models intensities and needs a log-transformed
+#'   response; [build_contrast_analysis()] then stops on untransformed data. \code{FALSE} for methods on detection
+#'   or counts.
 #' @param ... additional fields stored on the registry entry, available
 #'   to consumers via \code{\link{lookup_facade}}.
 #' @return The registered entry (invisibly).
@@ -880,7 +883,15 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
 #' # prolfqua::register_facade("saint", class = "ContrastsSAINTFacade",
 #' #                           needs = "aggregated", package = "prolfquasaint",
 #' #                           needs_saint_annotation = TRUE)
-register_facade <- function(name, class, needs, package = "prolfqua", needs_saint_annotation = FALSE, ...) {
+register_facade <- function(
+  name,
+  class,
+  needs,
+  package = "prolfqua",
+  needs_saint_annotation = FALSE,
+  needs_log = TRUE,
+  ...
+) {
   is_string <- function(x) is.character(x) && length(x) == 1 && !is.na(x)
   if (!(is_string(name) && nzchar(name))) {
     abort_bad_argument("name", "be one non-empty string")
@@ -900,11 +911,13 @@ register_facade <- function(name, class, needs, package = "prolfqua", needs_sain
   if (!needs %in% c("aggregated", "nested")) {
     abort_bad_argument("needs", 'be "aggregated" or "nested"', not = needs)
   }
+  .assert_flag(needs_log)
   entry <- list(
     class = class,
     needs = needs,
     package = package,
     needs_saint_annotation = isTRUE(needs_saint_annotation),
+    needs_log = needs_log,
     ...
   )
   assign(name, entry, envir = .facade_registry_env)
@@ -934,7 +947,7 @@ unregister_facade <- function(name) {
 #'
 #' @param name short method name (e.g. \code{"lm"}, \code{"saint"}).
 #' @return Registry entry list with at least \code{class},
-#'   \code{needs}, \code{package}, \code{needs_saint_annotation}; or
+#'   \code{needs}, \code{package}, \code{needs_saint_annotation}, \code{needs_log}; or
 #'   \code{NULL} if no entry exists.
 #' @export
 #' @family modelling

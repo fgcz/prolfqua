@@ -38,7 +38,14 @@
 
 \method{residuals}{ContrastsFacadeBase}(object, ...)
 
-\method{plot}{ContrastsFacadeBase}(x, type = c("fitted", "volcano", "ma"), subject = NULL, level = 0.95, ...)
+\method{plot}{ContrastsFacadeBase}(
+  x,
+  type = c("fitted", "volcano", "ma"),
+  feature = NULL,
+  level = 0.95,
+  ...,
+  subject
+)
 }
 \arguments{
 \item{x, object}{a fitted analysis returned by \code{\link[=build_contrast_analysis]{build_contrast_analysis()}}.}
@@ -56,14 +63,16 @@ unused by the other methods.}
 
 \item{level}{confidence level, strictly between zero and one.}
 
-\item{newdata}{for \code{predict()}: data frame with the subject identifier and predictor columns; \code{NULL} (default)
-predicts every subject in every sample of the analysis input, including samples with missing responses.}
+\item{newdata}{for \code{predict()}: data frame with the feature identifier and predictor columns; \code{NULL} (default)
+predicts every feature in every sample of the analysis input, including samples with missing responses.}
 
 \item{type}{plot type: fitted responses (default), FDR volcano or MA.
 Hurdle analyses default to volcano because they have two models.}
 
-\item{subject}{character vector of identifiers from the first model subject
+\item{feature}{character vector of identifiers from the first model feature
 column for fitted plots; \code{NULL} selects up to six by FDR in the first contrast.}
+
+\item{subject}{deprecated, use \code{feature}}
 }
 \value{
 \code{print()} returns its input invisibly. \code{summary()} returns a list of
@@ -71,39 +80,39 @@ class \code{summary.ContrastsFacadeBase}, with method, formula, fit status and a
 \code{per_contrast} table of estimated, missing, significant, up and down counts
 and median sigma and degrees of freedom when available.
 Matrix models report \code{NA} for singularity because it is not recorded by limma.
-\code{coef()} returns subject identifiers, term, estimate, standard error and df.
+\code{coef()} returns feature identifiers, term, estimate, standard error and df.
 \code{confint()} adds Wald t confidence limits (\code{conf.low}, \code{conf.high}).
 Limma uses moderated standard errors and degrees of freedom; Firth logistic
 fits use normal Wald intervals (infinite df). \code{formula()} returns the fitted
-model specification and \code{nobs()} returns a subject-keyed observation-count table.
+model specification and \code{nobs()} returns a feature-keyed observation-count table.
 Counts exclude LOD-filled responses. Combined hurdle results have no single
 coefficient table, formula or observation count; inspect their intensity
 and detection facades through \code{analysis$contrast} instead.
-\code{fitted()} and \code{residuals()} return subject, sample, factor and available
-child identifiers, \code{response}, \code{fitted} or \code{residual}, and a subject-level
+\code{fitted()} and \code{residuals()} return feature, sample, factor and available
+child identifiers, \code{response}, \code{fitted} or \code{residual}, and a feature-level
 \code{imputed} flag. Only observed responses from successful fits are included.
 Values use the fitting scale: transformed intensity or detection probability.
 Binomial responses are the fitted model's adjusted detection proportions;
 response residuals equal response minus fitted value. Hurdle results require
 selecting an intensity or detection component for these methods too.
 \code{plot()} returns a ggplot visibly. By default, observed responses and fitted
-cell means with confidence intervals are shown for six subjects selected by
+cell means with confidence intervals are shown for six features selected by
 the smallest FDR in the first contrast. Mixed-model means use fixed effects
 and Satterthwaite uncertainty; detection means and limits are probabilities.
 ROPECA displays one panel per peptide of each selected protein. Hurdle
 analyses default to the volcano plot; request a component for fitted plots.
-\code{vcov()} returns subject identifiers, \code{term}, \code{term2} and \code{covariance}.
+\code{vcov()} returns feature identifiers, \code{term}, \code{term2} and \code{covariance}.
 It uses backend covariance (borrowed for LOD refits) or, for matrix models,
-the moderated variance times the inverse of the per-subject weighted design
+the moderated variance times the inverse of the per-feature weighted design
 crossproduct. Failed matrix fits are omitted.
 \code{predict()} returns \code{newdata} with \code{prediction} on the fitting scale (probabilities for detection models;
-mixed models at population level, without random effects) and \code{imputed} (the subject's fit is a
+mixed models at population level, without random effects) and \code{imputed} (the feature's fit is a
 limit-of-detection refit). Hurdle results predict per component.
-The fit status counts subjects that did not converge (\code{not_converged}). Per subject, \code{converged} and
-\code{iterations} are columns of the model table: \code{analysis$model$model_df} for per-subject backends,
+The fit status counts features that did not converge (\code{not_converged}). Per feature, \code{converged} and
+\code{iterations} are columns of the model table: \code{analysis$model$model_df} for per-feature backends,
 \code{analysis$model$models$model_df} for \code{firth}; hurdle results keep one table per component
 (\code{analysis$contrast$intensity$model}, \code{analysis$contrast$detection$model}). Matrix backends (limma, deqms,
-limpa) keep no per-subject status.
+limpa) keep no per-feature status.
 }
 \description{
 Standard R methods for results returned by \code{\link[=build_contrast_analysis]{build_contrast_analysis()}}.
@@ -141,7 +150,6 @@ Other modelling:
 \code{\link[=lookup_facade]{lookup_facade()}},
 \code{\link[=merge_contrasts_results]{merge_contrasts_results()}},
 \code{\link[=nested_model_test]{nested_model_test()}},
-\code{\link[=pivot_model_contrasts_to_wide]{pivot_model_contrasts_to_wide()}},
 \code{\link[=register_facade]{register_facade()}}
 }
 \concept{modelling}

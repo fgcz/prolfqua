@@ -38,7 +38,7 @@ test_that("model accessors return ungrouped keyed tables and fit status", {
   expect_equal(.model_formula(model), model$model_strategy$formula)
 })
 
-test_that("matrix accessors preserve subject and sample alignment", {
+test_that("matrix accessors preserve feature and sample alignment", {
   facade <- facade_methods_fit("limma")
   model <- facade$model
   coefficients <- .model_coef(model)
@@ -84,7 +84,7 @@ test_that("printing a facade is informative and does not evaluate contrasts", {
   facade$contrast <- list(get_contrasts = function(...) stop("contrasts must remain lazy"))
   expect_output(returned <- withVisible(print(facade)), "prolfqua analysis: lm")
   expect_output(print(facade), "Formula:.*group_")
-  expect_output(print(facade), "Input subjects: 12")
+  expect_output(print(facade), "Input features: 12")
   expect_output(print(facade), "Coefficient preview:")
   expect_output(print(facade), "estimate")
   expect_identical(returned$value, facade)
@@ -132,15 +132,14 @@ test_that("summary counts agree with the existing contrast interface", {
   expect_equal(counts$estimated, nrow(facade$get_contrasts()))
   expect_equal(counts$missing, nrow(facade$get_missing()))
   expect_equal(counts$significant, nrow(selected))
-  expect_equal(counts$up, sum(selected$diff > 0))
-  expect_equal(counts$down, sum(selected$diff < 0))
+  expect_equal(counts$up, sum(selected$estimate > 0))
+  expect_equal(counts$down, sum(selected$estimate < 0))
   expect_output(print(result), "prolfqua analysis summary: lm")
 })
 
 test_that("hurdle printing and summaries describe both component models", {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.4, seed = 42)
   lfq <- LFQData$new(sim$data, sim$config)
-  lfq <- LFQDataTransformer$new(lfq)$log2()$lfq
   facade <- facade_methods_fit("hurdle_nested", lfq)
   expect_output(print(facade), "intensity formula:")
   expect_output(print(facade), "detection formula:")
@@ -182,7 +181,7 @@ test_that("public coefficient accessors preserve limma estimates and rfit counts
 
 test_that("a hurdle result has no single coefficient table or formula", {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.4, seed = 42)
-  lfq <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
+  lfq <- LFQData$new(sim$data, sim$config)
   facade <- facade_methods_fit("hurdle_nested", lfq)
   for (method in list(stats::coef, stats::confint, stats::formula, stats::nobs)) {
     expect_error(method(facade), "x\\$contrast\\$detection", class = "prolfqua_error_not_available")
@@ -245,7 +244,7 @@ test_that("matrix residuals remain aligned when observed cells are missing", {
 
 test_that("analysis plots return visible ggplots across model families", {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 20, weight_missing = 0.4, seed = 42)
-  peptide <- LFQDataTransformer$new(LFQData$new(sim$data, sim$config))$log2()$lfq
+  peptide <- LFQData$new(sim$data, sim$config)
   for (method in c("lm", "limma", "ropeca_nested", "hurdle_nested")) {
     input <- if (lookup_facade(method)$needs == "nested") peptide else facade_methods_input()
     facade <- facade_methods_fit(method, input)
@@ -277,8 +276,8 @@ NULL
 expect_analysis_overview <- function(facade, method) {
   expect_output(print(facade), paste("prolfqua analysis:", method))
   summary <- summary(facade)
-  expect_true(all(c("subjects", "fitted", "failed", "singular", "imputed") %in% names(summary$fit_status)))
-  expect_equal(summary$fit_status$fitted + summary$fit_status$failed, summary$fit_status$subjects)
+  expect_true(all(c("features", "fitted", "failed", "singular", "imputed") %in% names(summary$fit_status)))
+  expect_equal(summary$fit_status$fitted + summary$fit_status$failed, summary$fit_status$features)
   expect_equal(summary$per_contrast$estimated, nrow(facade$get_contrasts()))
   expect_equal(summary$per_contrast$missing, nrow(facade$get_missing()))
   expect_s3_class(graphics::plot(facade), "ggplot")
@@ -293,12 +292,12 @@ for (method in setdiff(names(list_facades()), "hurdle_nested")) {
       facade <- facade_method_case(method)
       expect_analysis_overview(facade, method)
       coefficients <- stats::coef(facade)
-      expect_named(coefficients, c(facade$model$subject_id, "term", "estimate", "std.error", "df"))
+      expect_named(coefficients, c(facade$model$feature_id, "term", "estimate", "std.error", "df"))
       expect_gt(nrow(coefficients), 0L)
       covariance <- stats::vcov(facade)
-      expect_named(covariance, c(facade$model$subject_id, "term", "term2", "covariance"))
+      expect_named(covariance, c(facade$model$feature_id, "term", "term2", "covariance"))
       diagonal <- covariance[covariance$term == covariance$term2, ]
-      compared <- dplyr::inner_join(diagonal, coefficients, by = c(facade$model$subject_id, "term"))
+      compared <- dplyr::inner_join(diagonal, coefficients, by = c(facade$model$feature_id, "term"))
       expect_equal(nrow(compared), sum(is.finite(coefficients$estimate)))
       expect_equal(sqrt(compared$covariance), compared$std.error)
       intervals <- stats::confint(facade)
@@ -306,12 +305,12 @@ for (method in setdiff(names(list_facades()), "hurdle_nested")) {
       expect_true(all(c("conf.low", "conf.high") %in% names(intervals)))
       expect_s3_class(stats::formula(facade), "formula")
       observations <- stats::nobs(facade)
-      expect_named(observations, c(facade$model$subject_id, "nobs"))
+      expect_named(observations, c(facade$model$feature_id, "nobs"))
       expect_true(all(observations$nobs >= 0))
       values <- stats::fitted(facade)
       residuals <- stats::residuals(facade)
       expect_true(all(
-        c(facade$model$subject_id, facade$.lfqdata$sample_name(), "response", "fitted", "imputed") %in% names(values)
+        c(facade$model$feature_id, facade$.lfqdata$sample_name(), "response", "fitted", "imputed") %in% names(values)
       ))
       expect_equal(values$response, values$fitted + residuals$residual)
       expect_false(anyNA(values[[facade$.lfqdata$sample_name()]]))
@@ -377,7 +376,7 @@ test_that("analysis covariance matches each ordinary backend fit", {
   expect_equal(nrow(stats::vcov(facade)), 0L)
 })
 
-test_that("matrix covariance uses each subject's measured cells and precision weights", {
+test_that("matrix covariance uses each feature's measured cells and precision weights", {
   for (method in c("limma", "limma_voom")) {
     lfq <- facade_methods_input()
     data <- lfq$data_long()
@@ -445,7 +444,7 @@ test_that("fitted lm cell means and intervals match prediction for one and two f
       expect_equal(rows$conf.low, unname(expected[, "lwr"]))
       expect_equal(rows$conf.high, unname(expected[, "upr"]))
     }
-    plot <- graphics::plot(facade, subject = selected, level = 0.9)
+    plot <- graphics::plot(facade, feature = selected, level = 0.9)
     expect_setequal(plot$data$group, plot$layers[[2]]$data$group)
     expect_setequal(plot$data$protein_Id, selected)
     expect_no_error(ggplot2::ggplot_build(plot))
@@ -491,15 +490,15 @@ for (method in c("lm", "limma", "lmer_nested", "firth", "binomial_nested", "bino
     plot <- graphics::plot(facade, type = "fitted")
     expect_s3_class(plot, "ggplot")
     expect_no_error(ggplot2::ggplot_build(plot))
-    expect_true(all(c("response", "subject", "group") %in% names(plot$data)))
+    expect_true(all(c("response", "feature", "group") %in% names(plot$data)))
     means <- plot$layers[[2]]$data
-    expect_true(all(c("estimate", "conf.low", "conf.high", "subject", "group") %in% names(means)))
+    expect_true(all(c("estimate", "conf.low", "conf.high", "feature", "group") %in% names(means)))
     if (method %in% c("firth", "binomial_nested", "binomial_firth_nested")) {
       expect_true(all(as.matrix(means[c("estimate", "conf.low", "conf.high")]) >= 0))
       expect_true(all(as.matrix(means[c("estimate", "conf.low", "conf.high")]) <= 1))
     }
     if (method == "ropeca_nested") {
-      expect_equal(length(unique(plot$data$subject)), nrow(unique(plot$data[c("protein_Id", "peptide_Id")])))
+      expect_equal(length(unique(plot$data$feature)), nrow(unique(plot$data[c("protein_Id", "peptide_Id")])))
     }
   })
 }
@@ -509,8 +508,8 @@ test_that("fitted plots select first-contrast FDRs and validate explicit request
   contrasts <- facade$get_contrasts()
   expected <- head(contrasts$protein_Id[order(contrasts$FDR)], 6)
   expect_setequal(graphics::plot(facade)$data$protein_Id, expected)
-  for (subject in list("unknown", NA_character_, character(), 1)) {
-    expect_error(graphics::plot(facade, subject = subject), "subject", class = "prolfqua_error_bad_argument")
+  for (feature in list("unknown", NA_character_, character(), 1)) {
+    expect_error(graphics::plot(facade, feature = feature), "feature", class = "prolfqua_error_bad_argument")
   }
   for (level in list(0, 1, NA_real_, c(0.9, 0.95))) {
     expect_error(graphics::plot(facade, level = level), "level", class = "prolfqua_error_bad_argument")

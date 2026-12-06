@@ -144,7 +144,7 @@
 #'
 #' @param lfqdata [LFQData] object with the data and its configuration
 #' @return a tibble with one row per hierarchy element and factor level: the statistics of
-#'   `LFQData$get_Stats()$stats()` (`nrReplicates`, `nrMeasured`, `nrNAs`, `sd`, `var`, `meanAbundance`,
+#'   `LFQData$get_stats()$stats()` (`nrReplicates`, `nrMeasured`, `nrNAs`, `sd`, `var`, `meanAbundance`,
 #'   `medianAbundance`, `CV` for untransformed data) for the interaction of all relevant factors and, with more than
 #'   one factor, for each factor alone; `interaction` names the level.
 #' @examples

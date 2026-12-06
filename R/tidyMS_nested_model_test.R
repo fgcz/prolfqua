@@ -1,6 +1,6 @@
-#' Test nested models per subject
+#' Test nested models per feature
 #'
-#' Compares two models from [build_model()] fitted on the same data, one nested in the other, for each subject (by
+#' Compares two models from [build_model()] fitted on the same data, one nested in the other, for each feature (by
 #' default each protein). This tests several coefficients at once, for example whether a factor with several levels
 #' has any effect. The argument order does not matter: the model whose fixed-effect design lies in the column space
 #' of the other is the reduced model.
@@ -10,7 +10,7 @@
 #'   \item{`"lm"` and `"lm"`}{F-test of the extra residual sum of squares, \eqn{F = ((RSS_0 - RSS_1) / q) / s^2},
 #'     with \eqn{q} the difference in the number of estimable coefficients and \eqn{s^2} the residual variance of the
 #'     complete model, compared with \eqn{F(q, n - p)}. It gives the p-values of `anova(reduced, complete)`. With
-#'     `moderate = TRUE`, \eqn{s^2} is the posterior variance of [limma::squeezeVar()] over all subjects, and the
+#'     `moderate = TRUE`, \eqn{s^2} is the posterior variance of [limma::squeezeVar()] over all features, and the
 #'     reference is \eqn{F(q, n - p + d_0)}, the moderated F-test of limma; the p-values then differ from
 #'     `anova()`.}
 #'   \item{`"lmer"` and `"lmer"`, same random effects}{likelihood ratio test (LRT) of the fixed effects. Both models
@@ -25,7 +25,7 @@
 #' or by more than one variance component, `"lmer"` with different random effects, and `"rlm"` or `"rfit"` fits,
 #' which have neither a likelihood nor an F-test of nested models.
 #'
-#' Subjects present in one model only, without a fit in either model, or with the same design in both models (for
+#' Features present in one model only, without a fit in either model, or with the same design in both models (for
 #' example when missing values remove a factor level) are not tested; they are listed in the provenance and
 #' reported in one message. Comparisons that fail keep their row with `NA` and are reported in a warning.
 #'
@@ -33,11 +33,11 @@
 #' @param moderate moderate the residual variance of the F-test with [limma::squeezeVar()]; ignored for the LRT
 #' @param p.adjust function adjusting the p-values, called as `p.adjust(result, column = "p.value", group_by_col =
 #'   character(0))`
-#' @return a tibble with one row per subject: the subject columns, `test` (`"F"`, `"LRT"` or `"LRT_boundary"`),
+#' @return a tibble with one row per feature: the feature columns, `test` (`"F"`, `"LRT"` or `"LRT_boundary"`),
 #'   `statistic`, `df1`, `df2` (`NA` for the LRT), `p.value` and `FDR`. The attribute `settings` lists the model
 #'   names, formulas and methods, the test and its reference distribution, whether models were refitted by ML, the
-#'   moderation prior (`df.prior`, `var.prior`), the adjustment and the numbers of subjects tested and not tested.
-#'   The attribute `provenance` holds the record of subjects not tested.
+#'   moderation prior (`df.prior`, `var.prior`), the adjustment and the numbers of features tested and not tested.
+#'   The attribute `provenance` holds the record of features not tested.
 #' @references Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum likelihood estimators and
 #'   likelihood ratio tests under nonstandard conditions. Journal of the American Statistical Association, 82,
 #'   605-610.
@@ -53,37 +53,37 @@
 #' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
 #' # Does a random peptide effect improve the fit?
 #' pep <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)
-#' lfq_pep <- transform_lfqdata(LFQData$new(pep$data, pep$config), "log2")
+#' lfq_pep <- LFQData$new(pep$data, pep$config)
 #' mod_lmer <- build_model(lfq_pep, "~ group_ + (1 | peptide_Id)", method = "lmer")
 #' mod_lm <- build_model(lfq_pep, "~ group_", method = "lm")
 #' head(nested_model_test(mod_lmer, mod_lm))
 #' @srrstats {G5.2, G5.2a} Each pair the test cannot handle stops with its own message (not nested, different
 #'   observations, rlm/rfit, lm vs lmer differing in fixed effects); test-nested_model_test.R triggers each.
 #' @srrstats {RE4.11} nested_model_test() returns the statistic, both degrees of freedom and the p-value of the
-#'   F-test or LRT per subject, and records the test and reference distribution in its settings.
+#'   F-test or LRT per feature, and records the test and reference distribution in its settings.
 #' @family modelling
 #' @export
 nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adjust_p_values) {
   .check_nested_arguments(complete, reduced, moderate)
   test <- .nested_test_kind(complete, reduced)
-  subject_id <- complete$subject_id
+  feature_id <- complete$feature_id
   log <- Provenance$new()
   step <- "nested_model_test()"
 
   fits_a <- .nested_fits(complete, "a")
   fits_b <- .nested_fits(reduced, "b")
-  fits <- dplyr::inner_join(fits_a, fits_b, by = subject_id, relationship = "one-to-one")
+  fits <- dplyr::inner_join(fits_a, fits_b, by = feature_id, relationship = "one-to-one")
   if (nrow(fits) == 0L) {
-    abort_prolfqua("The models share no subject.")
+    abort_prolfqua("The models share no feature.")
   }
   one_model <- dplyr::bind_rows(
-    dplyr::anti_join(fits_a, fits_b, by = subject_id),
-    dplyr::anti_join(fits_b, fits_a, by = subject_id)
+    dplyr::anti_join(fits_a, fits_b, by = feature_id),
+    dplyr::anti_join(fits_b, fits_a, by = feature_id)
   )
-  log$record(step, "subjects in one model only", .key_ids(one_model, subject_id), "not tested")
-  ids <- do.call(paste, c(as.data.frame(fits)[subject_id], sep = "~"))
+  log$record(step, "features in one model only", .key_ids(one_model, feature_id), "not tested")
+  ids <- do.call(paste, c(as.data.frame(fits)[feature_id], sep = "~"))
   usable <- fits$has_fit_a & fits$has_fit_b
-  log$record(step, "subjects without a fit", ids[!usable], "one of the models has no fit; not tested")
+  log$record(step, "features without a fit", ids[!usable], "one of the models has no fit; not tested")
 
   nesting <- rep(NA_character_, nrow(fits))
   nesting[usable] <- purrr::map2_chr(fits$fit_a[usable], fits$fit_b[usable], .nesting_relation)
@@ -102,14 +102,14 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
   same_design <- usable & nesting == "equal" & test != "LRT_boundary"
   log$record(
     step,
-    "subjects with the same design in both models",
+    "features with the same design in both models",
     ids[same_design],
     "no parameter to test, e.g. a factor level without observations; not tested"
   )
   tested <- usable & !same_design
 
   result <- tibble::tibble(
-    fits[subject_id],
+    fits[feature_id],
     test = test,
     statistic = NA_real_,
     df1 = NA_real_,
@@ -123,7 +123,7 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
     moderation <- f$moderation
     log$record(
       step,
-      "subjects without residual degrees of freedom",
+      "features without residual degrees of freedom",
       ids[tested][is.na(f$table$p.value)],
       "the complete model fits the data exactly; not tested"
     )
@@ -173,12 +173,12 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
   if (!(is.logical(moderate) && length(moderate) == 1L && !is.na(moderate))) {
     abort_bad_argument("moderate", "be TRUE or FALSE")
   }
-  if (!identical(complete$subject_id, reduced$subject_id)) {
+  if (!identical(complete$feature_id, reduced$feature_id)) {
     abort_prolfqua(
-      "The models have different subject IDs: ",
-      paste(complete$subject_id, collapse = ", "),
+      "The models have different feature IDs: ",
+      paste(complete$feature_id, collapse = ", "),
       " and ",
-      paste(reduced$subject_id, collapse = ", "),
+      paste(reduced$feature_id, collapse = ", "),
       "."
     )
   }
@@ -186,7 +186,7 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
 
 #' Whether the second model is the complete one; stops when no model is nested in the other
 #' @param test test of the pair
-#' @param nesting nesting relation of each subject with fits in both models
+#' @param nesting nesting relation of each feature with fits in both models
 #' @param reduced_is_lmer whether the second model is the lmer model
 #' @noRd
 .nested_swap <- function(test, nesting, reduced_is_lmer) {
@@ -204,7 +204,7 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
     abort_prolfqua("The models have the same fixed effects; there is nothing to test.")
   }
   if (length(directions) > 1L) {
-    abort_prolfqua("Which model is nested in the other differs between subjects.")
+    abort_prolfqua("Which model is nested in the other differs between features.")
   }
   directions == "a_in_b"
 }
@@ -250,13 +250,13 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
   "LRT_boundary"
 }
 
-#' Fits of a model with their subject columns
+#' Fits of a model with their feature columns
 #' @param model model from build_model()
 #' @param suffix suffix of the fit columns
 #' @noRd
 .nested_fits <- function(model, suffix) {
   df <- dplyr::ungroup(model$model_df)
-  out <- df[model$subject_id]
+  out <- df[model$feature_id]
   out[[paste0("fit_", suffix)]] <- df$linear_model
   out[[paste0("has_fit_", suffix)]] <- df$has_model_fit
   out
@@ -270,7 +270,7 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
 }
 
 #' How the fixed-effect designs of two fits relate
-#' @param fit_a,fit_b fits of one subject
+#' @param fit_a,fit_b fits of one feature
 #' @return `"equal"`, `"b_in_a"`, `"a_in_b"`, `"not nested"` or `"different observations"`
 #' @noRd
 .nesting_relation <- function(fit_a, fit_b) {
@@ -293,16 +293,16 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
   }
 }
 
-#' Stop when any subject has the given nesting relation, naming up to three subjects
-#' @param nesting nesting relation per subject
-#' @param ids subject IDs
+#' Stop when any feature has the given nesting relation, naming up to three features
+#' @param nesting nesting relation per feature
+#' @param ids feature IDs
 #' @param relation relation to stop on
 #' @param message error message
 #' @noRd
 .abort_on_nesting <- function(nesting, ids, relation, message) {
   hit <- !is.na(nesting) & nesting == relation
   if (any(hit)) {
-    abort_prolfqua(message, ", e.g. for subject(s) ", paste(utils::head(ids[hit], 3), collapse = ", "), ".")
+    abort_prolfqua(message, ", e.g. for feature(s) ", paste(utils::head(ids[hit], 3), collapse = ", "), ".")
   }
 }
 

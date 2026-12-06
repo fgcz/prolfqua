@@ -69,7 +69,7 @@ table(filled$summary$route)
 `MissingHelpers` estimates the LOD from the data. Groups in which a protein is observed in only one sample, or in the fewest samples, are the closest the data comes to the detection limit; the LOD is the median of their mean intensities. Pass `lod` to `build_contrast_analysis()` to use a LOD of your own.
 
 ```{r lod}
-MissingHelpers$new(lfq$data_long(), lfq$get_config())$get_lod()
+MissingHelpers$new(lfq)$get_lod()
 ```
 
 The proteins with an empty group after imputation; compare with the table above:
@@ -92,12 +92,12 @@ row_order <- rownames(after$data)[hclust(dist(t(scale(t(after$data)))))$order]
 ```
 
 ```{r heatmapBefore, fig.cap = "Before imputation: missing cells are grey."}
-ht_before <- lfq$get_Plotter()$heatmap(row_order = row_order)
+ht_before <- lfq$get_plotter()$heatmap(row_order = row_order)
 ht_before
 ```
 
 ```{r heatmapAfter, fig.cap = "After imputation: every cell holds a value."}
-ht_after <- filled$lfqdata$get_Plotter()$heatmap(row_order = row_order)
+ht_after <- filled$lfqdata$get_plotter()$heatmap(row_order = row_order)
 ht_after
 ```
 
@@ -108,9 +108,9 @@ Before imputation PCA can only use the proteins without missing values; after im
 ```{r pca, fig.cap = "PCA before (top) and after (bottom) imputation.", fig.height = 8}
 n_complete <- sum(filled$summary$route == "complete")
 gridExtra::grid.arrange(
-  lfq$get_Plotter()$pca() +
+  lfq$get_plotter()$pca() +
     ggtitle(paste0("Before imputation: ", n_complete, " complete proteins")),
-  filled$lfqdata$get_Plotter()$pca() +
+  filled$lfqdata$get_plotter()$pca() +
     ggtitle(paste0("After imputation: ", nrow(filled$summary), " proteins")),
   ncol = 1
 )

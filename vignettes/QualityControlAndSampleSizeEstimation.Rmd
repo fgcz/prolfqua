@@ -48,7 +48,7 @@ lfqdata$data_wide()$data[1:3,1:8]
 Next we show how the data is distributed before transformation and normalization.
 
 ```{r intensityDistribution}
-lfqplotter <- lfqdata$get_Plotter()
+lfqplotter <- lfqdata$get_plotter()
 lfqplotter$intensity_distribution_density()
 ```
 
@@ -68,11 +68,11 @@ nah
 Also in the next two figures we show how many missing values are found in the respective conditions and how many proteins do not have missing data and how complete the measurements are for each group.
 
 ```{r summaryPerGroup, fig.cap="# of proteins with 0,1,...N missing values"}
-lfqdata$get_Summariser()$plot_missingness_per_group()
+lfqdata$get_summariser()$plot_missingness_per_group()
 ```
 
 ```{r cumSumSummary, fig.cap="Cumulative sum of the # of proteins with 0,1,...N missing values"}
-lfqdata$get_Summariser()$plot_missingness_per_group_cumsum()
+lfqdata$get_summariser()$plot_missingness_per_group_cumsum()
 ```
 
 In the `missingness_histogram` we can check if there is a dependency between NAs (and the number of NAs for each protein) with respect to the protein intensity.
@@ -86,8 +86,8 @@ lfqplotter$missingness_histogram()
 Other important statistics that can be easily calculated from the object are coefficient of variation, means and standard deviations.
 
 ```{r PlotCVDistributions}
-stats <- lfqdata$get_Stats()
-prolfqua::table_facade( stats$stats_quantiles()$wide, paste0("quantile of ",stats$stat ))
+stats <- lfqdata$get_stats()
+prolfqua::format_table( stats$stats_quantiles()$wide, paste0("quantile of ",stats$stat ))
 ```
 
 
@@ -118,7 +118,7 @@ transformed$is_transformed()
 Again we want to look into the distribution of the intensities in our samples after normalization.
 
 ```{r plotDensities, fig.cap="Normalized intensities."}
-pl <- transformed$get_Plotter()
+pl <- transformed$get_plotter()
 pl$intensity_distribution_density()
 ```
 
@@ -151,8 +151,8 @@ pl$pca()
 
 prints the standard deviations:
 ```{r showStandardDeviations}
-stats <- transformed$get_Stats()
-prolfqua::table_facade(stats$stats_quantiles()$wide, "Standard deviations")
+stats <- transformed$get_stats()
+prolfqua::format_table(stats$stats_quantiles()$wide, "Standard deviations")
 ```
 
 
@@ -183,7 +183,7 @@ First, we need to filter our data for `group_` _A_ only.
 ```{r filter_condition_a}
 transformedA <- transformed$get_copy()
 transformedA$set_data(transformedA$data_long() |> dplyr::filter(group_ == "A"))
-stats <- transformedA$get_Stats()
+stats <- transformedA$get_stats()
 ```
 
 ```{r plot_sd_ecdf, fig.cap="Empirical cumulative density function of the standard deviation for all the proteins in the dataset."}
@@ -195,7 +195,7 @@ The table indicates that for this kind of data - if a two-fold change for 90% of
 ```{r estimateSampleSizes}
 sampleSize <- stats$power_t_test_quantiles() |> 
   dplyr::filter(group_ != "All")
-prolfqua::table_facade(sampleSize, "Sample sizes. delta - Effect size, N - samplesize")
+prolfqua::format_table(sampleSize, "Sample sizes. delta - Effect size, N - samplesize")
 
 ```
 
@@ -222,7 +222,7 @@ The next figure shows the distribution of needed sample sizes for all proteins w
 ```{r statsWithN, eval = TRUE}
 x <- stats$power_t_test(delta = 1,power = 0.8, sig.level = 0.05)
 x <- x |> dplyr::filter(group_ == "A") |> dplyr::arrange(desc(N),protein_Id)
-prolfqua::table_facade(x[1:7,], caption = "Sample size for each protein")
+prolfqua::format_table(x[1:7,], caption = "Sample size for each protein")
 ```
 
 
@@ -244,13 +244,13 @@ fdr_quantiles <- stats$power_t_test_quantiles(
   delta = c(0.05, 0.1), power = 0.8, sig.level = alpha
 ) |>
   dplyr::filter(group_ != "All")
-prolfqua::table_facade(fdr_quantiles, "FDR planning: samples per group by SD quantile")
+prolfqua::format_table(fdr_quantiles, "FDR planning: samples per group by SD quantile")
 ```
 
 Alternatively, estimate a variance distribution from all pilot groups, pooling the raw within-group variances using the observed replicate counts. `power_fdr_pilot()` fits an inverse-gamma variance prior with limma and averages ordinary two-sided t-test power over this prior and the planned distribution of true non-null effects. `delta_se` is the standard deviation of those effects, not the standard error of an estimated mean. Supply effects on the same scale as the transformed response. Neither effects nor `pi0` are estimated from the pilot.
 
 ```{r fdr-pilot-sample-size}
-pilot_plan <- transformed$get_Stats()$power_fdr_pilot(
+pilot_plan <- transformed$get_stats()$power_fdr_pilot(
   delta_mean = 0.1, delta_se = 0.02, fdr = 0.05, power = 0.8,
   pi0 = 0.95, max_n = 100
 )
