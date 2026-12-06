@@ -503,15 +503,6 @@ test_that("each informative message is triggered by its condition", {
 
   plotter <- peptides$get_Plotter()
   informs(plotter$write_pdf(ggplot2::ggplot(), dir, "empty"), "write_pdf: writing")
-  informs(
-    plot_lrt_diagnostics(
-      data.frame(likelihood_ratio_test.pValue = seq(0.05, 0.95, by = 0.1)),
-      "full",
-      "reduced",
-      dir
-    ),
-    "writing figure"
-  )
 
   wide <- peptides$data_wide(as.matrix = TRUE)
   skip_if_not_installed("ComplexHeatmap")

@@ -1,3 +1,7 @@
+# prolfqua 1.10.3
+
+- `lr_test()` is renamed `nested_model_test(complete, reduced, moderate = TRUE)`. It takes the two models from `build_model()`, finds which one is nested in the other and stops when neither is. Pairs of `lm` fits get the F-test, by default with the residual variance moderated across subjects as in limma; `moderate = FALSE` gives the p-values of `anova()`. Pairs of `lmer` fits get the likelihood ratio test after refitting by maximum likelihood. An `lm` and an `lmer` that differ by one random intercept get the likelihood ratio test with the boundary correction (half the chi-squared p-value); before, this pair returned `NA` for every protein. The result has the columns `test`, `statistic`, `df1`, `df2`, `p.value` and `FDR`, and records the formulas, the test and its reference distribution in the attribute `settings`. The `path` argument and its PDF of diagnostic plots are gone.
+
 # prolfqua 1.10.2
 
 - `null_split_check()`, `summarize_variance_explained()`, `pooled_variance_explained()` and `lr_test()` are exported again; 1.10.0 made them internal although no entry point reaches them. The vignette "Transforming and calibrating LFQ data" compares two normalizations with the first three, and the two-factor vignette tests whether a factor matters at all with `lr_test()`.

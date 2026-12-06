@@ -364,11 +364,11 @@ ggplot(results_peptide_2f, aes(x = diff, y = -log10(p.value), color = significan
   theme_minimal(base_size = 12)
 ```
 
-# Does the genotype matter at all? A likelihood ratio test
+# Does the genotype matter at all? A test of nested models
 
-The contrasts above test single comparisons. Whether genotype has any effect, as a main effect or by changing the treatment effect, compares two nested models: `~ Subgroup` with all four subgroups, and `~ Condition` without genotype. `lr_test()` tests the reduced model against the complete one for each protein. Both models are fitted with `build_model()` on the same protein data, which needs both factors in the configuration.
+The contrasts above test single comparisons. Whether genotype has any effect, as a main effect or by changing the treatment effect, compares two nested models: `~ Subgroup` with all four subgroups, and `~ Condition` without genotype. `~ Condition` is nested in `~ Subgroup` because each subgroup belongs to one condition; adding `Condition` to `~ Subgroup` would change nothing and only give aliased coefficients. `nested_model_test()` tests the reduced model against the complete one for each protein. Both models are fitted with `build_model()` on the same protein data, which needs both factors in the configuration.
 
-```{r lr_test_genotype}
+```{r nested_model_test_genotype}
 cfg_lrt <- dd$config$clone(deep = TRUE)
 cfg_lrt$factors <- c(Subgroup = "Subgroup", Condition = "Condition")
 cfg_lrt$factor_depth <- 1
@@ -377,13 +377,14 @@ lfq_lrt <- transform_lfqdata(lfq_lrt, "log2")$get_Aggregator()$aggregate()
 
 model_subgroup <- build_model(lfq_lrt, "~ Subgroup", method = "lm")
 model_condition <- build_model(lfq_lrt, "~ Condition", method = "lm")
-lrt <- lr_test(model_subgroup$model_df, "Subgroup", model_condition$model_df, "Condition")
-lrt$FDR <- p.adjust(lrt$likelihood_ratio_test.pValue, method = "BH")
-head(lrt)
-sum(lrt$FDR < 0.05)
+genotype <- nested_model_test(model_subgroup, model_condition)
+head(genotype)
+attr(genotype, "settings")$reference
+sum(genotype$FDR < 0.05)
+hist(genotype$p.value, breaks = 20, main = "", xlab = "p-value")
 ```
 
-The reduced model has two parameters fewer (four subgroup means against two condition means), so the test has two degrees of freedom and detects any pattern of genotype effects, not only the ones named in the contrasts.
+The reduced model has two parameters fewer (four subgroup means against two condition means), so the F-test has two numerator degrees of freedom (`df1`) and detects any pattern of genotype effects, not only the ones named in the contrasts. The residual variance is moderated across proteins, as for the contrasts, which adds the prior degrees of freedom to `df2`; `moderate = FALSE` gives the p-values of `anova()`.
 
 # Remarks
 

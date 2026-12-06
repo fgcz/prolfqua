@@ -565,28 +565,6 @@ test_that("write_boxplots and write_plots close their device when rendering fail
   expect_equal(grDevices::dev.cur(), before$cur)
 })
 
-test_that("lr_test with a path keeps the caller's graphics devices", {
-  d <- sim_lfq_data(design = "two_factor", n_proteins = 10, with_missing = FALSE)
-  lfq <- LFQData$new(d$data, d$config)
-  mod_full <- .build_model_strategy(lfq, strategy_lm("abundance ~ Treatment + Background"))
-  mod_reduced <- .build_model_strategy(lfq, strategy_lm("abundance ~ Treatment"))
-  out_dir <- withr::local_tempdir()
-  before <- .open_caller_device()
-  lr_test(mod_full$model_df, "full", mod_reduced$model_df, "reduced", path = out_dir)
-  expect_true(length(list.files(out_dir, pattern = "^hist_LRT_")) == 1)
-  expect_equal(grDevices::dev.cur(), before$cur)
-  expect_equal(grDevices::dev.list(), before$list)
-})
-
-test_that("plot_lrt_diagnostics closes its device when plotting fails", {
-  out_dir <- withr::local_tempdir()
-  before <- .open_caller_device()
-  bad <- data.frame(likelihood_ratio_test.pValue = "not a number")
-  expect_error(plot_lrt_diagnostics(bad, "full", "reduced", out_dir), "numeric")
-  expect_equal(grDevices::dev.cur(), before$cur)
-  expect_equal(grDevices::dev.list(), before$list)
-})
-
 test_that("default density and box plots work without plotly and ggbeeswarm", {
   local_mocked_bindings(.has_package = function(pkg) FALSE)
   istar <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 1)
