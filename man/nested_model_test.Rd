@@ -37,7 +37,7 @@ The test depends on the two models:
 \item{\code{"lm"} and \code{"lm"}}{F-test of the extra residual sum of squares, \eqn{F = ((RSS_0 - RSS_1) / q) / s^2},
 with \eqn{q} the difference in the number of estimable coefficients and \eqn{s^2} the residual variance of the
 complete model, compared with \eqn{F(q, n - p)}. It gives the p-values of \code{anova(reduced, complete)}. With
-\code{moderate = TRUE}, \eqn{s^2} is the posterior variance of \code{\link[limma:squeezeVar]{limma::squeezeVar()}} over all features, and the
+\code{moderate = TRUE}, \eqn{s^2} is the posterior variance of \code{\link[limma:squeezeVar]{limma::squeezeVar()}} over all complete fits, and the
 reference is \eqn{F(q, n - p + d_0)}, the moderated F-test of limma; the p-values then differ from
 \code{anova()}.}
 \item{\code{"lmer"} and \code{"lmer"}, same random effects}{likelihood ratio test (LRT) of the fixed effects. Both models

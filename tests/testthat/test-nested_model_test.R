@@ -73,6 +73,16 @@ test_that("a feature with the same design in both models is not tested and is in
   entries <- attr(res, "provenance")$entries()
   expect_true(first %in% unlist(entries$ids[entries$event == "features with the same design in both models"]))
   expect_equal(attr(res, "settings")$n_not_tested, 1)
+
+  # the untested feature still enters the moderation prior, as in limma
+  wide <- m$lfq$data_wide(as.matrix = TRUE)
+  annotation <- wide$annotation[match(colnames(wide$data), wide$annotation$sampleName), ]
+  design <- model.matrix(~ Treatment + Background, annotation)
+  fit <- suppressWarnings(limma::eBayes(limma::lmFit(wide$data, design)))
+  top <- limma::topTable(fit, coef = grep("^Background", colnames(design)), number = Inf, sort.by = "none")
+  tested <- res$protein_Id != first
+  expect_equal(attr(res, "settings")$moderation$df.prior, fit$df.prior, tolerance = 1e-6)
+  expect_equal(res$p.value[tested], top$P.Value[match(res$protein_Id[tested], rownames(top))], tolerance = 1e-6)
 })
 
 test_that("pairs without a valid test stop", {

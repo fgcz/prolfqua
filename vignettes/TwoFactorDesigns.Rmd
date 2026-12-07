@@ -363,27 +363,56 @@ ggplot(results_peptide_2f, aes(x = estimate, y = -log10(p.value), color = signif
   theme_minimal(base_size = 12)
 ```
 
-# Does the genotype matter at all? A test of nested models
+# Does the genotype matter? Tests of nested models
 
-The contrasts above test single comparisons. Whether genotype has any effect, as a main effect or by changing the treatment effect, compares two nested models: `~ Subgroup` with all four subgroups, and `~ Condition` without genotype. `~ Condition` is nested in `~ Subgroup` because each subgroup belongs to one condition; adding `Condition` to `~ Subgroup` would change nothing and only give aliased coefficients. `nested_model_test()` tests the reduced model against the complete one for each protein. Both models are fitted with `build_model()` on the same protein data, which needs both factors in the configuration.
+The contrasts above test single comparisons on the subgroup model. Whether a factor matters at all compares two nested models fitted with `build_model()`: the reduced model lacks the terms in question, the complete model has them. `nested_model_test()` compares them for each protein. Here the formulas name the terms tested, so they use `Condition` and `Genotype` instead of `Subgroup`; `~ Condition * Genotype` fits the same model as `~ Subgroup`. Two questions, asked in sequence:
+
+- Does genotype shift the abundance? `~ Condition` against `~ Condition + Genotype`
+- Does genotype change the treatment effect? `~ Condition + Genotype` against `~ Condition * Genotype`
 
 ```{r nested_model_test_genotype}
-cfg_lrt <- dd$config$clone(deep = TRUE)
-cfg_lrt$factors <- c(Subgroup = "Subgroup", Condition = "Condition")
-cfg_lrt$factor_depth <- 1
-lfq_lrt <- LFQData$new(data_subgroup, cfg_lrt)
-lfq_lrt <- lfq_lrt$get_aggregator()$aggregate()
+cfg_nested <- dd$config$clone(deep = TRUE)
+cfg_nested$factors <- c(Condition = "Condition", Genotype = "Genotype")
+cfg_nested$factor_depth <- 2
+lfq_nested <- LFQData$new(data_subgroup, cfg_nested)$get_aggregator()$aggregate()
 
-model_subgroup <- build_model(lfq_lrt, "~ Subgroup", method = "lm")
-model_condition <- build_model(lfq_lrt, "~ Condition", method = "lm")
-genotype <- nested_model_test(model_subgroup, model_condition)
-head(genotype)
-attr(genotype, "settings")$reference
-sum(genotype$FDR < 0.05)
-hist(genotype$p.value, breaks = 20, main = "", xlab = "p-value")
+model_condition <- build_model(lfq_nested, "~ Condition", method = "lm")
+model_additive <- build_model(lfq_nested, "~ Condition + Genotype", method = "lm")
+model_interaction <- build_model(lfq_nested, "~ Condition * Genotype", method = "lm")
+
+genotype_effect <- nested_model_test(model_additive, model_condition)
+interaction_effect <- nested_model_test(model_interaction, model_additive)
+head(interaction_effect)
+attr(interaction_effect, "settings")$reference
+c(
+  genotype = sum(genotype_effect$FDR < 0.05, na.rm = TRUE),
+  interaction = sum(interaction_effect$FDR < 0.05, na.rm = TRUE)
+)
 ```
 
-The reduced model has two parameters fewer (four subgroup means against two condition means), so the F-test has two numerator degrees of freedom (`df1`) and detects any pattern of genotype effects, not only the ones named in the contrasts. The residual variance is moderated across proteins, as for the contrasts, which adds the prior degrees of freedom to `df2`; `moderate = FALSE` gives the p-values of `anova()`.
+Each test has one numerator degree of freedom (`df1`). The residual variance is moderated across proteins, as for the contrasts, which adds the prior degrees of freedom to `df2`; `moderate = FALSE` gives the p-values of `anova()`. Proteins that miss a whole subgroup have the same design in both interaction models and are not tested (`NA`).
+
+```{r nested_model_test_histograms, fig.height=4, fig.width=8}
+par(mfrow = c(1, 2))
+hist(genotype_effect$p.value, breaks = 20, main = "Genotype", xlab = "p-value")
+hist(interaction_effect$p.value, breaks = 20, main = "Interaction", xlab = "p-value")
+```
+
+In a 2 x 2 design the interaction has one degree of freedom, so its moderated F-test is the squared moderated t-test of the difference-of-differences contrast `WT_KO_comp`. The limma facade without weights gives the same p-values:
+
+```{r nested_model_test_vs_contrast}
+limma_unweighted <- build_contrast_analysis(
+  lfq_protein_2f,
+  "~ Subgroup",
+  contrasts_2f,
+  method = "limma",
+  weights = NULL
+)
+interaction_contrast <- limma_unweighted$get_contrasts() |>
+  dplyr::filter(contrast == "WT_KO_comp")
+compared <- dplyr::inner_join(interaction_effect, interaction_contrast, by = "protein_Id")
+max(abs(compared$p.value.x - compared$p.value.y))
+```
 
 # Remarks
 

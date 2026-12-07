@@ -10,7 +10,7 @@
 #'   \item{`"lm"` and `"lm"`}{F-test of the extra residual sum of squares, \eqn{F = ((RSS_0 - RSS_1) / q) / s^2},
 #'     with \eqn{q} the difference in the number of estimable coefficients and \eqn{s^2} the residual variance of the
 #'     complete model, compared with \eqn{F(q, n - p)}. It gives the p-values of `anova(reduced, complete)`. With
-#'     `moderate = TRUE`, \eqn{s^2} is the posterior variance of [limma::squeezeVar()] over all features, and the
+#'     `moderate = TRUE`, \eqn{s^2} is the posterior variance of [limma::squeezeVar()] over all complete fits, and the
 #'     reference is \eqn{F(q, n - p + d_0)}, the moderated F-test of limma; the p-values then differ from
 #'     `anova()`.}
 #'   \item{`"lmer"` and `"lmer"`, same random effects}{likelihood ratio test (LRT) of the fixed effects. Both models
@@ -118,13 +118,15 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
   )
   moderation <- NULL
   if (test == "F") {
-    f <- .nested_f_test(fit1[tested], fit0[tested], moderate)
-    result[tested, c("statistic", "df1", "df2", "p.value")] <- f$table
+    # the moderation prior uses every complete fit with a residual variance, as limma does; untested rows get NA
+    f <- .nested_f_test(fit1[usable], fit0[usable], moderate)
+    f$table[same_design[usable], ] <- NA
+    result[usable, c("statistic", "df1", "df2", "p.value")] <- f$table
     moderation <- f$moderation
     log$record(
       step,
       "features without residual degrees of freedom",
-      ids[tested][is.na(f$table$p.value)],
+      ids[usable][is.na(f$table$p.value) & !same_design[usable]],
       "the complete model fits the data exactly; not tested"
     )
   } else {
