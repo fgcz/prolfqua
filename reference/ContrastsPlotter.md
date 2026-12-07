@@ -2,7 +2,7 @@
 
 Volcano plots, MA plots, histograms of p-values and fold changes, score
 plots and threshold bar plots for a table of contrasts with one row per
-subject and contrast. Obtained from `$get_Plotter()` of any contrast
+feature and contrast. Obtained from `$get_plotter()` of any contrast
 object.
 
 ## Value
@@ -23,7 +23,6 @@ Other modelling:
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 
@@ -34,25 +33,26 @@ Other plotting:
 
 ## Public fields
 
-- `model_name`:
+- `color`:
 
-  of column with model name
+  name of the colour column
 
-- `subject_id`:
+- `feature_id`:
 
   hierarchy key columns
 
-- `diff`:
+- `estimate`:
 
-  column with fold change differences
+  column with the log2 fold change estimates
 
 - `contrast`:
 
   column with contrasts names, default "contrast"
 
-- `group`:
+- `crosstalk_group`:
 
-  crosstalk group name for linked brushing, default "BB"
+  crosstalk group linking the plotly plots (brushing), default
+  "contrast_plots"
 
 - `volcano_spec`:
 
@@ -66,11 +66,11 @@ Other plotting:
 
   plot specification
 
-- `fcthresh`:
+- `fc_threshold`:
 
-  fold change threshold
+  log2 fold change threshold
 
-- `avg.abundance`:
+- `avg_abundance`:
 
   name of column containing avg abundance values.
 
@@ -108,17 +108,23 @@ create ContrastsPlotter
 
     ContrastsPlotter$new(
       contrast_df,
-      subject_id,
+      feature_id,
       volcano = list(list(score = "FDR", thresh = 0.1)),
       histogram = list(list(score = "p.value", breaks = seq(0, 1, by = 0.05)), list(score =
         "FDR", breaks = seq(0, 1, by = 0.05))),
       score = list(list(score = "statistic", thresh = NULL)),
-      fcthresh = 1,
-      modelName = "modelName",
-      diff = "diff",
+      fc_threshold = 1,
+      color = "model_name",
+      estimate = "estimate",
       contrast = "contrast",
-      avg.abundance = "avgAbd",
-      group = "BB"
+      avg_abundance = "avg_abundance",
+      crosstalk_group = "contrast_plots",
+      fcthresh,
+      modelName,
+      diff,
+      avg.abundance,
+      group,
+      subject_id
     )
 
 #### Arguments
@@ -127,9 +133,9 @@ create ContrastsPlotter
 
   frame with contrast data
 
-- `subject_id`:
+- `feature_id`:
 
-  columns containing subject Identifier
+  columns containing feature Identifier
 
 - `volcano`:
 
@@ -146,32 +152,38 @@ create ContrastsPlotter
 
   score parameters
 
-- `fcthresh`:
+- `fc_threshold`:
 
   default 1 (log2 FC threshold)
 
-- `modelName`:
+- `color`:
 
-  name of the colour column. Defaults to `"modelName"`; when left at the
-  default and the contrast carries an `estimate_type` column, that
+  name of the colour column. Defaults to `"model_name"`; when left at
+  the default and the contrast carries an `estimate_type` column, that
   column is used for colouring instead (so observed vs imputed/fallback
   rows stay distinguishable).
 
-- `diff`:
+- `estimate`:
 
-  fold change (difference) diff column
+  log2 fold change column
 
 - `contrast`:
 
   contrast column
 
-- `avg.abundance`:
+- `avg_abundance`:
 
   name of column with average abundance
 
-- `group`:
+- `crosstalk_group`:
 
-  crosstalk group name for linked brushing, default "BB"
+  crosstalk group linking the plotly plots (brushing), default
+  "contrast_plots"
+
+- `fcthresh, modelName, diff, avg.abundance, group, subject_id`:
+
+  deprecated, use `fc_threshold`, `color`, `estimate`, `avg_abundance`,
+  `crosstalk_group` and `feature_id`
 
 ------------------------------------------------------------------------
 
@@ -208,7 +220,7 @@ volcano plots (fold change vs FDR)
 #### Usage
 
     ContrastsPlotter$volcano(
-      colour = self$model_name,
+      colour = self$color,
       legend = TRUE,
       scales = c("fixed", "free", "free_x", "free_y"),
       min_score = NULL
@@ -245,7 +257,7 @@ plotly volcano plots
 #### Usage
 
     ContrastsPlotter$volcano_plotly(
-      colour = self$model_name,
+      colour = self$color,
       legend = TRUE,
       scales = c("fixed", "free", "free_x", "free_y"),
       min_score = NULL
@@ -294,8 +306,8 @@ systematic effects can be explored using MA-plots.
 #### Usage
 
     ContrastsPlotter$ma_plot(
-      fc = self$fcthresh,
-      colour = self$model_name,
+      fc = self$fc_threshold,
+      colour = self$color,
       legend = TRUE,
       rank = TRUE
     )
@@ -331,8 +343,8 @@ ma plotly
 #### Usage
 
     ContrastsPlotter$ma_plotly(
-      fc = self$fcthresh,
-      colour = self$model_name,
+      fc = self$fc_threshold,
+      colour = self$color,
       legend = TRUE,
       rank = FALSE
     )
@@ -367,7 +379,7 @@ plot a score against the log2 fc e.g. t-statistic
 
 #### Usage
 
-    ContrastsPlotter$score_plot(scorespec, colour = self$model_name, legend = TRUE)
+    ContrastsPlotter$score_plot(scorespec, colour = self$color, legend = TRUE)
 
 #### Arguments
 
@@ -433,24 +445,25 @@ fa <- build_contrast_analysis(lfqdata, "~ group_", Contr, method = "lm")
 #> See $provenance().
 contr <- fa$get_contrasts()
 cp <- ContrastsPlotter$new(contr,
-  fa$contrast$subject_id,
+  fa$contrast$feature_id,
   volcano = list(list(score = "FDR", thresh = 0.1)),
   histogram = list(list(score = "p.value", breaks = seq(0, 1, by = 0.05)),
                  list(score = "FDR", breaks = seq(0, 1, by = 0.05))),
   score =list(list(score = "statistic",  thresh = 5))
   )
 
-stopifnot("plotly" %in% class(cp$volcano_plotly()$FDR))
 stopifnot("ggplot" %in% class(cp$score_plot(legend=FALSE)$statistic))
 p <- cp$histogram()
 stopifnot("ggplot" %in% class(p$FDR))
 stopifnot("ggplot" %in% class(p$p.value))
 res <- cp$volcano()
 stopifnot("ggplot" %in% class(res$FDR))
-res_plotly <- cp$volcano_plotly()
-stopifnot("plotly" %in% class(res_plotly$FDR))
 stopifnot("ggplot" %in%  class(cp$ma_plot()))
-stopifnot("plotly" %in%   class(cp$ma_plotly(rank=TRUE)))
+if (requireNamespace("plotly", quietly = TRUE)) {
+  res_plotly <- cp$volcano_plotly()
+  stopifnot("plotly" %in% class(res_plotly$FDR))
+  stopifnot("plotly" %in% class(cp$ma_plotly(rank = TRUE)))
+}
 res  <- cp$barplot_threshold()
 stopifnot("ggplot" %in% class(res$FDR$plot))
 stopifnot("ggplot" %in%  class(cp$histogram_diff()))

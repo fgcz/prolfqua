@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -159,7 +159,7 @@ peptide-level data, a hurdle model combining intensity and detection,
 and variants that impute groups without observations at the limit of
 detection.</p>
 <p>Every method returns an object with the same interface:
-<code>get_contrasts()</code>, <code>get_Plotter()</code>,
+<code>get_contrasts()</code>, <code>get_plotter()</code>,
 <code>get_missing()</code> and <code>to_wide()</code>. Results of
 different methods therefore have the same columns and can be compared or
 combined directly.</p>
@@ -175,10 +175,10 @@ explanatory factors, the sample and the intensity column.</li>
 <li>
 <code>LFQData</code> holds the data together with its configuration.
 <code><a href="../reference/transform_lfqdata.html">transform_lfqdata()</a></code> normalizes it; its methods return
-helpers for aggregation (<code>get_Aggregator()</code>), summary
-statistics (<code>get_Stats()</code>), missing-value summaries
-(<code>get_Summariser()</code>) and plots
-(<code>get_Plotter()</code>).</li>
+helpers for aggregation (<code>get_aggregator()</code>), summary
+statistics (<code>get_stats()</code>), missing-value summaries
+(<code>get_summariser()</code>) and plots
+(<code>get_plotter()</code>).</li>
 </ul>
 </div>
 <div class="section level2">
@@ -223,9 +223,9 @@ transform the intensities, scale them robustly, and aggregate the
 peptides to proteins with Tukey’s median polish.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"robscale"</span><span class="op">)</span></span>
-<span><span class="va">lfqprot</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_Aggregator</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">aggregate</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">lfqprot</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_aggregator</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">aggregate</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lfqprot</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">intensity_distribution_density</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">lfqprot</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">intensity_distribution_density</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="prolfqua_files/figure-html/density-1.png" class="r-plt" alt="Distribution of the normalized protein intensities per sample." width="700"><p class="caption">
 Distribution of the normalized protein intensities per sample.
@@ -243,18 +243,18 @@ of detection, borrowing the variance from the other proteins.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfqprot</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"lm_impute"</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"protein_Id"</span>, <span class="st">"contrast"</span>, <span class="st">"diff"</span>, <span class="st">"p.value"</span>, <span class="st">"FDR"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"protein_Id"</span>, <span class="st">"contrast"</span>, <span class="st">"estimate"</span>, <span class="st">"p.value"</span>, <span class="st">"FDR"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
-<span><span class="co">#&gt;   protein_Id  contrast     diff    p.value       FDR</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 A_vs_Ctrl  0.199  0.000<span style="text-decoration: underline;">123</span>   0.000<span style="text-decoration: underline;">397</span> </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 0m5WN4~6025 A_vs_Ctrl  0.178  0.000<span style="text-decoration: underline;">016</span>0  0.000<span style="text-decoration: underline;">072</span>6</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 0YSKpy~2865 A_vs_Ctrl -<span style="color: #BB0000;">0.175</span>  0.002<span style="text-decoration: underline;">77</span>    0.005<span style="text-decoration: underline;">54</span>  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 3QLHfm~8938 A_vs_Ctrl  0.214  0.004<span style="text-decoration: underline;">56</span>    0.008<span style="text-decoration: underline;">07</span>  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 3QYop0~7543 A_vs_Ctrl -<span style="color: #BB0000;">0.221</span>  0.000<span style="text-decoration: underline;">002</span>98 0.000<span style="text-decoration: underline;">017</span>9</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 76k03k~7094 A_vs_Ctrl -<span style="color: #BB0000;">0.082</span><span style="color: #BB0000; text-decoration: underline;">2</span> 0.009<span style="text-decoration: underline;">80</span>    0.015<span style="text-decoration: underline;">6</span></span></span></code></pre></div>
+<span><span class="co">#&gt;   protein_Id  contrast  estimate     p.value        FDR</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 A_vs_Ctrl     3.11 0.000<span style="text-decoration: underline;">094</span>4   0.000<span style="text-decoration: underline;">305</span>  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 0m5WN4~6025 A_vs_Ctrl     2.26 0.000<span style="text-decoration: underline;">012</span>4   0.000<span style="text-decoration: underline;">045</span>9 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 0YSKpy~2865 A_vs_Ctrl    -<span style="color: #BB0000;">2.11</span> 0.005<span style="text-decoration: underline;">77</span>     0.009<span style="text-decoration: underline;">45</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 3QLHfm~8938 A_vs_Ctrl     3.45 0.002<span style="text-decoration: underline;">43</span>     0.004<span style="text-decoration: underline;">58</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> 3QYop0~7543 A_vs_Ctrl    -<span style="color: #BB0000;">4.01</span> 0.000<span style="text-decoration: underline;">000</span>126 0.000<span style="text-decoration: underline;">001</span>26</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 76k03k~7094 A_vs_Ctrl    -<span style="color: #BB0000;">1.60</span> 0.003<span style="text-decoration: underline;">09</span>     0.005<span style="text-decoration: underline;">51</span></span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fa</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">volcano</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FDR</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">fa</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">volcano</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FDR</span></span></code></pre></div>
 <div class="figure">
 <img src="prolfqua_files/figure-html/volcano-1.png" class="r-plt" alt="Volcano plot of the two contrasts." width="700"><p class="caption">
 Volcano plot of the two contrasts.
@@ -299,7 +299,7 @@ glance</a> runs each of them on one small dataset.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] prolfqua_1.10.3  BiocStyle_2.40.0</span></span>
+<span><span class="co">#&gt; [1] prolfqua_1.11.1  BiocStyle_2.40.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       </span></span>

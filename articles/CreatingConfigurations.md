@@ -126,7 +126,7 @@ lfqdata <- prolfqua::LFQData$new(analysis_data, config)
 ```
 
 ``` r
-lfqdata$hierarchy_counts()
+lfqdata$get_summariser()$hierarchy_counts()
 ```
 
     ## # A tibble: 1 × 1
@@ -135,7 +135,7 @@ lfqdata$hierarchy_counts()
     ## 1          4
 
 ``` r
-smrz <- lfqdata$get_Summariser()
+smrz <- lfqdata$get_summariser()
 smrz$plot_hierarchy_counts_sample()
 ```
 
@@ -166,7 +166,7 @@ from_wide <- prolfqua::lfqdata_from_wide(
   samples,
   config
 )
-from_wide$hierarchy_counts()
+from_wide$get_summariser()$hierarchy_counts()
 ```
 
     ## # A tibble: 1 × 1
@@ -226,38 +226,38 @@ analysis.
 ``` r
 analysis_data <- prolfqua::setup_analysis(dataLongFormat, config)
 lfqdata <- prolfqua::LFQData$new(analysis_data, config)
-lfqdata$summarize_hierarchy()
+lfqdata$get_summariser()$summarize_hierarchy()
 ```
 
-    ## # A tibble: 20 × 2
-    ##    protein_Id  peptide_Id_n
-    ##    <chr>              <int>
-    ##  1 0EfVhX~5954            1
-    ##  2 0m5WN4~1448            2
-    ##  3 7cbcrd~8305            1
-    ##  4 9VUkAq~4562           16
-    ##  5 At886V~3296            5
-    ##  6 BEJI92~9143            4
-    ##  7 CGzoYe~2857            1
-    ##  8 CtOJ9t~2837            5
-    ##  9 DoWup2~2934            7
-    ## 10 DuwH7n~3402            3
-    ## 11 Fl4JiV~7526            1
-    ## 12 HC8K98~4958            2
-    ## 13 HvIpHG~4015            2
-    ## 14 I1Jk2Z~0821           10
-    ## 15 JV3Z7t~2956            1
-    ## 16 JcKVfU~0815            1
-    ## 17 JfvT8X~2727           11
-    ## 18 R2i6w7~0288            2
-    ## 19 SGIVBl~9558            2
-    ## 20 r2J0Eh~2687            1
+    ## # A tibble: 20 × 3
+    ##    protein_Id  peptide_Id_n nr_child_exp
+    ##    <chr>              <int>        <dbl>
+    ##  1 0EfVhX~5954            1            1
+    ##  2 0m5WN4~1448            2            2
+    ##  3 7cbcrd~8305            1            1
+    ##  4 9VUkAq~4562           16           16
+    ##  5 At886V~3296            5            5
+    ##  6 BEJI92~9143            4            4
+    ##  7 CGzoYe~2857            1            1
+    ##  8 CtOJ9t~2837            5            5
+    ##  9 DoWup2~2934            7            7
+    ## 10 DuwH7n~3402            3            3
+    ## 11 Fl4JiV~7526            1            1
+    ## 12 HC8K98~4958            2            2
+    ## 13 HvIpHG~4015            2            2
+    ## 14 I1Jk2Z~0821           10           10
+    ## 15 JV3Z7t~2956            1            1
+    ## 16 JcKVfU~0815            1            1
+    ## 17 JfvT8X~2727           11           11
+    ## 18 R2i6w7~0288            2            2
+    ## 19 SGIVBl~9558            2            2
+    ## 20 r2J0Eh~2687            1            1
 
-With this, it is possible for example to use the `get_Summariser`
+With this, it is possible for example to use the `get_summariser`
 function to visualize and summarise the data.
 
 ``` r
-smrz <- lfqdata$get_Summariser()
+smrz <- lfqdata$get_summariser()
 smrz$plot_hierarchy_counts_sample()
 ```
 
@@ -303,7 +303,7 @@ sessionInfo()
     ##  [7] magrittr_2.0.5      evaluate_1.0.5      grid_4.6.2         
     ## [10] RColorBrewer_1.1-3  bookdown_0.48       fastmap_1.2.0      
     ## [13] jsonlite_2.0.0      ggrepel_0.9.8       limma_3.68.5       
-    ## [16] prolfqua_1.10.3     BiocManager_1.30.27 purrr_1.2.2        
+    ## [16] prolfqua_1.11.1     BiocManager_1.30.27 purrr_1.2.2        
     ## [19] scales_1.4.0        textshaping_1.1.0   jquerylib_0.1.4    
     ## [22] cli_3.6.6           rlang_1.3.0         withr_3.0.3        
     ## [25] cachem_1.1.0        yaml_2.3.12         otel_0.3.0         

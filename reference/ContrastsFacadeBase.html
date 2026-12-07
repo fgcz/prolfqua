@@ -3,7 +3,7 @@
 facade class that inherits from ContrastsFacadeBase; a package adds a method by writing such a class and
 registering it with register_facade (usually from its .onLoad()). The base class provides
 the uniform API: get_contrasts() (stamped with the method name), get_missing(),
-get_Plotter(), to_wide() and get_config().
+get_plotter(), to_wide() and get_config().
 A subclass implements initialize(lfqdata, modelstr, contrasts, ...):
 call the private .setup(lfqdata, contrasts, key, modelstr) first; it checks the input shape,
 the contrasts and the design, stores a copy of the input, and returns the full model formula string
@@ -16,7 +16,7 @@ to drop rows whose fold change could not be estimated; get_missing() lists them.
 facade class that inherits from ContrastsFacadeBase; a package adds a method by writing such a class and
 registering it with register_facade (usually from its .onLoad()). The base class provides
 the uniform API: get_contrasts() (stamped with the method name), get_missing(),
-get_Plotter(), to_wide() and get_config().
+get_plotter(), to_wide() and get_config().
 A subclass implements initialize(lfqdata, modelstr, contrasts, ...):
 call the private .setup(lfqdata, contrasts, key, modelstr) first; it checks the input shape,
 the contrasts and the design, stores a copy of the input, and returns the full model formula string
@@ -33,7 +33,7 @@ to drop rows whose fold change could not be estimated; get_missing() lists them.
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,7 +82,7 @@ to drop rows whose fold change could not be estimated; get_missing() lists them.
 facade class that inherits from <code>ContrastsFacadeBase</code>; a package adds a method by writing such a class and
 registering it with <code><a href="register_facade.html">register_facade</a></code> (usually from its <code>.onLoad()</code>). The base class provides
 the uniform API: <code>get_contrasts()</code> (stamped with the method name), <code>get_missing()</code>,
-<code>get_Plotter()</code>, <code>to_wide()</code> and <code>get_config()</code>.</p>
+<code>get_plotter()</code>, <code>to_wide()</code> and <code>get_config()</code>.</p>
 <p>A subclass implements <code>initialize(lfqdata, modelstr, contrasts, ...)</code>:</p><ul><li><p>call the private <code>.setup(lfqdata, contrasts, key, modelstr)</code> first; it checks the input shape,
 the contrasts and the design, stores a copy of the input, and returns the full model formula string</p></li>
 <li><p>set <code>self$model</code> to the fitted model and <code>self$contrast</code> to the contrast object the facade
@@ -113,7 +113,6 @@ to drop rows whose fold change could not be estimated; <code>get_missing()</code
 <code><a href="lookup_facade.html">lookup_facade()</a></code>,
 <code><a href="merge_contrasts_results.html">merge_contrasts_results()</a></code>,
 <code><a href="nested_model_test.html">nested_model_test()</a></code>,
-<code><a href="pivot_model_contrasts_to_wide.html">pivot_model_contrasts_to_wide()</a></code>,
 <code><a href="prolfqua_analysis_methods.html">prolfqua_analysis_methods</a></code>,
 <code><a href="register_facade.html">register_facade()</a></code></p></div>
     </div>
@@ -140,7 +139,7 @@ to drop rows whose fold change could not be estimated; <code>get_missing()</code
 
 
     <dt><code>facade_name</code></dt>
-<dd><p>registry key stamped into the modelName column</p></dd>
+<dd><p>registry key stamped into the model_name column</p></dd>
 
 
     <dt><code>.drop_na_diff</code></dt>
@@ -157,7 +156,7 @@ to drop rows whose fold change could not be estimated; <code>get_missing()</code
 <p></p><ul><li><p><a href="#method-ContrastsFacadeBase-get_config"><code>ContrastsFacadeBase$get_config()</code></a></p></li>
 <li><p><a href="#method-ContrastsFacadeBase-get_contrasts"><code>ContrastsFacadeBase$get_contrasts()</code></a></p></li>
 <li><p><a href="#method-ContrastsFacadeBase-get_missing"><code>ContrastsFacadeBase$get_missing()</code></a></p></li>
-<li><p><a href="#method-ContrastsFacadeBase-get_Plotter"><code>ContrastsFacadeBase$get_Plotter()</code></a></p></li>
+<li><p><a href="#method-ContrastsFacadeBase-get_plotter"><code>ContrastsFacadeBase$get_plotter()</code></a></p></li>
 <li><p><a href="#method-ContrastsFacadeBase-to_wide"><code>ContrastsFacadeBase$to_wide()</code></a></p></li>
 <li><p><a href="#method-ContrastsFacadeBase-provenance"><code>ContrastsFacadeBase$provenance()</code></a></p></li>
 <li><p><a href="#method-ContrastsFacadeBase-.recorded_provenance"><code>ContrastsFacadeBase$.recorded_provenance()</code></a></p></li>
@@ -166,6 +165,7 @@ to drop rows whose fold change could not be estimated; <code>get_missing()</code
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="contrast_summary_table"><a href="ContrastsInterface.html#method-contrast_summary_table"><code>ContrastsInterface$contrast_summary_table()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="extra_artifacts"><a href="ContrastsInterface.html#method-extra_artifacts"><code>ContrastsInterface$extra_artifacts()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="filter_significant"><a href="ContrastsInterface.html#method-filter_significant"><code>ContrastsInterface$filter_significant()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_Plotter"><a href="ContrastsInterface.html#method-get_Plotter"><code>ContrastsInterface$get_Plotter()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_contrast_sides"><a href="ContrastsInterface.html#method-get_contrast_sides"><code>ContrastsInterface$get_contrast_sides()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_ora"><a href="ContrastsInterface.html#method-get_ora"><code>ContrastsInterface$get_ora()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_rank"><a href="ContrastsInterface.html#method-get_rank"><code>ContrastsInterface$get_rank()</code></a></span></li>
@@ -197,22 +197,22 @@ the inner contrast object's configuration</p><div class="section">
 
 <p></p><hr><a id="method-ContrastsFacadeBase-get_missing"></a><div class="section">
 <h3 id="contrastsfacadebase-get-missing-"><code>ContrastsFacadeBase$get_missing()</code><a class="anchor" aria-label="anchor" href="#contrastsfacadebase-get-missing-"></a></h3>
-<p>get subject x contrast pairs that could not be estimated</p><div class="section">
+<p>get feature x contrast pairs that could not be estimated</p><div class="section">
 <h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsFacadeBase</span><span class="op">$</span><span class="fu">get_missing</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
 </div>
 
-<p></p><hr><a id="method-ContrastsFacadeBase-get_Plotter"></a><div class="section">
-<h3 id="contrastsfacadebase-get-plotter-"><code>ContrastsFacadeBase$get_Plotter()</code><a class="anchor" aria-label="anchor" href="#contrastsfacadebase-get-plotter-"></a></h3>
+<p></p><hr><a id="method-ContrastsFacadeBase-get_plotter"></a><div class="section">
+<h3 id="contrastsfacadebase-get-plotter-"><code>ContrastsFacadeBase$get_plotter()</code><a class="anchor" aria-label="anchor" href="#contrastsfacadebase-get-plotter-"></a></h3>
 <p>get <code><a href="ContrastsPlotter.html">ContrastsPlotter</a></code></p><div class="section">
 <h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsFacadeBase</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsFacadeBase</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-1">Arguments<a class="anchor" aria-label="anchor" href="#arguments-1"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>...</code></dt>
-<dd><p>passed to the inner contrast object's get_Plotter</p></dd>
+<dd><p>passed to the inner contrast object's get_plotter</p></dd>
 
 
 </dl><p></p></div>
@@ -239,7 +239,7 @@ the inner contrast object's configuration</p><div class="section">
 <p></p><hr><a id="method-ContrastsFacadeBase-provenance"></a><div class="section">
 <h3 id="contrastsfacadebase-provenance-"><code>ContrastsFacadeBase$provenance()</code><a class="anchor" aria-label="anchor" href="#contrastsfacadebase-provenance-"></a></h3>
 <p>problems and dropped items of this analysis, read from the input data, the aggregated data
-(<code>hurdle_nested</code>, <code>limpa_nested</code>) and the model(s), plus the subjects absent from the contrasts
+(<code>hurdle_nested</code>, <code>limpa_nested</code>) and the model(s), plus the features absent from the contrasts
 with the reason</p><div class="section">
 <h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsFacadeBase</span><span class="op">$</span><span class="fu">provenance</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
@@ -258,7 +258,7 @@ without evaluating contrasts (used by <code><a href="https://rdrr.io/r/base/prin
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsFacadeBase</span><span class="op">$</span><span class="fu">.recorded_provenance</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
-<p>tibble as <code>provenance()</code>, without the absent subjects</p>
+<p>tibble as <code>provenance()</code>, without the absent features</p>
 </div>
 
 </div>
@@ -308,14 +308,14 @@ without evaluating contrasts (used by <code><a href="https://rdrr.io/r/base/prin
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">facade</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   modelName     estimate_type protein_Id  contrast    diff avgAbd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> lm_unweighted observed      0EfVhX~0087 AvsCtrl  -<span style="color: #BB0000;">2.62</span>     21.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> lm_unweighted observed      7cbcrd~5725 AvsCtrl   2.80     20.7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> lm_unweighted observed      9VUkAq~4703 AvsCtrl   1.67     20.3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> lm_unweighted observed      BEJI92~5282 AvsCtrl   0.424    21.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> lm_unweighted observed      CGzoYe~2147 AvsCtrl  -<span style="color: #BB0000;">0.598</span>    30.8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> lm_unweighted observed      Fl4JiV~8625 AvsCtrl  -<span style="color: #BB0000;">0.049</span><span style="color: #BB0000; text-decoration: underline;">4</span>   21.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   model_name    estimate_type protein_Id  contrast estimate avg_abundance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> lm_unweighted observed      0EfVhX~0087 AvsCtrl   -<span style="color: #BB0000;">2.62</span>            21.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> lm_unweighted observed      7cbcrd~5725 AvsCtrl    2.80            20.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> lm_unweighted observed      9VUkAq~4703 AvsCtrl    1.67            20.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> lm_unweighted observed      BEJI92~5282 AvsCtrl    0.424           21.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> lm_unweighted observed      CGzoYe~2147 AvsCtrl   -<span style="color: #BB0000;">0.598</span>           30.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> lm_unweighted observed      Fl4JiV~8625 AvsCtrl   -<span style="color: #BB0000;">0.049</span><span style="color: #BB0000; text-decoration: underline;">4</span>          21.3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;int&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, df &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span>

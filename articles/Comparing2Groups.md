@@ -66,7 +66,7 @@ xx
     ##     id_vars: function () 
     ##     ident_q_value: qValue
     ##     ident_score: 
-    ##     is_response_transformed: FALSE
+    ##     is_response_transformed: TRUE
     ##     min_peptides_protein: 2
     ##     norm_value: NULL
     ##     nr_children: nrPeptides
@@ -128,7 +128,7 @@ the proteins and the effect of normalization. Furthermore we use some
 functions to visualize the missing values in our data.
 
 ``` r
-lfqplotter <- lfqdata$get_Plotter()
+lfqplotter <- lfqdata$get_plotter()
 density_nn <- lfqplotter$intensity_distribution_density()
 ```
 
@@ -144,7 +144,7 @@ present](Comparing2Groups_files/figure-html/makeMissingHeatmap-1.png)
 Heatmap of missing protein intensities, black - missing, white - present
 
 ``` r
-lfqdata$get_Summariser()$plot_missingness_per_group()
+lfqdata$get_summariser()$plot_missingness_per_group()
 ```
 
 ![\# of proteins with 0,1,...N missing
@@ -164,11 +164,11 @@ Intensity distribution of proteins depending on \# of missing values
 #### Computing standard deviations, mean and CV.
 
 Other important statistics such as coefficient of variation, means and
-standard deviations can be easily calculated using the `get_Stats`
+standard deviations can be easily calculated using the `get_stats`
 function and visualized with a violin plot.
 
 ``` r
-stats <- lfqdata$get_Stats()
+stats <- lfqdata$get_stats()
 stats$violin()
 ```
 
@@ -178,18 +178,18 @@ groups](Comparing2Groups_files/figure-html/PlotCVDistributions-1.png)
 Violin plots of CVs in the different groups and among all groups
 
 ``` r
-prolfqua::table_facade( stats$stats_quantiles()$wide, paste0("quantile of ",stats$stat ))
+prolfqua::format_table( stats$stats_quantiles()$wide, paste0("quantile of ",stats$stat ))
 ```
 
-| probs |        A |       All |        B |     Ctrl |
-|------:|---------:|----------:|---------:|---------:|
-|  0.10 | 2.121145 |  3.416437 | 1.445998 | 1.499604 |
-|  0.25 | 2.603169 |  4.316819 | 2.734033 | 2.135081 |
-|  0.50 | 3.860492 |  5.077622 | 3.487257 | 3.744767 |
-|  0.75 | 5.552086 |  7.229931 | 5.449944 | 5.701197 |
-|  0.90 | 7.745671 | 10.211265 | 6.931290 | 8.396967 |
+| probs |         A |       All |         B |      Ctrl |
+|------:|----------:|----------:|----------:|----------:|
+|  0.10 | 0.4216471 | 0.6729901 | 0.3423918 | 0.2898475 |
+|  0.25 | 0.5334753 | 0.8729514 | 0.5619989 | 0.4225192 |
+|  0.50 | 0.8546393 | 1.0212251 | 0.8330223 | 0.7732017 |
+|  0.75 | 1.1602028 | 1.3540995 | 1.0956387 | 1.1819616 |
+|  0.90 | 1.4816584 | 2.3724569 | 1.3929101 | 1.5240811 |
 
-quantile of CV
+quantile of sd
 
 ``` r
 stats$density_median()
@@ -212,7 +212,7 @@ transformed$is_transformed()
     ## [1] TRUE
 
 ``` r
-pl <- transformed$get_Plotter()
+pl <- transformed$get_plotter()
 density_norm <- pl$intensity_distribution_density()
 ```
 
@@ -291,7 +291,7 @@ dplyr::count(contrdf, contrast, estimate_type)
     ## 4 BvsC     observed         93
 
 ``` r
-plotter <- fa$get_Plotter()
+plotter <- fa$get_plotter()
 plotter$volcano()$FDR
 ```
 
@@ -316,7 +316,7 @@ The proteins with FDR \< 0.1 in at least one contrast:
 sig <- dplyr::filter(contrdf, FDR < 0.1)
 signif <- transformed$get_copy()
 signif$set_data(signif$data_long() |> dplyr::filter(protein_Id %in% sig$protein_Id))
-hmSig <- signif$get_Plotter()$heatmap()
+hmSig <- signif$get_plotter()$heatmap()
 ```
 
 ``` r
@@ -334,14 +334,14 @@ dplyr::filter(contrdf, protein_Id %in% myProteinIDS)
 ```
 
     ## # A tibble: 6 × 16
-    ##   modelName estimate_type protein_Id  contrast    diff avgAbd
-    ##   <chr>     <chr>         <chr>       <chr>      <dbl>  <dbl>
-    ## 1 lm_impute observed      0EfVhX~3967 AvsC      0.0808   4.43
-    ## 2 lm_impute observed      0m5WN4~6025 AvsC     -0.225    4.23
-    ## 3 lm_impute observed      0YSKpy~2865 AvsC      0.0192   4.16
-    ## 4 lm_impute observed      0EfVhX~3967 BvsC     -0.119    4.33
-    ## 5 lm_impute observed      0m5WN4~6025 BvsC      0.162    4.42
-    ## 6 lm_impute observed      0YSKpy~2865 BvsC     -0.0640   4.11
+    ##   model_name estimate_type protein_Id  contrast estimate avg_abundance
+    ##   <chr>      <chr>         <chr>       <chr>       <dbl>         <dbl>
+    ## 1 lm_impute  observed      0EfVhX~3967 AvsC       1.35            21.7
+    ## 2 lm_impute  observed      0m5WN4~6025 AvsC      -3.03            18.7
+    ## 3 lm_impute  observed      0YSKpy~2865 AvsC       0.0360          17.8
+    ## 4 lm_impute  observed      0EfVhX~3967 BvsC      -1.65            20.2
+    ## 5 lm_impute  observed      0m5WN4~6025 BvsC       2.37            21.4
+    ## 6 lm_impute  observed      0YSKpy~2865 BvsC      -0.790           17.4
     ## # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <dbl>,
     ## #   std.error <dbl>, statistic <dbl>, df <dbl>, p.value <dbl>, conf.low <dbl>,
     ## #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
@@ -409,7 +409,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.10.3  dplyr_1.2.1      BiocStyle_2.40.0
+    ## [1] prolfqua_1.11.1  dplyr_1.2.1      BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     farver_2.1.2         

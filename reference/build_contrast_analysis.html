@@ -3,13 +3,13 @@
 from the facade registry, and the facade runs the full pipeline from
 strategy construction through modelling to contrast computation. Every
 facade returns its results through the same interface
-(get_contrasts(), get_Plotter(), get_missing(),
+(get_contrasts(), get_plotter(), get_missing(),
 to_wide()), so the results of different methods have the same
 columns and can be compared or combined."><meta property="og:description" content="The factory of prolfqua's modelling: method selects a facade class
 from the facade registry, and the facade runs the full pipeline from
 strategy construction through modelling to contrast computation. Every
 facade returns its results through the same interface
-(get_contrasts(), get_Plotter(), get_missing(),
+(get_contrasts(), get_plotter(), get_missing(),
 to_wide()), so the results of different methods have the same
 columns and can be compared or combined."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +19,7 @@ columns and can be compared or combined."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,7 +68,7 @@ columns and can be compared or combined."></head><body>
 from the facade registry, and the facade runs the full pipeline from
 strategy construction through modelling to contrast computation. Every
 facade returns its results through the same interface
-(<code>get_contrasts()</code>, <code>get_Plotter()</code>, <code>get_missing()</code>,
+(<code>get_contrasts()</code>, <code>get_plotter()</code>, <code>get_missing()</code>,
 <code>to_wide()</code>), so the results of different methods have the same
 columns and can be compared or combined.</p>
     </div>
@@ -309,7 +309,6 @@ prolfquabenchmark.</p>
 <code><a href="lookup_facade.html">lookup_facade()</a></code>,
 <code><a href="merge_contrasts_results.html">merge_contrasts_results()</a></code>,
 <code><a href="nested_model_test.html">nested_model_test()</a></code>,
-<code><a href="pivot_model_contrasts_to_wide.html">pivot_model_contrasts_to_wide()</a></code>,
 <code><a href="prolfqua_analysis_methods.html">prolfqua_analysis_methods</a></code>,
 <code><a href="register_facade.html">register_facade()</a></code></p></div>
     </div>
@@ -330,14 +329,14 @@ prolfquabenchmark.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_lm</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   modelName estimate_type protein_Id  contrast     diff avgAbd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> lm        observed      0EfVhX~5954 A_vs_Ctrl  2.72     23.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> lm        observed      0m5WN4~1448 A_vs_Ctrl  0.600    17.4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> lm        observed      7cbcrd~8305 A_vs_Ctrl  2.59     27.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> lm        observed      9VUkAq~4562 A_vs_Ctrl  0.067<span style="text-decoration: underline;">9</span>   19.4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> lm        observed      At886V~3296 A_vs_Ctrl -<span style="color: #BB0000;">1.01</span>     19.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> lm        observed      BEJI92~9143 A_vs_Ctrl -<span style="color: #BB0000;">0.873</span>    20.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   model_name estimate_type protein_Id  contrast  estimate avg_abundance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> lm         observed      0EfVhX~5954 A_vs_Ctrl   2.72            23.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> lm         observed      0m5WN4~1448 A_vs_Ctrl   0.600           17.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> lm         observed      7cbcrd~8305 A_vs_Ctrl   2.59            27.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> lm         observed      9VUkAq~4562 A_vs_Ctrl   0.067<span style="text-decoration: underline;">9</span>          19.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> lm         observed      At886V~3296 A_vs_Ctrl  -<span style="color: #BB0000;">1.01</span>            19.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> lm         observed      BEJI92~9143 A_vs_Ctrl  -<span style="color: #BB0000;">0.873</span>           20.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;int&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, df &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span>
@@ -347,31 +346,31 @@ prolfquabenchmark.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_limma</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   modelName estimate_type protein_Id  contrast     diff    FDR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> limma     observed      0EfVhX~5954 A_vs_Ctrl  2.72   0.188 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> limma     observed      0m5WN4~1448 A_vs_Ctrl  0.600  0.623 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> limma     observed      7cbcrd~8305 A_vs_Ctrl  2.59   0.027<span style="text-decoration: underline;">1</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> limma     observed      9VUkAq~4562 A_vs_Ctrl  0.067<span style="text-decoration: underline;">9</span> 0.967 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> limma     observed      At886V~3296 A_vs_Ctrl -<span style="color: #BB0000;">1.01</span>   0.623 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> limma     observed      BEJI92~9143 A_vs_Ctrl -<span style="color: #BB0000;">0.873</span>  0.623 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   model_name estimate_type protein_Id  contrast  estimate    FDR</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> limma      observed      0EfVhX~5954 A_vs_Ctrl   2.72   0.188 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> limma      observed      0m5WN4~1448 A_vs_Ctrl   0.600  0.623 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> limma      observed      7cbcrd~8305 A_vs_Ctrl   2.59   0.027<span style="text-decoration: underline;">1</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> limma      observed      9VUkAq~4562 A_vs_Ctrl   0.067<span style="text-decoration: underline;">9</span> 0.967 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> limma      observed      At886V~3296 A_vs_Ctrl  -<span style="color: #BB0000;">1.01</span>   0.623 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> limma      observed      BEJI92~9143 A_vs_Ctrl  -<span style="color: #BB0000;">0.873</span>  0.623 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, p.value &lt;dbl&gt;, sigma &lt;dbl&gt;, df &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, avgAbd &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, avg_abundance &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fa_deqms</span> <span class="op">&lt;-</span> <span class="fu">build_contrast_analysis</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"deqms"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_deqms</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   modelName estimate_type contrast  protein_Id     diff avgAbd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> deqms     observed      A_vs_Ctrl 0EfVhX~5954  2.72     23.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> deqms     observed      A_vs_Ctrl 0m5WN4~1448  0.600    17.4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> deqms     observed      A_vs_Ctrl 7cbcrd~8305  2.59     27.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> deqms     observed      A_vs_Ctrl 9VUkAq~4562  0.067<span style="text-decoration: underline;">9</span>   19.4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> deqms     observed      A_vs_Ctrl At886V~3296 -<span style="color: #BB0000;">1.01</span>     19.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> deqms     observed      A_vs_Ctrl BEJI92~9143 -<span style="color: #BB0000;">0.873</span>    20.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   model_name estimate_type contrast  protein_Id  estimate avg_abundance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> deqms      observed      A_vs_Ctrl 0EfVhX~5954   2.72            23.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> deqms      observed      A_vs_Ctrl 0m5WN4~1448   0.600           17.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> deqms      observed      A_vs_Ctrl 7cbcrd~8305   2.59            27.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> deqms      observed      A_vs_Ctrl 9VUkAq~4562   0.067<span style="text-decoration: underline;">9</span>          19.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> deqms      observed      A_vs_Ctrl At886V~3296  -<span style="color: #BB0000;">1.01</span>            19.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> deqms      observed      A_vs_Ctrl BEJI92~9143  -<span style="color: #BB0000;">0.873</span>           20.9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;int&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, df &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span>
@@ -382,8 +381,6 @@ prolfquabenchmark.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.</span>
 <span class="r-in"><span><span class="va">lfqdata_pep</span> <span class="op">&lt;-</span> <span class="va"><a href="LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">istar_pep</span><span class="op">$</span><span class="va">data</span>, <span class="va">istar_pep</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">lfqdata_pep</span> <span class="op">&lt;-</span> <span class="fu"><a href="transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">lfqdata_pep</span>, <span class="st">"log2"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Transformed response column added: log2_abundance</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fa_lmer</span> <span class="op">&lt;-</span> <span class="fu">build_contrast_analysis</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">lfqdata_pep</span>,</span></span>
@@ -403,14 +400,14 @@ prolfquabenchmark.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_lmer</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   modelName   estimate_type protein_Id  contrast       diff avgAbd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> lmer_nested observed      0EfVhX~0087 A_vs_Ctrl -<span style="color: #BB0000;">0.000</span><span style="color: #BB0000; text-decoration: underline;">832</span>   4.34</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> lmer_nested observed      BEJI92~5282 A_vs_Ctrl  0.322      4.22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl -<span style="color: #BB0000;">0.041</span><span style="color: #BB0000; text-decoration: underline;">3</span>     4.38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> lmer_nested observed      HvIpHG~9079 A_vs_Ctrl -<span style="color: #BB0000;">0.372</span>      4.40</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> lmer_nested observed      JcKVfU~9653 A_vs_Ctrl -<span style="color: #BB0000;">0.107</span>      5.05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> lmer_nested observed      SGIVBl~5782 A_vs_Ctrl  0.030<span style="text-decoration: underline;">7</span>     4.68</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   model_name  estimate_type protein_Id  contrast  estimate avg_abundance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> lmer_nested observed      0EfVhX~0087 A_vs_Ctrl    0.367          20.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> lmer_nested observed      BEJI92~5282 A_vs_Ctrl    4.27           18.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl   -<span style="color: #BB0000;">0.476</span>          21.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> lmer_nested observed      HvIpHG~9079 A_vs_Ctrl   -<span style="color: #BB0000;">5.44</span>           21.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> lmer_nested observed      JcKVfU~9653 A_vs_Ctrl   -<span style="color: #BB0000;">2.14</span>           33.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> lmer_nested observed      SGIVBl~5782 A_vs_Ctrl    0.444          26.1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, df &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span>
@@ -420,31 +417,31 @@ prolfquabenchmark.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_ropeca</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 14</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   modelName   estimate_type protein_Id contrast avgAbd    diff     FDR statistic</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> ropeca_nes… observed      0EfVhX~00… A_vs_Ct…   4.27 -<span style="color: #BB0000;">0.074</span><span style="color: #BB0000; text-decoration: underline;">2</span> 5.28<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span>     -<span style="color: #BB0000;">1.75</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> ropeca_nes… observed      7cbcrd~57… A_vs_Ct…   4.51  0.741  9.91<span style="color: #949494;">e</span><span style="color: #BB0000;">-5</span>      8.79</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> ropeca_nes… observed      9VUkAq~47… A_vs_Ct…   4.47 -<span style="color: #BB0000;">0.598</span>  6.91<span style="color: #949494;">e</span><span style="color: #BB0000;">-6</span>    -<span style="color: #BB0000;">12.7</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> ropeca_nes… observed      BEJI92~52… A_vs_Ct…   4.23  0.277  1.87<span style="color: #949494;">e</span><span style="color: #BB0000;">-3</span>      3.94</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> ropeca_nes… observed      CGzoYe~21… A_vs_Ct…   4.76 -<span style="color: #BB0000;">0.310</span>  3.74<span style="color: #949494;">e</span><span style="color: #BB0000;">-5</span>     -<span style="color: #BB0000;">9.26</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> ropeca_nes… observed      DoWup2~58… A_vs_Ct…   4.43  0.295  1.38<span style="color: #949494;">e</span><span style="color: #BB0000;">-6</span>     14.7 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 6 more variables: std.error &lt;dbl&gt;, df &lt;int&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   model_name    estimate_type protein_Id contrast avg_abundance estimate     FDR</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> ropeca_nested observed      0EfVhX~00… A_vs_Ct…          19.3   -<span style="color: #BB0000;">0.988</span> 1.93<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> ropeca_nested observed      7cbcrd~57… A_vs_Ct…          23.7   11.8   3.88<span style="color: #949494;">e</span><span style="color: #BB0000;">-5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> ropeca_nested observed      9VUkAq~47… A_vs_Ct…          22.7   -<span style="color: #BB0000;">9.25</span>  4.22<span style="color: #949494;">e</span><span style="color: #BB0000;">-6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> ropeca_nested observed      BEJI92~52… A_vs_Ct…          19.0    3.74  1.86<span style="color: #949494;">e</span><span style="color: #BB0000;">-3</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> ropeca_nested observed      CGzoYe~21… A_vs_Ct…          27.2   -<span style="color: #BB0000;">5.84</span>  5.23<span style="color: #949494;">e</span><span style="color: #BB0000;">-5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> ropeca_nested observed      DoWup2~58… A_vs_Ct…          21.6    4.41  1.18<span style="color: #949494;">e</span><span style="color: #BB0000;">-6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 7 more variables: statistic &lt;dbl&gt;, std.error &lt;dbl&gt;, df &lt;int&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fa_firth</span> <span class="op">&lt;-</span> <span class="fu">build_contrast_analysis</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"firth"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_firth</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   modelName estimate_type protein_Id  contrast  sigma    df      diff   FDR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> firth     observed      0EfVhX~5954 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  4.27<span style="color: #949494;">e</span><span style="color: #BB0000;">-16</span> 1    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> firth     observed      0m5WN4~1448 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span> -<span style="color: #BB0000;">2.20</span><span style="color: #949494;">e</span>+ 0 0.878</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> firth     observed      7cbcrd~8305 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  4.27<span style="color: #949494;">e</span><span style="color: #BB0000;">-16</span> 1    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> firth     observed      9VUkAq~4562 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span> -<span style="color: #BB0000;">1.35</span><span style="color: #949494;">e</span>+ 0 1    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> firth     observed      At886V~3296 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  5.58<span style="color: #949494;">e</span><span style="color: #BB0000;">-16</span> 1    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> firth     observed      BEJI92~9143 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span> -<span style="color: #BB0000;">1.35</span><span style="color: #949494;">e</span>+ 0 1    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   model_name estimate_type protein_Id  contrast  sigma    df  estimate   FDR</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> firth      observed      0EfVhX~5954 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  4.27<span style="color: #949494;">e</span><span style="color: #BB0000;">-16</span> 1    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> firth      observed      0m5WN4~1448 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span> -<span style="color: #BB0000;">2.20</span><span style="color: #949494;">e</span>+ 0 0.878</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> firth      observed      7cbcrd~8305 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  4.27<span style="color: #949494;">e</span><span style="color: #BB0000;">-16</span> 1    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> firth      observed      9VUkAq~4562 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span> -<span style="color: #BB0000;">1.35</span><span style="color: #949494;">e</span>+ 0 1    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> firth      observed      At886V~3296 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  5.58<span style="color: #949494;">e</span><span style="color: #BB0000;">-16</span> 1    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> firth      observed      BEJI92~9143 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span> -<span style="color: #BB0000;">1.35</span><span style="color: #949494;">e</span>+ 0 1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 8 more variables: std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, p.value &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, avgAbd &lt;dbl&gt;, std.error.unmoderated &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   df.unmoderated &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, avg_abundance &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;dbl&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

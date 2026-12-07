@@ -199,6 +199,7 @@ set.seed(2)
 shift <- setNames(rnorm(length(sample_ids), sd = 1), sample_ids)
 shifted$abundance <- 2^(shifted$abundance + unname(shift[shifted$sampleName]))
 raw <- LFQData$new(shifted, sim$config)
+raw$is_transformed(FALSE) # back on the intensity scale
 
 normalized <- list(
   log2 = transform_lfqdata(raw, "log2"),
@@ -214,7 +215,7 @@ pooled <- lapply(normalized, function(x) pooled_variance_explained(summarize_var
 knitr::kable(
   data.frame(
     normalization = names(pooled),
-    group_eta2 = vapply(pooled, function(p) p$eta2[p$factor == "group_"], numeric(1))
+    group_eta2 = vapply(pooled, function(p) p$eta2[p$term == "group_"], numeric(1))
   ),
   digits = 3,
   row.names = FALSE,
@@ -286,7 +287,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.10.3  BiocStyle_2.40.0
+#> [1] prolfqua_1.11.1  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          utf8_1.2.6          generics_0.1.4     

@@ -9,7 +9,7 @@ the normalized column; lfqdata is not changed."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,15 +99,18 @@ required for <code>"center_to_reference"</code>, optional for <code>"robscale"</
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
 <dl><dt><code>"robscale"</code></dt>
-<dd><p>log2, then each sample is centred at its median and scaled by its MAD, with the overall mean
-added back; with <code>reference</code>, the medians and MADs come from the reference features</p></dd>
+<dd><p>log2 (untransformed data only), then each sample is centred at its median and scaled by its
+MAD, with the overall mean added back; with <code>reference</code>, the medians and MADs come from the reference features</p></dd>
 
 <dt><code>"vsn"</code></dt>
 <dd><p>variance-stabilizing normalization of the intensity matrix, <code><a href="https://rdrr.io/pkg/vsn/man/justvsn.html" class="external-link">vsn::justvsn()</a></code>; with fewer than 2
 samples log2 only, with a warning</p></dd>
 
-<dt><code>"log2"</code>, <code>"none"</code></dt>
+<dt><code>"log2"</code></dt>
 <dd><p>log2 only, no normalization</p></dd>
+
+<dt><code>"none"</code></dt>
+<dd><p>no normalization; log2 for untransformed data</p></dd>
 
 <dt><code>"center_to_reference"</code></dt>
 <dd><p>subtracts from each sample the median of the <code>reference</code> features in that
@@ -117,9 +120,9 @@ sample; stops if a sample has no finite reference value</p></dd>
 <dd><p>subtracts one given log2 offset per sample, e.g. from external calibrants</p></dd>
 
 
-</dl><p><code>"robscale"</code>, <code>"vsn"</code>, <code>"log2"</code> and <code>"none"</code> expect untransformed intensities and warn on transformed ones.
+</dl><p><code>"vsn"</code> and <code>"log2"</code> expect untransformed intensities and warn on transformed ones. <code>"robscale"</code>, <code>"none"</code>,
 <code>"center_to_reference"</code> and <code>"subtract_offsets"</code> work on log2 data: untransformed data are log2-transformed first,
-transformed data (for example after <code>"robscale"</code>) are shifted as they are.</p>
+transformed data (for example from <code><a href="sim_lfq_data.html">sim_lfq_data()</a></code>) are used as they are.</p>
     </div>
     <div class="section level2">
     <h2 id="centring-and-contrasts">Centring and contrasts<a class="anchor" aria-label="anchor" href="#centring-and-contrasts"></a></h2>
@@ -129,7 +132,7 @@ transformed data (for example after <code>"robscale"</code>) are shifted as they
 median (and scales it by its MAD) and adds the overall mean back, so abundances stay on the original level.
 <code>"center_to_reference"</code> and <code>"subtract_offsets"</code> shift each sample by one offset. A per-sample shift moves every
 feature of that sample by the same amount: a contrast between groups changes by the difference of the mean offsets
-of the groups, and a shift common to all samples changes the average abundance (<code>avgAbd</code>) but not the contrast
+of the groups, and a shift common to all samples changes the average abundance (<code>avg_abundance</code>) but not the contrast
 estimates, standard errors or p-values.</p>
     </div>
     <div class="section level2">
@@ -159,20 +162,14 @@ estimates, standard errors or p-values.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: added 110 rows with NA response for feature and sample combinations absent from the input.</span>
 <span class="r-in"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va"><a href="LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, <span class="va">sim</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">normalized</span> <span class="op">&lt;-</span> <span class="fu">transform_lfqdata</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"robscale"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Transformed response column added: log2_abundance</span>
 <span class="r-in"><span><span class="va">normalized</span><span class="op">$</span><span class="fu">response</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "transformedIntensity"</span>
-<span class="r-in"><span><span class="va">logged</span> <span class="op">&lt;-</span> <span class="fu">transform_lfqdata</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"log2"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Transformed response column added: log2_abundance</span>
 <span class="r-in"><span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_subset</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">hierarchy</span><span class="op">(</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">centred</span> <span class="op">&lt;-</span> <span class="fu">transform_lfqdata</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"center_to_reference"</span>, reference <span class="op">=</span> <span class="va">reference</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Transformed response column added: log2_abundance</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Transformed response column added: log2_abundance</span>
-<span class="r-in"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">logged</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span><span class="op">[[</span><span class="va">logged</span><span class="op">$</span><span class="fu">sample_name</span><span class="op">(</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span><span class="op">[[</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">sample_name</span><span class="op">(</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">offsets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">samples</span><span class="op">)</span><span class="op">)</span>, <span class="va">samples</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">offsets</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="va">shifted</span> <span class="op">&lt;-</span> <span class="fu">transform_lfqdata</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"subtract_offsets"</span>, offsets <span class="op">=</span> <span class="va">offsets</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Transformed response column added: log2_abundance</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

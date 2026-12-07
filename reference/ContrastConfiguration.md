@@ -31,9 +31,9 @@ Other configuration:
 
 ## Public fields
 
-- `subject_id`:
+- `feature_id`:
 
-  columns identifying the contrast subject (e.g. protein id)
+  columns identifying the contrast feature (e.g. protein id)
 
 - `model_name_col`:
 
@@ -45,8 +45,8 @@ Other configuration:
 
 - `effect_col`:
 
-  column with the (signed) effect size; for LM this is `diff`, for SAINT
-  `log2_EFCs`
+  column with the (signed) effect size; for LM this is `estimate`, for
+  SAINT `log2_EFCs`
 
 - `score_col`:
 
@@ -104,24 +104,25 @@ of the same name.
 #### Usage
 
     ContrastConfiguration$new(
-      subject_id = character(),
-      model_name_col = "modelName",
+      feature_id = character(),
+      model_name_col = "model_name",
       contrast_col = "contrast",
-      effect_col = "diff",
+      effect_col = "estimate",
       score_col = "statistic",
       pvalue_col = "p.value",
       fdr_col = "FDR",
-      avg_abundance_col = "avgAbd",
+      avg_abundance_col = "avg_abundance",
       supports_dea_qc = TRUE,
       needs_saint_annotation = FALSE,
-      significance_directional = FALSE
+      significance_directional = FALSE,
+      subject_id
     )
 
 #### Arguments
 
-- `subject_id`:
+- `feature_id`:
 
-  columns identifying the contrast subject
+  columns identifying the contrast feature
 
 - `model_name_col`:
 
@@ -164,6 +165,10 @@ of the same name.
 
   one-sided filter on effect column
 
+- `subject_id`:
+
+  deprecated, use `feature_id`
+
 ------------------------------------------------------------------------
 
 ### `ContrastConfiguration$has_pvalue()`
@@ -193,9 +198,9 @@ The objects of this class are cloneable with this method.
 ## Examples
 
 ``` r
-cfg <- ContrastConfiguration$new(subject_id = "protein_Id")
+cfg <- ContrastConfiguration$new(feature_id = "protein_Id")
 cfg$effect_col
-#> [1] "diff"
+#> [1] "estimate"
 cfg$fdr_col
 #> [1] "FDR"
 cfg$has_pvalue()
@@ -205,7 +210,7 @@ cfg$supports_dea_qc
 
 # SAINT-flavoured config
 saint <- ContrastConfiguration$new(
-  subject_id = "protein_Id",
+  feature_id = "protein_Id",
   contrast_col = "Bait",
   effect_col = "log2_EFCs",
   score_col = "SaintScore",

@@ -3,7 +3,7 @@
 Sums the sums of squares of
 [`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md)
 over features. For each term the result is
-`sum(Sum.Sq) / sum(SS_total)`; one minus the share of the residuals is
+`sum(sumsq) / sum(sumsq_total)`; one minus the share of the residuals is
 the pooled R^2. On features without missing values the pooled R^2 equals
 the PERMANOVA R^2 with Euclidean distances between samples. Features
 with a large total variance weigh more than in the median of the
@@ -24,7 +24,7 @@ pooled_variance_explained(x)
 
 ## Value
 
-A data.frame with columns `factor` and `eta2`, one row per term in the
+A data.frame with columns `term` and `eta2`, one row per term in the
 order of the ANOVA table, residuals included.
 
 ## See also
@@ -53,12 +53,12 @@ pooled <- pooled_variance_explained(summarize_variance_explained(lfqdata))
 #> fit (Model): 44 missing responses dropped (e.g. 0EfVhX~5954, 0m5WN4~1448, 7cbcrd~8305, 9VUkAq~4562, At886V~3296, ...): NA response (missing observation) left out of the fit
 #> See $provenance().
 pooled
-#>                 factor      eta2
+#>                   term      eta2
 #> 1            Treatment 0.4180986
 #> 2           Background 0.1680539
 #> 3 Treatment:Background 0.1393417
 #> 4            Residuals 0.2745057
 # pooled R^2
-1 - pooled$eta2[pooled$factor == "Residuals"]
+1 - pooled$eta2[pooled$term == "Residuals"]
 #> [1] 0.7254943
 ```

@@ -41,7 +41,7 @@ Next we show how the data is distributed before transformation and
 normalization.
 
 ``` r
-lfqplotter <- lfqdata$get_Plotter()
+lfqplotter <- lfqdata$get_plotter()
 lfqplotter$intensity_distribution_density()
 ```
 
@@ -75,7 +75,7 @@ in the respective conditions and how many proteins do not have missing
 data and how complete the measurements are for each group.
 
 ``` r
-lfqdata$get_Summariser()$plot_missingness_per_group()
+lfqdata$get_summariser()$plot_missingness_per_group()
 ```
 
 ![\# of proteins with 0,1,...N missing
@@ -84,7 +84,7 @@ values](QualityControlAndSampleSizeEstimation_files/figure-html/summaryPerGroup-
 \# of proteins with 0,1,…N missing values
 
 ``` r
-lfqdata$get_Summariser()$plot_missingness_per_group_cumsum()
+lfqdata$get_summariser()$plot_missingness_per_group_cumsum()
 ```
 
 ![Cumulative sum of the \# of proteins with 0,1,...N missing
@@ -111,19 +111,19 @@ Other important statistics that can be easily calculated from the object
 are coefficient of variation, means and standard deviations.
 
 ``` r
-stats <- lfqdata$get_Stats()
-prolfqua::table_facade( stats$stats_quantiles()$wide, paste0("quantile of ",stats$stat ))
+stats <- lfqdata$get_stats()
+prolfqua::format_table( stats$stats_quantiles()$wide, paste0("quantile of ",stats$stat ))
 ```
 
-| probs |        A |       All |        B |     Ctrl |
-|------:|---------:|----------:|---------:|---------:|
-|  0.10 | 1.215060 |  7.185163 | 1.236542 | 1.129780 |
-|  0.25 | 2.442726 | 12.277918 | 1.999453 | 1.607515 |
-|  0.50 | 3.418211 | 15.169313 | 3.026062 | 3.349758 |
-|  0.75 | 4.599101 | 19.467593 | 4.155821 | 4.885600 |
-|  0.90 | 6.349093 | 21.451325 | 5.322302 | 6.008022 |
+| probs |         A |      All |         B |      Ctrl |
+|------:|----------:|---------:|----------:|----------:|
+|  0.10 | 0.3426819 | 1.527052 | 0.2939349 | 0.2776198 |
+|  0.25 | 0.6036974 | 3.256445 | 0.6206895 | 0.5313911 |
+|  0.50 | 0.9342297 | 4.275625 | 0.8069387 | 0.8583059 |
+|  0.75 | 1.2563478 | 4.979931 | 1.0825495 | 1.0868079 |
+|  0.90 | 1.3343174 | 5.613875 | 1.5380522 | 1.5101422 |
 
-quantile of CV
+quantile of sd
 
 ``` r
 stats$density_median()
@@ -166,7 +166,7 @@ Again we want to look into the distribution of the intensities in our
 samples after normalization.
 
 ``` r
-pl <- transformed$get_Plotter()
+pl <- transformed$get_plotter()
 pl$intensity_distribution_density()
 ```
 
@@ -229,17 +229,17 @@ Principal component analysis for all samples
 prints the standard deviations:
 
 ``` r
-stats <- transformed$get_Stats()
-prolfqua::table_facade(stats$stats_quantiles()$wide, "Standard deviations")
+stats <- transformed$get_stats()
+prolfqua::format_table(stats$stats_quantiles()$wide, "Standard deviations")
 ```
 
-| probs |         A |       All |         B |      Ctrl |
-|------:|----------:|----------:|----------:|----------:|
-|  0.10 | 0.0355196 | 0.1152932 | 0.0325012 | 0.0294799 |
-|  0.25 | 0.0587524 | 0.1677154 | 0.0582281 | 0.0422670 |
-|  0.50 | 0.0717438 | 0.2345489 | 0.0853025 | 0.0566645 |
-|  0.75 | 0.1240478 | 0.3004859 | 0.1209993 | 0.0720238 |
-|  0.90 | 0.1687990 | 0.3253740 | 0.1388753 | 0.1087199 |
+| probs |         A |      All |         B |      Ctrl |
+|------:|----------:|---------:|----------:|----------:|
+|  0.10 | 0.4939361 | 1.873711 | 0.6137534 | 0.5459301 |
+|  0.25 | 1.1912848 | 2.899245 | 0.9670949 | 0.8536917 |
+|  0.50 | 1.3592962 | 4.010474 | 1.4009208 | 1.0511466 |
+|  0.75 | 2.1016002 | 5.137076 | 1.9340965 | 1.4177795 |
+|  0.90 | 3.2345637 | 6.628333 | 2.4342805 | 1.5386551 |
 
 Standard deviations
 
@@ -286,7 +286,7 @@ First, we need to filter our data for `group_` *A* only.
 ``` r
 transformedA <- transformed$get_copy()
 transformedA$set_data(transformedA$data_long() |> dplyr::filter(group_ == "A"))
-stats <- transformedA$get_Stats()
+stats <- transformedA$get_stats()
 ```
 
 ``` r
@@ -308,26 +308,26 @@ each group.
 ``` r
 sampleSize <- stats$power_t_test_quantiles() |> 
   dplyr::filter(group_ != "All")
-prolfqua::table_facade(sampleSize, "Sample sizes. delta - Effect size, N - samplesize")
+prolfqua::format_table(sampleSize, "Sample sizes. delta - Effect size, N - samplesize")
 ```
 
-| group\_ | probs | quantiles | sdtrimmed |  N_exact |   N | delta |
-|:--------|------:|----------:|----------:|---------:|----:|------:|
-| A       |  0.10 | 0.0355196 | 0.0355196 | 1.526948 |   2 |  0.59 |
-| A       |  0.25 | 0.0587524 | 0.0587524 | 1.673109 |   2 |  0.59 |
-| A       |  0.50 | 0.0717438 | 0.0717438 | 1.758418 |   2 |  0.59 |
-| A       |  0.75 | 0.1240478 | 0.1240478 | 2.172950 |   3 |  0.59 |
-| A       |  0.90 | 0.1687990 | 0.1687990 | 2.671229 |   3 |  0.59 |
-| A       |  0.10 | 0.0355196 | 0.0530265 | 1.500024 |   2 |  1.00 |
-| A       |  0.25 | 0.0587524 | 0.0587524 | 1.521541 |   2 |  1.00 |
-| A       |  0.50 | 0.0717438 | 0.0717438 | 1.569649 |   2 |  1.00 |
-| A       |  0.75 | 0.1240478 | 0.1240478 | 1.768204 |   2 |  1.00 |
-| A       |  0.90 | 0.1687990 | 0.1687990 | 1.961551 |   2 |  1.00 |
-| A       |  0.10 | 0.0355196 | 0.1060530 | 1.500024 |   2 |  2.00 |
-| A       |  0.25 | 0.0587524 | 0.1060530 | 1.500024 |   2 |  2.00 |
-| A       |  0.50 | 0.0717438 | 0.1060530 | 1.500024 |   2 |  2.00 |
-| A       |  0.75 | 0.1240478 | 0.1240478 | 1.533718 |   2 |  2.00 |
-| A       |  0.90 | 0.1687990 | 0.1687990 | 1.616344 |   2 |  2.00 |
+| group\_ | probs | quantiles | sdtrimmed |    N_exact |   N | delta |
+|:--------|------:|----------:|----------:|-----------:|----:|------:|
+| A       |  0.10 | 0.4939361 | 0.4939361 |  12.042439 |  13 |  0.59 |
+| A       |  0.25 | 1.1912848 | 1.1912848 |  64.972223 |  65 |  0.59 |
+| A       |  0.50 | 1.3592962 | 1.3592962 |  84.293618 |  85 |  0.59 |
+| A       |  0.75 | 2.1016002 | 2.1016002 | 200.139462 | 201 |  0.59 |
+| A       |  0.90 | 3.2345637 | 3.2345637 | 472.770034 | 473 |  0.59 |
+| A       |  0.10 | 0.4939361 | 0.4939361 |   4.999623 |   5 |  1.00 |
+| A       |  0.25 | 1.1912848 | 1.1912848 |  23.278143 |  24 |  1.00 |
+| A       |  0.50 | 1.3592962 | 1.3592962 |  29.995839 |  30 |  1.00 |
+| A       |  0.75 | 2.1016002 | 2.1016002 |  70.306030 |  71 |  1.00 |
+| A       |  0.90 | 3.2345637 | 3.2345637 | 165.202147 | 166 |  1.00 |
+| A       |  0.10 | 0.4939361 | 0.4939361 |   2.394022 |   3 |  2.00 |
+| A       |  0.25 | 1.1912848 | 1.1912848 |   6.681135 |   7 |  2.00 |
+| A       |  0.50 | 1.3592962 | 1.3592962 |   8.330305 |   9 |  2.00 |
+| A       |  0.75 | 2.1016002 | 2.1016002 |  18.344931 |  19 |  2.00 |
+| A       |  0.90 | 3.2345637 | 3.2345637 |  42.041350 |  43 |  2.00 |
 
 Sample sizes. delta - Effect size, N - samplesize
 
@@ -359,14 +359,14 @@ stats$stats() |> head()
 ```
 
     ## # A tibble: 6 × 11
-    ##   protein_Id  peptide_Id group_ nrReplicates nrMeasured nrNAs      sd        var
-    ##   <chr>       <chr>      <chr>         <int>      <int> <int>   <dbl>      <dbl>
-    ## 1 0EfVhX~0087 ITLb4x1q   A                 4          3     1 0.154   0.0236    
-    ## 2 0EfVhX~0087 ahQLlQY7   A                 4          4     0 0.0620  0.00385   
-    ## 3 0EfVhX~0087 dJkdz7so   A                 4          2     2 0.182   0.0330    
-    ## 4 7cbcrd~5725 D5dQ4nKk   A                 4          4     0 0.0509  0.00259   
-    ## 5 9VUkAq~4703 eIC06D7g   A                 4          4     0 0.0946  0.00895   
-    ## 6 BEJI92~5282 HBkZvdhT   A                 4          2     2 0.00305 0.00000929
+    ##   protein_Id  peptide_Id group_ nrReplicates nrMeasured nrNAs    sd    var
+    ##   <chr>       <chr>      <chr>         <int>      <int> <int> <dbl>  <dbl>
+    ## 1 0EfVhX~0087 ITLb4x1q   A                 4          3     1 2.36  5.56  
+    ## 2 0EfVhX~0087 ahQLlQY7   A                 4          4     0 1.27  1.61  
+    ## 3 0EfVhX~0087 dJkdz7so   A                 4          2     2 1.71  2.91  
+    ## 4 7cbcrd~5725 D5dQ4nKk   A                 4          4     0 1.31  1.71  
+    ## 5 9VUkAq~4703 eIC06D7g   A                 4          4     0 1.77  3.13  
+    ## 6 BEJI92~5282 HBkZvdhT   A                 4          2     2 0.283 0.0800
     ## # ℹ 3 more variables: meanAbundance <dbl>, medianAbundance <dbl>,
     ## #   interaction <chr>
 
@@ -379,18 +379,18 @@ for a two fold change (delta = 1).
 ``` r
 x <- stats$power_t_test(delta = 1,power = 0.8, sig.level = 0.05)
 x <- x |> dplyr::filter(group_ == "A") |> dplyr::arrange(desc(N),protein_Id)
-prolfqua::table_facade(x[1:7,], caption = "Sample size for each protein")
+prolfqua::format_table(x[1:7,], caption = "Sample size for each protein")
 ```
 
 | protein_Id | peptide_Id | group\_ | nrReplicates | nrMeasured | nrNAs | sd | var | meanAbundance | medianAbundance | interaction | delta | N_exact | N |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|:---|---:|---:|---:|
-| 0EfVhX~0087 | dJkdz7so | A | 4 | 2 | 2 | 0.1816806 | 0.0330078 | 3.971469 | 3.971469 | group_A | 1 | 2.023422 | 3 |
-| HvIpHG~9079 | opjydeWJ | A | 4 | 3 | 1 | 0.2392614 | 0.0572460 | 4.094835 | 3.997946 | group_A | 1 | 2.344670 | 3 |
-| JcKVfU~9653 | 9LMQBevj | A | 4 | 4 | 0 | 0.1871014 | 0.0350069 | 5.482917 | 5.406550 | group_A | 1 | 2.050429 | 3 |
-| 0EfVhX~0087 | ahQLlQY7 | A | 4 | 4 | 0 | 0.0620097 | 0.0038452 | 4.742744 | 4.735435 | group_A | 1 | 1.533666 | 2 |
-| 0EfVhX~0087 | ITLb4x1q | A | 4 | 3 | 1 | 0.1535287 | 0.0235710 | 4.190351 | 4.178250 | group_A | 1 | 1.892113 | 2 |
-| 7cbcrd~5725 | D5dQ4nKk | A | 4 | 4 | 0 | 0.0508679 | 0.0025875 | 4.956022 | 4.964554 | group_A | 1 | 1.500024 | 2 |
-| 9VUkAq~4703 | eIC06D7g | A | 4 | 4 | 0 | 0.0945821 | 0.0089458 | 4.159728 | 4.182873 | group_A | 1 | 1.654299 | 2 |
+| JcKVfU~9653 | 9LMQBevj | A | 4 | 4 | 0 | 5.036749 | 25.368845 | 44.64600 | 43.41979 | group_A | 1 | 399.19666 | 400 |
+| JcKVfU~9653 | sxCTNN1v | A | 4 | 4 | 0 | 3.868930 | 14.968616 | 42.89034 | 41.27921 | group_A | 1 | 235.93794 | 236 |
+| HvIpHG~9079 | opjydeWJ | A | 4 | 3 | 1 | 3.508539 | 12.309845 | 16.82195 | 16.25812 | group_A | 1 | 194.20203 | 195 |
+| JcKVfU~9653 | PxGWyMJ2 | A | 4 | 4 | 0 | 2.960589 | 8.765085 | 32.35269 | 31.55814 | group_A | 1 | 138.55912 | 139 |
+| JcKVfU~9653 | JLyXRwSB | A | 4 | 4 | 0 | 2.885081 | 8.323693 | 43.85650 | 42.96309 | group_A | 1 | 131.63061 | 132 |
+| 0EfVhX~0087 | ITLb4x1q | A | 4 | 3 | 1 | 2.357804 | 5.559240 | 17.87984 | 18.35806 | group_A | 1 | 88.23833 | 89 |
+| Fl4JiV~8625 | KpyeEoiy | A | 4 | 4 | 0 | 2.127148 | 4.524760 | 20.13361 | 19.88787 | group_A | 1 | 72.00166 | 73 |
 
 Sample size for each protein
 
@@ -424,21 +424,21 @@ fdr_quantiles <- stats$power_t_test_quantiles(
   delta = c(0.05, 0.1), power = 0.8, sig.level = alpha
 ) |>
   dplyr::filter(group_ != "All")
-prolfqua::table_facade(fdr_quantiles, "FDR planning: samples per group by SD quantile")
+prolfqua::format_table(fdr_quantiles, "FDR planning: samples per group by SD quantile")
 ```
 
-| group\_ | probs | quantiles | sdtrimmed |    N_exact |   N | delta |
-|:--------|------:|----------:|----------:|-----------:|----:|------:|
-| A       |  0.10 | 0.0355196 | 0.0355196 |  17.770975 |  18 |  0.05 |
-| A       |  0.25 | 0.0587524 | 0.0587524 |  44.398337 |  45 |  0.05 |
-| A       |  0.50 | 0.0717438 | 0.0717438 |  65.031397 |  66 |  0.05 |
-| A       |  0.75 | 0.1240478 | 0.1240478 | 189.707462 | 190 |  0.05 |
-| A       |  0.90 | 0.1687990 | 0.1687990 | 349.271485 | 350 |  0.05 |
-| A       |  0.10 | 0.0355196 | 0.0355196 |   6.335427 |   7 |  0.10 |
-| A       |  0.25 | 0.0587524 | 0.0587524 |  12.939389 |  13 |  0.10 |
-| A       |  0.50 | 0.0717438 | 0.0717438 |  18.076136 |  19 |  0.10 |
-| A       |  0.75 | 0.1240478 | 0.1240478 |  49.206489 |  50 |  0.10 |
-| A       |  0.90 | 0.1687990 | 0.1687990 |  89.086736 |  90 |  0.10 |
+| group\_ | probs | quantiles | sdtrimmed |    N_exact |      N | delta |
+|:--------|------:|----------:|----------:|-----------:|-------:|------:|
+| A       |  0.10 | 0.4939361 | 0.4939361 |   2972.916 |   2973 |  0.05 |
+| A       |  0.25 | 1.1912848 | 1.1912848 |  17281.801 |  17282 |  0.05 |
+| A       |  0.50 | 1.3592962 | 1.3592962 |  22499.477 |  22500 |  0.05 |
+| A       |  0.75 | 2.1016002 | 2.1016002 |  53779.669 |  53780 |  0.05 |
+| A       |  0.90 | 3.2345637 | 3.2345637 | 127390.902 | 127391 |  0.05 |
+| A       |  0.10 | 0.4939361 | 0.4939361 |    744.986 |    745 |  0.10 |
+| A       |  0.25 | 1.1912848 | 1.1912848 |   4322.206 |   4323 |  0.10 |
+| A       |  0.50 | 1.3592962 | 1.3592962 |   5626.625 |   5627 |  0.10 |
+| A       |  0.75 | 2.1016002 | 2.1016002 |  13446.673 |  13447 |  0.10 |
+| A       |  0.90 | 3.2345637 | 3.2345637 |  31849.481 |  31850 |  0.10 |
 
 FDR planning: samples per group by SD quantile
 
@@ -452,7 +452,7 @@ estimated mean. Supply effects on the same scale as the transformed
 response. Neither effects nor `pi0` are estimated from the pilot.
 
 ``` r
-pilot_plan <- transformed$get_Stats()$power_fdr_pilot(
+pilot_plan <- transformed$get_stats()$power_fdr_pilot(
   delta_mean = 0.1, delta_se = 0.02, fdr = 0.05, power = 0.8,
   pi0 = 0.95, max_n = 100
 )
@@ -460,16 +460,16 @@ pilot_plan[c("N", "power_achieved", "var_prior", "df_prior", "n_features_used")]
 ```
 
     ## $N
-    ## [1] 29
+    ## [1] NA
     ## 
     ## $power_achieved
-    ## [1] 0.8049355
+    ## [1] 0.005394878
     ## 
     ## $var_prior
-    ## [1] 0.006989028
+    ## [1] 2.139561
     ## 
     ## $df_prior
-    ## [1] 24.91456
+    ## [1] 8.018024
     ## 
     ## $n_features_used
     ## [1] 28
@@ -542,7 +542,7 @@ sessionInfo()
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
     ##  [4] farver_2.1.2          S7_1.0.1              fastmap_1.2.0        
     ##  [7] promises_1.5.0        digest_0.6.39         mime_0.13            
-    ## [10] prolfqua_1.10.3       lifecycle_1.0.5       cluster_2.1.8.3      
+    ## [10] prolfqua_1.11.1       lifecycle_1.0.5       cluster_2.1.8.3      
     ## [13] statmod_1.5.2         magrittr_2.0.5        compiler_4.6.2       
     ## [16] rlang_1.3.0           sass_0.5.0            tools_4.6.2          
     ## [19] utf8_1.2.6            yaml_2.3.12           data.table_1.18.6.1  

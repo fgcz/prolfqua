@@ -15,7 +15,7 @@ rises."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,22 +81,23 @@ rises.</p>
 
 
 <dt id="arg-modelstr">modelstr<a class="anchor" aria-label="anchor" href="#arg-modelstr"></a></dt>
-<dd><p>model formula string, as in <code>strategy_lm()</code>. <code>NULL</code> (default)
-uses the full factorial of <code>lfqdata$relevant_factor_keys()</code>, for example
-<code>"log2_abundance ~ Treatment * Background"</code>.</p></dd>
+<dd><p>right-hand side of the model formula, as in <code><a href="build_model.html">build_model()</a></code>, e.g. <code>"~ Treatment + Background"</code>;
+the response of <code>lfqdata</code> is prepended. <code>NULL</code> (default) uses the full factorial of
+<code>lfqdata$relevant_factor_keys()</code>, for example <code>"~ Treatment * Background"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with one row per feature and ANOVA term, residuals included:
-the feature keys, <code>factor</code>, <code>Df</code>, <code>Sum.Sq</code>, <code>SS_total</code> (the feature's total
-sum of squares), <code>eta2</code> (<code>Sum.Sq / SS_total</code>) and <code>R2</code> (the feature's model
-R^2, <code>1 - SS_residual / SS_total</code>, repeated on each of its rows).</p>
+the feature keys, <code>term</code>, <code>df</code>, <code>sumsq</code>, <code>sumsq_total</code> (the feature's total
+sum of squares), <code>eta2</code> (<code>sumsq / sumsq_total</code>) and <code>R2</code> (the feature's model
+R^2, <code>1 - SS_residual / sumsq_total</code>, repeated on each of its rows). The attribute <code>settings</code> holds the
+formula and the numbers of features fitted and used; the attribute <code>provenance</code> lists the features left out.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>One model is fitted per lowest-level feature (all hierarchy keys), the
-grouping of <code>LFQData$get_Stats()$stats()</code>. Missing responses are
+grouping of <code>LFQData$get_stats()$stats()</code>. Missing responses are
 omitted within each fit. Only full-rank fits with more than one residual
 degree of freedom are kept,
 so all features share the same terms; a message reports how many features
@@ -138,16 +139,16 @@ differences tested afterwards.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ve</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 7</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   protein_Id  factor       Df Sum.Sq SS_total  eta2    R2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 0EfVhX~5954 group_        2 53.0      76.3  0.694 0.694</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 0EfVhX~5954 Residuals     9 23.3      76.3  0.306 0.694</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 0m5WN4~1448 group_        2  0.892     4.48 0.199 0.199</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> 0m5WN4~1448 Residuals     5  3.59      4.48 0.801 0.199</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> 7cbcrd~8305 group_        2 19.1      25.0  0.765 0.765</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> 7cbcrd~8305 Residuals     9  5.89     25.0  0.235 0.765</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   protein_Id  term         df  sumsq sumsq_total  eta2    R2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 0EfVhX~5954 group_        2 53.0         76.3  0.694 0.694</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 0EfVhX~5954 Residuals     9 23.3         76.3  0.306 0.694</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 0m5WN4~1448 group_        2  0.892        4.48 0.199 0.199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> 0m5WN4~1448 Residuals     5  3.59         4.48 0.801 0.199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> 7cbcrd~8305 group_        2 19.1         25.0  0.765 0.765</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> 7cbcrd~8305 Residuals     9  5.89        25.0  0.235 0.765</span>
 <span class="r-in"><span><span class="fu"><a href="pooled_variance_explained.html">pooled_variance_explained</a></span><span class="op">(</span><span class="va">ve</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      factor     eta2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        term     eta2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    group_ 0.681619</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 Residuals 0.318381</span>
 </code></pre></div>

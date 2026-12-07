@@ -1,8 +1,8 @@
-# Fill missing responses with predictions from per-subject linear models
+# Fill missing responses with predictions from per-feature linear models
 
-Completes the data to every subject x every sample and fills each
+Completes the data to every feature x every sample and fills each
 missing response cell with
-[`predict()`](https://rdrr.io/r/stats/predict.html) of that subject's
+[`predict()`](https://rdrr.io/r/stats/predict.html) of that feature's
 fitted `lm`, on the response scale. Observed values are left unchanged.
 The imputed values carry no noise.
 
@@ -25,19 +25,20 @@ impute_from_model(model, lfqdata)
 - lfqdata:
 
   the [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md)
-  the model was fitted on (same response and subject_id)
+  the model was fitted on (same response and feature_id)
 
 ## Value
 
 list with `lfqdata`, a new
 [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md)
-holding every subject x sample row with missing responses filled, and
-`summary`, a tibble with the subject_id columns and `n_observed`,
-`n_imputed` and `route` per subject
+holding every feature x sample row with missing responses filled, and
+`summary`, a tibble with the feature_id columns and `n_observed`,
+`n_imputed` and `route` per feature; the provenance of `lfqdata` lists
+the features of each imputation route
 
 ## Details
 
-Each subject gets one route, checked in this order:
+Each feature gets one route, checked in this order:
 
 - complete:
 
@@ -45,7 +46,7 @@ Each subject gets one route, checked in this order:
 
 - lod_refit:
 
-  the subject was refitted at the LOD by the `lm_impute` facade
+  the feature was refitted at the LOD by the `lm_impute` facade
   (`model_df$imputed`); that fit's predictions fill the missing cells.
 
 - fitted:
@@ -71,7 +72,6 @@ Other modelling:
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 

@@ -2,7 +2,7 @@
 
 Default plot: distribution of the response per sample (violin plot), on
 a log scale when the response is not transformed. Other plots are
-available from `x$get_Plotter()`.
+available from `x$get_plotter()`.
 
 ## Usage
 
@@ -53,7 +53,7 @@ istar <- sim_lfq_data(level = "peptide")
 lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata
 #> LFQData: 12 samples
-#> Response: abundance (not transformed) 
+#> Response: abundance (transformed) 
 #> Hierarchy: protein_Id 10, peptide_Id 28 
 #> Samples per group_: A 4, B 4, Ctrl 4
 #> Response range: 13.8 to 48.5; missing 36 of 336 (10.7%)

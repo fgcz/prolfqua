@@ -78,7 +78,7 @@ data, a hurdle model combining intensity and detection, and variants
 that impute groups without observations at the limit of detection.
 
 Every method returns an object with the same interface:
-`get_contrasts()`, `get_Plotter()`, `get_missing()` and `to_wide()`.
+`get_contrasts()`, `get_plotter()`, `get_missing()` and `to_wide()`.
 Results of different methods therefore have the same columns and can be
 compared or combined directly.
 
@@ -93,9 +93,9 @@ and sample:
 - `LFQData` holds the data together with its configuration.
   [`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md)
   normalizes it; its methods return helpers for aggregation
-  (`get_Aggregator()`), summary statistics (`get_Stats()`),
-  missing-value summaries (`get_Summariser()`) and plots
-  (`get_Plotter()`).
+  (`get_aggregator()`), summary statistics (`get_stats()`),
+  missing-value summaries (`get_summariser()`) and plots
+  (`get_plotter()`).
 
 ## Installation
 
@@ -143,11 +143,11 @@ aggregate the peptides to proteins with Tukey’s median polish.
 
 ``` r
 lfqdata <- transform_lfqdata(lfqdata, "robscale")
-lfqprot <- lfqdata$get_Aggregator()$aggregate()
+lfqprot <- lfqdata$get_aggregator()$aggregate()
 ```
 
 ``` r
-lfqprot$get_Plotter()$intensity_distribution_density()
+lfqprot$get_plotter()$intensity_distribution_density()
 ```
 
 ![Distribution of the normalized protein intensities per
@@ -168,20 +168,20 @@ contrasts <- c(
 )
 fa <- build_contrast_analysis(lfqprot, "~ group_", contrasts, method = "lm_impute")
 res <- fa$get_contrasts()
-head(res[, c("protein_Id", "contrast", "diff", "p.value", "FDR")])
+head(res[, c("protein_Id", "contrast", "estimate", "p.value", "FDR")])
 #> # A tibble: 6 × 5
-#>   protein_Id  contrast     diff    p.value       FDR
-#>   <chr>       <chr>       <dbl>      <dbl>     <dbl>
-#> 1 0EfVhX~3967 A_vs_Ctrl  0.199  0.000123   0.000397 
-#> 2 0m5WN4~6025 A_vs_Ctrl  0.178  0.0000160  0.0000726
-#> 3 0YSKpy~2865 A_vs_Ctrl -0.175  0.00277    0.00554  
-#> 4 3QLHfm~8938 A_vs_Ctrl  0.214  0.00456    0.00807  
-#> 5 3QYop0~7543 A_vs_Ctrl -0.221  0.00000298 0.0000179
-#> 6 76k03k~7094 A_vs_Ctrl -0.0822 0.00980    0.0156
+#>   protein_Id  contrast  estimate     p.value        FDR
+#>   <chr>       <chr>        <dbl>       <dbl>      <dbl>
+#> 1 0EfVhX~3967 A_vs_Ctrl     3.11 0.0000944   0.000305  
+#> 2 0m5WN4~6025 A_vs_Ctrl     2.26 0.0000124   0.0000459 
+#> 3 0YSKpy~2865 A_vs_Ctrl    -2.11 0.00577     0.00945   
+#> 4 3QLHfm~8938 A_vs_Ctrl     3.45 0.00243     0.00458   
+#> 5 3QYop0~7543 A_vs_Ctrl    -4.01 0.000000126 0.00000126
+#> 6 76k03k~7094 A_vs_Ctrl    -1.60 0.00309     0.00551
 ```
 
 ``` r
-fa$get_Plotter()$volcano()$FDR
+fa$get_plotter()$volcano()$FDR
 ```
 
 ![Volcano plot of the two
@@ -231,7 +231,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.10.3  BiocStyle_2.40.0
+#> [1] prolfqua_1.11.1  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       

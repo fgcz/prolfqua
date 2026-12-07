@@ -19,7 +19,8 @@ list_to_contrast_configuration(dd)
 
   named list of
   [`ContrastConfiguration`](https://fgcz.github.io/prolfqua/reference/ContrastConfiguration.md)
-  fields
+  fields (a `subject_id` entry, saved before prolfqua 1.11.0, is read as
+  `feature_id`)
 
 ## Value
 
@@ -39,7 +40,7 @@ Other configuration:
 
 ``` r
 cfg <- ContrastConfiguration$new(
-  subject_id = "protein_Id",
+  feature_id = "protein_Id",
   contrast_col = "Bait",
   pvalue_col = NA_character_
 )

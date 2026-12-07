@@ -1,8 +1,8 @@
-# Compare the contrasts of several methods on their subject and contrast pairs
+# Compare the contrasts of several methods on their feature and contrast pairs
 
 Aligns the contrast results of several methods, e.g. facades of
 [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
-or `ContrastsTable`s holding another tool's results, on the subject
+or `ContrastsTable`s holding another tool's results, on the feature
 (e.g. protein) and the contrast, and reports which pairs each method
 estimates and where their inferences contradict each other. The columns
 of each result are read through its
@@ -31,15 +31,14 @@ Other modelling:
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 
 ## Public fields
 
-- `subject_id`:
+- `feature_id`:
 
-  columns identifying the subjects, shared by all methods
+  columns identifying the features, shared by all methods
 
 - `fdr_threshold`:
 
@@ -89,7 +88,7 @@ align the contrast results of the methods
 
 ### `ContrastsComparison$aligned()`
 
-one row per subject, contrast and method over all pairs any method
+one row per feature, contrast and method over all pairs any method
 reports: `effect`, `statistic`, `p.value`, `FDR`, `estimate_type` (NA
 for tables without it) and `status`
 
@@ -124,7 +123,7 @@ the pairs of one method with all the given columns defined, e.g.
 
 #### Returns
 
-data.frame with the subject columns and `contrast`
+data.frame with the feature columns and `contrast`
 
 ------------------------------------------------------------------------
 

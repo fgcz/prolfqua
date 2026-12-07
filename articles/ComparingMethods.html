@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-06</h4>
+            <h4 data-toc-skip class="date">2026-12-07</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/ComparingMethods.Rmd" class="external-link"><code>vignettes/articles/ComparingMethods.Rmd</code></a></small>
       <div class="d-none name"><code>ComparingMethods.Rmd</code></div>
@@ -105,9 +105,8 @@ known changes is measured in <a href="https://prolfqua.github.io/prolfquabenchma
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>level <span class="op">=</span> <span class="st">"peptide"</span>, n_proteins <span class="op">=</span> <span class="fl">80</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
 <span><span class="va">lfq_peptide</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, <span class="va">sim</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span>
-<span><span class="va">lfq_peptide</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">lfq_peptide</span>, <span class="st">"log2"</span><span class="op">)</span></span>
-<span><span class="va">lfq_protein</span> <span class="op">&lt;-</span> <span class="va">lfq_peptide</span><span class="op">$</span><span class="fu">get_Aggregator</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">aggregate</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">lfq_limpa</span> <span class="op">&lt;-</span> <span class="va">lfq_peptide</span><span class="op">$</span><span class="fu">get_Aggregator</span><span class="op">(</span><span class="st">"limpa"</span>, prefix <span class="op">=</span> <span class="st">"protein"</span><span class="op">)</span><span class="op">$</span><span class="fu">aggregate</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">lfq_protein</span> <span class="op">&lt;-</span> <span class="va">lfq_peptide</span><span class="op">$</span><span class="fu">get_aggregator</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">aggregate</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">lfq_limpa</span> <span class="op">&lt;-</span> <span class="va">lfq_peptide</span><span class="op">$</span><span class="fu">get_aggregator</span><span class="op">(</span><span class="st">"limpa"</span>, prefix <span class="op">=</span> <span class="st">"protein"</span><span class="op">)</span><span class="op">$</span><span class="fu">aggregate</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">contrasts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A_vs_Ctrl <span class="op">=</span> <span class="st">"group_A - group_Ctrl"</span>, B_vs_Ctrl <span class="op">=</span> <span class="st">"group_B - group_Ctrl"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">peptides</span> <span class="op">&lt;-</span> <span class="va">lfq_peptide</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span></span>
@@ -283,11 +282,11 @@ The <code>status</code> of a pair in a method is
 <span><span class="va">n_pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">aligned</span>, <span class="va">protein_Id</span>, <span class="va">contrast</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">aligned</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 10</span></span></span>
-<span><span class="co">##   protein_Id  contrast  method effect statistic    p.value     FDR estimate_type</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0CubNR~0890 A_vs_Ctrl lm      0.674      12.8    4.14<span style="color: #949494;">e</span><span style="color: #BB0000;">-8</span> 6.87<span style="color: #949494;">e</span><span style="color: #BB0000;">-7</span> observed     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0CubNR~0890 A_vs_Ctrl rlm     0.666      14.6    4.08<span style="color: #949494;">e</span><span style="color: #BB0000;">-9</span> 7.96<span style="color: #949494;">e</span><span style="color: #BB0000;">-8</span> observed     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0CubNR~0890 A_vs_Ctrl rfit    0.661      10.7    2.40<span style="color: #949494;">e</span><span style="color: #BB0000;">-7</span> 2.84<span style="color: #949494;">e</span><span style="color: #BB0000;">-6</span> observed     </span></span>
+<span><span class="co">##   protein_Id  contrast  method effect statistic  p.value      FDR estimate_type</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0CubNR~0890 A_vs_Ctrl lm       10.4      12.3 1.42<span style="color: #949494;">e</span><span style="color: #BB0000;">- 8</span> 1.70<span style="color: #949494;">e</span><span style="color: #BB0000;">- 7</span> observed     </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0CubNR~0890 A_vs_Ctrl rlm      10.4      15.8 6.48<span style="color: #949494;">e</span><span style="color: #BB0000;">-12</span> 1.69<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span> observed     </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0CubNR~0890 A_vs_Ctrl rfit     10.6      11.9 2.04<span style="color: #949494;">e</span><span style="color: #BB0000;">- 9</span> 3.18<span style="color: #949494;">e</span><span style="color: #BB0000;">- 8</span> observed     </span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 2 more variables: status &lt;chr&gt;, family &lt;chr&gt;</span></span></span></code></pre>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">status_colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -378,10 +377,10 @@ single peptide: its random peptide effect needs at least two peptides.
 <span><span class="co">##   source    step        event                    n ids   reason failure response</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lis&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span> model     fit (Model) fits failed             29 <span style="color: #949494;">&lt;chr&gt;</span> Error… TRUE    <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> model     fit (Model) singular fits           49 <span style="color: #949494;">&lt;chr&gt;</span> coeff… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> model     fit (Model) singular fits           50 <span style="color: #949494;">&lt;chr&gt;</span> coeff… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">3</span> model     fit (Model) missing responses d…   391 <span style="color: #949494;">&lt;chr&gt;</span> NA re… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> contrasts get_missing subjects absent fro…    29 <span style="color: #949494;">&lt;chr&gt;</span> fit f… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> contrasts get_missing subjects absent fro…    29 <span style="color: #949494;">&lt;chr&gt;</span> fit f… FALSE   <span style="color: #BB0000;">NA</span></span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> contrasts get_missing features absent fro…    29 <span style="color: #949494;">&lt;chr&gt;</span> fit f… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> contrasts get_missing features absent fro…    29 <span style="color: #949494;">&lt;chr&gt;</span> fit f… FALSE   <span style="color: #BB0000;">NA</span></span></span></code></pre>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gap</span> <span class="op">&lt;-</span> <span class="va">aligned</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">method</span> <span class="op">==</span> <span class="st">"lm"</span>, <span class="va">status</span> <span class="op">==</span> <span class="st">"not estimated"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -399,15 +398,15 @@ observation in a group:</p>
 <caption>Per-sample protein intensities (log2, median polish) of the
 proteins that lm cannot estimate.</caption>
 <colgroup>
-<col width="14%">
+<col width="13%">
 <col width="5%">
 <col width="5%">
 <col width="5%">
 <col width="5%">
-<col width="5%">
-<col width="5%">
-<col width="5%">
-<col width="5%">
+<col width="6%">
+<col width="6%">
+<col width="6%">
+<col width="6%">
 <col width="9%">
 <col width="9%">
 <col width="9%">
@@ -435,14 +434,14 @@ proteins that lm cannot estimate.</caption>
 <td align="right">NA</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
-<td align="right">3.85</td>
+<td align="right">14.38</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
-<td align="right">3.76</td>
+<td align="right">13.52</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
-<td align="right">3.37</td>
-<td align="right">3.55</td>
+<td align="right">10.35</td>
+<td align="right">11.74</td>
 </tr>
 <tr class="even">
 <td align="left">DTCi0N~0734</td>
@@ -451,28 +450,28 @@ proteins that lm cannot estimate.</caption>
 <td align="right">NA</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
-<td align="right">4.37</td>
-<td align="right">4.35</td>
-<td align="right">4.28</td>
+<td align="right">20.73</td>
+<td align="right">20.42</td>
+<td align="right">19.41</td>
 <td align="right">NA</td>
-<td align="right">4.06</td>
-<td align="right">4.07</td>
-<td align="right">4.21</td>
+<td align="right">16.69</td>
+<td align="right">16.75</td>
+<td align="right">18.54</td>
 </tr>
 <tr class="odd">
 <td align="left">OrL0ux~1369</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
-<td align="right">3.78</td>
+<td align="right">13.7</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
-<td align="right">4.12</td>
-<td align="right">4.05</td>
+<td align="right">17.45</td>
+<td align="right">16.56</td>
 <td align="right">NA</td>
-<td align="right">3.98</td>
+<td align="right">15.77</td>
 </tr>
 </tbody>
 </table>
@@ -554,8 +553,8 @@ estimates.
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_min</a></span><span class="op">(</span><span class="va">r</span>, n <span class="op">=</span> <span class="fl">1</span>, by <span class="op">=</span> <span class="va">measure</span>, with_ties <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>The effects agree more closely than the statistics, which also depend
 on each method’s standard error and degrees of freedom. The lowest
-correlation of the effects is 0.90 (deqms_voom and ropeca_nested), that
-of the statistics 0.80 (rlm and limpa).</p>
+correlation of the effects is 0.87 (deqms_voom and limpa), that of the
+statistics 0.83 (rlm and limpa).</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">correlations</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">method_1</span>, y <span class="op">=</span> <span class="va">method_2</span>, fill <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_tile</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -581,8 +580,8 @@ pairs that all of them estimate.
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>significant <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">status</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"up"</span>, <span class="st">"down"</span><span class="op">)</span><span class="op">)</span>, .by <span class="op">=</span> <span class="va">method</span><span class="op">)</span></span>
 <span><span class="va">fewest</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_min</a></span><span class="op">(</span><span class="va">calls</span>, <span class="va">significant</span>, n <span class="op">=</span> <span class="fl">1</span>, with_ties <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">most</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">calls</span>, <span class="va">significant</span>, n <span class="op">=</span> <span class="fl">1</span>, with_ties <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p>At FDR 0.1 the intensity methods call between 47 (lmer_nested) and
-129 (ropecaV2_nested) of the 160 pairs significant; the detection models
+<p>At FDR 0.1 the intensity methods call between 49 (lmer_nested) and
+127 (ropecaV2_nested) of the 160 pairs significant; the detection models
 call 0.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">aligned</span> <span class="op">|&gt;</span></span>
@@ -633,7 +632,7 @@ intensity methods.</caption>
 <th align="right">pairs</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td align="right">2</td>
+<td align="right">1</td>
 <td align="right">75</td>
 <td align="right">47</td>
 <td align="right">160</td>
@@ -661,49 +660,33 @@ down in another.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">2yQxtd~5083</td>
-<td align="left">A_vs_Ctrl</td>
-<td align="left">rlm</td>
-<td align="right">0.098</td>
-<td align="right">0.075</td>
-<td align="left">up</td>
-</tr>
-<tr class="even">
-<td align="left">2yQxtd~5083</td>
-<td align="left">A_vs_Ctrl</td>
-<td align="left">ropecaV2_nested</td>
-<td align="right">-0.059</td>
-<td align="right">0.054</td>
-<td align="left">down</td>
-</tr>
-<tr class="odd">
 <td align="left">l6ixC6~8472</td>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limpa</td>
-<td align="right">0.081</td>
-<td align="right">0.000</td>
+<td align="right">1.431</td>
+<td align="right">0.007</td>
 <td align="left">up</td>
 </tr>
 <tr class="even">
 <td align="left">l6ixC6~8472</td>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limpa_nested</td>
-<td align="right">0.081</td>
-<td align="right">0.000</td>
+<td align="right">1.431</td>
+<td align="right">0.007</td>
 <td align="left">up</td>
 </tr>
 <tr class="odd">
 <td align="left">l6ixC6~8472</td>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">ropecaV2_nested</td>
-<td align="right">-0.039</td>
-<td align="right">0.097</td>
+<td align="right">-0.614</td>
+<td align="right">0.091</td>
 <td align="left">down</td>
 </tr>
 </tbody>
 </table>
 <p>All of these calls have an absolute log2 fold change of at most
-0.1.</p>
+1.43.</p>
 </div>
 <div class="section level3">
 <h3 id="significant-in-one-method-not-in-another">Significant in one method, not in another<a class="anchor" aria-label="anchor" href="#significant-in-one-method-not-in-another"></a>
@@ -733,120 +716,120 @@ others.</caption>
 <tr class="odd">
 <td align="left">lm</td>
 <td align="right">25</td>
-<td align="right">27</td>
-<td align="right">23</td>
+<td align="right">25</td>
+<td align="right">25</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">rlm</td>
-<td align="right">25</td>
-<td align="right">30</td>
-<td align="right">20</td>
+<td align="right">23</td>
+<td align="right">29</td>
+<td align="right">23</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">rfit</td>
-<td align="right">20</td>
-<td align="right">40</td>
-<td align="right">15</td>
+<td align="right">19</td>
+<td align="right">38</td>
+<td align="right">18</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">limma</td>
 <td align="right">25</td>
-<td align="right">27</td>
-<td align="right">23</td>
+<td align="right">25</td>
+<td align="right">25</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_voom</td>
-<td align="right">25</td>
 <td align="right">26</td>
+<td align="right">25</td>
 <td align="right">24</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">deqms</td>
 <td align="right">27</td>
-<td align="right">28</td>
-<td align="right">20</td>
+<td align="right">25</td>
+<td align="right">23</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">deqms_voom</td>
-<td align="right">26</td>
-<td align="right">28</td>
-<td align="right">21</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">limpa</td>
-<td align="right">28</td>
-<td align="right">27</td>
-<td align="right">20</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">limpa_nested</td>
-<td align="right">28</td>
-<td align="right">27</td>
-<td align="right">20</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">lm_impute</td>
-<td align="right">25</td>
-<td align="right">28</td>
-<td align="right">22</td>
-<td align="right">0</td>
-</tr>
-<tr class="odd">
-<td align="left">limma_impute</td>
-<td align="right">25</td>
-<td align="right">28</td>
-<td align="right">22</td>
-<td align="right">0</td>
-</tr>
-<tr class="even">
-<td align="left">limma_voom_impute</td>
 <td align="right">24</td>
 <td align="right">30</td>
 <td align="right">21</td>
 <td align="right">0</td>
 </tr>
+<tr class="even">
+<td align="left">limpa</td>
+<td align="right">23</td>
+<td align="right">38</td>
+<td align="right">14</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">limpa_nested</td>
+<td align="right">23</td>
+<td align="right">38</td>
+<td align="right">14</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">lm_impute</td>
+<td align="right">25</td>
+<td align="right">26</td>
+<td align="right">24</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">limma_impute</td>
+<td align="right">25</td>
+<td align="right">26</td>
+<td align="right">24</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">limma_voom_impute</td>
+<td align="right">26</td>
+<td align="right">28</td>
+<td align="right">21</td>
+<td align="right">0</td>
+</tr>
 <tr class="odd">
 <td align="left">rfit_impute</td>
-<td align="right">21</td>
-<td align="right">40</td>
-<td align="right">14</td>
+<td align="right">20</td>
+<td align="right">38</td>
+<td align="right">17</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">lmer_nested</td>
-<td align="right">9</td>
-<td align="right">44</td>
 <td align="right">8</td>
-<td align="right">14</td>
+<td align="right">42</td>
+<td align="right">9</td>
+<td align="right">16</td>
 </tr>
 <tr class="odd">
 <td align="left">ropeca_nested</td>
-<td align="right">21</td>
-<td align="right">38</td>
-<td align="right">16</td>
+<td align="right">20</td>
+<td align="right">37</td>
+<td align="right">18</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">ropecaV2_nested</td>
-<td align="right">40</td>
-<td align="right">7</td>
-<td align="right">28</td>
+<td align="right">39</td>
+<td align="right">9</td>
+<td align="right">27</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">hurdle_nested</td>
-<td align="right">19</td>
-<td align="right">42</td>
-<td align="right">14</td>
+<td align="right">21</td>
+<td align="right">39</td>
+<td align="right">15</td>
 <td align="right">0</td>
 </tr>
 </tbody>
@@ -949,9 +932,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limpa</td>
 <td align="left">observed</td>
-<td align="right">-0.298</td>
-<td align="right">0.306</td>
-<td align="right">0.415</td>
+<td align="right">-1.597</td>
+<td align="right">0.425</td>
+<td align="right">0.576</td>
 <td align="left">not significant</td>
 </tr>
 <tr class="even">
@@ -959,9 +942,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limpa_nested</td>
 <td align="left">observed</td>
-<td align="right">-0.298</td>
-<td align="right">0.306</td>
-<td align="right">0.415</td>
+<td align="right">-1.597</td>
+<td align="right">0.425</td>
+<td align="right">0.576</td>
 <td align="left">not significant</td>
 </tr>
 <tr class="odd">
@@ -1011,7 +994,7 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">lod_imputed</td>
 <td align="right">0.000</td>
 <td align="right">0.532</td>
-<td align="right">0.645</td>
+<td align="right">0.655</td>
 <td align="left">not significant</td>
 </tr>
 <tr class="even">
@@ -1019,9 +1002,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limpa</td>
 <td align="left">observed</td>
-<td align="right">-0.826</td>
-<td align="right">0.008</td>
-<td align="right">0.016</td>
+<td align="right">-5.083</td>
+<td align="right">0.039</td>
+<td align="right">0.079</td>
 <td align="left">down</td>
 </tr>
 <tr class="odd">
@@ -1029,9 +1012,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limpa_nested</td>
 <td align="left">observed</td>
-<td align="right">-0.826</td>
-<td align="right">0.008</td>
-<td align="right">0.016</td>
+<td align="right">-5.083</td>
+<td align="right">0.039</td>
+<td align="right">0.079</td>
 <td align="left">down</td>
 </tr>
 <tr class="even">
@@ -1039,9 +1022,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">lm_impute</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.253</td>
-<td align="right">0.006</td>
-<td align="right">0.017</td>
+<td align="right">-2.723</td>
+<td align="right">0.022</td>
+<td align="right">0.043</td>
 <td align="left">down</td>
 </tr>
 <tr class="odd">
@@ -1049,9 +1032,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limma_impute</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.253</td>
-<td align="right">0.006</td>
-<td align="right">0.017</td>
+<td align="right">-2.723</td>
+<td align="right">0.024</td>
+<td align="right">0.046</td>
 <td align="left">down</td>
 </tr>
 <tr class="even">
@@ -1059,9 +1042,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limma_voom_impute</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.253</td>
+<td align="right">-2.723</td>
 <td align="right">0.006</td>
-<td align="right">0.016</td>
+<td align="right">0.017</td>
 <td align="left">down</td>
 </tr>
 <tr class="odd">
@@ -1069,9 +1052,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">rfit_impute</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.287</td>
-<td align="right">0.001</td>
+<td align="right">-3.042</td>
 <td align="right">0.002</td>
+<td align="right">0.006</td>
 <td align="left">down</td>
 </tr>
 <tr class="even">
@@ -1079,9 +1062,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">hurdle_nested</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.253</td>
-<td align="right">0.005</td>
+<td align="right">-2.723</td>
 <td align="right">0.014</td>
+<td align="right">0.039</td>
 <td align="left">down</td>
 </tr>
 <tr class="odd">
@@ -1089,9 +1072,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">B_vs_Ctrl</td>
 <td align="left">limpa</td>
 <td align="left">observed</td>
-<td align="right">-0.885</td>
-<td align="right">0.002</td>
-<td align="right">0.004</td>
+<td align="right">-5.238</td>
+<td align="right">0.013</td>
+<td align="right">0.021</td>
 <td align="left">down</td>
 </tr>
 <tr class="even">
@@ -1099,9 +1082,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">B_vs_Ctrl</td>
 <td align="left">limpa_nested</td>
 <td align="left">observed</td>
-<td align="right">-0.885</td>
-<td align="right">0.002</td>
-<td align="right">0.004</td>
+<td align="right">-5.238</td>
+<td align="right">0.013</td>
+<td align="right">0.021</td>
 <td align="left">down</td>
 </tr>
 <tr class="odd">
@@ -1109,9 +1092,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">B_vs_Ctrl</td>
 <td align="left">lm_impute</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.207</td>
-<td align="right">0.026</td>
-<td align="right">0.038</td>
+<td align="right">-2.172</td>
+<td align="right">0.064</td>
+<td align="right">0.086</td>
 <td align="left">down</td>
 </tr>
 <tr class="even">
@@ -1119,9 +1102,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">B_vs_Ctrl</td>
 <td align="left">limma_impute</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.207</td>
-<td align="right">0.026</td>
-<td align="right">0.038</td>
+<td align="right">-2.172</td>
+<td align="right">0.066</td>
+<td align="right">0.088</td>
 <td align="left">down</td>
 </tr>
 <tr class="odd">
@@ -1129,8 +1112,8 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">B_vs_Ctrl</td>
 <td align="left">limma_voom_impute</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.207</td>
-<td align="right">0.013</td>
+<td align="right">-2.172</td>
+<td align="right">0.014</td>
 <td align="right">0.022</td>
 <td align="left">down</td>
 </tr>
@@ -1139,9 +1122,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">B_vs_Ctrl</td>
 <td align="left">rfit_impute</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.207</td>
-<td align="right">0.008</td>
-<td align="right">0.014</td>
+<td align="right">-2.172</td>
+<td align="right">0.021</td>
+<td align="right">0.034</td>
 <td align="left">down</td>
 </tr>
 <tr class="odd">
@@ -1149,9 +1132,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">B_vs_Ctrl</td>
 <td align="left">hurdle_nested</td>
 <td align="left">lod_imputed</td>
-<td align="right">-0.207</td>
-<td align="right">0.016</td>
-<td align="right">0.029</td>
+<td align="right">-2.172</td>
+<td align="right">0.035</td>
+<td align="right">0.055</td>
 <td align="left">down</td>
 </tr>
 </tbody>
@@ -1185,17 +1168,17 @@ intensities:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>protein_Id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">top</span><span class="op">)</span>, comparison <span class="op">=</span> <span class="va">name</span>, <span class="va">top</span>, row.names <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">plain_limma</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##    protein_Id comparison      logFC  AveExpr         t      P.Value</span></span>
-<span><span class="co">## 1 0CubNR~0890  A_vs_Ctrl  0.6741462 4.549489 14.996107 4.238838e-09</span></span>
-<span><span class="co">## 2 2FL9I1~1644  A_vs_Ctrl -0.4134068 4.249730 -8.987994 6.406394e-07</span></span>
-<span><span class="co">## 3 2kfAGV~9316  A_vs_Ctrl -0.1951945 3.843225 -2.226882 5.689825e-02</span></span>
-<span><span class="co">##      adj.P.Val         B</span></span>
-<span><span class="co">## 1 6.612587e-08 11.245701</span></span>
-<span><span class="co">## 2 6.246234e-06  5.761190</span></span>
-<span><span class="co">## 3 9.862364e-02 -5.272555</span></span></code></pre>
+<pre><code><span><span class="co">##    protein_Id comparison     logFC  AveExpr         t      P.Value    adj.P.Val</span></span>
+<span><span class="co">## 1 0CubNR~0890  A_vs_Ctrl 10.411918 23.82473 15.118936 2.597408e-10 4.051956e-09</span></span>
+<span><span class="co">## 2 2FL9I1~1644  A_vs_Ctrl -5.300333 19.20371 -9.216533 1.054334e-07 1.174829e-06</span></span>
+<span><span class="co">## 3 2kfAGV~9316  A_vs_Ctrl -1.779947 14.69769 -1.724538 1.136556e-01 1.723937e-01</span></span>
+<span><span class="co">##           B</span></span>
+<span><span class="co">## 1 12.681859</span></span>
+<span><span class="co">## 2  7.969578</span></span>
+<span><span class="co">## 3 -4.604557</span></span></code></pre>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">limma_columns</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/ContrastConfiguration.html">ContrastConfiguration</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span></span>
-<span>  subject_id <span class="op">=</span> <span class="st">"protein_Id"</span>,</span>
+<span>  feature_id <span class="op">=</span> <span class="st">"protein_Id"</span>,</span>
 <span>  contrast_col <span class="op">=</span> <span class="st">"comparison"</span>,</span>
 <span>  effect_col <span class="op">=</span> <span class="st">"logFC"</span>,</span>
 <span>  score_col <span class="op">=</span> <span class="st">"t"</span>,</span>
@@ -1234,19 +1217,19 @@ intensities:</p>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">method</span>, values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">effect</span>, <span class="va">p.value</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">limma_conflicts</span> <span class="op">&lt;-</span> <span class="va">limma_comparison</span><span class="op">$</span><span class="fu">conflicts</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Without weights, prolfqua’s <code>limma</code> reproduces plain
-limma: the largest difference is 4e-15 in the effect and 5e-14 in the
+limma: the largest difference is 2e-14 in the effect and 2e-14 in the
 p-value, and neither estimates the 3 pairs of proteins without
 observations in a group (plain limma warns about them and returns NA).
 By default prolfqua weights each protein intensity by the number of
 peptides behind it (<code>nr_children</code>); this shifts the estimates
-by up to 0.13, and 11 pairs are significant with one of the two and not
+by up to 1.69, and 8 pairs are significant with one of the two and not
 with the other.</p>
 </div>
 <div class="section level2">
 <h2 id="notes-on-single-methods">Notes on single methods<a class="anchor" aria-label="anchor" href="#notes-on-single-methods"></a>
 </h2>
 <p><code>ropecaV2_nested</code> estimates the correlation of the
-peptides of a protein from the residuals, here 0.06, so that proteins
+peptides of a protein from the residuals, here 0.05, so that proteins
 with many peptides are not reported as more significant.</p>
 <p><code>hurdle_nested</code> joins an intensity model
 (<code>lm_impute</code>) and a detection model
@@ -1292,7 +1275,7 @@ per contrast, by the components that estimated them:</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.10.3</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.11.1</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

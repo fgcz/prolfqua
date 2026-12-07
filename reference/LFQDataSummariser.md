@@ -4,7 +4,7 @@ Counts and summaries of an
 [LFQData](https://fgcz.github.io/prolfqua/reference/LFQData.md) object:
 features per hierarchy level overall and per sample, missing values per
 protein and group, and the percentage abundance of proteins. Obtained
-with `LFQData$get_Summariser()`.
+with `LFQData$get_summariser()`.
 
 ## Value
 
@@ -40,6 +40,8 @@ Other LFQData:
 - [`LFQDataSummariser$new()`](#method-LFQDataSummariser-initialize)
 
 - [`LFQDataSummariser$hierarchy_counts()`](#method-LFQDataSummariser-hierarchy_counts)
+
+- [`LFQDataSummariser$summarize_hierarchy()`](#method-LFQDataSummariser-summarize_hierarchy)
 
 - [`LFQDataSummariser$hierarchy_counts_sample()`](#method-LFQDataSummariser-hierarchy_counts_sample)
 
@@ -82,11 +84,34 @@ initialize
 
 ### `LFQDataSummariser$hierarchy_counts()`
 
-summarize hierarchy
+number of distinct elements at each hierarchy level
 
 #### Usage
 
     LFQDataSummariser$hierarchy_counts()
+
+#### Returns
+
+tibble with one column per hierarchy level
+
+------------------------------------------------------------------------
+
+### `LFQDataSummariser$summarize_hierarchy()`
+
+one row per feature (e.g. protein): the number of distinct entries of
+each deeper hierarchy level (`<level>_n`, observed or not), and
+`nr_child_exp`, the largest number of observed children in any sample,
+taken from the `nr_children` column, so also defined for protein-level
+data
+
+#### Usage
+
+    LFQDataSummariser$summarize_hierarchy()
+
+#### Returns
+
+tibble with the feature columns, the `<level>_n` columns and
+`nr_child_exp`
 
 ------------------------------------------------------------------------
 
@@ -248,7 +273,7 @@ istar <- prolfqua::sim_lfq_data(level = "peptide")
 
 data <- istar$data
 lfqdata <- LFQData$new(data, istar$config)
-sum <- lfqdata$get_Summariser()
+sum <- lfqdata$get_summariser()
 sum
 #> <LFQDataSummariser>
 #>   Public:
@@ -264,6 +289,7 @@ sum
 #>     plot_hierarchy_counts_sample: function (nr_children = 1) 
 #>     plot_missingness_per_group: function () 
 #>     plot_missingness_per_group_cumsum: function () 
+#>     summarize_hierarchy: function () 
 #>     upset_interaction_missing_stats: function (tr = 2) 
 sum$hierarchy_counts()
 #> # A tibble: 1 × 2
@@ -328,7 +354,7 @@ sum$plot_missingness_per_group_cumsum()
 sum$upset_interaction_missing_stats()
 
 sum$percentage_abundance()
-#> # A tibble: 112 × 16
+#> # A tibble: 112 × 15
 #>    protein_Id  peptide_Id group_ nrReplicates nrMeasured nrNAs    sd   var
 #>    <chr>       <chr>      <chr>         <int>      <int> <int> <dbl> <dbl>
 #>  1 BEJI92~5282 HBkZvdhT   All              12          8     4  1.35  1.82
@@ -342,7 +368,7 @@ sum$percentage_abundance()
 #>  9 SGIVBl~5782 03kMlNn1   All              12          9     3  1.24  1.53
 #> 10 BEJI92~5282 qQ1GK8Un   All              12         11     1  3.69 13.6 
 #> # ℹ 102 more rows
-#> # ℹ 8 more variables: meanAbundance <dbl>, medianAbundance <dbl>, CV <dbl>,
+#> # ℹ 7 more variables: meanAbundance <dbl>, medianAbundance <dbl>,
 #> #   interaction <chr>, id <int>, abundance_percent <dbl>,
 #> #   abundance_percent_cumulative <dbl>, percent_prot <dbl>
 ```

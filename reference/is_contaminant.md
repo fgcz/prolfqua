@@ -29,8 +29,8 @@ logical vector, `TRUE` where an id looks like a contaminant
 
 Other utilities:
 [`INTERNAL_FUNCTIONS_BY_FAMILY`](https://fgcz.github.io/prolfqua/reference/INTERNAL_FUNCTIONS_BY_FAMILY.md),
-[`is_decoy()`](https://fgcz.github.io/prolfqua/reference/is_decoy.md),
-[`table_facade()`](https://fgcz.github.io/prolfqua/reference/table_facade.md)
+[`format_table()`](https://fgcz.github.io/prolfqua/reference/format_table.md),
+[`is_decoy()`](https://fgcz.github.io/prolfqua/reference/is_decoy.md)
 
 ## Examples
 

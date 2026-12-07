@@ -7,7 +7,7 @@ adds a method by writing such a class and registering it with
 [`register_facade`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 (usually from its `.onLoad()`). The base class provides the uniform API:
 `get_contrasts()` (stamped with the method name), `get_missing()`,
-`get_Plotter()`, `to_wide()` and `get_config()`.
+`get_plotter()`, `to_wide()` and `get_config()`.
 
 A subclass implements `initialize(lfqdata, modelstr, contrasts, ...)`:
 
@@ -47,7 +47,6 @@ Other modelling:
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 
@@ -76,7 +75,7 @@ Other modelling:
 
 - `facade_name`:
 
-  registry key stamped into the modelName column
+  registry key stamped into the model_name column
 
 - `.drop_na_diff`:
 
@@ -92,7 +91,7 @@ Other modelling:
 
 - [`ContrastsFacadeBase$get_missing()`](#method-ContrastsFacadeBase-get_missing)
 
-- [`ContrastsFacadeBase$get_Plotter()`](#method-ContrastsFacadeBase-get_Plotter)
+- [`ContrastsFacadeBase$get_plotter()`](#method-ContrastsFacadeBase-get_plotter)
 
 - [`ContrastsFacadeBase$to_wide()`](#method-ContrastsFacadeBase-to_wide)
 
@@ -108,6 +107,7 @@ Inherited methods
 - [`ContrastsInterface$contrast_summary_table()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-contrast_summary_table)
 - [`ContrastsInterface$extra_artifacts()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-extra_artifacts)
 - [`ContrastsInterface$filter_significant()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-filter_significant)
+- [`ContrastsInterface$get_Plotter()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-get_Plotter)
 - [`ContrastsInterface$get_contrast_sides()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-get_contrast_sides)
 - [`ContrastsInterface$get_ora()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-get_ora)
 - [`ContrastsInterface$get_rank()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-get_rank)
@@ -144,7 +144,7 @@ get contrast results, stamped with the facade key
 
 ### `ContrastsFacadeBase$get_missing()`
 
-get subject x contrast pairs that could not be estimated
+get feature x contrast pairs that could not be estimated
 
 #### Usage
 
@@ -152,20 +152,20 @@ get subject x contrast pairs that could not be estimated
 
 ------------------------------------------------------------------------
 
-### `ContrastsFacadeBase$get_Plotter()`
+### `ContrastsFacadeBase$get_plotter()`
 
 get
 [`ContrastsPlotter`](https://fgcz.github.io/prolfqua/reference/ContrastsPlotter.md)
 
 #### Usage
 
-    ContrastsFacadeBase$get_Plotter(...)
+    ContrastsFacadeBase$get_plotter(...)
 
 #### Arguments
 
 - `...`:
 
-  passed to the inner contrast object's get_Plotter
+  passed to the inner contrast object's get_plotter
 
 ------------------------------------------------------------------------
 
@@ -189,7 +189,7 @@ convert results to wide format
 
 problems and dropped items of this analysis, read from the input data,
 the aggregated data (`hurdle_nested`, `limpa_nested`) and the model(s),
-plus the subjects absent from the contrasts with the reason
+plus the features absent from the contrasts with the reason
 
 #### Usage
 
@@ -214,7 +214,7 @@ and the model(s), without evaluating contrasts (used by
 
 #### Returns
 
-tibble as `provenance()`, without the absent subjects
+tibble as `provenance()`, without the absent features
 
 ------------------------------------------------------------------------
 
@@ -259,14 +259,14 @@ facade <- ContrastsUnweightedLMFacade$new(lfqdata, "~ group_", c(AvsCtrl = "grou
 #> See $provenance().
 head(facade$get_contrasts())
 #> # A tibble: 6 × 16
-#>   modelName     estimate_type protein_Id  contrast    diff avgAbd
-#>   <chr>         <chr>         <chr>       <chr>      <dbl>  <dbl>
-#> 1 lm_unweighted observed      0EfVhX~0087 AvsCtrl  -2.62     21.1
-#> 2 lm_unweighted observed      7cbcrd~5725 AvsCtrl   2.80     20.7
-#> 3 lm_unweighted observed      9VUkAq~4703 AvsCtrl   1.67     20.3
-#> 4 lm_unweighted observed      BEJI92~5282 AvsCtrl   0.424    21.0
-#> 5 lm_unweighted observed      CGzoYe~2147 AvsCtrl  -0.598    30.8
-#> 6 lm_unweighted observed      Fl4JiV~8625 AvsCtrl  -0.0494   21.3
+#>   model_name    estimate_type protein_Id  contrast estimate avg_abundance
+#>   <chr>         <chr>         <chr>       <chr>       <dbl>         <dbl>
+#> 1 lm_unweighted observed      0EfVhX~0087 AvsCtrl   -2.62            21.1
+#> 2 lm_unweighted observed      7cbcrd~5725 AvsCtrl    2.80            20.7
+#> 3 lm_unweighted observed      9VUkAq~4703 AvsCtrl    1.67            20.3
+#> 4 lm_unweighted observed      BEJI92~5282 AvsCtrl    0.424           21.0
+#> 5 lm_unweighted observed      CGzoYe~2147 AvsCtrl   -0.598           30.8
+#> 6 lm_unweighted observed      Fl4JiV~8625 AvsCtrl   -0.0494          21.3
 #> # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <int>,
 #> #   std.error <dbl>, statistic <dbl>, df <dbl>, p.value <dbl>, conf.low <dbl>,
 #> #   conf.high <dbl>, sigma <dbl>, FDR <dbl>

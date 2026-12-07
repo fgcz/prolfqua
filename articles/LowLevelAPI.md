@@ -45,20 +45,20 @@ diagnostics.
 
 ``` r
 mod$model_df |>
-  dplyr::select(protein_Id, has_model_fit, isSingular, nr_coef_not_NA, sigma, df.residual) |>
+  dplyr::select(protein_Id, has_model_fit, is_singular, nr_coef_not_NA, sigma, df.residual) |>
   head()
 ```
 
     ## # A tibble: 6 × 6
     ## # Groups:   protein_Id [6]
-    ##   protein_Id  has_model_fit isSingular nr_coef_not_NA sigma df.residual
-    ##   <chr>       <lgl>         <lgl>               <int> <dbl>       <dbl>
-    ## 1 0EfVhX~3967 TRUE          FALSE                   3 1.40            7
-    ## 2 0m5WN4~6025 TRUE          FALSE                   3 2.74            8
-    ## 3 0YSKpy~2865 TRUE          FALSE                   3 1.33            8
-    ## 4 3QLHfm~8938 TRUE          FALSE                   3 0.907           9
-    ## 5 3QYop0~7543 TRUE          FALSE                   3 2.38            9
-    ## 6 76k03k~7094 TRUE          FALSE                   3 2.28            9
+    ##   protein_Id  has_model_fit is_singular nr_coef_not_NA sigma df.residual
+    ##   <chr>       <lgl>         <lgl>                <int> <dbl>       <dbl>
+    ## 1 0EfVhX~3967 TRUE          FALSE                    3 1.40            7
+    ## 2 0m5WN4~6025 TRUE          FALSE                    3 2.74            8
+    ## 3 0YSKpy~2865 TRUE          FALSE                    3 1.33            8
+    ## 4 3QLHfm~8938 TRUE          FALSE                    3 0.907           9
+    ## 5 3QYop0~7543 TRUE          FALSE                    3 2.38            9
+    ## 6 76k03k~7094 TRUE          FALSE                    3 2.28            9
 
 The analysis of variance per protein, and the distribution of its FDR:
 
@@ -67,14 +67,14 @@ head(mod$get_anova())
 ```
 
     ## # A tibble: 6 × 10
-    ##   protein_Id  factor    Df  Sum.Sq Mean.Sq F.value  p.value isSingular nr_coef
-    ##   <chr>       <chr>  <int>   <dbl>   <dbl>   <dbl>    <dbl> <lgl>        <int>
-    ## 1 0EfVhX~3967 group_     2  20.1    10.1     5.15  0.0421   FALSE            3
-    ## 2 0m5WN4~6025 group_     2 529.    264.     35.1   0.000109 FALSE            3
-    ## 3 0YSKpy~2865 group_     2   0.764   0.382   0.217 0.809    FALSE            3
-    ## 4 3QLHfm~8938 group_     2   5.83    2.92    3.54  0.0733   FALSE            3
-    ## 5 3QYop0~7543 group_     2  24.9    12.5     2.20  0.167    FALSE            3
-    ## 6 76k03k~7094 group_     2   9.87    4.93    0.948 0.423    FALSE            3
+    ##   protein_Id  term      df   sumsq  meansq statistic p.value is_singular nr_coef
+    ##   <chr>       <chr>  <int>   <dbl>   <dbl>     <dbl>   <dbl> <lgl>         <int>
+    ## 1 0EfVhX~3967 group_     2  20.1    10.1       5.15  4.21e-2 FALSE             3
+    ## 2 0m5WN4~6025 group_     2 529.    264.       35.1   1.09e-4 FALSE             3
+    ## 3 0YSKpy~2865 group_     2   0.764   0.382     0.217 8.09e-1 FALSE             3
+    ## 4 3QLHfm~8938 group_     2   5.83    2.92      3.54  7.33e-2 FALSE             3
+    ## 5 3QYop0~7543 group_     2  24.9    12.5       2.20  1.67e-1 FALSE             3
+    ## 6 76k03k~7094 group_     2   9.87    4.93      0.948 4.23e-1 FALSE             3
     ## # ℹ 1 more variable: FDR <dbl>
 
 ``` r
@@ -94,14 +94,14 @@ head(mod$get_coefficients())
 
     ## # A tibble: 6 × 9
     ## # Groups:   protein_Id [2]
-    ##   protein_Id  factor      Estimate Std..Error    df t.value Pr...t.. isSingular
-    ##   <chr>       <chr>          <dbl>      <dbl> <int>   <dbl>    <dbl> <lgl>     
-    ## 1 0EfVhX~3967 (Intercept)    22.0       0.494     7   44.5  7.53e-10 FALSE     
-    ## 2 0EfVhX~3967 group_B        -2.39      0.755     7   -3.17 1.57e- 2 FALSE     
-    ## 3 0EfVhX~3967 group_Ctrl     -1.37      0.755     7   -1.82 1.12e- 1 FALSE     
-    ## 4 0m5WN4~6025 (Intercept)    16.9       0.599     8   28.2  2.68e- 9 FALSE     
-    ## 5 0m5WN4~6025 group_B         6.58      0.792     8    8.31 3.32e- 5 FALSE     
-    ## 6 0m5WN4~6025 group_Ctrl      3.04      0.792     8    3.84 4.96e- 3 FALSE     
+    ##   protein_Id  term       estimate std.error    df statistic  p.value is_singular
+    ##   <chr>       <chr>         <dbl>     <dbl> <int>     <dbl>    <dbl> <lgl>      
+    ## 1 0EfVhX~3967 (Intercep…    22.0      0.494     7     44.5  7.53e-10 FALSE      
+    ## 2 0EfVhX~3967 group_B       -2.39     0.755     7     -3.17 1.57e- 2 FALSE      
+    ## 3 0EfVhX~3967 group_Ctrl    -1.37     0.755     7     -1.82 1.12e- 1 FALSE      
+    ## 4 0m5WN4~6025 (Intercep…    16.9      0.599     8     28.2  2.68e- 9 FALSE      
+    ## 5 0m5WN4~6025 group_B        6.58     0.792     8      8.31 3.32e- 5 FALSE      
+    ## 6 0m5WN4~6025 group_Ctrl     3.04     0.792     8      3.84 4.96e- 3 FALSE      
     ## # ℹ 1 more variable: nr_coef <int>
 
 [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
@@ -121,14 +121,14 @@ head(mod_rlm$get_coefficients())
 
     ## # A tibble: 6 × 9
     ## # Groups:   protein_Id [2]
-    ##   protein_Id  factor      Estimate Std..Error    df t.value  Pr...t.. isSingular
-    ##   <chr>       <chr>          <dbl>      <dbl> <dbl>   <dbl>     <dbl> <lgl>     
-    ## 1 0EfVhX~3967 (Intercept)    21.9       0.394  5.98   55.6    2.39e-9 FALSE     
-    ## 2 0EfVhX~3967 group_B        -2.29      0.601  5.98   -3.81   8.94e-3 FALSE     
-    ## 3 0EfVhX~3967 group_Ctrl     -1.27      0.601  5.98   -2.11   7.91e-2 FALSE     
-    ## 4 0m5WN4~6025 (Intercept)    16.9       0.606  7.71   27.9    5.03e-9 FALSE     
-    ## 5 0m5WN4~6025 group_B         6.72      0.802  7.71    8.38   3.87e-5 FALSE     
-    ## 6 0m5WN4~6025 group_Ctrl      3.04      0.802  7.71    3.79   5.67e-3 FALSE     
+    ##   protein_Id  term        estimate std.error    df statistic p.value is_singular
+    ##   <chr>       <chr>          <dbl>     <dbl> <dbl>     <dbl>   <dbl> <lgl>      
+    ## 1 0EfVhX~3967 (Intercept)    21.9      0.394  5.98     55.6  2.39e-9 FALSE      
+    ## 2 0EfVhX~3967 group_B        -2.29     0.601  5.98     -3.81 8.94e-3 FALSE      
+    ## 3 0EfVhX~3967 group_Ctrl     -1.27     0.601  5.98     -2.11 7.91e-2 FALSE      
+    ## 4 0m5WN4~6025 (Intercept)    16.9      0.606  7.71     27.9  5.03e-9 FALSE      
+    ## 5 0m5WN4~6025 group_B         6.72     0.802  7.71      8.38 3.87e-5 FALSE      
+    ## 6 0m5WN4~6025 group_Ctrl      3.04     0.802  7.71      3.79 5.67e-3 FALSE      
     ## # ℹ 1 more variable: nr_coef <int>
 
 ## From a formula to coefficient weights
@@ -190,14 +190,14 @@ drop(weights %*% coef(fit))
     ##  1.372319 -1.018651 21.308545 20.113060
 
 ``` r
-dplyr::filter(fa$get_contrasts(), protein_Id == fa$model$model_df$protein_Id[1])[, c("contrast", "diff")]
+dplyr::filter(fa$get_contrasts(), protein_Id == fa$model$model_df$protein_Id[1])[, c("contrast", "estimate")]
 ```
 
     ## # A tibble: 2 × 2
-    ##   contrast  diff
-    ##   <chr>    <dbl>
-    ## 1 AvsC      1.37
-    ## 2 BvsC     -1.02
+    ##   contrast estimate
+    ##   <chr>       <dbl>
+    ## 1 AvsC         1.37
+    ## 2 BvsC        -1.02
 
 If another level were the reference, the coefficients and the weights
 would change, but each contrast of group means would estimate the same
@@ -257,16 +257,16 @@ drop(weights2 %*% coef(fit2))[names(contrasts2)]
     ##  -0.4088817  -2.1299824   1.3122189   3.4422013
 
 ``` r
-dplyr::filter(fa2$get_contrasts(), protein_Id == fa2$model$model_df$protein_Id[1])[, c("contrast", "diff")]
+dplyr::filter(fa2$get_contrasts(), protein_Id == fa2$model$model_df$protein_Id[1])[, c("contrast", "estimate")]
 ```
 
     ## # A tibble: 4 × 2
-    ##   contrast      diff
-    ##   <chr>        <dbl>
-    ## 1 B_vs_A      -0.409
-    ## 2 B_vs_A_at_X -2.13 
-    ## 3 B_vs_A_at_Z  1.31 
-    ## 4 interaction  3.44
+    ##   contrast    estimate
+    ##   <chr>          <dbl>
+    ## 1 B_vs_A        -0.409
+    ## 2 B_vs_A_at_X   -2.13 
+    ## 3 B_vs_A_at_Z    1.31 
+    ## 4 interaction    3.44
 
 The weights assume categorical predictors and the usual intercept-based
 coding; they do not give marginal means for continuous covariates or
@@ -325,7 +325,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.10.3
+    ## [1] prolfqua_1.11.1
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       

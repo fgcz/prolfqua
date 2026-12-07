@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-06</h4>
+            <h4 data-toc-skip class="date">2026-12-07</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/ModelBasedImputation.Rmd" class="external-link"><code>vignettes/ModelBasedImputation.Rmd</code></a></small>
       <div class="d-none name"><code>ModelBasedImputation.Rmd</code></div>
@@ -269,7 +269,7 @@ samples, are the closest the data comes to the detection limit; the LOD
 is the median of their mean intensities. Pass <code>lod</code> to
 <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code> to use a LOD of your own.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va"><a href="../reference/MissingHelpers.html">MissingHelpers</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">lfq</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span>, <span class="va">lfq</span><span class="op">$</span><span class="fu">get_config</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="fu">get_lod</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va"><a href="../reference/MissingHelpers.html">MissingHelpers</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">lfq</span><span class="op">)</span><span class="op">$</span><span class="fu">get_lod</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 15.97769</span></span></code></pre>
 <p>The proteins with an empty group after imputation; compare with the
 table above:</p>
@@ -399,7 +399,7 @@ and after.</p>
 <code class="sourceCode R"><span><span class="va">after</span> <span class="op">&lt;-</span> <span class="va">filled</span><span class="op">$</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">data_wide</span><span class="op">(</span>as.matrix <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">row_order</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">after</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">hclust</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">after</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">order</span><span class="op">]</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ht_before</span> <span class="op">&lt;-</span> <span class="va">lfq</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span>row_order <span class="op">=</span> <span class="va">row_order</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ht_before</span> <span class="op">&lt;-</span> <span class="va">lfq</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span>row_order <span class="op">=</span> <span class="va">row_order</span><span class="op">)</span></span>
 <span><span class="va">ht_before</span></span></code></pre></div>
 <div class="figure">
 <img src="ModelBasedImputation_files/figure-html/heatmapBefore-1.png" class="r-plt" alt="Before imputation: missing cells are grey." width="700"><p class="caption">
@@ -407,7 +407,7 @@ Before imputation: missing cells are grey.
 </p>
 </div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ht_after</span> <span class="op">&lt;-</span> <span class="va">filled</span><span class="op">$</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span>row_order <span class="op">=</span> <span class="va">row_order</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ht_after</span> <span class="op">&lt;-</span> <span class="va">filled</span><span class="op">$</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span>row_order <span class="op">=</span> <span class="va">row_order</span><span class="op">)</span></span>
 <span><span class="va">ht_after</span></span></code></pre></div>
 <div class="figure">
 <img src="ModelBasedImputation_files/figure-html/heatmapAfter-1.png" class="r-plt" alt="After imputation: every cell holds a value." width="700"><p class="caption">
@@ -423,9 +423,9 @@ values; after imputation it uses all proteins.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n_complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">filled</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">route</span> <span class="op">==</span> <span class="st">"complete"</span><span class="op">)</span></span>
 <span><span class="fu">gridExtra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gridExtra/man/arrangeGrob.html" class="external-link">grid.arrange</a></span><span class="op">(</span></span>
-<span>  <span class="va">lfq</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">pca</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">lfq</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">pca</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Before imputation: "</span>, <span class="va">n_complete</span>, <span class="st">" complete proteins"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="va">filled</span><span class="op">$</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">pca</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">filled</span><span class="op">$</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">pca</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"After imputation: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">filled</span><span class="op">$</span><span class="va">summary</span><span class="op">)</span>, <span class="st">" proteins"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  ncol <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -471,7 +471,7 @@ matrix to look at the data; for tests use the contrasts of
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5    prolfqua_1.10.3  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5    prolfqua_1.11.1  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         </span></span>

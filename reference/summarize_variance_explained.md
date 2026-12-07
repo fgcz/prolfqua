@@ -23,22 +23,27 @@ summarize_variance_explained(lfqdata, modelstr = NULL)
 
 - modelstr:
 
-  model formula string, as in `strategy_lm()`. `NULL` (default) uses the
-  full factorial of `lfqdata$relevant_factor_keys()`, for example
-  `"log2_abundance ~ Treatment * Background"`.
+  right-hand side of the model formula, as in
+  [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md),
+  e.g. `"~ Treatment + Background"`; the response of `lfqdata` is
+  prepended. `NULL` (default) uses the full factorial of
+  `lfqdata$relevant_factor_keys()`, for example
+  `"~ Treatment * Background"`.
 
 ## Value
 
 A tibble with one row per feature and ANOVA term, residuals included:
-the feature keys, `factor`, `Df`, `Sum.Sq`, `SS_total` (the feature's
-total sum of squares), `eta2` (`Sum.Sq / SS_total`) and `R2` (the
-feature's model R^2, `1 - SS_residual / SS_total`, repeated on each of
-its rows).
+the feature keys, `term`, `df`, `sumsq`, `sumsq_total` (the feature's
+total sum of squares), `eta2` (`sumsq / sumsq_total`) and `R2` (the
+feature's model R^2, `1 - SS_residual / sumsq_total`, repeated on each
+of its rows). The attribute `settings` holds the formula and the numbers
+of features fitted and used; the attribute `provenance` lists the
+features left out.
 
 ## Details
 
 One model is fitted per lowest-level feature (all hierarchy keys), the
-grouping of `LFQData$get_Stats()$stats()`. Missing responses are omitted
+grouping of `LFQData$get_stats()$stats()`. Missing responses are omitted
 within each fit. Only full-rank fits with more than one residual degree
 of freedom are kept, so all features share the same terms; a message
 reports how many features were left out.
@@ -84,16 +89,16 @@ ve <- summarize_variance_explained(lfqdata)
 #> See $provenance().
 head(ve)
 #> # A tibble: 6 × 7
-#>   protein_Id  factor       Df Sum.Sq SS_total  eta2    R2
-#>   <chr>       <chr>     <int>  <dbl>    <dbl> <dbl> <dbl>
-#> 1 0EfVhX~5954 group_        2 53.0      76.3  0.694 0.694
-#> 2 0EfVhX~5954 Residuals     9 23.3      76.3  0.306 0.694
-#> 3 0m5WN4~1448 group_        2  0.892     4.48 0.199 0.199
-#> 4 0m5WN4~1448 Residuals     5  3.59      4.48 0.801 0.199
-#> 5 7cbcrd~8305 group_        2 19.1      25.0  0.765 0.765
-#> 6 7cbcrd~8305 Residuals     9  5.89     25.0  0.235 0.765
+#>   protein_Id  term         df  sumsq sumsq_total  eta2    R2
+#>   <chr>       <chr>     <int>  <dbl>       <dbl> <dbl> <dbl>
+#> 1 0EfVhX~5954 group_        2 53.0         76.3  0.694 0.694
+#> 2 0EfVhX~5954 Residuals     9 23.3         76.3  0.306 0.694
+#> 3 0m5WN4~1448 group_        2  0.892        4.48 0.199 0.199
+#> 4 0m5WN4~1448 Residuals     5  3.59         4.48 0.801 0.199
+#> 5 7cbcrd~8305 group_        2 19.1         25.0  0.765 0.765
+#> 6 7cbcrd~8305 Residuals     9  5.89        25.0  0.235 0.765
 pooled_variance_explained(ve)
-#>      factor     eta2
+#>        term     eta2
 #> 1    group_ 0.681619
 #> 2 Residuals 0.318381
 ```

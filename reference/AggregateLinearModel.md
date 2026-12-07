@@ -140,14 +140,13 @@ istar <- prolfqua::sim_lfq_data(level = "peptide")
 data <- istar$data |> dplyr::filter(protein_Id %in% sample(protein_Id, 100))
 lfqdata <- LFQData$new(data, istar$config)
 lfqTrans <- transform_lfqdata(lfqdata$clone(), "robscale")
-#> Transformed response column added: log2_abundance
 
-agg <- lfqTrans$get_Aggregator("rlm", prefix = "protein")
+agg <- lfqTrans$get_aggregator("rlm", prefix = "protein")
 agg$aggregate()
 p <- agg$plot()
 p$plots[[1]]
 
 
-agg_lm <- lfqTrans$get_Aggregator("lm", prefix = "protein")
+agg_lm <- lfqTrans$get_aggregator("lm", prefix = "protein")
 agg_lm$aggregate()
 ```

@@ -1,8 +1,7 @@
-# Format a table for reports
+# Format a table for reports (deprecated)
 
-Formats a table for reports with
-[`knitr::kable()`](https://rdrr.io/pkg/knitr/man/kable.html), or returns
-it unchanged, so report code does not depend on the table package.
+Deprecated: use
+[`format_table()`](https://fgcz.github.io/prolfqua/reference/format_table.md).
 
 ## Usage
 
@@ -30,26 +29,5 @@ table_facade(df, caption, digits = getOption("digits"), kable = TRUE)
 
 ## Value
 
-a `knitr_kable` table, or `df` unchanged when `kable = FALSE`
-
-## See also
-
-Other utilities:
-[`INTERNAL_FUNCTIONS_BY_FAMILY`](https://fgcz.github.io/prolfqua/reference/INTERNAL_FUNCTIONS_BY_FAMILY.md),
-[`is_contaminant()`](https://fgcz.github.io/prolfqua/reference/is_contaminant.md),
-[`is_decoy()`](https://fgcz.github.io/prolfqua/reference/is_decoy.md)
-
-## Examples
-
-``` r
-table_facade(head(iris, 3), caption = "Iris preview")
-#> 
-#> 
-#> Table: Iris preview
-#> 
-#> | Sepal.Length| Sepal.Width| Petal.Length| Petal.Width|Species |
-#> |------------:|-----------:|------------:|-----------:|:-------|
-#> |          5.1|         3.5|          1.4|         0.2|setosa  |
-#> |          4.9|         3.0|          1.4|         0.2|setosa  |
-#> |          4.7|         3.2|          1.3|         0.2|setosa  |
-```
+as
+[`format_table()`](https://fgcz.github.io/prolfqua/reference/format_table.md)

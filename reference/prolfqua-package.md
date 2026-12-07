@@ -50,7 +50,7 @@ one laptop; times scale with the machine.
   proteins in about a second or less; `limpa_nested`, which also
   aggregates, takes about 1.5 s per 1,000 proteins.
 
-- Per-subject backends fit one model per protein or peptide on a single
+- Per-feature backends fit one model per protein or peptide on a single
   thread, contrasts included: about 1 ms per protein for `lm`, 1 ms per
   peptide for the ROPECA methods, 5 ms per protein for `hurdle_nested`
   and 10 to 16 ms for `lmer_nested`, which is two to three minutes at
@@ -61,7 +61,7 @@ one laptop; times scale with the machine.
   (`write_plots()`) and 0.2 s (`write_boxplots()`) per protein, one page
   each; `write_plots(subset = )` limits their cost.
 
-- Per-subject backends keep every fitted model (about 9 KB per protein
+- Per-feature backends keep every fitted model (about 9 KB per protein
   for `lm`, 40 KB for `lmer_nested`), so that
   [`predict()`](https://rdrr.io/r/stats/predict.html),
   [`residuals()`](https://rdrr.io/r/stats/residuals.html) and
@@ -102,7 +102,7 @@ turn zero intensities (not detected) into `NA`. Fitting and aggregation
 stop with a classed error on `Inf`, `-Inf` or `NaN` intensities
 (`prolfqua_error_nonfinite_response`), on `NA` in hierarchy, factor or
 sample columns (`prolfqua_error_missing_key`), and on inputs without
-rows (`prolfqua_error_bad_argument`). A subject whose residual variance
+rows (`prolfqua_error_bad_argument`). A feature whose residual variance
 is zero (constant or noiseless response) keeps its estimated difference,
 but its test statistics are `NA`, with a `prolfqua_zero_variance`
 warning, and it is left out of the variance moderation prior.
@@ -136,7 +136,7 @@ features and proteins (`remove_decoys()`, `remove_contaminants()`,
 `filter_proteins_by_peptide_count()`), estimation warnings in
 aggregation (e.g. `rlm` not converging), failed, warned, singular and
 LOD-refit fits, missing responses dropped per fit and, for an analysis,
-the subjects absent from the contrasts with the reason. Each step
+the features absent from the contrasts with the reason. Each step
 reports its new entries once: failures as one warning of class
 `prolfqua_fit_failed`, everything else as one `prolfqua_message`, which
 `prolfqua.verbose = FALSE` silences. Derived data (transformed, subset,
@@ -167,12 +167,12 @@ release. Changes affecting analyses are recorded in NEWS.
 - Hierarchy and hierarchy depth:
 
   Ordered measurement levels, such as protein, peptide and precursor.
-  Depth selects the levels identifying a modelled subject; deeper levels
+  Depth selects the levels identifying a modelled feature; deeper levels
   identify its child features.
 
-- subject_id:
+- feature_id:
 
-  The identifier columns of a modelled subject, usually one protein or a
+  The identifier columns of a modelled feature, usually one protein or a
   protein-peptide pair.
 
 - Factor:
@@ -207,7 +207,7 @@ release. Changes affecting analyses are recorded in NEWS.
 
 - Model:
 
-  Fitted regressions and their diagnostics, either per subject or in a
+  Fitted regressions and their diagnostics, either per feature or in a
   matrix representation used by limma.
 
 - Facade:
@@ -215,9 +215,19 @@ release. Changes affecting analyses are recorded in NEWS.
   An analysis object composing a strategy, model and contrast
   calculation behind the same result and plotting interface.
 
+- Naming:
+
+  Functions, methods, arguments and result columns are snake_case, with
+  broom's column names (`estimate`, `std.error`, `statistic`, `p.value`,
+  `term`) and established abbreviations (`FDR`, `R2`) kept. Only R6
+  class names are UpperCamelCase. Getters are lowercase:
+  `get_plotter()`, `get_summariser()`, `get_stats()`, `get_aggregator()`
+  return a helper object bound to the data, `get_config()` its
+  configuration.
+
 - Aggregated and nested input:
 
-  Aggregated input has the same hierarchy keys as the output subject.
+  Aggregated input has the same hierarchy keys as the output feature.
   Nested input also has child-feature keys; the analysis reports
   parent-level contrasts.
 
@@ -232,7 +242,7 @@ release. Changes affecting analyses are recorded in NEWS.
   The limit of detection on the working response scale, supplied
   explicitly or estimated from low-observation group means. Imputation
   replaces missing responses. The LOD methods refit otherwise
-  unestimable subjects and borrow variance from successful fits.
+  unestimable features and borrow variance from successful fits.
 
 - estimate_type:
 
@@ -273,7 +283,7 @@ release. Changes affecting analyses are recorded in NEWS.
   On the working scale, classical linear models assume a linear mean,
   independent errors and constant residual variance; exact t inference
   also assumes normal errors. Weights allow specified relative variances
-  and mixed models allow specified dependence within subjects. Outliers
+  and mixed models allow specified dependence within features. Outliers
   and heavy-tailed errors pull least-squares estimates; the robust
   methods rlm and rfit limit their influence. Robust, detection and
   imputation methods have different assumptions; diagnostics and the

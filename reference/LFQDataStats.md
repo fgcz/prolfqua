@@ -359,7 +359,7 @@ The objects of this class are cloneable with this method.
 ``` r
 # study variance of not normalized data
 #source("c:/Users/wewol/prog/prolfqua/R/LFQData.R")
-runallfuncs <- function(x){
+runallfuncs <- function(x, power = TRUE){
 
   stopifnot("data.frame" %in% class(x$stats()))
   stopifnot("data.frame" %in% class(x$stats_wide()))
@@ -371,8 +371,8 @@ runallfuncs <- function(x){
   stopifnot("ggplot" %in% class(x$violin()))
   stopifnot("ggplot" %in% class(x$violin_median()))
   stopifnot("ggplot" %in% class(x$stdv_vs_mean(size = 400)))
-  # the power methods need transformed data and raise an error otherwise
-  if (x$lfq$is_transformed()) {
+  # the power methods need transformed data with replicates and raise an error otherwise
+  if (power && x$lfq$is_transformed()) {
     stopifnot(is.list(x$power_fdr_pilot(delta_mean = 0.1, max_n = 20)))
   }
 }
@@ -385,7 +385,9 @@ bb <- prolfqua::sim_lfq_data(level = "peptide")
 
 
 lfqdata <- LFQData$new(bb$data, bb$config)
-lfqstats <- lfqdata$get_Stats()
+# treated as raw intensities, the statistics include the CV
+lfqdata$is_transformed(FALSE)
+lfqstats <- lfqdata$get_stats()
 stopifnot(ncol(lfqstats$stats_wide()) == 30)
 lfqstats$violin()
 
@@ -397,7 +399,7 @@ x <- lfqstats
 
 lfqdata <- LFQData$new(bb$data, bb$config)
 lfqdata$is_transformed(TRUE)
-lfqstats <- lfqdata$get_Stats()
+lfqstats <- lfqdata$get_stats()
 stopifnot(ncol(lfqstats$stats_wide()) == 26)
 runallfuncs(lfqstats)
 
@@ -405,10 +407,10 @@ runallfuncs(lfqstats)
 
 
 # estimates statistics for all samples
-lfqstats <- lfqdata$get_Stats(stats = "all")
+lfqstats <- lfqdata$get_stats(stats = "all")
 stopifnot(ncol(lfqstats$stats_wide()) == 8)
 runallfuncs(lfqstats)
-lfqstats <- lfqdata$get_Stats(stats = "interaction")
+lfqstats <- lfqdata$get_stats(stats = "interaction")
 stopifnot(ncol(lfqstats$stats_wide()) == 20)
 runallfuncs(lfqstats)
 
@@ -427,10 +429,10 @@ lfq1$factors()
 #> 2 B_V1    B_V1       B     
 #> 3 Ctrl_V1 Ctrl_V1    Ctrl  
 lfqdata <- LFQData$new(bb$data, bb$config)
-lfqstats <- lfqdata$get_Stats()
+lfqstats <- lfqdata$get_stats()
 
 # stopifnot(ncol(lfqstats$stats_wide()) == 30)
 lfqstats$violin()
 
-runallfuncs(lfqstats)
+runallfuncs(lfqstats, power = FALSE)
 ```

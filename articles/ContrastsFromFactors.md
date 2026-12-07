@@ -201,18 +201,18 @@ config$factor_depth <- 1
 lfq <- LFQData$new(data, config)
 
 fa <- build_contrast_analysis(lfq, "~ G_", contrasts_ab, method = "lm")
-head(fa$get_contrasts()[, c("protein_Id", "contrast", "diff", "p.value", "FDR")])
+head(fa$get_contrasts()[, c("protein_Id", "contrast", "estimate", "p.value", "FDR")])
 ```
 
     ## # A tibble: 6 × 5
-    ##   protein_Id  contrast    diff   p.value      FDR
-    ##   <chr>       <chr>      <dbl>     <dbl>    <dbl>
-    ## 1 0EfVhX~2956 B_vs_A   -0.576  0.267     0.364   
-    ## 2 0m5WN4~6730 B_vs_A    1.84   0.0106    0.0309  
-    ## 3 7cbcrd~2687 B_vs_A   -1.10   0.0656    0.151   
-    ## 4 7QuTub~6175 B_vs_A   -0.0342 0.946     0.946   
-    ## 5 9VUkAq~3402 B_vs_A    1.64   0.0000481 0.000288
-    ## 6 At886V~7759 B_vs_A    0.765  0.187     0.299
+    ##   protein_Id  contrast estimate   p.value      FDR
+    ##   <chr>       <chr>       <dbl>     <dbl>    <dbl>
+    ## 1 0EfVhX~2956 B_vs_A    -0.576  0.267     0.364   
+    ## 2 0m5WN4~6730 B_vs_A     1.84   0.0106    0.0309  
+    ## 3 7cbcrd~2687 B_vs_A    -1.10   0.0656    0.151   
+    ## 4 7QuTub~6175 B_vs_A    -0.0342 0.946     0.946   
+    ## 5 9VUkAq~3402 B_vs_A     1.64   0.0000481 0.000288
+    ## 6 At886V~7759 B_vs_A     0.765  0.187     0.299
 
 ## Session Info
 
@@ -241,7 +241,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.10.3  BiocStyle_2.40.0
+    ## [1] prolfqua_1.11.1  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] utf8_1.2.6          sass_0.5.0          generics_0.1.4     

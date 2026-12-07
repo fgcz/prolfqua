@@ -17,7 +17,7 @@ without favouring any of them by construction."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -127,8 +127,9 @@ one whole number runs the draws under <code><a href="https://withr.r-lib.org/ref
 p-value), <code>p_below_0.05</code>, <code>p_below_0.01</code> (shares of p-values),
 <code>n_FDR_below_0.05</code>, <code>ks_D</code> (Kolmogorov-Smirnov distance of the p-values
 from the uniform distribution), and the list-columns <code>assignment</code> (sample
-name and <code>pseudo_group_</code> per sample) and <code>contrasts</code> (subject keys,
-<code>diff</code>, <code>p.value</code> and <code>FDR</code>).</p>
+name and <code>pseudo_group_</code> per sample) and <code>contrasts</code> (feature keys,
+<code>estimate</code>, <code>p.value</code> and <code>FDR</code>). The attribute <code>settings</code> holds the method, model formula, contrast, strata,
+number of splits drawn, <code>n_features</code> and <code>seed</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

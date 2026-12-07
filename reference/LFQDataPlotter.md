@@ -4,7 +4,7 @@ Plots of an
 [LFQData](https://fgcz.github.io/prolfqua/reference/LFQData.md) object:
 intensity distributions, boxplots per protein, heatmaps of intensities,
 correlations and missing values, PCA, pairs plots and UpSet plots of
-missingness. Obtained with `LFQData$get_Plotter()`; the `write_*`
+missingness. Obtained with `LFQData$get_plotter()`; the `write_*`
 methods write per-protein plots to PDF files. Create various
 visualization of the LFQData
 
@@ -556,14 +556,14 @@ istar <- sim_lfq_data(level = "peptide")
 lfqdata <- LFQData$new(
  istar$data,
  istar$config)
-lfqplotter <- lfqdata$get_Plotter()
+lfqplotter <- lfqdata$get_plotter()
 
 stopifnot(methods::is(lfqplotter$heatmap(), "Heatmap"))
 stopifnot(methods::is(lfqplotter$heatmap_cor(), "Heatmap"))
 stopifnot("ggplot" %in% class(lfqplotter$pca()))
-#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_Aggregator('limpa', impute_only = TRUE)$aggregate().
+#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_aggregator('limpa', impute_only = TRUE)$aggregate().
 stopifnot("plotly" %in%  class(lfqplotter$pca_plotly()))
-#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_Aggregator('limpa', impute_only = TRUE)$aggregate().
+#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_aggregator('limpa', impute_only = TRUE)$aggregate().
 tmp <- lfqplotter$boxplots()
 stopifnot("ggplot" %in%  class(tmp$boxplot[[1]]))
 stopifnot("ggplot" %in% class(lfqplotter$missingness_histogram()))

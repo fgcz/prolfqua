@@ -13,7 +13,7 @@ FDR and absolute effect thresholds."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,7 +100,14 @@ FDR and absolute effect thresholds.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'ContrastsFacadeBase'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">x</span>, type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fitted"</span>, <span class="st">"volcano"</span>, <span class="st">"ma"</span><span class="op">)</span>, subject <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">0.95</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fitted"</span>, <span class="st">"volcano"</span>, <span class="st">"ma"</span><span class="op">)</span>,</span>
+<span>  feature <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  <span class="va">subject</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -137,8 +144,8 @@ unused by the other methods.</p></dd>
 
 
 <dt id="arg-newdata">newdata<a class="anchor" aria-label="anchor" href="#arg-newdata"></a></dt>
-<dd><p>for <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>: data frame with the subject identifier and predictor columns; <code>NULL</code> (default)
-predicts every subject in every sample of the analysis input, including samples with missing responses.</p></dd>
+<dd><p>for <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>: data frame with the feature identifier and predictor columns; <code>NULL</code> (default)
+predicts every feature in every sample of the analysis input, including samples with missing responses.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
@@ -146,9 +153,13 @@ predicts every subject in every sample of the analysis input, including samples 
 Hurdle analyses default to volcano because they have two models.</p></dd>
 
 
-<dt id="arg-subject">subject<a class="anchor" aria-label="anchor" href="#arg-subject"></a></dt>
-<dd><p>character vector of identifiers from the first model subject
+<dt id="arg-feature">feature<a class="anchor" aria-label="anchor" href="#arg-feature"></a></dt>
+<dd><p>character vector of identifiers from the first model feature
 column for fitted plots; <code>NULL</code> selects up to six by FDR in the first contrast.</p></dd>
+
+
+<dt id="arg-subject">subject<a class="anchor" aria-label="anchor" href="#arg-subject"></a></dt>
+<dd><p>deprecated, use <code>feature</code></p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -158,39 +169,39 @@ class <code>summary.ContrastsFacadeBase</code>, with method, formula, fit status
 <code>per_contrast</code> table of estimated, missing, significant, up and down counts
 and median sigma and degrees of freedom when available.
 Matrix models report <code>NA</code> for singularity because it is not recorded by limma.
-<code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> returns subject identifiers, term, estimate, standard error and df.
+<code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> returns feature identifiers, term, estimate, standard error and df.
 <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> adds Wald t confidence limits (<code>conf.low</code>, <code>conf.high</code>).
 Limma uses moderated standard errors and degrees of freedom; Firth logistic
 fits use normal Wald intervals (infinite df). <code><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula()</a></code> returns the fitted
-model specification and <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code> returns a subject-keyed observation-count table.
+model specification and <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code> returns a feature-keyed observation-count table.
 Counts exclude LOD-filled responses. Combined hurdle results have no single
 coefficient table, formula or observation count; inspect their intensity
 and detection facades through <code>analysis$contrast</code> instead.
-<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> return subject, sample, factor and available
-child identifiers, <code>response</code>, <code>fitted</code> or <code>residual</code>, and a subject-level
+<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> return feature, sample, factor and available
+child identifiers, <code>response</code>, <code>fitted</code> or <code>residual</code>, and a feature-level
 <code>imputed</code> flag. Only observed responses from successful fits are included.
 Values use the fitting scale: transformed intensity or detection probability.
 Binomial responses are the fitted model's adjusted detection proportions;
 response residuals equal response minus fitted value. Hurdle results require
 selecting an intensity or detection component for these methods too.
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> returns a ggplot visibly. By default, observed responses and fitted
-cell means with confidence intervals are shown for six subjects selected by
+cell means with confidence intervals are shown for six features selected by
 the smallest FDR in the first contrast. Mixed-model means use fixed effects
 and Satterthwaite uncertainty; detection means and limits are probabilities.
 ROPECA displays one panel per peptide of each selected protein. Hurdle
 analyses default to the volcano plot; request a component for fitted plots.
-<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> returns subject identifiers, <code>term</code>, <code>term2</code> and <code>covariance</code>.
+<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> returns feature identifiers, <code>term</code>, <code>term2</code> and <code>covariance</code>.
 It uses backend covariance (borrowed for LOD refits) or, for matrix models,
-the moderated variance times the inverse of the per-subject weighted design
+the moderated variance times the inverse of the per-feature weighted design
 crossproduct. Failed matrix fits are omitted.
 <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns <code>newdata</code> with <code>prediction</code> on the fitting scale (probabilities for detection models;
-mixed models at population level, without random effects) and <code>imputed</code> (the subject's fit is a
+mixed models at population level, without random effects) and <code>imputed</code> (the feature's fit is a
 limit-of-detection refit). Hurdle results predict per component.
-The fit status counts subjects that did not converge (<code>not_converged</code>). Per subject, <code>converged</code> and
-<code>iterations</code> are columns of the model table: <code>analysis$model$model_df</code> for per-subject backends,
+The fit status counts features that did not converge (<code>not_converged</code>). Per feature, <code>converged</code> and
+<code>iterations</code> are columns of the model table: <code>analysis$model$model_df</code> for per-feature backends,
 <code>analysis$model$models$model_df</code> for <code>firth</code>; hurdle results keep one table per component
 (<code>analysis$contrast$intensity$model</code>, <code>analysis$contrast$detection$model</code>). Matrix backends (limma, deqms,
-limpa) keep no per-subject status.</p>
+limpa) keep no per-feature status.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -207,7 +218,6 @@ limpa) keep no per-subject status.</p>
 <code><a href="lookup_facade.html">lookup_facade()</a></code>,
 <code><a href="merge_contrasts_results.html">merge_contrasts_results()</a></code>,
 <code><a href="nested_model_test.html">nested_model_test()</a></code>,
-<code><a href="pivot_model_contrasts_to_wide.html">pivot_model_contrasts_to_wide()</a></code>,
 <code><a href="register_facade.html">register_facade()</a></code></p></div>
     </div>
 
@@ -223,9 +233,9 @@ limpa) keep no per-subject status.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> prolfqua analysis: lm ( ContrastsLMFacade )</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Formula: abundance ~ group_ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Contrasts: A_vs_Ctrl </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Input subjects: 10 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Input features: 10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   subjects fitted failed singular imputed not_converged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   features fitted failed singular imputed not_converged</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>       10     10      0        0       0             0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Provenance: 0 failure and 0 other entries; see $provenance() </span>
@@ -243,7 +253,7 @@ limpa) keep no per-subject status.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> prolfqua analysis summary: lm </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Formula: abundance ~ group_ </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   subjects fitted failed singular imputed not_converged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   features fitted failed singular imputed not_converged</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>       10     10      0        0       0             0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 8</span></span>
@@ -283,7 +293,7 @@ limpa) keep no per-subject status.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> 2kfAGV~7674 group_Ctrl     0.123     0.863     9    -<span style="color: #BB0000;">1.83</span>      2.07</span>
 <span class="r-in"><span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> abundance ~ group_</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x62aa55187a88&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: 0x556177d5d2e8&gt;</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   protein_Id   nobs</span>

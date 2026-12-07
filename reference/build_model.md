@@ -1,6 +1,6 @@
 # Build protein models from data
 
-Fits one model per subject (by default per protein) and returns the fits
+Fits one model per feature (by default per protein) and returns the fits
 with their status. Failed fits are kept as rows without a model. Use it
 for coefficients and ANOVA tables; for contrasts use
 [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md).
@@ -25,7 +25,7 @@ build_model(lfqdata, modelstr, method = "lm", ...)
 
 - method:
 
-  model fitted per subject: `"lm"` (linear model), `"lmer"` (linear
+  model fitted per feature: `"lm"` (linear model), `"lmer"` (linear
   mixed model, [`lme4::lmer`](https://rdrr.io/pkg/lme4/man/lmer.html)),
   `"rlm"` (robust linear model,
   [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html)) or `"rfit"`
@@ -83,7 +83,6 @@ Other modelling:
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 
@@ -102,25 +101,25 @@ mod <- build_model(lfqdata, "~ group_")
 head(mod$get_coefficients())
 #> # A tibble: 6 × 9
 #> # Groups:   protein_Id [2]
-#>   protein_Id  factor      Estimate Std..Error    df t.value Pr...t.. isSingular
-#>   <chr>       <chr>          <dbl>      <dbl> <int>   <dbl>    <dbl> <lgl>     
-#> 1 0EfVhX~5954 (Intercept)   24.6        0.805     9  30.5   2.12e-10 FALSE     
-#> 2 0EfVhX~5954 group_B        2.42       1.14      9   2.13  6.23e- 2 FALSE     
-#> 3 0EfVhX~5954 group_Ctrl    -2.72       1.14      9  -2.39  4.06e- 2 FALSE     
-#> 4 0m5WN4~1448 (Intercept)   17.7        0.599     5  29.5   8.45e- 7 FALSE     
-#> 5 0m5WN4~1448 group_B       -0.924      0.848     5  -1.09  3.25e- 1 FALSE     
-#> 6 0m5WN4~1448 group_Ctrl    -0.600      0.734     5  -0.817 4.51e- 1 FALSE     
+#>   protein_Id  term       estimate std.error    df statistic  p.value is_singular
+#>   <chr>       <chr>         <dbl>     <dbl> <int>     <dbl>    <dbl> <lgl>      
+#> 1 0EfVhX~5954 (Intercep…   24.6       0.805     9    30.5   2.12e-10 FALSE      
+#> 2 0EfVhX~5954 group_B       2.42      1.14      9     2.13  6.23e- 2 FALSE      
+#> 3 0EfVhX~5954 group_Ctrl   -2.72      1.14      9    -2.39  4.06e- 2 FALSE      
+#> 4 0m5WN4~1448 (Intercep…   17.7       0.599     5    29.5   8.45e- 7 FALSE      
+#> 5 0m5WN4~1448 group_B      -0.924     0.848     5    -1.09  3.25e- 1 FALSE      
+#> 6 0m5WN4~1448 group_Ctrl   -0.600     0.734     5    -0.817 4.51e- 1 FALSE      
 #> # ℹ 1 more variable: nr_coef <int>
 head(mod$get_anova())
 #> # A tibble: 6 × 10
-#>   protein_Id  factor    Df Sum.Sq Mean.Sq F.value   p.value isSingular nr_coef
-#>   <chr>       <chr>  <int>  <dbl>   <dbl>   <dbl>     <dbl> <lgl>        <int>
-#> 1 0EfVhX~5954 group_     2 53.0    26.5    10.2   0.00484   FALSE            3
-#> 2 0m5WN4~1448 group_     2  0.892   0.446   0.621 0.574     FALSE            3
-#> 3 7cbcrd~8305 group_     2 19.1     9.56   14.6   0.00149   FALSE            3
-#> 4 9VUkAq~4562 group_     2  2.01    1.01    1.02  0.410     FALSE            3
-#> 5 At886V~3296 group_     2  4.23    2.12    1.50  0.296     FALSE            3
-#> 6 BEJI92~9143 group_     2 90.2    45.1    60.6   0.0000147 FALSE            3
+#>   protein_Id  term      df  sumsq meansq statistic   p.value is_singular nr_coef
+#>   <chr>       <chr>  <int>  <dbl>  <dbl>     <dbl>     <dbl> <lgl>         <int>
+#> 1 0EfVhX~5954 group_     2 53.0   26.5      10.2   0.00484   FALSE             3
+#> 2 0m5WN4~1448 group_     2  0.892  0.446     0.621 0.574     FALSE             3
+#> 3 7cbcrd~8305 group_     2 19.1    9.56     14.6   0.00149   FALSE             3
+#> 4 9VUkAq~4562 group_     2  2.01   1.01      1.02  0.410     FALSE             3
+#> 5 At886V~3296 group_     2  4.23   2.12      1.50  0.296     FALSE             3
+#> 6 BEJI92~9143 group_     2 90.2   45.1      60.6   0.0000147 FALSE             3
 #> # ℹ 1 more variable: FDR <dbl>
 mod_rlm <- build_model(lfqdata, "~ group_", method = "rlm", model_name = "robust")
 #> fit (robust): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit

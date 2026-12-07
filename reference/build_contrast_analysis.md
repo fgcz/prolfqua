@@ -4,7 +4,7 @@ The factory of prolfqua's modelling: `method` selects a facade class
 from the facade registry, and the facade runs the full pipeline from
 strategy construction through modelling to contrast computation. Every
 facade returns its results through the same interface
-(`get_contrasts()`, `get_Plotter()`, `get_missing()`, `to_wide()`), so
+(`get_contrasts()`, `get_plotter()`, `get_missing()`, `to_wide()`), so
 the results of different methods have the same columns and can be
 compared or combined.
 
@@ -298,7 +298,6 @@ Other modelling:
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 
@@ -319,14 +318,14 @@ fa_lm    <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "lm
 #> See $provenance().
 head(fa_lm$get_contrasts())
 #> # A tibble: 6 × 16
-#>   modelName estimate_type protein_Id  contrast     diff avgAbd
-#>   <chr>     <chr>         <chr>       <chr>       <dbl>  <dbl>
-#> 1 lm        observed      0EfVhX~5954 A_vs_Ctrl  2.72     23.2
-#> 2 lm        observed      0m5WN4~1448 A_vs_Ctrl  0.600    17.4
-#> 3 lm        observed      7cbcrd~8305 A_vs_Ctrl  2.59     27.0
-#> 4 lm        observed      9VUkAq~4562 A_vs_Ctrl  0.0679   19.4
-#> 5 lm        observed      At886V~3296 A_vs_Ctrl -1.01     19.1
-#> 6 lm        observed      BEJI92~9143 A_vs_Ctrl -0.873    20.9
+#>   model_name estimate_type protein_Id  contrast  estimate avg_abundance
+#>   <chr>      <chr>         <chr>       <chr>        <dbl>         <dbl>
+#> 1 lm         observed      0EfVhX~5954 A_vs_Ctrl   2.72            23.2
+#> 2 lm         observed      0m5WN4~1448 A_vs_Ctrl   0.600           17.4
+#> 3 lm         observed      7cbcrd~8305 A_vs_Ctrl   2.59            27.0
+#> 4 lm         observed      9VUkAq~4562 A_vs_Ctrl   0.0679          19.4
+#> 5 lm         observed      At886V~3296 A_vs_Ctrl  -1.01            19.1
+#> 6 lm         observed      BEJI92~9143 A_vs_Ctrl  -0.873           20.9
 #> # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <int>,
 #> #   std.error <dbl>, statistic <dbl>, df <dbl>, p.value <dbl>, conf.low <dbl>,
 #> #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
@@ -336,31 +335,31 @@ fa_limma <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "li
 #> See $provenance().
 head(fa_limma$get_contrasts())
 #> # A tibble: 6 × 16
-#>   modelName estimate_type protein_Id  contrast     diff    FDR
-#>   <chr>     <chr>         <chr>       <chr>       <dbl>  <dbl>
-#> 1 limma     observed      0EfVhX~5954 A_vs_Ctrl  2.72   0.188 
-#> 2 limma     observed      0m5WN4~1448 A_vs_Ctrl  0.600  0.623 
-#> 3 limma     observed      7cbcrd~8305 A_vs_Ctrl  2.59   0.0271
-#> 4 limma     observed      9VUkAq~4562 A_vs_Ctrl  0.0679 0.967 
-#> 5 limma     observed      At886V~3296 A_vs_Ctrl -1.01   0.623 
-#> 6 limma     observed      BEJI92~9143 A_vs_Ctrl -0.873  0.623 
+#>   model_name estimate_type protein_Id  contrast  estimate    FDR
+#>   <chr>      <chr>         <chr>       <chr>        <dbl>  <dbl>
+#> 1 limma      observed      0EfVhX~5954 A_vs_Ctrl   2.72   0.188 
+#> 2 limma      observed      0m5WN4~1448 A_vs_Ctrl   0.600  0.623 
+#> 3 limma      observed      7cbcrd~8305 A_vs_Ctrl   2.59   0.0271
+#> 4 limma      observed      9VUkAq~4562 A_vs_Ctrl   0.0679 0.967 
+#> 5 limma      observed      At886V~3296 A_vs_Ctrl  -1.01   0.623 
+#> 6 limma      observed      BEJI92~9143 A_vs_Ctrl  -0.873  0.623 
 #> # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <dbl>,
 #> #   std.error <dbl>, statistic <dbl>, p.value <dbl>, sigma <dbl>, df <dbl>,
-#> #   conf.low <dbl>, conf.high <dbl>, avgAbd <dbl>
+#> #   conf.low <dbl>, conf.high <dbl>, avg_abundance <dbl>
 
 fa_deqms <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "deqms")
 #> fit (Model): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
 #> See $provenance().
 head(fa_deqms$get_contrasts())
 #> # A tibble: 6 × 16
-#>   modelName estimate_type contrast  protein_Id     diff avgAbd
-#>   <chr>     <chr>         <chr>     <chr>         <dbl>  <dbl>
-#> 1 deqms     observed      A_vs_Ctrl 0EfVhX~5954  2.72     23.2
-#> 2 deqms     observed      A_vs_Ctrl 0m5WN4~1448  0.600    17.4
-#> 3 deqms     observed      A_vs_Ctrl 7cbcrd~8305  2.59     27.0
-#> 4 deqms     observed      A_vs_Ctrl 9VUkAq~4562  0.0679   19.4
-#> 5 deqms     observed      A_vs_Ctrl At886V~3296 -1.01     19.1
-#> 6 deqms     observed      A_vs_Ctrl BEJI92~9143 -0.873    20.9
+#>   model_name estimate_type contrast  protein_Id  estimate avg_abundance
+#>   <chr>      <chr>         <chr>     <chr>          <dbl>         <dbl>
+#> 1 deqms      observed      A_vs_Ctrl 0EfVhX~5954   2.72            23.2
+#> 2 deqms      observed      A_vs_Ctrl 0m5WN4~1448   0.600           17.4
+#> 3 deqms      observed      A_vs_Ctrl 7cbcrd~8305   2.59            27.0
+#> 4 deqms      observed      A_vs_Ctrl 9VUkAq~4562   0.0679          19.4
+#> 5 deqms      observed      A_vs_Ctrl At886V~3296  -1.01            19.1
+#> 6 deqms      observed      A_vs_Ctrl BEJI92~9143  -0.873           20.9
 #> # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <int>,
 #> #   std.error <dbl>, statistic <dbl>, df <dbl>, p.value <dbl>, conf.low <dbl>,
 #> #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
@@ -371,8 +370,6 @@ istar_pep <- sim_lfq_data(level = "peptide")
 #> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
 #> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.
 lfqdata_pep <- LFQData$new(istar_pep$data, istar_pep$config)
-lfqdata_pep <- transform_lfqdata(lfqdata_pep, "log2")
-#> Transformed response column added: log2_abundance
 
 fa_lmer <- build_contrast_analysis(
   lfqdata_pep,
@@ -392,14 +389,14 @@ fa_lmer <- build_contrast_analysis(
 #> See $provenance().
 head(fa_lmer$get_contrasts())
 #> # A tibble: 6 × 16
-#>   modelName   estimate_type protein_Id  contrast       diff avgAbd
-#>   <chr>       <chr>         <chr>       <chr>         <dbl>  <dbl>
-#> 1 lmer_nested observed      0EfVhX~0087 A_vs_Ctrl -0.000832   4.34
-#> 2 lmer_nested observed      BEJI92~5282 A_vs_Ctrl  0.322      4.22
-#> 3 lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl -0.0413     4.38
-#> 4 lmer_nested observed      HvIpHG~9079 A_vs_Ctrl -0.372      4.40
-#> 5 lmer_nested observed      JcKVfU~9653 A_vs_Ctrl -0.107      5.05
-#> 6 lmer_nested observed      SGIVBl~5782 A_vs_Ctrl  0.0307     4.68
+#>   model_name  estimate_type protein_Id  contrast  estimate avg_abundance
+#>   <chr>       <chr>         <chr>       <chr>        <dbl>         <dbl>
+#> 1 lmer_nested observed      0EfVhX~0087 A_vs_Ctrl    0.367          20.5
+#> 2 lmer_nested observed      BEJI92~5282 A_vs_Ctrl    4.27           18.9
+#> 3 lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl   -0.476          21.0
+#> 4 lmer_nested observed      HvIpHG~9079 A_vs_Ctrl   -5.44           21.4
+#> 5 lmer_nested observed      JcKVfU~9653 A_vs_Ctrl   -2.14           33.7
+#> 6 lmer_nested observed      SGIVBl~5782 A_vs_Ctrl    0.444          26.1
 #> # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <dbl>,
 #> #   std.error <dbl>, statistic <dbl>, df <dbl>, p.value <dbl>, conf.low <dbl>,
 #> #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
@@ -409,29 +406,29 @@ fa_ropeca <- build_contrast_analysis(lfqdata_pep, "~ group_", contrasts, method 
 #> See $provenance().
 head(fa_ropeca$get_contrasts())
 #> # A tibble: 6 × 14
-#>   modelName   estimate_type protein_Id contrast avgAbd    diff     FDR statistic
-#>   <chr>       <chr>         <chr>      <chr>     <dbl>   <dbl>   <dbl>     <dbl>
-#> 1 ropeca_nes… observed      0EfVhX~00… A_vs_Ct…   4.27 -0.0742 5.28e-2     -1.75
-#> 2 ropeca_nes… observed      7cbcrd~57… A_vs_Ct…   4.51  0.741  9.91e-5      8.79
-#> 3 ropeca_nes… observed      9VUkAq~47… A_vs_Ct…   4.47 -0.598  6.91e-6    -12.7 
-#> 4 ropeca_nes… observed      BEJI92~52… A_vs_Ct…   4.23  0.277  1.87e-3      3.94
-#> 5 ropeca_nes… observed      CGzoYe~21… A_vs_Ct…   4.76 -0.310  3.74e-5     -9.26
-#> 6 ropeca_nes… observed      DoWup2~58… A_vs_Ct…   4.43  0.295  1.38e-6     14.7 
-#> # ℹ 6 more variables: std.error <dbl>, df <int>, p.value <dbl>, conf.low <dbl>,
-#> #   conf.high <dbl>, sigma <dbl>
+#>   model_name    estimate_type protein_Id contrast avg_abundance estimate     FDR
+#>   <chr>         <chr>         <chr>      <chr>            <dbl>    <dbl>   <dbl>
+#> 1 ropeca_nested observed      0EfVhX~00… A_vs_Ct…          19.3   -0.988 1.93e-1
+#> 2 ropeca_nested observed      7cbcrd~57… A_vs_Ct…          23.7   11.8   3.88e-5
+#> 3 ropeca_nested observed      9VUkAq~47… A_vs_Ct…          22.7   -9.25  4.22e-6
+#> 4 ropeca_nested observed      BEJI92~52… A_vs_Ct…          19.0    3.74  1.86e-3
+#> 5 ropeca_nested observed      CGzoYe~21… A_vs_Ct…          27.2   -5.84  5.23e-5
+#> 6 ropeca_nested observed      DoWup2~58… A_vs_Ct…          21.6    4.41  1.18e-6
+#> # ℹ 7 more variables: statistic <dbl>, std.error <dbl>, df <int>,
+#> #   p.value <dbl>, conf.low <dbl>, conf.high <dbl>, sigma <dbl>
 
 fa_firth <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "firth")
 head(fa_firth$get_contrasts())
 #> # A tibble: 6 × 16
-#>   modelName estimate_type protein_Id  contrast  sigma    df      diff   FDR
-#>   <chr>     <chr>         <chr>       <chr>     <dbl> <dbl>     <dbl> <dbl>
-#> 1 firth     observed      0EfVhX~5954 A_vs_Ctrl     1   Inf  4.27e-16 1    
-#> 2 firth     observed      0m5WN4~1448 A_vs_Ctrl     1   Inf -2.20e+ 0 0.878
-#> 3 firth     observed      7cbcrd~8305 A_vs_Ctrl     1   Inf  4.27e-16 1    
-#> 4 firth     observed      9VUkAq~4562 A_vs_Ctrl     1   Inf -1.35e+ 0 1    
-#> 5 firth     observed      At886V~3296 A_vs_Ctrl     1   Inf  5.58e-16 1    
-#> 6 firth     observed      BEJI92~9143 A_vs_Ctrl     1   Inf -1.35e+ 0 1    
+#>   model_name estimate_type protein_Id  contrast  sigma    df  estimate   FDR
+#>   <chr>      <chr>         <chr>       <chr>     <dbl> <dbl>     <dbl> <dbl>
+#> 1 firth      observed      0EfVhX~5954 A_vs_Ctrl     1   Inf  4.27e-16 1    
+#> 2 firth      observed      0m5WN4~1448 A_vs_Ctrl     1   Inf -2.20e+ 0 0.878
+#> 3 firth      observed      7cbcrd~8305 A_vs_Ctrl     1   Inf  4.27e-16 1    
+#> 4 firth      observed      9VUkAq~4562 A_vs_Ctrl     1   Inf -1.35e+ 0 1    
+#> 5 firth      observed      At886V~3296 A_vs_Ctrl     1   Inf  5.58e-16 1    
+#> 6 firth      observed      BEJI92~9143 A_vs_Ctrl     1   Inf -1.35e+ 0 1    
 #> # ℹ 8 more variables: std.error <dbl>, statistic <dbl>, p.value <dbl>,
-#> #   conf.low <dbl>, conf.high <dbl>, avgAbd <dbl>, std.error.unmoderated <dbl>,
-#> #   df.unmoderated <dbl>
+#> #   conf.low <dbl>, conf.high <dbl>, avg_abundance <dbl>,
+#> #   std.error.unmoderated <dbl>, df.unmoderated <dbl>
 ```

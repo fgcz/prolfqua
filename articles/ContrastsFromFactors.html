@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-06</h4>
+            <h4 data-toc-skip class="date">2026-12-07</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/ContrastsFromFactors.Rmd" class="external-link"><code>vignettes/ContrastsFromFactors.Rmd</code></a></small>
       <div class="d-none name"><code>ContrastsFromFactors.Rmd</code></div>
@@ -389,16 +389,16 @@ factor <code>G_</code> holding the <code>Group</code> column:</p>
 <span><span class="va">lfq</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">data</span>, <span class="va">config</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfq</span>, <span class="st">"~ G_"</span>, <span class="va">contrasts_ab</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"protein_Id"</span>, <span class="st">"contrast"</span>, <span class="st">"diff"</span>, <span class="st">"p.value"</span>, <span class="st">"FDR"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"protein_Id"</span>, <span class="st">"contrast"</span>, <span class="st">"estimate"</span>, <span class="st">"p.value"</span>, <span class="st">"FDR"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
-<span><span class="co">##   protein_Id  contrast    diff   p.value      FDR</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~2956 B_vs_A   -<span style="color: #BB0000;">0.576</span>  0.267     0.364   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0m5WN4~6730 B_vs_A    1.84   0.010<span style="text-decoration: underline;">6</span>    0.030<span style="text-decoration: underline;">9</span>  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 7cbcrd~2687 B_vs_A   -<span style="color: #BB0000;">1.10</span>   0.065<span style="text-decoration: underline;">6</span>    0.151   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> 7QuTub~6175 B_vs_A   -<span style="color: #BB0000;">0.034</span><span style="color: #BB0000; text-decoration: underline;">2</span> 0.946     0.946   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> 9VUkAq~3402 B_vs_A    1.64   0.000<span style="text-decoration: underline;">048</span>1 0.000<span style="text-decoration: underline;">288</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> At886V~7759 B_vs_A    0.765  0.187     0.299</span></span></code></pre>
+<span><span class="co">##   protein_Id  contrast estimate   p.value      FDR</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~2956 B_vs_A    -<span style="color: #BB0000;">0.576</span>  0.267     0.364   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0m5WN4~6730 B_vs_A     1.84   0.010<span style="text-decoration: underline;">6</span>    0.030<span style="text-decoration: underline;">9</span>  </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 7cbcrd~2687 B_vs_A    -<span style="color: #BB0000;">1.10</span>   0.065<span style="text-decoration: underline;">6</span>    0.151   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 7QuTub~6175 B_vs_A    -<span style="color: #BB0000;">0.034</span><span style="color: #BB0000; text-decoration: underline;">2</span> 0.946     0.946   </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> 9VUkAq~3402 B_vs_A     1.64   0.000<span style="text-decoration: underline;">048</span>1 0.000<span style="text-decoration: underline;">288</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> At886V~7759 B_vs_A     0.765  0.187     0.299</span></span></code></pre>
 </div>
 <div class="section level2">
 <h2 id="session-info">Session Info<a class="anchor" aria-label="anchor" href="#session-info"></a>
@@ -426,7 +426,7 @@ factor <code>G_</code> holding the <code>Group</code> column:</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.10.3  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] prolfqua_1.11.1  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] utf8_1.2.6          sass_0.5.0          generics_0.1.4     </span></span>

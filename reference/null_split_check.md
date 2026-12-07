@@ -68,8 +68,10 @@ A tibble with one row per split: `split`, `n` (tests with a p-value),
 `p_below_0.05`, `p_below_0.01` (shares of p-values), `n_FDR_below_0.05`,
 `ks_D` (Kolmogorov-Smirnov distance of the p-values from the uniform
 distribution), and the list-columns `assignment` (sample name and
-`pseudo_group_` per sample) and `contrasts` (subject keys, `diff`,
-`p.value` and `FDR`).
+`pseudo_group_` per sample) and `contrasts` (feature keys, `estimate`,
+`p.value` and `FDR`). The attribute `settings` holds the method, model
+formula, contrast, strata, number of splits drawn, `n_features` and
+`seed`.
 
 ## Details
 

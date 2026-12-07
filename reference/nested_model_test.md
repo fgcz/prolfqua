@@ -1,8 +1,8 @@
-# Test nested models per subject
+# Test nested models per feature
 
 Compares two models from
 [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
-fitted on the same data, one nested in the other, for each subject (by
+fitted on the same data, one nested in the other, for each feature (by
 default each protein). This tests several coefficients at once, for
 example whether a factor with several levels has any effect. The
 argument order does not matter: the model whose fixed-effect design lies
@@ -40,13 +40,13 @@ nested_model_test(
 
 ## Value
 
-a tibble with one row per subject: the subject columns, `test` (`"F"`,
+a tibble with one row per feature: the feature columns, `test` (`"F"`,
 `"LRT"` or `"LRT_boundary"`), `statistic`, `df1`, `df2` (`NA` for the
 LRT), `p.value` and `FDR`. The attribute `settings` lists the model
 names, formulas and methods, the test and its reference distribution,
 whether models were refitted by ML, the moderation prior (`df.prior`,
-`var.prior`), the adjustment and the numbers of subjects tested and not
-tested. The attribute `provenance` holds the record of subjects not
+`var.prior`), the adjustment and the numbers of features tested and not
+tested. The attribute `provenance` holds the record of features not
 tested.
 
 ## Details
@@ -62,7 +62,7 @@ The test depends on the two models:
   `anova(reduced, complete)`. With `moderate = TRUE`, \\s^2\\ is the
   posterior variance of
   [`limma::squeezeVar()`](https://rdrr.io/pkg/limma/man/squeezeVar.html)
-  over all subjects, and the reference is \\F(q, n - p + d_0)\\, the
+  over all features, and the reference is \\F(q, n - p + d_0)\\, the
   moderated F-test of limma; the p-values then differ from
   [`anova()`](https://rdrr.io/r/stats/anova.html).
 
@@ -86,7 +86,7 @@ component, `"lmer"` with different random effects, and `"rlm"` or
 `"rfit"` fits, which have neither a likelihood nor an F-test of nested
 models.
 
-Subjects present in one model only, without a fit in either model, or
+Features present in one model only, without a fit in either model, or
 with the same design in both models (for example when missing values
 remove a factor level) are not tested; they are listed in the provenance
 and reported in one message. Comparisons that fail keep their row with
@@ -113,7 +113,6 @@ Other modelling:
 [`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md),
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 
@@ -147,22 +146,21 @@ pep <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-lfq_pep <- transform_lfqdata(LFQData$new(pep$data, pep$config), "log2")
-#> Transformed response column added: log2_abundance
+lfq_pep <- LFQData$new(pep$data, pep$config)
 mod_lmer <- build_model(lfq_pep, "~ group_ + (1 | peptide_Id)", method = "lmer")
 #> Warning: fit (Model): 4 fits failed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): Error: grouping factors must have > 1 sampled level
 #> See $provenance().
 mod_lm <- build_model(lfq_pep, "~ group_", method = "lm")
 head(nested_model_test(mod_lmer, mod_lm))
-#> nested_model_test(): 4 subjects without a fit (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): one of the models has no fit; not tested
+#> nested_model_test(): 4 features without a fit (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): one of the models has no fit; not tested
 #> See $provenance().
 #> # A tibble: 6 × 7
-#>   protein_Id  test         statistic   df1   df2      p.value         FDR
-#>   <chr>       <chr>            <dbl> <dbl> <dbl>        <dbl>       <dbl>
-#> 1 0EfVhX~0087 LRT_boundary      12.2     1    NA  0.000234     0.000394  
-#> 2 7cbcrd~5725 LRT_boundary      NA      NA    NA NA           NA         
-#> 3 9VUkAq~4703 LRT_boundary      NA      NA    NA NA           NA         
-#> 4 BEJI92~5282 LRT_boundary      22.6     1    NA  0.000000977  0.00000586
-#> 5 CGzoYe~2147 LRT_boundary      NA      NA    NA NA           NA         
-#> 6 DoWup2~5896 LRT_boundary      NA      NA    NA NA           NA         
+#>   protein_Id  test         statistic   df1   df2     p.value         FDR
+#>   <chr>       <chr>            <dbl> <dbl> <dbl>       <dbl>       <dbl>
+#> 1 0EfVhX~0087 LRT_boundary      10.6     1    NA  0.000573    0.000859  
+#> 2 7cbcrd~5725 LRT_boundary      NA      NA    NA NA          NA         
+#> 3 9VUkAq~4703 LRT_boundary      NA      NA    NA NA          NA         
+#> 4 BEJI92~5282 LRT_boundary      21.6     1    NA  0.00000166  0.00000998
+#> 5 CGzoYe~2147 LRT_boundary      NA      NA    NA NA          NA         
+#> 6 DoWup2~5896 LRT_boundary      NA      NA    NA NA          NA         
 ```

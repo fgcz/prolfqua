@@ -1,4 +1,4 @@
-# Base class for per-subject model strategies
+# Base class for per-feature model strategies
 
 Holds the fields, constructor and default methods shared by
 `StrategyLM`, `StrategyRLM`, `StrategyLmer`, `StrategyRfit`,
@@ -77,7 +77,7 @@ Create a new strategy
 
 ### `StrategyBase$model_fun()`
 
-Fit the model to one subject's data. A failed fit returns the error
+Fit the model to one feature's data. A failed fit returns the error
 message.
 
 #### Usage
@@ -88,7 +88,7 @@ message.
 
 - `x`:
 
-  data.frame for one subject
+  data.frame for one feature
 
 - `pb`:
 

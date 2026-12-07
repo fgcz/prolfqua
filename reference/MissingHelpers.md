@@ -13,11 +13,11 @@ An R6 class generator.
 
 - `data`:
 
-  data
+  long-format data of the LFQData
 
 - `config`:
 
-  config
+  AnalysisConfiguration of the LFQData
 
 - `prob`:
 
@@ -47,17 +47,13 @@ initialize
 
 #### Usage
 
-    MissingHelpers$new(data, config, prob = 0.5)
+    MissingHelpers$new(lfqdata, prob = 0.5)
 
 #### Arguments
 
-- `data`:
+- `lfqdata`:
 
-  data
-
-- `config`:
-
-  config
+  [LFQData](https://fgcz.github.io/prolfqua/reference/LFQData.md) object
 
 - `prob`:
 
@@ -118,7 +114,7 @@ dd <- prolfqua::sim_lfq_data(n_proteins = 100,weight_missing = 1)
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
 #> setup_analysis: added 406 rows with NA response for feature and sample combinations absent from the input.
-mh <- prolfqua::MissingHelpers$new(dd$data, dd$config, prob = 0.8)
+mh <- prolfqua::MissingHelpers$new(LFQData$new(dd$data, dd$config), prob = 0.8)
 xx <- mh$get_stats()
 xx <- mh$get_lod()
 
@@ -127,7 +123,7 @@ dd <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 100,weight_miss
 #> creating sampleName from file_name column
 #> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.
 #> setup_analysis: added 97 rows with NA response for feature and sample combinations absent from the input.
-mh <- prolfqua::MissingHelpers$new(dd$data, dd$config, prob = 0.8)
+mh <- prolfqua::MissingHelpers$new(LFQData$new(dd$data, dd$config), prob = 0.8)
 mh$get_stats()$interaction |> table()
 #> 
 #> TreatmentA:BackgroundX TreatmentB:BackgroundX TreatmentA:BackgroundZ 

@@ -11,7 +11,7 @@ functions, because no model stands behind it."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,9 +65,10 @@ functions, because no model stands behind it.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">contrasts_table</span><span class="op">(</span></span>
 <span>  <span class="va">contrastsdf</span>,</span>
-<span>  subject_id <span class="op">=</span> <span class="st">"protein_Id"</span>,</span>
+<span>  feature_id <span class="op">=</span> <span class="st">"protein_Id"</span>,</span>
 <span>  model_name <span class="op">=</span> <span class="st">"ContrastTable"</span>,</span>
-<span>  config <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  config <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">subject_id</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -76,11 +77,11 @@ functions, because no model stands behind it.</p>
 
 
 <dl><dt id="arg-contrastsdf">contrastsdf<a class="anchor" aria-label="anchor" href="#arg-contrastsdf"></a></dt>
-<dd><p>data.frame with one row per subject and contrast</p></dd>
+<dd><p>data.frame with one row per feature and contrast</p></dd>
 
 
-<dt id="arg-subject-id">subject_id<a class="anchor" aria-label="anchor" href="#arg-subject-id"></a></dt>
-<dd><p>subject columns, default <code>"protein_Id"</code></p></dd>
+<dt id="arg-feature-id">feature_id<a class="anchor" aria-label="anchor" href="#arg-feature-id"></a></dt>
+<dd><p>feature columns, default <code>"protein_Id"</code></p></dd>
 
 
 <dt id="arg-model-name">model_name<a class="anchor" aria-label="anchor" href="#arg-model-name"></a></dt>
@@ -90,6 +91,10 @@ functions, because no model stands behind it.</p>
 <dt id="arg-config">config<a class="anchor" aria-label="anchor" href="#arg-config"></a></dt>
 <dd><p>optional <a href="ContrastConfiguration.html">ContrastConfiguration</a> describing the result columns; default <code>NULL</code> builds an
 LM-flavoured one on demand</p></dd>
+
+
+<dt id="arg-subject-id">subject_id<a class="anchor" aria-label="anchor" href="#arg-subject-id"></a></dt>
+<dd><p>deprecated, use <code>feature_id</code></p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -110,7 +115,6 @@ LM-flavoured one on demand</p></dd>
 <code><a href="lookup_facade.html">lookup_facade()</a></code>,
 <code><a href="merge_contrasts_results.html">merge_contrasts_results()</a></code>,
 <code><a href="nested_model_test.html">nested_model_test()</a></code>,
-<code><a href="pivot_model_contrasts_to_wide.html">pivot_model_contrasts_to_wide()</a></code>,
 <code><a href="prolfqua_analysis_methods.html">prolfqua_analysis_methods</a></code>,
 <code><a href="register_facade.html">register_facade()</a></code></p></div>
     </div>
@@ -128,27 +132,27 @@ LM-flavoured one on demand</p></dd>
 <span class="r-in"><span><span class="va">fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 39 missing responses dropped (e.g. 0m5WN4~6730, 7QuTub~6175, 9VUkAq~3402, DuwH7n~2082, FVUJxd~9571, ...): NA response (missing observation) left out of the fit</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
-<span class="r-in"><span><span class="va">xcx</span> <span class="op">&lt;-</span> <span class="fu">contrasts_table</span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, subject_id <span class="op">=</span> <span class="va">fa</span><span class="op">$</span><span class="va">contrast</span><span class="op">$</span><span class="va">subject_id</span>,</span></span>
+<span class="r-in"><span><span class="va">xcx</span> <span class="op">&lt;-</span> <span class="fu">contrasts_table</span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, feature_id <span class="op">=</span> <span class="va">fa</span><span class="op">$</span><span class="va">contrast</span><span class="op">$</span><span class="va">feature_id</span>,</span></span>
 <span class="r-in"><span>  model_name <span class="op">=</span> <span class="st">"TableTest"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">xcx</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 59 × 16</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    modelName estimate_type protein_Id  contrast    diff avgAbd</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> lm        observed      0EfVhX~2956 aC        1.24     22.6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> lm        observed      0m5WN4~6730 aC       -<span style="color: #BB0000;">0.036</span><span style="color: #BB0000; text-decoration: underline;">1</span>   20.8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> lm        observed      7QuTub~6175 aC       -<span style="color: #BB0000;">0.680</span>    16.6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> lm        observed      7cbcrd~2687 aC        0.704    22.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> lm        observed      9VUkAq~3402 aC        0.768    20.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> lm        observed      At886V~7759 aC       -<span style="color: #BB0000;">1.86</span>     29.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> lm        observed      BEJI92~2727 aC       -<span style="color: #BB0000;">0.721</span>    22.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> lm        observed      CGzoYe~0821 aC       -<span style="color: #BB0000;">0.389</span>    21.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> lm        observed      CtOJ9t~9170 aC       -<span style="color: #BB0000;">0.071</span><span style="color: #BB0000; text-decoration: underline;">7</span>   27.8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> lm        observed      DoWup2~2837 aC       -<span style="color: #BB0000;">1.82</span>     26.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    model_name estimate_type protein_Id  contrast estimate avg_abundance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> lm         observed      0EfVhX~2956 aC         1.24            22.6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> lm         observed      0m5WN4~6730 aC        -<span style="color: #BB0000;">0.036</span><span style="color: #BB0000; text-decoration: underline;">1</span>          20.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> lm         observed      7QuTub~6175 aC        -<span style="color: #BB0000;">0.680</span>           16.6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> lm         observed      7cbcrd~2687 aC         0.704           22.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> lm         observed      9VUkAq~3402 aC         0.768           20.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> lm         observed      At886V~7759 aC        -<span style="color: #BB0000;">1.86</span>            29.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> lm         observed      BEJI92~2727 aC        -<span style="color: #BB0000;">0.721</span>           22.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> lm         observed      CGzoYe~0821 aC        -<span style="color: #BB0000;">0.389</span>           21.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> lm         observed      CtOJ9t~9170 aC        -<span style="color: #BB0000;">0.071</span><span style="color: #BB0000; text-decoration: underline;">7</span>          27.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> lm         observed      DoWup2~2837 aC        -<span style="color: #BB0000;">1.82</span>            26.1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 49 more rows</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;int&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, df &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span>
-<span class="r-in"><span><span class="va">xcx</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">volcano</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">xcx</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">volcano</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $p.value</span>
 <span class="r-plt img"><img src="contrasts_table-1.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

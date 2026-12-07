@@ -17,6 +17,7 @@ register_facade(
   needs,
   package = "prolfqua",
   needs_saint_annotation = FALSE,
+  needs_log = TRUE,
   ...
 )
 ```
@@ -35,7 +36,7 @@ register_facade(
 - needs:
 
   the input the facade takes: `"aggregated"` (input at the level of the
-  contrasts, `subject_id` equal to the hierarchy keys, *e.g.* protein
+  contrasts, `feature_id` equal to the hierarchy keys, *e.g.* protein
   -\> protein FC, peptide -\> peptide FC) or `"nested"` (child-level
   input, parent-level contrasts, *e.g.* peptide -\> protein FC). Any
   other value is an error. It must match the class: a facade class for
@@ -50,6 +51,14 @@ register_facade(
 
   `TRUE` if the backend requires annotation reading in SAINT mode (bait
   / control columns). Default `FALSE`.
+
+- needs_log:
+
+  `TRUE` (default) if the method models intensities and needs a
+  log-transformed response;
+  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+  then stops on untransformed data. `FALSE` for methods on detection or
+  counts.
 
 - ...:
 
@@ -76,7 +85,6 @@ Other modelling:
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md)
 
 ## Examples

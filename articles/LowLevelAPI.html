@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-06</h4>
+            <h4 data-toc-skip class="date">2026-12-07</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/LowLevelAPI.Rmd" class="external-link"><code>vignettes/articles/LowLevelAPI.Rmd</code></a></small>
       <div class="d-none name"><code>LowLevelAPI.Rmd</code></div>
@@ -118,31 +118,31 @@ the model, <code>fa$contrast</code> the moderated contrasts.</p>
 model and fit diagnostics.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span><span class="op">$</span><span class="va">model_df</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">protein_Id</span>, <span class="va">has_model_fit</span>, <span class="va">isSingular</span>, <span class="va">nr_coef_not_NA</span>, <span class="va">sigma</span>, <span class="va">df.residual</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">protein_Id</span>, <span class="va">has_model_fit</span>, <span class="va">is_singular</span>, <span class="va">nr_coef_not_NA</span>, <span class="va">sigma</span>, <span class="va">df.residual</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 6</span></span></span>
 <span><span class="co">## <span style="color: #949494;"># Groups:   protein_Id [6]</span></span></span>
-<span><span class="co">##   protein_Id  has_model_fit isSingular nr_coef_not_NA sigma df.residual</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 TRUE          FALSE                   3 1.40            7</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0m5WN4~6025 TRUE          FALSE                   3 2.74            8</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0YSKpy~2865 TRUE          FALSE                   3 1.33            8</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> 3QLHfm~8938 TRUE          FALSE                   3 0.907           9</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> 3QYop0~7543 TRUE          FALSE                   3 2.38            9</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> 76k03k~7094 TRUE          FALSE                   3 2.28            9</span></span></code></pre>
+<span><span class="co">##   protein_Id  has_model_fit is_singular nr_coef_not_NA sigma df.residual</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 TRUE          FALSE                    3 1.40            7</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0m5WN4~6025 TRUE          FALSE                    3 2.74            8</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0YSKpy~2865 TRUE          FALSE                    3 1.33            8</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 3QLHfm~8938 TRUE          FALSE                    3 0.907           9</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> 3QYop0~7543 TRUE          FALSE                    3 2.38            9</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> 76k03k~7094 TRUE          FALSE                    3 2.28            9</span></span></code></pre>
 <p>The analysis of variance per protein, and the distribution of its
 FDR:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="fu">get_anova</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 10</span></span></span>
-<span><span class="co">##   protein_Id  factor    Df  Sum.Sq Mean.Sq F.value  p.value isSingular nr_coef</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 group_     2  20.1    10.1     5.15  0.042<span style="text-decoration: underline;">1</span>   FALSE            3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0m5WN4~6025 group_     2 529.    264.     35.1   0.000<span style="text-decoration: underline;">109</span> FALSE            3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0YSKpy~2865 group_     2   0.764   0.382   0.217 0.809    FALSE            3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> 3QLHfm~8938 group_     2   5.83    2.92    3.54  0.073<span style="text-decoration: underline;">3</span>   FALSE            3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> 3QYop0~7543 group_     2  24.9    12.5     2.20  0.167    FALSE            3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> 76k03k~7094 group_     2   9.87    4.93    0.948 0.423    FALSE            3</span></span>
+<span><span class="co">##   protein_Id  term      df   sumsq  meansq statistic p.value is_singular nr_coef</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 group_     2  20.1    10.1       5.15  4.21<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span> FALSE             3</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0m5WN4~6025 group_     2 529.    264.       35.1   1.09<span style="color: #949494;">e</span><span style="color: #BB0000;">-4</span> FALSE             3</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0YSKpy~2865 group_     2   0.764   0.382     0.217 8.09<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> FALSE             3</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 3QLHfm~8938 group_     2   5.83    2.92      3.54  7.33<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span> FALSE             3</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> 3QYop0~7543 group_     2  24.9    12.5       2.20  1.67<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> FALSE             3</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> 76k03k~7094 group_     2   9.87    4.93      0.948 4.23<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> FALSE             3</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 1 more variable: FDR &lt;dbl&gt;</span></span></span></code></pre>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span><span class="op">$</span><span class="fu">anova_histogram</span><span class="op">(</span><span class="st">"FDR"</span><span class="op">)</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
@@ -156,14 +156,14 @@ FDR of the per-protein analysis of variance.
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="fu">get_coefficients</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 9</span></span></span>
 <span><span class="co">## <span style="color: #949494;"># Groups:   protein_Id [2]</span></span></span>
-<span><span class="co">##   protein_Id  factor      Estimate Std..Error    df t.value Pr...t.. isSingular</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 (Intercept)    22.0       0.494     7   44.5  7.53<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0EfVhX~3967 group_B        -<span style="color: #BB0000;">2.39</span>      0.755     7   -<span style="color: #BB0000;">3.17</span> 1.57<span style="color: #949494;">e</span><span style="color: #BB0000;">- 2</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0EfVhX~3967 group_Ctrl     -<span style="color: #BB0000;">1.37</span>      0.755     7   -<span style="color: #BB0000;">1.82</span> 1.12<span style="color: #949494;">e</span><span style="color: #BB0000;">- 1</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> 0m5WN4~6025 (Intercept)    16.9       0.599     8   28.2  2.68<span style="color: #949494;">e</span><span style="color: #BB0000;">- 9</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> 0m5WN4~6025 group_B         6.58      0.792     8    8.31 3.32<span style="color: #949494;">e</span><span style="color: #BB0000;">- 5</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> 0m5WN4~6025 group_Ctrl      3.04      0.792     8    3.84 4.96<span style="color: #949494;">e</span><span style="color: #BB0000;">- 3</span> FALSE     </span></span>
+<span><span class="co">##   protein_Id  term       estimate std.error    df statistic  p.value is_singular</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 (Intercep…    22.0      0.494     7     44.5  7.53<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0EfVhX~3967 group_B       -<span style="color: #BB0000;">2.39</span>     0.755     7     -<span style="color: #BB0000;">3.17</span> 1.57<span style="color: #949494;">e</span><span style="color: #BB0000;">- 2</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0EfVhX~3967 group_Ctrl    -<span style="color: #BB0000;">1.37</span>     0.755     7     -<span style="color: #BB0000;">1.82</span> 1.12<span style="color: #949494;">e</span><span style="color: #BB0000;">- 1</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 0m5WN4~6025 (Intercep…    16.9      0.599     8     28.2  2.68<span style="color: #949494;">e</span><span style="color: #BB0000;">- 9</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> 0m5WN4~6025 group_B        6.58     0.792     8      8.31 3.32<span style="color: #949494;">e</span><span style="color: #BB0000;">- 5</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> 0m5WN4~6025 group_Ctrl     3.04     0.792     8      3.84 4.96<span style="color: #949494;">e</span><span style="color: #BB0000;">- 3</span> FALSE      </span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 1 more variable: nr_coef &lt;int&gt;</span></span></span></code></pre>
 <p><code><a href="../reference/build_model.html">build_model()</a></code> fits other models per protein with its
 <code>method</code> argument, e.g. a robust linear model:</p>
@@ -175,14 +175,14 @@ FDR of the per-protein analysis of variance.
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mod_rlm</span><span class="op">$</span><span class="fu">get_coefficients</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 9</span></span></span>
 <span><span class="co">## <span style="color: #949494;"># Groups:   protein_Id [2]</span></span></span>
-<span><span class="co">##   protein_Id  factor      Estimate Std..Error    df t.value  Pr...t.. isSingular</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 (Intercept)    21.9       0.394  5.98   55.6    2.39<span style="color: #949494;">e</span><span style="color: #BB0000;">-9</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0EfVhX~3967 group_B        -<span style="color: #BB0000;">2.29</span>      0.601  5.98   -<span style="color: #BB0000;">3.81</span>   8.94<span style="color: #949494;">e</span><span style="color: #BB0000;">-3</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0EfVhX~3967 group_Ctrl     -<span style="color: #BB0000;">1.27</span>      0.601  5.98   -<span style="color: #BB0000;">2.11</span>   7.91<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> 0m5WN4~6025 (Intercept)    16.9       0.606  7.71   27.9    5.03<span style="color: #949494;">e</span><span style="color: #BB0000;">-9</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> 0m5WN4~6025 group_B         6.72      0.802  7.71    8.38   3.87<span style="color: #949494;">e</span><span style="color: #BB0000;">-5</span> FALSE     </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> 0m5WN4~6025 group_Ctrl      3.04      0.802  7.71    3.79   5.67<span style="color: #949494;">e</span><span style="color: #BB0000;">-3</span> FALSE     </span></span>
+<span><span class="co">##   protein_Id  term        estimate std.error    df statistic p.value is_singular</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 (Intercept)    21.9      0.394  5.98     55.6  2.39<span style="color: #949494;">e</span><span style="color: #BB0000;">-9</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0EfVhX~3967 group_B        -<span style="color: #BB0000;">2.29</span>     0.601  5.98     -<span style="color: #BB0000;">3.81</span> 8.94<span style="color: #949494;">e</span><span style="color: #BB0000;">-3</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0EfVhX~3967 group_Ctrl     -<span style="color: #BB0000;">1.27</span>     0.601  5.98     -<span style="color: #BB0000;">2.11</span> 7.91<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 0m5WN4~6025 (Intercept)    16.9      0.606  7.71     27.9  5.03<span style="color: #949494;">e</span><span style="color: #BB0000;">-9</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> 0m5WN4~6025 group_B         6.72     0.802  7.71      8.38 3.87<span style="color: #949494;">e</span><span style="color: #BB0000;">-5</span> FALSE      </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> 0m5WN4~6025 group_Ctrl      3.04     0.802  7.71      3.79 5.67<span style="color: #949494;">e</span><span style="color: #BB0000;">-3</span> FALSE      </span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 1 more variable: nr_coef &lt;int&gt;</span></span></span></code></pre>
 </div>
 <div class="section level2">
@@ -231,12 +231,12 @@ weights times the coefficients give the estimates in
 <pre><code><span><span class="co">##      AvsC      BvsC  avg_AvsC  avg_BvsC </span></span>
 <span><span class="co">##  1.372319 -1.018651 21.308545 20.113060</span></span></code></pre>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, <span class="va">protein_Id</span> <span class="op">==</span> <span class="va">fa</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contrast"</span>, <span class="st">"diff"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, <span class="va">protein_Id</span> <span class="op">==</span> <span class="va">fa</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contrast"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
-<span><span class="co">##   contrast  diff</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> AvsC      1.37</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> BvsC     -<span style="color: #BB0000;">1.02</span></span></span></code></pre>
+<span><span class="co">##   contrast estimate</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> AvsC         1.37</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> BvsC        -<span style="color: #BB0000;">1.02</span></span></span></code></pre>
 <p>If another level were the reference, the coefficients and the weights
 would change, but each contrast of group means would estimate the same
 difference.</p>
@@ -284,14 +284,14 @@ of the B-vs-A difference between the two backgrounds.</p>
 <pre><code><span><span class="co">##      B_vs_A B_vs_A_at_X B_vs_A_at_Z interaction </span></span>
 <span><span class="co">##  -0.4088817  -2.1299824   1.3122189   3.4422013</span></span></code></pre>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fa2</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, <span class="va">protein_Id</span> <span class="op">==</span> <span class="va">fa2</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contrast"</span>, <span class="st">"diff"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fa2</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, <span class="va">protein_Id</span> <span class="op">==</span> <span class="va">fa2</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contrast"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 2</span></span></span>
-<span><span class="co">##   contrast      diff</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> B_vs_A      -<span style="color: #BB0000;">0.409</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> B_vs_A_at_X -<span style="color: #BB0000;">2.13</span> </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> B_vs_A_at_Z  1.31 </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> interaction  3.44</span></span></code></pre>
+<span><span class="co">##   contrast    estimate</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> B_vs_A        -<span style="color: #BB0000;">0.409</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> B_vs_A_at_X   -<span style="color: #BB0000;">2.13</span> </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> B_vs_A_at_Z    1.31 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> interaction    3.44</span></span></code></pre>
 <p>The weights assume categorical predictors and the usual
 intercept-based coding; they do not give marginal means for continuous
 covariates or other contrast codings. When a protein lacks a factor
@@ -345,7 +345,7 @@ example of <code>ContrastsFacadeBase</code> shows one.
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.10.3</span></span>
+<span><span class="co">## [1] prolfqua_1.11.1</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       </span></span>

@@ -69,16 +69,15 @@ autoload is disabled.
 ### Core Data Flow
 
     Raw Data + AnalysisConfiguration → LFQData
-        ├── get_Transformer() → LFQDataTransformer  (log2, robscale, normalize)
-        ├── get_Aggregator()  → LFQDataAggregator   (peptide → protein rollup)
-        ├── get_Stats()       → LFQDataStats         (CV, variance per group)
-        ├── get_Plotter()     → LFQDataPlotter       (heatmaps, PCA, boxplots)
-        ├── get_Summariser()  → LFQDataSummariser    (missingness, hierarchy counts)
-        └── get_Imputer()     → LFQDataImp           (missing value imputation)
+        ├── transform_lfqdata() → LFQData          (log2, robscale, vsn, normalize)
+        ├── get_aggregator()  → LFQDataAggregator   (peptide → protein rollup)
+        ├── get_stats()       → LFQDataStats         (CV, variance per group)
+        ├── get_plotter()     → LFQDataPlotter       (heatmaps, PCA, boxplots)
+        └── get_summariser()  → LFQDataSummariser    (missingness, hierarchy counts)
 
     LFQData → build_contrast_analysis(lfqdata, modelstr, contrasts, method)
         └── Returns a Facade with uniform API:
-            $get_contrasts(), $get_missing(), $get_Plotter(), $to_wide()
+            $get_contrasts(), $get_missing(), $get_plotter(), $to_wide()
 
 ### Facade Pattern (`ContrastsFacades.R`, `ContrastsChildToParentFacades.R`, `build_contrast_analysis.R`)
 
@@ -93,14 +92,14 @@ Facades split by input/output hierarchy shape —
 
 **`needs = "aggregated"`** — facade emits contrasts at the same
 hierarchy level as its input (protein → protein FC, or peptide/precursor
-→ peptide/precursor FC; `subject_Id == hierarchy_keys`). Lives in
+→ peptide/precursor FC; `feature_id == hierarchy_keys`). Lives in
 `R/ContrastsFacades.R`: `lm`, `rlm`, `rfit`, `lm_impute`, `rfit_impute`,
 `limma`, `limma_impute`, `limma_voom`, `limma_voom_impute`, `deqms`,
 `deqms_voom`, `firth`, `limpa`
 
 **`needs = "nested"`** — facade takes child-level input
 (peptide/precursor) and emits parent-level (protein) contrasts;
-`subject_Id` is a strict subset of `hierarchy_keys`. Lives in
+`feature_id` is a strict subset of `hierarchy_keys`. Lives in
 `R/ContrastsChildToParentFacades.R`: `lmer_nested`, `ropeca_nested`,
 `ropecaV2_nested`, `binomial_nested`, `binomial_firth_nested`,
 `hurdle_nested`, `limpa_nested`
@@ -111,7 +110,7 @@ analyses are nested-only.
 ### Weights & `nr_children`
 
 `config$nr_children` names the column tracking child-feature counts
-(e.g. peptides per protein). After `get_Aggregator()` rollup, each
+(e.g. peptides per protein). After `get_aggregator()` rollup, each
 protein×sample row gets its own count — **`nr_children` is
 sample-wise**. For peptide/precursor-level data it is typically 1.
 
@@ -138,16 +137,15 @@ aggregated data where the actual peptide count matters.
 
 ### Key Design Patterns
 
-**Decorator/Composition**: LFQData factory methods (`get_Transformer()`,
-`get_Plotter()`, etc.) return decorator objects that wrap the LFQData.
-Decorators hold a reference in their `lfq` field.
+**Decorator/Composition**: LFQData factory methods (`get_plotter()`,
+`get_summariser()`, etc.) return decorator objects that wrap the
+LFQData. Decorators hold a reference in their `lfq` field.
 
-**Method chaining**: Transformer methods return `self` for chaining,
-access result via `$lfq`:
-
-``` r
-lfqdata <- lfqdata$get_Transformer()$log2()$robscale()$lfq
-```
+**Naming**: functions, methods, arguments and result columns are
+snake_case (broom names such as `estimate`, `std.error`, `p.value`,
+`term`; `FDR` kept); only R6 class names are UpperCamelCase. The entity
+column is `feature_id`. `modelstr` is always the right-hand side
+(`"~ group_"`).
 
 **Strategy pattern for models**: **Strategy R6 classes for models**:
 `StrategyLM`, `StrategyRLM`, `StrategyLmer`, `StrategyLogistf` — each
@@ -195,7 +193,7 @@ downstream packages.
   entry point, returns a Facade (in build_contrast_analysis.R)
 - `setup_analysis(data, config)` — prepare data for analysis (in
   tidyMS_data_setup.R)
-- `build_model(data, strategy, subject_Id)` — fit per-protein models (in
+- `build_model(lfqdata, modelstr, method)` — fit per-protein models (in
   tidyMS_build_model.R)
 - `build_model_impute(lfqdata, strategy)` — fit with LOD imputation +
   borrowed covariance for missing groups (in tidyMS_build_model.R)

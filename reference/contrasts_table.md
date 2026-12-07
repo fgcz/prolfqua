@@ -12,9 +12,10 @@ model stands behind it.
 ``` r
 contrasts_table(
   contrastsdf,
-  subject_id = "protein_Id",
+  feature_id = "protein_Id",
   model_name = "ContrastTable",
-  config = NULL
+  config = NULL,
+  subject_id
 )
 ```
 
@@ -22,11 +23,11 @@ contrasts_table(
 
 - contrastsdf:
 
-  data.frame with one row per subject and contrast
+  data.frame with one row per feature and contrast
 
-- subject_id:
+- feature_id:
 
-  subject columns, default `"protein_Id"`
+  feature columns, default `"protein_Id"`
 
 - model_name:
 
@@ -38,6 +39,10 @@ contrasts_table(
   [ContrastConfiguration](https://fgcz.github.io/prolfqua/reference/ContrastConfiguration.md)
   describing the result columns; default `NULL` builds an LM-flavoured
   one on demand
+
+- subject_id:
+
+  deprecated, use `feature_id`
 
 ## Value
 
@@ -59,7 +64,6 @@ Other modelling:
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 
@@ -77,27 +81,27 @@ contrasts <- c(aC = "group_A - group_Ctrl", bC = "group_B - group_Ctrl")
 fa <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "lm")
 #> fit (Model): 39 missing responses dropped (e.g. 0m5WN4~6730, 7QuTub~6175, 9VUkAq~3402, DuwH7n~2082, FVUJxd~9571, ...): NA response (missing observation) left out of the fit
 #> See $provenance().
-xcx <- contrasts_table(fa$get_contrasts(), subject_id = fa$contrast$subject_id,
+xcx <- contrasts_table(fa$get_contrasts(), feature_id = fa$contrast$feature_id,
   model_name = "TableTest")
 xcx$get_contrasts()
 #> # A tibble: 59 × 16
-#>    modelName estimate_type protein_Id  contrast    diff avgAbd
-#>    <chr>     <chr>         <chr>       <chr>      <dbl>  <dbl>
-#>  1 lm        observed      0EfVhX~2956 aC        1.24     22.6
-#>  2 lm        observed      0m5WN4~6730 aC       -0.0361   20.8
-#>  3 lm        observed      7QuTub~6175 aC       -0.680    16.6
-#>  4 lm        observed      7cbcrd~2687 aC        0.704    22.0
-#>  5 lm        observed      9VUkAq~3402 aC        0.768    20.0
-#>  6 lm        observed      At886V~7759 aC       -1.86     29.1
-#>  7 lm        observed      BEJI92~2727 aC       -0.721    22.1
-#>  8 lm        observed      CGzoYe~0821 aC       -0.389    21.1
-#>  9 lm        observed      CtOJ9t~9170 aC       -0.0717   27.8
-#> 10 lm        observed      DoWup2~2837 aC       -1.82     26.1
+#>    model_name estimate_type protein_Id  contrast estimate avg_abundance
+#>    <chr>      <chr>         <chr>       <chr>       <dbl>         <dbl>
+#>  1 lm         observed      0EfVhX~2956 aC         1.24            22.6
+#>  2 lm         observed      0m5WN4~6730 aC        -0.0361          20.8
+#>  3 lm         observed      7QuTub~6175 aC        -0.680           16.6
+#>  4 lm         observed      7cbcrd~2687 aC         0.704           22.0
+#>  5 lm         observed      9VUkAq~3402 aC         0.768           20.0
+#>  6 lm         observed      At886V~7759 aC        -1.86            29.1
+#>  7 lm         observed      BEJI92~2727 aC        -0.721           22.1
+#>  8 lm         observed      CGzoYe~0821 aC        -0.389           21.1
+#>  9 lm         observed      CtOJ9t~9170 aC        -0.0717          27.8
+#> 10 lm         observed      DoWup2~2837 aC        -1.82            26.1
 #> # ℹ 49 more rows
 #> # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <int>,
 #> #   std.error <dbl>, statistic <dbl>, df <dbl>, p.value <dbl>, conf.low <dbl>,
 #> #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
-xcx$get_Plotter()$volcano()
+xcx$get_plotter()$volcano()
 #> $p.value
 
 #> 

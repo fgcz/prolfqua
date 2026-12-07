@@ -184,13 +184,13 @@ stopifnot(inherits(mod, "ModelInterface"))
 head(mod$get_coefficients())
 #> # A tibble: 6 × 9
 #> # Groups:   protein_Id [2]
-#>   protein_Id  factor      Estimate Std..Error    df t.value Pr...t.. isSingular
-#>   <chr>       <chr>          <dbl>      <dbl> <int>   <dbl>    <dbl> <lgl>     
-#> 1 0EfVhX~0087 (Intercept)    19.8       0.499     8   39.6  1.82e-10 FALSE     
-#> 2 0EfVhX~0087 group_B         6.29      0.660     8    9.52 1.22e- 5 FALSE     
-#> 3 0EfVhX~0087 group_Ctrl      2.62      0.660     8    3.96 4.16e- 3 FALSE     
-#> 4 7cbcrd~5725 (Intercept)    22.1       0.295     6   74.9  3.83e-10 FALSE     
-#> 5 7cbcrd~5725 group_B        -4.65      0.659     6   -7.06 4.03e- 4 FALSE     
-#> 6 7cbcrd~5725 group_Ctrl     -2.80      0.417     6   -6.72 5.28e- 4 FALSE     
+#>   protein_Id  term       estimate std.error    df statistic  p.value is_singular
+#>   <chr>       <chr>         <dbl>     <dbl> <int>     <dbl>    <dbl> <lgl>      
+#> 1 0EfVhX~0087 (Intercep…    19.8      0.499     8     39.6  1.82e-10 FALSE      
+#> 2 0EfVhX~0087 group_B        6.29     0.660     8      9.52 1.22e- 5 FALSE      
+#> 3 0EfVhX~0087 group_Ctrl     2.62     0.660     8      3.96 4.16e- 3 FALSE      
+#> 4 7cbcrd~5725 (Intercep…    22.1      0.295     6     74.9  3.83e-10 FALSE      
+#> 5 7cbcrd~5725 group_B       -4.65     0.659     6     -7.06 4.03e- 4 FALSE      
+#> 6 7cbcrd~5725 group_Ctrl    -2.80     0.417     6     -6.72 5.28e- 4 FALSE      
 #> # ℹ 1 more variable: nr_coef <int>
 ```

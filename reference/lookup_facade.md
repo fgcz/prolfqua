@@ -19,7 +19,7 @@ lookup_facade(name)
 ## Value
 
 Registry entry list with at least `class`, `needs`, `package`,
-`needs_saint_annotation`; or `NULL` if no entry exists.
+`needs_saint_annotation`, `needs_log`; or `NULL` if no entry exists.
 
 ## See also
 
@@ -35,7 +35,6 @@ Other modelling:
 [`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`prolfqua_analysis_methods`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 

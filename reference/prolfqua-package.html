@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,13 +84,13 @@ sample grid, adding <code>NA</code> rows for absent combinations.</p></li>
 <li><p>Matrix backends (<code>limma</code>, <code>limma_impute</code>, <code>limma_voom</code>, <code>limma_voom_impute</code>, <code>deqms_voom</code>, <code>limpa</code>)
 analyse 5,000 to 10,000 proteins in about a second or less; <code>limpa_nested</code>, which also aggregates, takes
 about 1.5 s per 1,000 proteins.</p></li>
-<li><p>Per-subject backends fit one model per protein or peptide on a single thread, contrasts included: about
+<li><p>Per-feature backends fit one model per protein or peptide on a single thread, contrasts included: about
 1 ms per protein for <code>lm</code>, 1 ms per peptide for the ROPECA methods, 5 ms per protein for <code>hurdle_nested</code> and
 10 to 16 ms for <code>lmer_nested</code>, which is two to three minutes at 10,000 proteins.</p></li>
 <li><p>Aggregation of peptides to proteins takes about 1 ms per protein with median polish and with <code>rlm</code>.
 The QC writers take about 0.1 s (<code>write_plots()</code>) and 0.2 s (<code>write_boxplots()</code>) per protein, one page each;
 <code>write_plots(subset = )</code> limits their cost.</p></li>
-<li><p>Per-subject backends keep every fitted model (about 9 KB per protein for <code>lm</code>, 40 KB for
+<li><p>Per-feature backends keep every fitted model (about 9 KB per protein for <code>lm</code>, 40 KB for
 <code>lmer_nested</code>), so that <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> work on the analysis.</p></li>
 <li><p><code><a href="null_split_check.html">null_split_check()</a></code> repeats the whole analysis <code>n_splits</code> times (default 20); <code>n_features</code>
 limits its cost.</p></li>
@@ -128,7 +128,7 @@ intensities (not detected) into <code>NA</code>. Fitting and aggregation stop wi
 classed error on <code>Inf</code>, <code>-Inf</code> or <code>NaN</code> intensities
 (<code>prolfqua_error_nonfinite_response</code>), on <code>NA</code> in hierarchy, factor or sample
 columns (<code>prolfqua_error_missing_key</code>), and on inputs without rows
-(<code>prolfqua_error_bad_argument</code>). A subject whose residual variance is zero
+(<code>prolfqua_error_bad_argument</code>). A feature whose residual variance is zero
 (constant or noiseless response) keeps its estimated difference, but its
 test statistics are <code>NA</code>, with a <code>prolfqua_zero_variance</code> warning, and it is
 left out of the variance moderation prior.</p>
@@ -163,7 +163,7 @@ features and proteins (<code>remove_decoys()</code>, <code>remove_contaminants()
 <code>filter_proteins_by_peptide_count()</code>), estimation warnings in
 aggregation (e.g. <code>rlm</code> not converging), failed, warned, singular and
 LOD-refit fits, missing responses dropped per fit and, for an analysis, the
-subjects absent from the contrasts with the reason. Each step reports its
+features absent from the contrasts with the reason. Each step reports its
 new entries once: failures as one warning of class <code>prolfqua_fit_failed</code>,
 everything else as one <code>prolfqua_message</code>, which <code>prolfqua.verbose = FALSE</code>
 silences. Derived data (transformed, subset, rows removed) continues the
@@ -193,10 +193,10 @@ identifiers, sample identifiers, categorical factors and the response.</p></dd>
 <dt>Hierarchy and hierarchy depth</dt>
 <dd><p>Ordered measurement levels, such as
 protein, peptide and precursor. Depth selects the levels identifying a
-modelled subject; deeper levels identify its child features.</p></dd>
+modelled feature; deeper levels identify its child features.</p></dd>
 
-<dt>subject_id</dt>
-<dd><p>The identifier columns of a modelled subject, usually
+<dt>feature_id</dt>
+<dd><p>The identifier columns of a modelled feature, usually
 one protein or a protein-peptide pair.</p></dd>
 
 <dt>Factor</dt>
@@ -224,16 +224,26 @@ gives the estimates being tested.</p></dd>
 coefficients, residual variance, degrees of freedom and contrasts.</p></dd>
 
 <dt>Model</dt>
-<dd><p>Fitted regressions and their diagnostics, either per subject
+<dd><p>Fitted regressions and their diagnostics, either per feature
 or in a matrix representation used by limma.</p></dd>
 
 <dt>Facade</dt>
 <dd><p>An analysis object composing a strategy, model and contrast
 calculation behind the same result and plotting interface.</p></dd>
 
+<dt>Naming</dt>
+<dd><p>Functions, methods, arguments and result columns are
+snake_case, with broom's column names (<code>estimate</code>,
+<code>std.error</code>, <code>statistic</code>, <code>p.value</code>, <code>term</code>) and
+established abbreviations (<code>FDR</code>, <code>R2</code>) kept. Only R6 class
+names are UpperCamelCase. Getters are lowercase: <code>get_plotter()</code>,
+<code>get_summariser()</code>, <code>get_stats()</code>, <code>get_aggregator()</code>
+return a helper object bound to the data, <code>get_config()</code> its
+configuration.</p></dd>
+
 <dt>Aggregated and nested input</dt>
 <dd><p>Aggregated input has the same hierarchy
-keys as the output subject. Nested input also has child-feature keys;
+keys as the output feature. Nested input also has child-feature keys;
 the analysis reports parent-level contrasts.</p></dd>
 
 <dt>nr_children</dt>
@@ -245,7 +255,7 @@ as a fitting weight; DEqMS separately pools counts per protein.</p></dd>
 <dd><p>The limit of detection on the working response
 scale, supplied explicitly or estimated from low-observation group
 means. Imputation replaces missing responses. The LOD methods refit
-otherwise unestimable subjects and borrow variance from successful fits.</p></dd>
+otherwise unestimable features and borrow variance from successful fits.</p></dd>
 
 <dt>estimate_type</dt>
 <dd><p>A result label identifying how an estimate was
@@ -281,7 +291,7 @@ a probability to a fixed parameter after observing the data.</p></dd>
 models assume a linear mean, independent errors and constant residual
 variance; exact t inference also assumes normal errors. Weights allow
 specified relative variances and mixed models allow specified dependence
-within subjects. Outliers and heavy-tailed errors pull least-squares
+within features. Outliers and heavy-tailed errors pull least-squares
 estimates; the robust methods rlm and rfit limit their influence.
 Robust, detection and imputation methods have
 different assumptions; diagnostics and the experimental design must

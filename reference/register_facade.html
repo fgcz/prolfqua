@@ -17,7 +17,7 @@ the same dispatch path as the built-in facades."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,6 +78,7 @@ the same dispatch path as the built-in facades.</p>
 <span>  <span class="va">needs</span>,</span>
 <span>  package <span class="op">=</span> <span class="st">"prolfqua"</span>,</span>
 <span>  needs_saint_annotation <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  needs_log <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -97,7 +98,7 @@ the same dispatch path as the built-in facades.</p>
 
 <dt id="arg-needs">needs<a class="anchor" aria-label="anchor" href="#arg-needs"></a></dt>
 <dd><p>the input the facade takes: <code>"aggregated"</code> (input at the
-level of the contrasts, <code>subject_id</code> equal to the hierarchy keys,
+level of the contrasts, <code>feature_id</code> equal to the hierarchy keys,
 <em>e.g.</em> protein -&gt; protein FC, peptide -&gt; peptide FC) or
 <code>"nested"</code> (child-level input, parent-level contrasts, <em>e.g.</em>
 peptide -&gt; protein FC). Any other value is an error. It must match the class: a facade class for nested
@@ -113,6 +114,12 @@ input sets its private field <code>.needs = "nested"</code>, because the class c
 <dd><p><code>TRUE</code> if the backend requires
 annotation reading in SAINT mode (bait / control columns).
 Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-needs-log">needs_log<a class="anchor" aria-label="anchor" href="#arg-needs-log"></a></dt>
+<dd><p><code>TRUE</code> (default) if the method models intensities and needs a log-transformed
+response; <code><a href="build_contrast_analysis.html">build_contrast_analysis()</a></code> then stops on untransformed data. <code>FALSE</code> for methods on detection
+or counts.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -139,7 +146,6 @@ to consumers via <code><a href="lookup_facade.html">lookup_facade</a></code>.</p
 <code><a href="lookup_facade.html">lookup_facade()</a></code>,
 <code><a href="merge_contrasts_results.html">merge_contrasts_results()</a></code>,
 <code><a href="nested_model_test.html">nested_model_test()</a></code>,
-<code><a href="pivot_model_contrasts_to_wide.html">pivot_model_contrasts_to_wide()</a></code>,
 <code><a href="prolfqua_analysis_methods.html">prolfqua_analysis_methods</a></code></p></div>
     </div>
 

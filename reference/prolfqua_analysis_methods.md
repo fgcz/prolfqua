@@ -43,7 +43,14 @@ predict(object, newdata = NULL, ...)
 residuals(object, ...)
 
 # S3 method for class 'ContrastsFacadeBase'
-plot(x, type = c("fitted", "volcano", "ma"), subject = NULL, level = 0.95, ...)
+plot(
+  x,
+  type = c("fitted", "volcano", "ma"),
+  feature = NULL,
+  level = 0.95,
+  ...,
+  subject
+)
 ```
 
 ## Arguments
@@ -84,8 +91,8 @@ plot(x, type = c("fitted", "volcano", "ma"), subject = NULL, level = 0.95, ...)
 - newdata:
 
   for [`predict()`](https://rdrr.io/r/stats/predict.html): data frame
-  with the subject identifier and predictor columns; `NULL` (default)
-  predicts every subject in every sample of the analysis input,
+  with the feature identifier and predictor columns; `NULL` (default)
+  predicts every feature in every sample of the analysis input,
   including samples with missing responses.
 
 - type:
@@ -93,11 +100,15 @@ plot(x, type = c("fitted", "volcano", "ma"), subject = NULL, level = 0.95, ...)
   plot type: fitted responses (default), FDR volcano or MA. Hurdle
   analyses default to volcano because they have two models.
 
-- subject:
+- feature:
 
-  character vector of identifiers from the first model subject column
+  character vector of identifiers from the first model feature column
   for fitted plots; `NULL` selects up to six by FDR in the first
   contrast.
+
+- subject:
+
+  deprecated, use `feature`
 
 ## Value
 
@@ -107,7 +118,7 @@ list of class `summary.ContrastsFacadeBase`, with method, formula, fit
 status and a `per_contrast` table of estimated, missing, significant, up
 and down counts and median sigma and degrees of freedom when available.
 Matrix models report `NA` for singularity because it is not recorded by
-limma. [`coef()`](https://rdrr.io/r/stats/coef.html) returns subject
+limma. [`coef()`](https://rdrr.io/r/stats/coef.html) returns feature
 identifiers, term, estimate, standard error and df.
 [`confint()`](https://rdrr.io/r/stats/confint.html) adds Wald t
 confidence limits (`conf.low`, `conf.high`). Limma uses moderated
@@ -115,14 +126,14 @@ standard errors and degrees of freedom; Firth logistic fits use normal
 Wald intervals (infinite df).
 [`formula()`](https://rdrr.io/r/stats/formula.html) returns the fitted
 model specification and [`nobs()`](https://rdrr.io/r/stats/nobs.html)
-returns a subject-keyed observation-count table. Counts exclude
+returns a feature-keyed observation-count table. Counts exclude
 LOD-filled responses. Combined hurdle results have no single coefficient
 table, formula or observation count; inspect their intensity and
 detection facades through `analysis$contrast` instead.
 [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
-[`residuals()`](https://rdrr.io/r/stats/residuals.html) return subject,
+[`residuals()`](https://rdrr.io/r/stats/residuals.html) return feature,
 sample, factor and available child identifiers, `response`, `fitted` or
-`residual`, and a subject-level `imputed` flag. Only observed responses
+`residual`, and a feature-level `imputed` flag. Only observed responses
 from successful fits are included. Values use the fitting scale:
 transformed intensity or detection probability. Binomial responses are
 the fitted model's adjusted detection proportions; response residuals
@@ -130,29 +141,29 @@ equal response minus fitted value. Hurdle results require selecting an
 intensity or detection component for these methods too.
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) returns a
 ggplot visibly. By default, observed responses and fitted cell means
-with confidence intervals are shown for six subjects selected by the
+with confidence intervals are shown for six features selected by the
 smallest FDR in the first contrast. Mixed-model means use fixed effects
 and Satterthwaite uncertainty; detection means and limits are
 probabilities. ROPECA displays one panel per peptide of each selected
 protein. Hurdle analyses default to the volcano plot; request a
 component for fitted plots.
-[`vcov()`](https://rdrr.io/r/stats/vcov.html) returns subject
+[`vcov()`](https://rdrr.io/r/stats/vcov.html) returns feature
 identifiers, `term`, `term2` and `covariance`. It uses backend
 covariance (borrowed for LOD refits) or, for matrix models, the
-moderated variance times the inverse of the per-subject weighted design
+moderated variance times the inverse of the per-feature weighted design
 crossproduct. Failed matrix fits are omitted.
 [`predict()`](https://rdrr.io/r/stats/predict.html) returns `newdata`
 with `prediction` on the fitting scale (probabilities for detection
 models; mixed models at population level, without random effects) and
-`imputed` (the subject's fit is a limit-of-detection refit). Hurdle
-results predict per component. The fit status counts subjects that did
-not converge (`not_converged`). Per subject, `converged` and
+`imputed` (the feature's fit is a limit-of-detection refit). Hurdle
+results predict per component. The fit status counts features that did
+not converge (`not_converged`). Per feature, `converged` and
 `iterations` are columns of the model table: `analysis$model$model_df`
-for per-subject backends, `analysis$model$models$model_df` for `firth`;
+for per-feature backends, `analysis$model$models$model_df` for `firth`;
 hurdle results keep one table per component
 (`analysis$contrast$intensity$model`,
 `analysis$contrast$detection$model`). Matrix backends (limma, deqms,
-limpa) keep no per-subject status.
+limpa) keep no per-feature status.
 
 ## See also
 
@@ -169,7 +180,6 @@ Other modelling:
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
-[`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
 [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md)
 
 ## Examples
@@ -185,9 +195,9 @@ print(analysis)
 #> prolfqua analysis: lm ( ContrastsLMFacade )
 #> Formula: abundance ~ group_ 
 #> Contrasts: A_vs_Ctrl 
-#> Input subjects: 10 
+#> Input features: 10 
 #> # A tibble: 1 × 6
-#>   subjects fitted failed singular imputed not_converged
+#>   features fitted failed singular imputed not_converged
 #>      <int>  <int>  <int>    <int>   <int>         <int>
 #> 1       10     10      0        0       0             0
 #> Provenance: 0 failure and 0 other entries; see $provenance() 
@@ -205,7 +215,7 @@ summary(analysis)
 #> prolfqua analysis summary: lm 
 #> Formula: abundance ~ group_ 
 #> # A tibble: 1 × 6
-#>   subjects fitted failed singular imputed not_converged
+#>   features fitted failed singular imputed not_converged
 #>      <int>  <int>  <int>    <int>   <int>         <int>
 #> 1       10     10      0        0       0             0
 #> # A tibble: 1 × 8
@@ -245,7 +255,7 @@ head(stats::confint(analysis))
 #> 6 2kfAGV~7674 group_Ctrl     0.123     0.863     9    -1.83      2.07
 stats::formula(analysis)
 #> abundance ~ group_
-#> <environment: 0x62aa55187a88>
+#> <environment: 0x556177d5d2e8>
 head(stats::nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs

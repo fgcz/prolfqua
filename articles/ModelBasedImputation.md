@@ -94,7 +94,7 @@ of their mean intensities. Pass `lod` to
 to use a LOD of your own.
 
 ``` r
-MissingHelpers$new(lfq$data_long(), lfq$get_config())$get_lod()
+MissingHelpers$new(lfq)$get_lod()
 ```
 
     ## [1] 15.97769
@@ -130,7 +130,7 @@ row_order <- rownames(after$data)[hclust(dist(t(scale(t(after$data)))))$order]
 ```
 
 ``` r
-ht_before <- lfq$get_Plotter()$heatmap(row_order = row_order)
+ht_before <- lfq$get_plotter()$heatmap(row_order = row_order)
 ht_before
 ```
 
@@ -140,7 +140,7 @@ grey.](ModelBasedImputation_files/figure-html/heatmapBefore-1.png)
 Before imputation: missing cells are grey.
 
 ``` r
-ht_after <- filled$lfqdata$get_Plotter()$heatmap(row_order = row_order)
+ht_after <- filled$lfqdata$get_plotter()$heatmap(row_order = row_order)
 ht_after
 ```
 
@@ -157,9 +157,9 @@ after imputation it uses all proteins.
 ``` r
 n_complete <- sum(filled$summary$route == "complete")
 gridExtra::grid.arrange(
-  lfq$get_Plotter()$pca() +
+  lfq$get_plotter()$pca() +
     ggtitle(paste0("Before imputation: ", n_complete, " complete proteins")),
-  filled$lfqdata$get_Plotter()$pca() +
+  filled$lfqdata$get_plotter()$pca() +
     ggtitle(paste0("After imputation: ", nrow(filled$summary), " proteins")),
   ncol = 1
 )
@@ -206,7 +206,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    prolfqua_1.10.3  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    prolfqua_1.11.1  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         

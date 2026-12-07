@@ -33,9 +33,9 @@ is a facade class.
 - [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md)
   : Merge contrast results coming from two different model.
 - [`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md)
-  : Pivot long-format model contrasts to wide format
+  : Pivot long-format model contrasts to wide format (deprecated)
 - [`impute_from_model()`](https://fgcz.github.io/prolfqua/reference/impute_from_model.md)
-  : Fill missing responses with predictions from per-subject linear
+  : Fill missing responses with predictions from per-feature linear
   models
 
 ## Data container
@@ -89,7 +89,7 @@ LFQData and the objects returned by its get\_ methods.
 The steps behind the facades, for inspecting or changing one of them.
 
 - [`ContrastsComparison`](https://fgcz.github.io/prolfqua/reference/ContrastsComparison.md)
-  : Compare the contrasts of several methods on their subject and
+  : Compare the contrasts of several methods on their feature and
   contrast pairs
 - [`ContrastsFacadeBase`](https://fgcz.github.io/prolfqua/reference/ContrastsFacadeBase.md)
   : Base class for contrast analysis facades
@@ -102,7 +102,7 @@ The steps behind the facades, for inspecting or changing one of them.
 - [`contrasts_table()`](https://fgcz.github.io/prolfqua/reference/contrasts_table.md)
   : Contrast object from a ready-made contrast table
 - [`impute_from_model()`](https://fgcz.github.io/prolfqua/reference/impute_from_model.md)
-  : Fill missing responses with predictions from per-subject linear
+  : Fill missing responses with predictions from per-feature linear
   models
 - [`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md)
   : List currently registered contrast facades
@@ -111,9 +111,7 @@ The steps behind the facades, for inspecting or changing one of them.
 - [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md)
   : Merge contrast results coming from two different model.
 - [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
-  : Test nested models per subject
-- [`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md)
-  : Pivot long-format model contrasts to wide format
+  : Test nested models per feature
 - [`print(`*`<ContrastsFacadeBase>`*`)`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md)
   [`summary(`*`<ContrastsFacadeBase>`*`)`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md)
   [`print(`*`<summary.ContrastsFacadeBase>`*`)`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md)
@@ -149,8 +147,6 @@ The steps behind the facades, for inspecting or changing one of them.
   distribution
 - [`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md)
   : Variance explained by the design, per feature
-- [`nr_children_experiment()`](https://fgcz.github.io/prolfqua/reference/nr_children_experiment.md)
-  : Max nr_children across samples per hierarchy unit
 
 ## Plotting
 
@@ -170,12 +166,12 @@ The steps behind the facades, for inspecting or changing one of them.
 
 ## Utilities
 
+- [`format_table()`](https://fgcz.github.io/prolfqua/reference/format_table.md)
+  : Format a table for reports
 - [`is_contaminant()`](https://fgcz.github.io/prolfqua/reference/is_contaminant.md)
   : Detect contaminant identifiers
 - [`is_decoy()`](https://fgcz.github.io/prolfqua/reference/is_decoy.md)
   : Detect decoy / reverse-database identifiers
-- [`table_facade()`](https://fgcz.github.io/prolfqua/reference/table_facade.md)
-  : Format a table for reports
 - [`find_package_file()`](https://fgcz.github.io/prolfqua/reference/find_package_file.md)
   : Find a file stored in a package
 

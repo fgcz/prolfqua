@@ -123,7 +123,7 @@ lfqdata$data_wide()
 #>     id_vars: function () 
 #>     ident_q_value: qValue
 #>     ident_score: 
-#>     is_response_transformed: FALSE
+#>     is_response_transformed: TRUE
 #>     min_peptides_protein: 2
 #>     norm_value: NULL
 #>     nr_children: nr_children

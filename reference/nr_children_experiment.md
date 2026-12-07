@@ -1,7 +1,7 @@
 # Max nr_children across samples per hierarchy unit
 
-Aggregates nr_children per sample (via nr_obs_sample), then takes the
-max per hierarchy unit. Counts experiment-wide, observed values only.
+Deprecated: use `lfqdata$get_summariser()$summarize_hierarchy()`, whose
+column `nr_child_exp` holds the same counts.
 
 ## Usage
 
@@ -46,17 +46,3 @@ nr_children_experiment(
 
 a tibble with one row per hierarchy element: `hierarchy_keys_depth` and
 `name_nr_child`, the largest per-sample count of observed children.
-
-## Examples
-
-``` r
-dd <- prolfqua::sim_lfq_data(level = "peptide")
-#> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
-#> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.
-lfq <- LFQData$new(dd$data, dd$config)
-xd <- nr_children_experiment(lfq$data_long(), lfq$response(),
-  lfq$relevant_hierarchy_keys(), lfq$file_name(), lfq$nr_children_col())
-stopifnot(min(xd$nr_child_exp) == 1)
-```

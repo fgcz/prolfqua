@@ -61,7 +61,9 @@ sim_lfq_data(
 
 ## Value
 
-A list with the simulated `data` and its analysis `config`.
+A list with the simulated `data` and its analysis `config`. The
+abundances are log2 intensities, and the configuration marks the
+response as transformed.
 
 ## Examples
 

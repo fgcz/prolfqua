@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,49 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.11.1" id="prolfqua-1111">prolfqua 1.11.1<a class="anchor" aria-label="anchor" href="#prolfqua-1111"></a></h2>
+<ul><li>The “Low-level API” article uses the 1.11.0 column names (<code>is_singular</code>, <code>estimate</code>); it stopped on <code>isSingular</code>.</li>
+<li>The <code>ContrastsPlotter</code> example runs its plotly plots only when plotly is installed.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.11.0" id="prolfqua-1110">prolfqua 1.11.0<a class="anchor" aria-label="anchor" href="#prolfqua-1110"></a></h2>
+<p>The public API follows one naming scheme: snake_case functions, methods, arguments and result columns, broom’s column names where broom has one, and UpperCamelCase only for R6 class names. Renamed functions, methods and arguments keep working for one Bioconductor release with a deprecation warning; renamed result columns change without warning.</p>
+<div class="section level3">
+<h3 id="breaking-changes-1-11-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-11-0"></a></h3>
+<ul><li>Result columns: contrasts <code>diff</code>, <code>modelName</code>, <code>avgAbd</code> are now <code>estimate</code>, <code>model_name</code>, <code>avg_abundance</code>; the hurdle column <code>diff.detection</code> is <code>estimate.detection</code>. <code>get_coefficients()</code> returns <code>term</code>, <code>estimate</code>, <code>std.error</code>, <code>df</code>, <code>statistic</code>, <code>p.value</code>, <code>is_singular</code> (was <code>factor</code>, <code>Estimate</code>, <code>Std..Error</code>, <code>t.value</code>, <code>Pr...t..</code>, <code>isSingular</code>); Firth coefficients use the same names. <code>get_anova()</code> returns <code>term</code>, <code>df</code>, <code>sumsq</code>, <code>meansq</code>, <code>statistic</code>, <code>p.value</code>, <code>FDR</code> (was <code>factor</code>, <code>Df</code>, <code>Sum.Sq</code>, <code>Mean.Sq</code>, <code>F.value</code>); lmer and glm tables use <code>df.residual</code>, <code>deviance</code> and <code>deviance.residual</code> for their other columns. <code><a href="../reference/summarize_variance_explained.html">summarize_variance_explained()</a></code> returns <code>term</code>, <code>df</code>, <code>sumsq</code>, <code>sumsq_total</code> (was <code>factor</code>, <code>Df</code>, <code>Sum.Sq</code>, <code>SS_total</code>), and <code><a href="../reference/pooled_variance_explained.html">pooled_variance_explained()</a></code> <code>term</code>. The model table column <code>isSingular</code> is <code>is_singular</code>.</li>
+<li>
+<code>ContrastConfiguration</code> defaults follow the new columns: <code>effect_col = "estimate"</code>, <code>model_name_col = "model_name"</code>, <code>avg_abundance_col = "avg_abundance"</code>.</li>
+<li>
+<code>subject_id</code> is <code>feature_id</code> everywhere: arguments, the <code>ContrastConfiguration</code> and model fields, messages and provenance (“features”, not “subjects”). <code>LFQData$subject_id()</code>, <code>ContrastConfiguration$new(subject_id = )</code>, <code>contrasts_table(subject_id = )</code>, <code>ContrastsPlotter$new(subject_id = )</code> and <code>plot(subject = )</code> warn and keep working; <code><a href="../reference/list_to_contrast_configuration.html">list_to_contrast_configuration()</a></code> reads the key <code>subject_id</code> of configurations saved before 1.11.0.</li>
+<li>Every <code>modelstr</code> is the right-hand side only (<code>"~ group_"</code>). <code><a href="../reference/summarize_variance_explained.html">summarize_variance_explained()</a></code> took a full formula with the response; it now takes the right-hand side like <code><a href="../reference/build_model.html">build_model()</a></code> and <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code>. Formula terms may use only <code>+ * : - / |</code> and parentheses on columns of the data: a formula can no longer call R functions (these ran once per protein) or pick up objects outside the data.</li>
+<li>
+<code><a href="../reference/build_model.html">build_model()</a></code>, <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code>, <code><a href="../reference/null_split_check.html">null_split_check()</a></code> and <code><a href="../reference/summarize_variance_explained.html">summarize_variance_explained()</a></code> stop on a response that is not log-transformed, except for methods on detection (<code>binomial_nested</code>, <code>binomial_firth_nested</code>, <code>firth</code>). <code><a href="../reference/register_facade.html">register_facade()</a></code> takes <code>needs_log</code> (default <code>TRUE</code>) for methods registered by other packages. <code><a href="../reference/sim_lfq_data.html">sim_lfq_data()</a></code> marks its log2 abundances as transformed. <code><a href="../reference/transform_lfqdata.html">transform_lfqdata()</a></code> with <code>"robscale"</code> or <code>"none"</code> log2-transforms only untransformed data and normalizes transformed data as they are, like <code>"center_to_reference"</code>; before, it warned and skipped the log2 step.</li>
+<li>
+<code>MissingHelpers$new(lfqdata, prob)</code> takes an <code>LFQData</code> instead of a data table and its configuration.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="renamed-old-name-deprecated-1-11-0">Renamed, old name deprecated<a class="anchor" aria-label="anchor" href="#renamed-old-name-deprecated-1-11-0"></a></h3>
+<ul><li>
+<code>LFQData</code> getters are lowercase: <code>get_plotter()</code>, <code>get_summariser()</code>, <code>get_stats()</code>, <code>get_aggregator()</code>; contrast objects have <code>get_plotter()</code>. The upper-case names warn.</li>
+<li>
+<code>ContrastsPlotter$new()</code> arguments: <code>fc_threshold</code> (was <code>fcthresh</code>), <code>color</code> (was <code>modelName</code>, it names the colour column), <code>estimate</code> (was <code>diff</code>), <code>avg_abundance</code> (was <code>avg.abundance</code>), <code>crosstalk_group</code> (was <code>group</code>, default <code>"contrast_plots"</code>, was <code>"BB"</code>), <code>feature_id</code> (was <code>subject_id</code>). Its fields have the same names.</li>
+<li>
+<code><a href="../reference/volcano_plotly.html">volcano_plotly()</a></code> defaults follow prolfqua’s contrast tables (<code>effect = "estimate"</code>, <code>significance = "FDR"</code>, <code>contrast = "contrast"</code>, <code>feature_id = "protein_Id"</code>); they were those of SAINT results. <code>proteinID</code> is <code>feature_id</code>, <code>group</code> is <code>crosstalk_group</code>.</li>
+<li>
+<code><a href="../reference/table_facade.html">table_facade()</a></code> is <code><a href="../reference/format_table.html">format_table()</a></code>.</li>
+<li>
+<code>hierarchy_counts()</code> moves to the summariser, <code>lfqdata$get_summariser()$hierarchy_counts()</code>. <code>LFQData$summarize_hierarchy()</code> and <code><a href="../reference/nr_children_experiment.html">nr_children_experiment()</a></code> are replaced by <code>lfqdata$get_summariser()$summarize_hierarchy()</code>, which adds the column <code>nr_child_exp</code>, the largest number of observed children in any sample.</li>
+<li>
+<code><a href="../reference/pivot_model_contrasts_to_wide.html">pivot_model_contrasts_to_wide()</a></code> is deprecated; use the <code>$to_wide()</code> method of the contrasts. Its defaults now match the contrast tables (<code>contrast</code>, <code>estimate</code>, <code>p.value</code>, <code>FDR</code>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-1-11-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-1-11-0"></a></h3>
+<ul><li>
+<code><a href="../reference/summarize_variance_explained.html">summarize_variance_explained()</a></code> records the formula and the features left out in the attributes <code>settings</code> and <code>provenance</code>; <code><a href="../reference/null_split_check.html">null_split_check()</a></code> records its settings. The provenance of the <code>LFQData</code> returned by <code><a href="../reference/impute_from_model.html">impute_from_model()</a></code> lists the features of each imputation route.</li>
+<li>The help page of the package states the naming rule (Glossary).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.10.3" id="prolfqua-1103">prolfqua 1.10.3<a class="anchor" aria-label="anchor" href="#prolfqua-1103"></a></h2>
 <ul><li>

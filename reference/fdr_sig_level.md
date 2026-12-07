@@ -4,8 +4,8 @@ Convert a target false discovery rate and average power into the
 per-test significance level used by an ordinary two-sided t-test. Pass
 the result to
 [`stats::power.t.test()`](https://rdrr.io/r/stats/power.t.test.html),
-`LFQData$get_Stats()$power_t_test()`, or
-`LFQData$get_Stats()$power_t_test_quantiles()`.
+`LFQData$get_stats()$power_t_test()`, or
+`LFQData$get_stats()$power_t_test_quantiles()`.
 
 ## Usage
 

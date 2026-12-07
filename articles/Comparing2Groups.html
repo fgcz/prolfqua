@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.10.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-06</h4>
+            <h4 data-toc-skip class="date">2026-12-07</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/Comparing2Groups.Rmd" class="external-link"><code>vignettes/Comparing2Groups.Rmd</code></a></small>
       <div class="d-none name"><code>Comparing2Groups.Rmd</code></div>
@@ -143,7 +143,7 @@ your data</a>.</p>
 <span><span class="co">##     id_vars: function () </span></span>
 <span><span class="co">##     ident_q_value: qValue</span></span>
 <span><span class="co">##     ident_score: </span></span>
-<span><span class="co">##     is_response_transformed: FALSE</span></span>
+<span><span class="co">##     is_response_transformed: TRUE</span></span>
 <span><span class="co">##     min_peptides_protein: 2</span></span>
 <span><span class="co">##     norm_value: NULL</span></span>
 <span><span class="co">##     nr_children: nrPeptides</span></span>
@@ -196,7 +196,7 @@ missing values.</p>
 normalize the proteins and the effect of normalization. Furthermore we
 use some functions to visualize the missing values in our data.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lfqplotter</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">lfqplotter</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">density_nn</span> <span class="op">&lt;-</span> <span class="va">lfqplotter</span><span class="op">$</span><span class="fu">intensity_distribution_density</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="section level4">
 <h4 id="visualization-of-missing-data">Visualization of missing data<a class="anchor" aria-label="anchor" href="#visualization-of-missing-data"></a>
@@ -209,7 +209,7 @@ Heatmap of missing protein intensities, black - missing, white - present
 </p>
 </div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_Summariser</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">plot_missingness_per_group</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_summariser</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">plot_missingness_per_group</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="Comparing2Groups_files/figure-html/missignessPerGroup-1.png" class="r-plt" alt="# of proteins with 0,1,...N missing values" width="700"><p class="caption">
 # of proteins with 0,1,…N missing values
@@ -228,9 +228,9 @@ Intensity distribution of proteins depending on # of missing values
 </h4>
 <p>Other important statistics such as coefficient of variation, means
 and standard deviations can be easily calculated using the
-<code>get_Stats</code> function and visualized with a violin plot.</p>
+<code>get_stats</code> function and visualized with a violin plot.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_Stats</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_stats</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">stats</span><span class="op">$</span><span class="fu">violin</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="Comparing2Groups_files/figure-html/PlotCVDistributions-1.png" class="r-plt" alt="Violin plots of CVs in the different groups and among all groups" width="700"><p class="caption">
@@ -238,9 +238,9 @@ Violin plots of CVs in the different groups and among all groups
 </p>
 </div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/table_facade.html">table_facade</a></span><span class="op">(</span> <span class="va">stats</span><span class="op">$</span><span class="fu">stats_quantiles</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">wide</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"quantile of "</span>,<span class="va">stats</span><span class="op">$</span><span class="va">stat</span> <span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/format_table.html">format_table</a></span><span class="op">(</span> <span class="va">stats</span><span class="op">$</span><span class="fu">stats_quantiles</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">wide</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"quantile of "</span>,<span class="va">stats</span><span class="op">$</span><span class="va">stat</span> <span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>quantile of CV</caption>
+<caption>quantile of sd</caption>
 <thead><tr class="header">
 <th align="right">probs</th>
 <th align="right">A</th>
@@ -251,38 +251,38 @@ Violin plots of CVs in the different groups and among all groups
 <tbody>
 <tr class="odd">
 <td align="right">0.10</td>
-<td align="right">2.121145</td>
-<td align="right">3.416437</td>
-<td align="right">1.445998</td>
-<td align="right">1.499604</td>
+<td align="right">0.4216471</td>
+<td align="right">0.6729901</td>
+<td align="right">0.3423918</td>
+<td align="right">0.2898475</td>
 </tr>
 <tr class="even">
 <td align="right">0.25</td>
-<td align="right">2.603169</td>
-<td align="right">4.316819</td>
-<td align="right">2.734033</td>
-<td align="right">2.135081</td>
+<td align="right">0.5334753</td>
+<td align="right">0.8729514</td>
+<td align="right">0.5619989</td>
+<td align="right">0.4225192</td>
 </tr>
 <tr class="odd">
 <td align="right">0.50</td>
-<td align="right">3.860492</td>
-<td align="right">5.077622</td>
-<td align="right">3.487257</td>
-<td align="right">3.744767</td>
+<td align="right">0.8546393</td>
+<td align="right">1.0212251</td>
+<td align="right">0.8330223</td>
+<td align="right">0.7732017</td>
 </tr>
 <tr class="even">
 <td align="right">0.75</td>
-<td align="right">5.552086</td>
-<td align="right">7.229931</td>
-<td align="right">5.449944</td>
-<td align="right">5.701197</td>
+<td align="right">1.1602028</td>
+<td align="right">1.3540995</td>
+<td align="right">1.0956387</td>
+<td align="right">1.1819616</td>
 </tr>
 <tr class="odd">
 <td align="right">0.90</td>
-<td align="right">7.745671</td>
-<td align="right">10.211265</td>
-<td align="right">6.931290</td>
-<td align="right">8.396967</td>
+<td align="right">1.4816584</td>
+<td align="right">2.3724569</td>
+<td align="right">1.3929101</td>
+<td align="right">1.5240811</td>
 </tr>
 </tbody>
 </table>
@@ -307,7 +307,7 @@ transforming and then
 <span><span class="va">transformed</span><span class="op">$</span><span class="fu">is_transformed</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">density_norm</span> <span class="op">&lt;-</span> <span class="va">pl</span><span class="op">$</span><span class="fu">intensity_distribution_density</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">gridExtra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gridExtra/man/arrangeGrob.html" class="external-link">grid.arrange</a></span><span class="op">(</span><span class="va">density_nn</span>, <span class="va">density_norm</span><span class="op">)</span></span></code></pre></div>
@@ -369,7 +369,7 @@ obtained: <code>observed</code> from the measured intensities,
 <span><span class="co">## <span style="color: #BCBCBC;">3</span> BvsC     lod_imputed       7</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">4</span> BvsC     observed         93</span></span></code></pre>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">plotter</span> <span class="op">&lt;-</span> <span class="va">fa</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">plotter</span> <span class="op">&lt;-</span> <span class="va">fa</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">plotter</span><span class="op">$</span><span class="fu">volcano</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">FDR</span></span></code></pre></div>
 <div class="figure">
 <img src="Comparing2Groups_files/figure-html/plotVolcanos-1.png" class="r-plt" alt="Volcano plots of the two contrasts." width="700"><p class="caption">
@@ -389,7 +389,7 @@ difference
 <code class="sourceCode R"><span><span class="va">sig</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">contrdf</span>, <span class="va">FDR</span> <span class="op">&lt;</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="va">signif</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">get_copy</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">signif</span><span class="op">$</span><span class="fu">set_data</span><span class="op">(</span><span class="va">signif</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">protein_Id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">sig</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">hmSig</span> <span class="op">&lt;-</span> <span class="va">signif</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">hmSig</span> <span class="op">&lt;-</span> <span class="va">signif</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hmSig</span></span></code></pre></div>
 <div class="figure">
@@ -401,14 +401,14 @@ Heatmap of the proteins with FDR &lt; 0.1 in at least one contrast
 <code class="sourceCode R"><span><span class="va">myProteinIDS</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">contrdf</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">contrdf</span>, <span class="va">protein_Id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">myProteinIDS</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 16</span></span></span>
-<span><span class="co">##   modelName estimate_type protein_Id  contrast    diff avgAbd</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> lm_impute observed      0EfVhX~3967 AvsC      0.080<span style="text-decoration: underline;">8</span>   4.43</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> lm_impute observed      0m5WN4~6025 AvsC     -<span style="color: #BB0000;">0.225</span>    4.23</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> lm_impute observed      0YSKpy~2865 AvsC      0.019<span style="text-decoration: underline;">2</span>   4.16</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> lm_impute observed      0EfVhX~3967 BvsC     -<span style="color: #BB0000;">0.119</span>    4.33</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> lm_impute observed      0m5WN4~6025 BvsC      0.162    4.42</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> lm_impute observed      0YSKpy~2865 BvsC     -<span style="color: #BB0000;">0.064</span><span style="color: #BB0000; text-decoration: underline;">0</span>   4.11</span></span>
+<span><span class="co">##   model_name estimate_type protein_Id  contrast estimate avg_abundance</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> lm_impute  observed      0EfVhX~3967 AvsC       1.35            21.7</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> lm_impute  observed      0m5WN4~6025 AvsC      -<span style="color: #BB0000;">3.03</span>            18.7</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> lm_impute  observed      0YSKpy~2865 AvsC       0.036<span style="text-decoration: underline;">0</span>          17.8</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> lm_impute  observed      0EfVhX~3967 BvsC      -<span style="color: #BB0000;">1.65</span>            20.2</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> lm_impute  observed      0m5WN4~6025 BvsC       2.37            21.4</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> lm_impute  observed      0YSKpy~2865 BvsC      -<span style="color: #BB0000;">0.790</span>           17.4</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 10 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;dbl&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, df &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span></span></code></pre>
@@ -478,7 +478,7 @@ Bioconductor page</a></li>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.10.3  dplyr_1.2.1      BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] prolfqua_1.11.1  dplyr_1.2.1      BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] tidyselect_1.2.1      viridisLite_0.4.3     farver_2.1.2         </span></span>
