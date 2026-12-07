@@ -103,7 +103,7 @@ plot_hierarchies_line_default <- function(
   feature_id <- if (length(feature) == 1L) {
     pdata[[feature]]
   } else {
-    do.call(paste, c(unname(as.list(pdata[feature])), sep = "\r"))
+    .unite_keys(pdata, feature, sep = "\r")
   }
   features <- unique(feature_id)
   samples <- unique(pdata[[sample_name]])
@@ -141,7 +141,7 @@ plot_hierarchies_line_default <- function(
   observed <- !is.na(pdata[[response]]) & !is.na(sample_id)
   data <- data.frame(
     sample_id[observed],
-    do.call(paste, c(unname(as.list(pdata[feature])), sep = "_"))[observed],
+    .unite_keys(pdata, feature, sep = "_")[observed],
     stringsAsFactors = FALSE
   )
   names(data) <- c(samples, "feature")

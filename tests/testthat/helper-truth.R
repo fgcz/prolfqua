@@ -53,8 +53,7 @@ with_truth <- function(contrasts, truth, column = "true_diff") {
 
 # Bias, slope of estimate on truth and RMSE, per contrast.
 recovery_stats <- function(joined) {
-  do.call(
-    rbind,
+  dplyr::bind_rows(
     lapply(split(joined, joined$contrast), function(d) {
       data.frame(
         contrast = d$contrast[1],

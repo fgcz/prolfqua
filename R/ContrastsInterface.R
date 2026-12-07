@@ -27,6 +27,17 @@ ContrastsInterface <- R6::R6Class(
     #'   can resolve column names without hard-coding them.
     config = NULL,
     #' @description
+    #' internal: the record of these contrasts, see \code{\link{settings}} and \code{\link{provenance}}; contrasts
+    #'   not produced by a prolfqua factory start with one step named by their class
+    #' @return Record object
+    get_record = function() {
+      if (is.null(private$.record)) {
+        private$.record <- Record$new()
+        private$.record$add_step(class(self)[1])
+      }
+      private$.record
+    },
+    #' @description
     #' Return the \code{\link{ContrastConfiguration}}, constructing an
     #' LM-flavoured default on demand if a subclass has not set one.
     get_config = function() {
@@ -236,6 +247,7 @@ ContrastsInterface <- R6::R6Class(
     }
   ),
   private = list(
+    .record = NULL,
     # score columns shown as volcano plots by the default get_plotter()
     volcano_scores = c("p.value", "FDR"),
     feature_columns = function(cfg) {
@@ -282,11 +294,9 @@ ContrastsInterface <- R6::R6Class(
 #'
 #' @param prefer contrasts to use preferentially
 #' @param add contrasts to add from if missing in prefer
-#' @param model_name deprecated and ignored; the merged model is named `<prefer>_<add>` after the model names of
-#'   `prefer` and `add`
-#' @return A list of three `ContrastsTable` objects: `merged`, all contrasts of `prefer` plus those of `add` for
-#'   features missing from `prefer`; `more`, only the added contrasts; `same`, the contrasts of `add` for features
-#'   that `prefer` already has.
+#' @return A `ContrastsTable` with all contrasts of `prefer` plus those of `add` for features missing from
+#'   `prefer`; its `model_name` column says which input each row comes from, and its [settings()] holds the steps
+#'   of both inputs plus a `merge_contrasts_results` step.
 #' @export
 #' @family modelling
 #'
@@ -312,16 +322,8 @@ ContrastsInterface <- R6::R6Class(
 #' prefer <- contrasts_table(prefer_df, feature_id = "protein_Id", model_name = "prefer")
 #' add <- contrasts_table(add_df, feature_id = "protein_Id", model_name = "add")
 #' merged <- merge_contrasts_results(prefer, add)
-#' merged$merged$get_contrasts()
-merge_contrasts_results <- function(prefer, add, model_name) {
-  if (!missing(model_name)) {
-    .Deprecated(
-      msg = paste0(
-        "Argument `model_name` of merge_contrasts_results() is deprecated and ignored; ",
-        "the merged model is named <prefer>_<add>."
-      )
-    )
-  }
+#' merged$get_contrasts()
+merge_contrasts_results <- function(prefer, add) {
   c_a <- prefer$get_contrasts()
   c_b <- add$get_contrasts()
 
@@ -336,28 +338,29 @@ merge_contrasts_results <- function(prefer, add, model_name) {
   )
   more <- inner_join(more_id, c_b, by = c(prefer$feature_id, "contrast"), relationship = "one-to-one")
 
-  same_id <- select(c_a, dplyr::all_of(c(add$feature_id, "contrast")))
-  same <- inner_join(same_id, c_b, by = c(add$feature_id, "contrast"), relationship = "one-to-one")
-
   if (prefer$model_name == add$model_name) {
     prefer_model_name <- paste0(prefer$model_name, "_prefer")
     add_model_name <- paste0(add$model_name, "_add")
     c_a$model_name <- prefer_model_name
-    more$model_name <- add_model_name
   } else {
     prefer_model_name <- prefer$model_name
     add_model_name <- add$model_name
   }
+  more$model_name <- add_model_name
 
   merged <- bind_rows(c_a, more)
   merged$model_name <- factor(merged$model_name, levels = c(levels(factor(c_a$model_name)), add_model_name))
 
-  merged <- ContrastsTable$new(
+  record <- Record$new()
+  record$add_step(
+    "merge_contrasts_results",
+    list(prefer = prefer_model_name, add = add_model_name, n_added = nrow(more)),
+    inputs = list(prefer$get_record(), add$get_record())
+  )
+  ContrastsTable$new(
     merged,
     feature_id = prefer$feature_id,
-    model_name = paste0(prefer_model_name, "_", add_model_name)
+    model_name = paste0(prefer_model_name, "_", add_model_name),
+    record = record
   )
-  more <- ContrastsTable$new(more, feature_id = prefer$feature_id, model_name = add_model_name)
-  same <- ContrastsTable$new(same, feature_id = prefer$feature_id, model_name = add_model_name)
-  list(merged = merged, more = more, same = same)
 }

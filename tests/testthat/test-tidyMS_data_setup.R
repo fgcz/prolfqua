@@ -1,4 +1,4 @@
-# setup raw (pre-setup_analysis) peptide data + matching config
+# raw (before build_lfqdata) peptide data + matching config
 .dup_setup_fixture <- function() {
   withr::local_seed(1234)
   data <- .sim_lfq_data_raw(n_proteins = 5, n_per_group = 3, peptide = TRUE)
@@ -14,34 +14,34 @@
   list(data = data, config = config)
 }
 
-test_that("setup_analysis stops on duplicate observations per key", {
+test_that("build_lfqdata stops on duplicate observations per key", {
   fx <- .dup_setup_fixture()
 
   # clean input sets up without error and has no count column
-  clean <- prolfqua::setup_analysis(fx$data, fx$config)
-  expect_false("n" %in% colnames(clean))
+  clean <- prolfqua::build_lfqdata(fx$data, fx$config)
+  expect_false("n" %in% colnames(clean$data_long()))
 
   # one duplicated observation for a (sample, protein, peptide) key
   dup <- dplyr::bind_rows(fx$data, fx$data[1, , drop = FALSE])
 
   # before the fix this warned and returned the count table instead of erroring
-  expect_error(prolfqua::setup_analysis(dup, fx$config), "more than one observation")
+  expect_error(prolfqua::build_lfqdata(dup, fx$config), "more than one observation")
 })
 
-test_that("setup_analysis rejects two isotope labels as duplicate observations", {
+test_that("build_lfqdata rejects two isotope labels as duplicate observations", {
   fx <- .dup_setup_fixture()
   two_labels <- dplyr::bind_rows(
     dplyr::mutate(fx$data, isotopeLabel = "light"),
     dplyr::mutate(fx$data, isotopeLabel = "heavy")
   )
-  expect_error(prolfqua::setup_analysis(two_labels, fx$config), "more than one observation")
+  expect_error(prolfqua::build_lfqdata(two_labels, fx$config), "more than one observation")
 })
 
 test_that("setup_analysis(debug = TRUE) returns the count table for inspection", {
   fx <- .dup_setup_fixture()
   dup <- dplyr::bind_rows(fx$data, fx$data[1, , drop = FALSE])
 
-  expect_warning(res <- prolfqua::setup_analysis(dup, fx$config, debug = TRUE), "more than one observation")
+  expect_warning(res <- setup_analysis(dup, fx$config, debug = TRUE), "more than one observation")
   expect_true("n" %in% colnames(res))
   expect_gt(max(res$n), 1)
 })
@@ -54,7 +54,7 @@ test_that("setup_analysis derives sample names and default metadata", {
   # qValue is optional and only reported; missing peptide
   # counts change model weights, so nr_children still warns
   expect_warning(
-    messages <- capture_messages(result <- prolfqua::setup_analysis(fx$data, fx$config)),
+    messages <- capture_messages(result <- setup_analysis(fx$data, fx$config)),
     "no nr_children"
   )
   expect_true(any(grepl("no qValue", messages)))
@@ -71,7 +71,7 @@ test_that("setup_analysis works when sample_name and file_name are the same colu
   fx <- .dup_setup_fixture()
   fx$config$sample_name <- fx$config$file_name
 
-  result <- suppressMessages(prolfqua::setup_analysis(fx$data, fx$config))
+  result <- suppressMessages(setup_analysis(fx$data, fx$config))
   expect_equal(sum(colnames(result) == fx$config$file_name), 1)
   expect_equal(nrow(result), nrow(fx$data))
 })

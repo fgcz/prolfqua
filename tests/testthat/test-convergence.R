@@ -42,7 +42,7 @@ test_that("an rlm iteration limit reaches MASS::rlm through build_contrast_analy
   facade <- suppressWarnings(build_contrast_analysis(protein, "~ group_", contrasts, "rlm", control = list(maxit = 1)))
   fits <- facade$model$model_df$linear_model[facade$model$model_df$has_model_fit]
   expect_true(all(vapply(fits, function(f) f$control$maxit %||% length(f$conv), numeric(1)) <= 1))
-  failures <- facade$model$provenance()
+  failures <- provenance(facade$model)
   expect_true(any(grepl("'rlm' failed to converge in 1 steps", failures$reason)))
 })
 

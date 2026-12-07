@@ -17,7 +17,7 @@ make_data_with_decoys <- function(n_decoy = 5, n_proteins = 30) {
 test_that("pattern_decoys unset -> decoys remain in contrasts (unchanged behaviour)", {
   s <- make_data_with_decoys()
   lfq <- prolfqua::LFQData$new(s$data, s$config)
-  lfq$rename_response("transformedIntensity")
+  lfq <- lfq$rename_response("transformedIntensity")
   fa <- prolfqua::build_contrast_analysis(
     lfq,
     "~ group_",
@@ -33,7 +33,7 @@ test_that("pattern_decoys set -> no decoy in contrasts (targets-only fit)", {
   config <- s$config$clone(deep = TRUE)
   config$pattern_decoys <- "" # opt in with defaults only
   lfq <- prolfqua::LFQData$new(s$data, config)
-  lfq$rename_response("transformedIntensity")
+  lfq <- lfq$rename_response("transformedIntensity")
   fa <- prolfqua::build_contrast_analysis(
     lfq,
     "~ group_",
@@ -53,7 +53,7 @@ test_that("targets-only fit also applies to a moderated (deqms) facade", {
   config <- s$config$clone(deep = TRUE)
   config$pattern_decoys <- ""
   lfq <- prolfqua::LFQData$new(s$data, config)
-  lfq$rename_response("transformedIntensity")
+  lfq <- lfq$rename_response("transformedIntensity")
   fa <- prolfqua::build_contrast_analysis(
     lfq,
     "~ group_",

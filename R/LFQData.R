@@ -25,7 +25,7 @@
 #'
 #' istar <- sim_lfq_data(level = "peptide")
 #' lfqdata <- LFQData$new(istar$data, istar$config)
-#' lfqdata$filter_proteins_by_peptide_count()
+#' lfqdata <- lfqdata$filter_proteins_by_peptide_count()
 #' tmp <- lfqdata$data_wide()
 #' stopifnot(nrow(tmp$data) == nrow(tmp$rowdata))
 #' stopifnot(ncol(tmp$data) == nrow(tmp$annotation) + ncol(tmp$rowdata))
@@ -37,7 +37,8 @@
 #' lfqdata$summarize_hierarchy()
 #'
 #' lfqdata$response()
-#' lfqdata$rename_response("peptide.intensity")
+#' renamed <- lfqdata$rename_response("peptide.intensity")
+#' renamed$response()
 #' lfqdata$response()
 #' stopifnot("LFQData" %in% class(lfqdata$get_copy()))
 #' stopifnot("LFQDataStats" %in% class(lfqdata$get_stats()))
@@ -56,14 +57,20 @@ LFQData <- R6::R6Class(
   private = list(
     .data = NULL,
     .config = NULL,
-    .provenance = NULL,
-    # new LFQData without the dropped rows, continuing this record with the removed top-level ids
+    .record = NULL,
+    # new LFQData holding `data`, continuing this record with one step
+    .derive = function(data, call, args = list(), config = private$.config, inputs = list()) {
+      result <- LFQData$new(data, config, prefix = self$prefix, record = private$.record)
+      result$get_record()$add_step(call, args, inputs = inputs)
+      result
+    },
+    # new LFQData without the dropped rows, recording the removed top-level ids
     .remove_rows = function(pdata, keep, step, reason) {
       top <- self$hierarchy_keys()[1]
-      result <- LFQData$new(pdata[keep, , drop = FALSE], self$get_config(), provenance = private$.provenance)
-      log <- result$get_provenance_log()
-      log$record(step, paste0(top, " removed"), pdata[[top]][!keep], reason, response = self$response())
-      log$report()
+      result <- private$.derive(pdata[keep, , drop = FALSE], step)
+      record <- result$get_record()
+      record$record("features removed", pdata[[top]][!keep], reason, response = self$response())
+      record$report()
       result
     },
     # proportion of distinct modelling-level keys (feature_id) whose top-level
@@ -83,19 +90,6 @@ LFQData <- R6::R6Class(
         dplyr::select(keys[flagged, , drop = FALSE], dplyr::all_of(sid))
       ))
       n_flag / n_total
-    },
-    # Verify that the internal data still carries the columns implied by the
-    # current configuration (structural join / grouping keys). Guards the
-    # mutators, which would otherwise accept data that silently breaks
-    # downstream operations.
-    .validate_state = function() {
-      cfg <- private$.config
-      must_have <- unique(c(cfg$file_name, cfg$sample_name, cfg$factor_keys(), cfg$hierarchy_keys()))
-      missing <- setdiff(must_have, names(private$.data))
-      if (length(missing) > 0) {
-        abort_missing_columns(missing, data_nm = "LFQData$data")
-      }
-      invisible(NULL)
     }
   ),
   public = list(
@@ -103,45 +97,38 @@ LFQData <- R6::R6Class(
     prefix = "",
     #' @description
     #' initialize
-    #' @param data long-format data.frame, tibble or data.table; stored as a tibble
+    #' @param data prepared long-format data.frame, tibble or data.table (one row per sample and hierarchy key;
+    #'   see \code{\link{build_lfqdata}} for raw input); stored as a tibble
     #' @param config AnalysisConfiguration naming the column roles
     #' @param prefix one character string, used as output prefix
-    #' @param setup one TRUE/FALSE, default FALSE; TRUE calls \code{\link{setup_analysis}} on data first
-    #' @param provenance internal: record of an LFQData this one continues (the same data transformed or
-    #'   subset); a copy is kept. NULL starts a new record.
-    initialize = function(data, config, prefix = "ms_", setup = FALSE, provenance = NULL) {
+    #' @param record internal: record of the object this one continues; a copy is kept. NULL starts a new record
+    #'   with an \code{LFQData$new} step holding the configuration.
+    initialize = function(data, config, prefix = "ms_", record = NULL) {
       .assert_response_data(data, config)
       .assert_string(prefix)
-      .assert_flag(setup)
       # one class for every input (data.frame, tibble, data.table), so column extraction behaves the same
       data <- tibble::as_tibble(data)
-      private$.data <- if (setup) {
-        setup_analysis(data, config)
-      } else {
-        keys <- c(config$file_name, config$hierarchy_keys())
-        missing_keys <- setdiff(keys, names(data))
-        if (length(missing_keys) > 0L) {
-          abort_missing_columns(missing_keys)
-        }
-        .assert_unique_keys(data, keys)
-        data
+      keys <- c(config$file_name, config$hierarchy_keys())
+      missing_keys <- setdiff(keys, names(data))
+      if (length(missing_keys) > 0L) {
+        abort_missing_columns(missing_keys)
       }
-      private$.data <- .drop_response_attributes(private$.data, config$get_response())
+      .assert_unique_keys(data, keys)
+      private$.data <- .drop_response_attributes(data, config$get_response())
       private$.config <- config$clone(deep = TRUE)
       self$prefix <- prefix
-      private$.provenance <- if (is.null(provenance)) Provenance$new() else provenance$clone(deep = TRUE)
+      if (is.null(record)) {
+        private$.record <- Record$new()
+        private$.record$add_step("LFQData$new", list(config = r6_extract_values(config), prefix = prefix))
+      } else {
+        private$.record <- record$clone(deep = TRUE)
+      }
     },
     #' @description
-    #' problems and dropped items recorded for this data: values set to NA, rows, features or proteins removed
-    #' @return tibble with columns step, event, n, ids (list), reason, failure, response
-    provenance = function() {
-      private$.provenance$entries()
-    },
-    #' @description
-    #' internal: the record this data continues, passed to \code{LFQData$new()} for derived data
-    #' @return Provenance object
-    get_provenance_log = function() {
-      private$.provenance
+    #' internal: the record of this data, see \code{\link{settings}} and \code{\link{provenance}}
+    #' @return Record object
+    get_record = function() {
+      private$.record
     },
     #' @description
     #' print samples, response, hierarchy counts, samples per factor level, missing responses and provenance
@@ -175,36 +162,39 @@ LFQData <- R6::R6Class(
         "%)\n",
         sep = ""
       )
-      cat(.provenance_line(self$provenance()), "\n")
+      cat(.record_line(private$.record$steps(), private$.record$events()), "\n")
       invisible(self)
     },
     #' @description
-    #' set data (replaces the internal data frame)
-    #' @param new_data data.frame
-    #' @return self (invisible)
-    set_data = function(new_data) {
+    #' the same configuration with other data, e.g. rows filtered or annotation columns joined
+    #' @param new_data data frame with the columns the configuration names
+    #' @return new LFQData; this one is unchanged
+    with_data = function(new_data) {
       if (!is.data.frame(new_data)) {
         abort_bad_argument("new_data", "be a data frame", not = paste(class(new_data), collapse = "/"))
       }
-      private$.data <- new_data
-      private$.validate_state()
-      invisible(self)
+      .assert_config_columns(new_data, private$.config)
+      private$.derive(new_data, "with_data", list(nrow_before = nrow(private$.data)))
     },
     #' @description
-    #' return the AnalysisConfiguration object
-    #' @return the AnalysisConfiguration of this object itself, not a copy: changing a field of it changes this
-    #'   `LFQData`. Use `get_config()$clone(deep = TRUE)` to modify a configuration for another object.
+    #' a copy of the AnalysisConfiguration; changing it does not change this \code{LFQData}, use
+    #'   \code{with_config()} for that
+    #' @return AnalysisConfiguration
     get_config = function() {
-      private$.config
+      private$.config$clone(deep = TRUE)
     },
     #' @description
-    #' set a config field value
-    #' @param field character - field name
-    #' @param value the value to set
-    set_config_value = function(field, value) {
-      private$.config[[field]] <- value
-      private$.validate_state()
-      invisible(self)
+    #' the same data with one configuration field changed, e.g. \code{hierarchy_depth} or
+    #'   \code{is_response_transformed}
+    #' @param field configuration field name
+    #' @param value new value
+    #' @return new LFQData; this one is unchanged
+    with_config = function(field, value) {
+      .assert_string(field)
+      config <- private$.config$clone(deep = TRUE)
+      config[[field]] <- value
+      .assert_config_columns(private$.data, config)
+      private$.derive(private$.data, "with_config", list(field = field, value = value), config = config)
     },
     #' @description
     #' get deep copy
@@ -232,7 +222,7 @@ LFQData <- R6::R6Class(
       } else {
         withr::with_seed(seed, sample_data())
       }
-      LFQData$new(subset, self$get_config(), provenance = private$.provenance)
+      private$.derive(subset, "get_sample", list(size = size, seed = seed))
     },
     #' @description
     #' get subset of data
@@ -243,7 +233,7 @@ LFQData <- R6::R6Class(
         abort_missing_columns(self$feature_id(), data_nm = "x")
       }
       subset <- inner_join(x, self$data_long(), by = colnames(x), relationship = "one-to-many")
-      LFQData$new(subset, self$get_config(), provenance = private$.provenance)
+      private$.derive(subset, "get_subset", list(x = x))
     },
     #' @description
     #' get feature ID columns
@@ -257,41 +247,33 @@ LFQData <- R6::R6Class(
       self$feature_id()
     },
     #' @description
-    #' is data transformed
-    #' @param is_transformed logical
-    #' @return logical when called without argument, otherwise self (invisible)
-    is_transformed = function(is_transformed) {
-      if (missing(is_transformed)) {
-        return(private$.config$is_response_transformed)
-      }
-      private$.config$is_response_transformed <- is_transformed
-      invisible(self)
+    #' is the response transformed (e.g. log2); change it with \code{with_config("is_response_transformed", TRUE)}
+    #' @return logical
+    is_transformed = function() {
+      private$.config$is_response_transformed
     },
     #' @description
-    #' some software is reporting NA's as 0, you must remove it from your data
+    #' set intensities below `threshold` to NA (some software reports missing values as 0) and drop features left
+    #' without any intensity
     #' @param threshold default 4.
-    #' @return self
+    #' @return new LFQData; this one is unchanged
     remove_small_intensities = function(threshold = 4) {
       response <- self$response()
       before <- self$data_long()
       small <- !is.na(before[[response]]) & before[[response]] < threshold
-      private$.data <- dplyr::filter(before, .data[[response]] >= .env$threshold)
+      kept <- dplyr::filter(before, .data[[response]] >= .env$threshold)
       features <- self$hierarchy_keys()
-      removed <- setdiff(.key_ids(before, features), .key_ids(private$.data, features))
-      private$.data <- .complete_cases(self)
-      step <- "remove_small_intensities"
+      removed <- setdiff(.key_ids(before, features), .key_ids(kept, features))
+      cfg <- private$.config
+      kept <- .complete_cases_impl(kept, cfg$file_name, cfg$sample_name, cfg$factor_keys(), features)
+      result <- private$.derive(kept, "remove_small_intensities", list(threshold = threshold))
+      record <- result$get_record()
       reason <- paste0("intensity below ", threshold)
-      private$.provenance$record(
-        step,
-        "values set to NA",
-        .key_ids(before[small, ], features),
-        reason,
-        n = sum(small),
-        response = response
-      )
-      private$.provenance$record(step, "features removed", removed, reason, response = response)
-      private$.provenance$report()
-      invisible(self)
+      small_ids <- .key_ids(before[small, ], features)
+      record$record("values set to NA", small_ids, reason, n = sum(small), response = response)
+      record$record("features removed", removed, reason, response = response)
+      record$report()
+      result
     },
     #' @description
     #' remove parents (e.g. proteins) with fewer than `threshold` distinct
@@ -301,9 +283,9 @@ LFQData <- R6::R6Class(
     #' @param threshold minimum number of children, default `config$min_peptides_protein`
     #' @param parent parent key column, default the first hierarchy key
     #' @param child child key column, default the second hierarchy key
-    #' @return self (invisible)
+    #' @return new LFQData; this one is unchanged
     filter_proteins_by_peptide_count = function(threshold = NULL, parent = NULL, child = NULL) {
-      cfg <- self$get_config()
+      cfg <- private$.config
       keys <- cfg$hierarchy_keys()
       parent <- parent %||% keys[1]
       child <- child %||% keys[2]
@@ -317,16 +299,20 @@ LFQData <- R6::R6Class(
         threshold = threshold
       )
       inform_prolfqua("filter_proteins_by_peptide_count: column added: ", filtered$name)
-      private$.data <- filtered$data
-      private$.provenance$record(
+      result <- private$.derive(
+        filtered$data,
         "filter_proteins_by_peptide_count",
-        paste0(parent, " removed"),
+        list(threshold = threshold, parent = parent, child = child)
+      )
+      record <- result$get_record()
+      record$record(
+        "features removed",
         setdiff(unique(before[[parent]]), unique(filtered$data[[parent]])),
-        paste0("fewer than ", threshold, " ", child),
+        paste0(parent, " with fewer than ", threshold, " ", child),
         response = self$response()
       )
-      private$.provenance$report()
-      invisible(self)
+      record$report()
+      result
     },
     #' @description
     #' remove decoy / reverse-database entries (rows whose top-level hierarchy id,
@@ -362,14 +348,11 @@ LFQData <- R6::R6Class(
     decoy_proportion = function() {
       private$.prefix_proportion(prolfqua::is_decoy, self$get_config()$pattern_decoys)
     },
-    #'
     #' @description
-    #' some software is reporting NA's as 0, you must remove it from your data
-    #' @param threshold default 4.
-    #' @return self
+    #' add rows with NA response for every sample and hierarchy combination absent from the data
+    #' @return new LFQData; this one is unchanged
     complete_cases = function() {
-      private$.data <- .complete_cases(self)
-      invisible(self)
+      private$.derive(.complete_cases(self), "complete_cases")
     },
     #' @description
     #' converts the data to wide
@@ -455,19 +438,19 @@ LFQData <- R6::R6Class(
     #' new name of response variable. Renaming to the current response name
     #' changes nothing; renaming to another existing column is an error.
     #' @param newname default Intensity
-    #' @return self (invisible)
+    #' @return new LFQData; this one is unchanged
     rename_response = function(newname = "Intensity") {
       if (identical(newname, self$response())) {
-        return(invisible(self))
+        return(self)
       }
       if (newname %in% colnames(self$data_long())) {
         abort_bad_argument("newname", "not name an existing column", not = newname)
       }
-      cfg <- self$get_config()
+      cfg <- private$.config$clone(deep = TRUE)
       old <- cfg$pop_response()
       cfg$set_response(newname)
-      private$.data <- self$data_long() |> dplyr::rename(!!newname := dplyr::all_of(old))
-      invisible(self)
+      data <- self$data_long() |> dplyr::rename(!!newname := dplyr::all_of(old))
+      private$.derive(data, "rename_response", list(newname = newname), config = cfg)
     },
     #' @description
     #' deprecated, use `get_summariser()$hierarchy_counts()`
@@ -556,6 +539,19 @@ LFQData <- R6::R6Class(
   )
 )
 
+#' Stop unless `data` has the sample, factor and hierarchy columns `config` names
+#' @param data data frame
+#' @param config AnalysisConfiguration
+#' @noRd
+.assert_config_columns <- function(data, config) {
+  must_have <- unique(c(config$file_name, config$sample_name, config$factor_keys(), config$hierarchy_keys()))
+  missing <- setdiff(must_have, names(data))
+  if (length(missing) > 0) {
+    abort_missing_columns(missing, data_nm = "LFQData$data")
+  }
+  invisible(NULL)
+}
+
 #' Store the response as a plain double: drop extra classes and attributes (AsIs, units, labels), convert integers
 #' @param data long-format data
 #' @param response response column
@@ -563,7 +559,7 @@ LFQData <- R6::R6Class(
 #' @srrstats {EA2.6} A response with extra classes or attributes (e.g. `I()`, units, labelled) becomes a plain
 #'   numeric vector at `LFQData$new()`, with a message, so transformations and models see the values only.
 #' @srrstats {G2.4b} The response is converted with `as.numeric()` to double, also when it is an integer count, in
-#'   `LFQData$new()` and `setup_analysis()` (test-input-types.R).
+#'   `LFQData$new()` and `build_lfqdata()` (test-input-types.R).
 .drop_response_attributes <- function(data, response) {
   values <- data[[response]]
   if (is.null(attributes(values))) {

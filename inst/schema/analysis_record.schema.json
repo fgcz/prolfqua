@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/fgcz/prolfqua/inst/schema/analysis_record.schema.json",
+  "title": "prolfqua analysis record",
+  "description": "How a prolfqua result was produced (steps) and what went wrong or was dropped on the way (events), as written by prolfqua::write_record().",
+  "type": "object",
+  "required": ["schema_version", "steps", "events"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "steps": {
+      "type": "array",
+      "description": "One entry per call of a factory or method, in the order they ran; parents link a step to the steps it was computed from.",
+      "items": {
+        "type": "object",
+        "required": ["step_id", "call", "args", "parents", "versions", "time"],
+        "additionalProperties": false,
+        "properties": {
+          "step_id": { "type": "string", "minLength": 1 },
+          "call": { "type": "string", "minLength": 1 },
+          "args": { "type": "object" },
+          "parents": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "versions": {
+            "type": "object",
+            "required": ["R", "prolfqua"],
+            "additionalProperties": { "type": "string" }
+          },
+          "time": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$" }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "Problems and dropped items, each belonging to the step that recorded it.",
+      "items": {
+        "type": "object",
+        "required": ["step_id", "call", "event", "n", "ids", "reason", "failure", "response"],
+        "additionalProperties": false,
+        "properties": {
+          "step_id": { "type": "string", "minLength": 1 },
+          "call": { "type": "string", "minLength": 1 },
+          "event": {
+            "type": "string",
+            "enum": [
+              "fit failed",
+              "fit not converged",
+              "fit warning",
+              "comparison failed",
+              "fit singular",
+              "responses dropped",
+              "values set to NA",
+              "features removed",
+              "features not tested",
+              "features imputed"
+            ]
+          },
+          "n": { "type": "integer", "minimum": 1 },
+          "ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "reason": { "type": "string" },
+          "failure": { "type": "boolean" },
+          "response": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

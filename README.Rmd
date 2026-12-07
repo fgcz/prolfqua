@@ -107,8 +107,7 @@ config$hierarchy[["protein_Id"]] <- "protein_Id"
 config$factors[["Group"]] <- "Group"
 
 # Build LFQData object
-analysis_data <- prolfqua::setup_analysis(table_long, config)
-lfqdata <- prolfqua::LFQData$new(analysis_data, config)
+lfqdata <- prolfqua::build_lfqdata(table_long, config)
 lfqdata$get_summariser()$hierarchy_counts()
 ```
 
@@ -123,10 +122,10 @@ lfqpep <- LFQData$new(startdata$data, startdata$config)
 
 ## normalize intensities and aggregate peptides to proteins
 lfqpep <- transform_lfqdata(lfqpep, "robscale")
-lfqpep$rename_response("log_peptide_abundance")
+lfqpep <- lfqpep$rename_response("log_peptide_abundance")
 agr <- lfqpep$get_aggregator()
 lfqpro <- agr$aggregate()
-lfqpro$rename_response("log_protein_abundance")
+lfqpro <- lfqpro$rename_response("log_protein_abundance")
 
 ## plot Figure 3 panels A-D
 pl <- lfqpep$get_plotter()
@@ -180,7 +179,7 @@ Documents explaining how to run an analysis with prolfqua are at [https://fgcz.g
 
 The package for **pro**teomics **l**abel **f**ree **qua**ntification `prolfqua` (read: prolevka) evolved from scripts written at the FGCZ to visualise and analyse mass spectrometry data; some of them are still in the R packages quantable, protViz and imsbInfer.
 
-prolfqua stores the data in one table in long format, with an `AnalysisConfiguration` naming the column roles: the hierarchy (for example protein and peptide), the explanatory factors, the sample and the response. Data in long format, as written by Spectronaut, Skyline or DIA-NN, needs only this configuration; wide matrices, as written by MaxQuant, are converted with `lfqdata_from_wide()`, and the [prolfquapp](https://github.com/prolfqua/prolfquapp) package reads the output of common quantification software. Results are data frames, so dplyr and ggplot2 work on every step.
+prolfqua stores the data in one table in long format, with an `AnalysisConfiguration` naming the column roles: the hierarchy (for example protein and peptide), the explanatory factors, the sample and the response. Data in long format, as written by Spectronaut, Skyline or DIA-NN, needs only this configuration; wide matrices, as written by MaxQuant, are converted to long format with `tidyr::pivot_longer()` first, and the [prolfquapp](https://github.com/prolfqua/prolfquapp) package reads the output of common quantification software. Results are data frames, so dplyr and ggplot2 work on every step, and every result keeps a record of the steps that produced it (`settings()`) and of what went wrong or was dropped (`provenance()`), which `write_record()` writes as JSON.
 
 Models are specified with R's formula interface, including lme4 formulas for mixed models, so parallel, factorial and repeated-measurement designs need no special code. On top of the model fits, prolfqua implements p-value moderation as in limma, the peptide-median aggregation of PECA and ROPECA, and refits at the limit of detection for groups without observations, which makes these methods comparable within one framework. Besides differential expression, prolfqua computes coefficients of variation, estimates sample sizes, summarises missing values and intensity distributions, aggregates peptides to proteins (top N, Tukey's median polish, robust regression) and compares models with likelihood ratio tests.
 

@@ -29,7 +29,7 @@ zero and non-finite intensities are treated is described in
 
 istar <- sim_lfq_data(level = "peptide")
 lfqdata <- LFQData$new(istar$data, istar$config)
-lfqdata$filter_proteins_by_peptide_count()
+lfqdata <- lfqdata$filter_proteins_by_peptide_count()
 tmp <- lfqdata$data_wide()
 stopifnot(nrow(tmp$data) == nrow(tmp$rowdata))
 stopifnot(ncol(tmp$data) == nrow(tmp$annotation) + ncol(tmp$rowdata))
@@ -41,7 +41,8 @@ stopifnot(lfqdata$is_transformed())
 lfqdata$summarize_hierarchy()
 
 lfqdata$response()
-lfqdata$rename_response("peptide.intensity")
+renamed <- lfqdata$rename_response("peptide.intensity")
+renamed$response()
 lfqdata$response()
 stopifnot("LFQData" \%in\% class(lfqdata$get_copy()))
 stopifnot("LFQDataStats" \%in\% class(lfqdata$get_stats()))
@@ -63,7 +64,6 @@ Other LFQData:
 \code{\link{LFQDataPlotter}},
 \code{\link{LFQDataStats}},
 \code{\link{LFQDataSummariser}},
-\code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
 \code{\link[=lfqdata_to_summarized_experiment]{lfqdata_to_summarized_experiment()}},
 \code{\link[=plot.LFQData]{plot.LFQData()}},
 \code{\link[=transform_lfqdata]{transform_lfqdata()}},
@@ -81,12 +81,11 @@ Other LFQData:
 \subsection{Public methods}{
   \itemize{
     \item \href{#method-LFQData-initialize}{\code{LFQData$new()}}
-    \item \href{#method-LFQData-provenance}{\code{LFQData$provenance()}}
-    \item \href{#method-LFQData-get_provenance_log}{\code{LFQData$get_provenance_log()}}
+    \item \href{#method-LFQData-get_record}{\code{LFQData$get_record()}}
     \item \href{#method-LFQData-print}{\code{LFQData$print()}}
-    \item \href{#method-LFQData-set_data}{\code{LFQData$set_data()}}
+    \item \href{#method-LFQData-with_data}{\code{LFQData$with_data()}}
     \item \href{#method-LFQData-get_config}{\code{LFQData$get_config()}}
-    \item \href{#method-LFQData-set_config_value}{\code{LFQData$set_config_value()}}
+    \item \href{#method-LFQData-with_config}{\code{LFQData$with_config()}}
     \item \href{#method-LFQData-get_copy}{\code{LFQData$get_copy()}}
     \item \href{#method-LFQData-is_aggregatable}{\code{LFQData$is_aggregatable()}}
     \item \href{#method-LFQData-get_sample}{\code{LFQData$get_sample()}}
@@ -133,50 +132,35 @@ Other LFQData:
   initialize
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$new(data, config, prefix = "ms_", setup = FALSE, provenance = NULL)}
+    \preformatted{LFQData$new(data, config, prefix = "ms_", record = NULL)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{data}}{long-format data.frame, tibble or data.table; stored as a tibble}
+      \item{\code{data}}{prepared long-format data.frame, tibble or data.table (one row per sample and hierarchy key;
+see \code{\link{build_lfqdata}} for raw input); stored as a tibble}
       \item{\code{config}}{AnalysisConfiguration naming the column roles}
       \item{\code{prefix}}{one character string, used as output prefix}
-      \item{\code{setup}}{one TRUE/FALSE, default FALSE; TRUE calls \code{\link{setup_analysis}} on data first}
-      \item{\code{provenance}}{internal: record of an LFQData this one continues (the same data transformed or
-subset); a copy is kept. NULL starts a new record.}
+      \item{\code{record}}{internal: record of the object this one continues; a copy is kept. NULL starts a new record
+with an \code{LFQData$new} step holding the configuration.}
     }
     \if{html}{\out{</div>}}
   }
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LFQData-provenance"></a>}}
-\if{latex}{\out{\hypertarget{method-LFQData-provenance}{}}}
-\subsection{\code{LFQData$provenance()}}{
-  problems and dropped items recorded for this data: values set to NA, rows, features or proteins removed
+\if{html}{\out{<a id="method-LFQData-get_record"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-get_record}{}}}
+\subsection{\code{LFQData$get_record()}}{
+  internal: the record of this data, see \code{\link{settings}} and \code{\link{provenance}}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$provenance()}
+    \preformatted{LFQData$get_record()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    tibble with columns step, event, n, ids (list), reason, failure, response
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LFQData-get_provenance_log"></a>}}
-\if{latex}{\out{\hypertarget{method-LFQData-get_provenance_log}{}}}
-\subsection{\code{LFQData$get_provenance_log()}}{
-  internal: the record this data continues, passed to \code{LFQData$new()} for derived data
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$get_provenance_log()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    Provenance object
+    Record object
   }
 }
 
@@ -204,24 +188,24 @@ subset); a copy is kept. NULL starts a new record.}
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LFQData-set_data"></a>}}
-\if{latex}{\out{\hypertarget{method-LFQData-set_data}{}}}
-\subsection{\code{LFQData$set_data()}}{
-  set data (replaces the internal data frame)
+\if{html}{\out{<a id="method-LFQData-with_data"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-with_data}{}}}
+\subsection{\code{LFQData$with_data()}}{
+  the same configuration with other data, e.g. rows filtered or annotation columns joined
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$set_data(new_data)}
+    \preformatted{LFQData$with_data(new_data)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{new_data}}{data.frame}
+      \item{\code{new_data}}{data frame with the columns the configuration names}
     }
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    self (invisible)
+    new LFQData; this one is unchanged
   }
 }
 
@@ -229,35 +213,39 @@ subset); a copy is kept. NULL starts a new record.}
 \if{html}{\out{<a id="method-LFQData-get_config"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-get_config}{}}}
 \subsection{\code{LFQData$get_config()}}{
-  return the AnalysisConfiguration object
+  a copy of the AnalysisConfiguration; changing it does not change this \code{LFQData}, use
+\code{with_config()} for that
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQData$get_config()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    the AnalysisConfiguration of this object itself, not a copy: changing a field of it changes this
-\code{LFQData}. Use \code{get_config()$clone(deep = TRUE)} to modify a configuration for another object.
+    AnalysisConfiguration
   }
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-LFQData-set_config_value"></a>}}
-\if{latex}{\out{\hypertarget{method-LFQData-set_config_value}{}}}
-\subsection{\code{LFQData$set_config_value()}}{
-  set a config field value
+\if{html}{\out{<a id="method-LFQData-with_config"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-with_config}{}}}
+\subsection{\code{LFQData$with_config()}}{
+  the same data with one configuration field changed, e.g. \code{hierarchy_depth} or
+\code{is_response_transformed}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$set_config_value(field, value)}
+    \preformatted{LFQData$with_config(field, value)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{field}}{character - field name}
-      \item{\code{value}}{the value to set}
+      \item{\code{field}}{configuration field name}
+      \item{\code{value}}{new value}
     }
     \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    new LFQData; this one is unchanged
   }
 }
 
@@ -356,21 +344,14 @@ modelled one (\code{hierarchy_depth})
 \if{html}{\out{<a id="method-LFQData-is_transformed"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-is_transformed}{}}}
 \subsection{\code{LFQData$is_transformed()}}{
-  is data transformed
+  is the response transformed (e.g. log2); change it with \code{with_config("is_response_transformed", TRUE)}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LFQData$is_transformed(is_transformed)}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Arguments}{
-    \if{html}{\out{<div class="arguments">}}
-    \describe{
-      \item{\code{is_transformed}}{logical}
-    }
+    \preformatted{LFQData$is_transformed()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    logical when called without argument, otherwise self (invisible)
+    logical
   }
 }
 
@@ -378,7 +359,8 @@ modelled one (\code{hierarchy_depth})
 \if{html}{\out{<a id="method-LFQData-remove_small_intensities"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-remove_small_intensities}{}}}
 \subsection{\code{LFQData$remove_small_intensities()}}{
-  some software is reporting NA's as 0, you must remove it from your data
+  set intensities below \code{threshold} to NA (some software reports missing values as 0) and drop features left
+without any intensity
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQData$remove_small_intensities(threshold = 4)}
@@ -392,7 +374,7 @@ modelled one (\code{hierarchy_depth})
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    self
+    new LFQData; this one is unchanged
   }
 }
 
@@ -423,7 +405,7 @@ second hierarchy level is counted within the first, independent of
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    self (invisible)
+    new LFQData; this one is unchanged
   }
 }
 
@@ -486,14 +468,14 @@ signal. Decoy status derives from the top-level hierarchy id (protein_Id).
 \if{html}{\out{<a id="method-LFQData-complete_cases"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQData-complete_cases}{}}}
 \subsection{\code{LFQData$complete_cases()}}{
-  some software is reporting NA's as 0, you must remove it from your data
+  add rows with NA response for every sample and hierarchy combination absent from the data
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQData$complete_cases()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    self
+    new LFQData; this one is unchanged
   }
 }
 
@@ -684,7 +666,7 @@ changes nothing; renaming to another existing column is an error.
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    self (invisible)
+    new LFQData; this one is unchanged
   }
 }
 

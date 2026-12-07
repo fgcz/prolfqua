@@ -70,7 +70,7 @@ head(mod_rlm$get_coefficients())
 
 # From a formula to coefficient weights
 
-`setup_analysis()` treats configured predictors as categorical labels. It converts numeric predictors and ordered factors to character too, so ordered levels and numeric slopes are not retained by that route. It builds the configured identifiers and retains the analysis columns; other columns and their attributes are discarded. The names in `config$factors` are the predictor names used in the formula. Method keys, predictor names and contrast names are case sensitive.
+`build_lfqdata()` treats configured predictors as categorical labels. It converts numeric predictors and ordered factors to character too, so ordered levels and numeric slopes are not retained by that route. It builds the configured identifiers and retains the analysis columns; other columns and their attributes are discarded. The names in `config$factors` are the predictor names used in the formula. Method keys, predictor names and contrast names are case sensitive.
 
 R normally uses treatment coding (`options("contrasts")`): an intercept for the reference group and one coefficient per other level. Character predictors are sorted, so here `group_A` is the reference. The design and the coefficients of the first protein:
 

@@ -171,7 +171,7 @@ abort_prolfqua <- function(..., class = NULL, call = rlang::caller_env()) {
 #'
 #' The intensity models assume additive, homoscedastic errors, which hold on the log scale; on raw intensities the
 #' multiplicative noise dominates. Transform with [transform_lfqdata()], or mark a response that is already on the
-#' log scale with `lfqdata$is_transformed(TRUE)`.
+#' log scale with `lfqdata$with_config("is_response_transformed", TRUE)`.
 #' @param lfqdata LFQData to check
 #' @param call the call shown in the error header
 #' @noRd
@@ -181,7 +181,7 @@ abort_prolfqua <- function(..., class = NULL, call = rlang::caller_env()) {
       "lfqdata",
       paste0(
         "be log-transformed; transform it with `transform_lfqdata()`, or mark a log-scale response with ",
-        "`lfqdata$is_transformed(TRUE)`"
+        "`lfqdata$with_config(\"is_response_transformed\", TRUE)`"
       ),
       call = call
     )
@@ -212,7 +212,7 @@ abort_prolfqua <- function(..., class = NULL, call = rlang::caller_env()) {
 #' @param config AnalysisConfiguration
 #' @param call the call shown in the error header
 #' @noRd
-#' @srrstats {G2.1} `LFQData$new()` and `setup_analysis()` check the data, configuration and response types; flags,
+#' @srrstats {G2.1} `LFQData$new()` and `build_lfqdata()` check the data, configuration and response types; flags,
 #'   strings, counts, seeds and numbers of the exported functions and strategies are checked by `.assert_flag()`,
 #'   `.assert_string()`, `.assert_count()`, `.assert_seed()` and `.assert_number()`; tidyMS_power_fdr.R rejects non-real
 #'   numeric inputs and matrices (test-input-types.R, test-power_fdr.R).
@@ -257,7 +257,7 @@ abort_prolfqua <- function(..., class = NULL, call = rlang::caller_env()) {
 #' @param lfqdata LFQData to check
 #' @param call the call shown in the error header
 #' @noRd
-#' @srrstats {EA2.1} Sample and hierarchy keys must identify each row; `setup_analysis()` and every model and
+#' @srrstats {EA2.1} Sample and hierarchy keys must identify each row; `build_lfqdata()` and every model and
 #'   aggregation entry (`.assert_model_input()`) check uniqueness and raise `prolfqua_error_duplicate_keys`.
 .assert_model_input <- function(lfqdata, call = rlang::caller_env()) {
   data <- lfqdata$data_long()
@@ -268,7 +268,7 @@ abort_prolfqua <- function(..., class = NULL, call = rlang::caller_env()) {
   values <- data[[response]]
   nonfinite <- !is.na(values) & !is.finite(values) | is.nan(values)
   if (any(nonfinite)) {
-    features <- unique(do.call(paste, c(data[nonfinite, lfqdata$feature_id(), drop = FALSE], sep = "~")))
+    features <- .key_ids(data[nonfinite, , drop = FALSE], lfqdata$feature_id())
     abort_prolfqua(
       "Response `",
       response,
@@ -351,7 +351,7 @@ abort_prolfqua <- function(..., class = NULL, call = rlang::caller_env()) {
     return(invisible(data))
   }
   duplicated_rows <- duplicated(data[, keys, drop = FALSE])
-  ids <- unique(do.call(paste, c(data[duplicated_rows, keys, drop = FALSE], sep = "~")))
+  ids <- .key_ids(data[duplicated_rows, , drop = FALSE], keys)
   abort_prolfqua(
     "More than one row for ",
     length(ids),

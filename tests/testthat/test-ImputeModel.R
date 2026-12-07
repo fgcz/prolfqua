@@ -44,7 +44,7 @@ test_that("imputed_model S3 dispatch works", {
 test_that("build_model_impute recovers singular proteins", {
   istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
-  lfqdata$rename_response("transformedIntensity")
+  lfqdata <- lfqdata$rename_response("transformedIntensity")
 
   response <- lfqdata$response()
   strat <- strategy_lm(paste(response, "~ group_"))
@@ -70,7 +70,7 @@ test_that("build_model_impute recovers singular proteins", {
 test_that("Contrasts work on imputed model", {
   istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
-  lfqdata$rename_response("transformedIntensity")
+  lfqdata <- lfqdata$rename_response("transformedIntensity")
 
   strat <- strategy_lm(paste(lfqdata$response(), "~ group_"))
   mod <- build_model_impute(lfqdata, strat)
@@ -94,7 +94,7 @@ test_that("LOD-imputed proteins are flagged via estimate_type", {
     # rescued rows from clean ones.
     istar <- sim_lfq_data(n_proteins = 50, weight_missing = 0.5, seed = 42)
     lfqdata <- LFQData$new(istar$data, istar$config)
-    lfqdata$rename_response("transformedIntensity")
+    lfqdata <- lfqdata$rename_response("transformedIntensity")
     strat <- strategy_lm(paste(lfqdata$response(), "~ group_"))
 
     mod_plain <- .build_model_strategy(lfqdata, strat)
@@ -130,7 +130,7 @@ test_that("lm_impute facade surfaces LOD-rescued rows via estimate_type", {
   muffle_warnings_matching(one_group_warning, expr = {
     istar <- sim_lfq_data(n_proteins = 50, weight_missing = 0.5, seed = 42)
     lfqdata <- LFQData$new(istar$data, istar$config)
-    lfqdata$rename_response("transformedIntensity")
+    lfqdata <- lfqdata$rename_response("transformedIntensity")
     contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
     fa <- ContrastsLMImputeFacade$new(lfqdata, "~ group_", contrasts)
@@ -147,7 +147,7 @@ test_that("lm_impute facade surfaces LOD-rescued rows via estimate_type", {
 test_that("ContrastsLMImputeFacade works end-to-end", {
   istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
-  lfqdata$rename_response("transformedIntensity")
+  lfqdata <- lfqdata$rename_response("transformedIntensity")
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
@@ -173,7 +173,7 @@ test_that("ContrastsLMImputeFacade works end-to-end", {
 test_that("borrow_method vcov works", {
   istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
-  lfqdata$rename_response("transformedIntensity")
+  lfqdata <- lfqdata$rename_response("transformedIntensity")
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
@@ -209,7 +209,7 @@ test_that("compute_borrowed_variance keeps fits missing a whole group as donors"
 test_that("df_method borrowed works", {
   istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
   lfqdata <- LFQData$new(istar$data, istar$config)
-  lfqdata$rename_response("transformedIntensity")
+  lfqdata <- lfqdata$rename_response("transformedIntensity")
 
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
@@ -229,7 +229,7 @@ test_that("imputed fits identify observed and completed rows", {
   lfq <- LFQData$new(sim$data, sim$config)
   dat <- lfq$data_long()
   protein <- unique(dat$protein_Id)[1]
-  lfq$set_data(dat[!(dat$protein_Id == protein & dat$group_ == "A"), ])
+  lfq <- lfq$with_data(dat[!(dat$protein_Id == protein & dat$group_ == "A"), ])
   model <- build_model_impute(lfq, strategy_lm(paste(lfq$response(), "~ group_")))
   row <- which(model$model_df$protein_Id == protein)
   fit <- model$model_df$linear_model[[row]]

@@ -13,8 +13,9 @@
 #' @return A tibble with one row per feature and ANOVA term, residuals included:
 #'   the feature keys, `term`, `df`, `sumsq`, `sumsq_total` (the feature's total
 #'   sum of squares), `eta2` (`sumsq / sumsq_total`) and `R2` (the feature's model
-#'   R^2, `1 - SS_residual / sumsq_total`, repeated on each of its rows). The attribute `settings` holds the
-#'   formula and the numbers of features fitted and used; the attribute `provenance` lists the features left out.
+#'   R^2, `1 - SS_residual / sumsq_total`, repeated on each of its rows). Of class
+#'   `prolfqua_variance_explained`: its last step in [settings()] holds the formula and the numbers of features
+#'   fitted and used; [provenance()] lists the features left out.
 #' @details
 #' One model is fitted per lowest-level feature (all hierarchy keys), the
 #' grouping of `LFQData$get_stats()$stats()`. Missing responses are
@@ -42,7 +43,7 @@
 #' bb <- prolfqua::sim_lfq_data(n_proteins = 20)
 #' lfqdata <- LFQData$new(bb$data, bb$config)
 #' # the simulated intensities are already on the log2 scale
-#' lfqdata$is_transformed(TRUE)
+#' lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 #' ve <- summarize_variance_explained(lfqdata)
 #' head(ve)
 #' pooled_variance_explained(ve)
@@ -65,34 +66,25 @@ summarize_variance_explained <- function(lfqdata, modelstr = NULL) {
       "."
     )
   }
-  log <- Provenance$new()
-  if (nrow(fits) < n_features) {
-    inform_prolfqua(
-      n_features - nrow(fits),
-      " of ",
-      n_features,
-      " features left out: no full-rank fit with more than one residual degree of freedom."
-    )
-    left_out <- dplyr::anti_join(dplyr::ungroup(model$model_df), dplyr::ungroup(fits), by = feature_id)
-    log$record(
-      "summarize_variance_explained()",
-      "features left out",
-      .key_ids(left_out, feature_id),
-      "no full-rank fit with more than one residual degree of freedom"
-    )
-  }
   fits$variance <- lapply(fits$linear_model, .variance_table)
   result <- fits |>
     dplyr::ungroup() |>
     dplyr::select(dplyr::all_of(c(feature_id, "variance"))) |>
     tidyr::unnest("variance")
-  attr(result, "settings") <- list(
-    formula = paste(lfqdata$response(), modelstr),
-    n_features = n_features,
-    n_used = nrow(fits)
+  record <- Record$new()
+  record$add_step(
+    "summarize_variance_explained",
+    list(modelstr = modelstr, n_features = n_features, n_used = nrow(fits)),
+    inputs = list(model$get_record())
   )
-  attr(result, "provenance") <- log
-  result
+  left_out <- dplyr::anti_join(dplyr::ungroup(model$model_df), dplyr::ungroup(fits), by = feature_id)
+  record$record(
+    "features not tested",
+    .key_ids(left_out, feature_id),
+    "no full-rank fit with more than one residual degree of freedom"
+  )
+  record$report()
+  .as_prolfqua_result(result, "prolfqua_variance_explained", record)
 }
 
 #' ANOVA table of one fit as variance shares
@@ -133,7 +125,7 @@ summarize_variance_explained <- function(lfqdata, modelstr = NULL) {
 #' bb <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 20)
 #' bb$config$factor_depth <- 2
 #' lfqdata <- LFQData$new(bb$data, bb$config)
-#' lfqdata$is_transformed(TRUE)
+#' lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 #' pooled <- pooled_variance_explained(summarize_variance_explained(lfqdata))
 #' pooled
 #' # pooled R^2

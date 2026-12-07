@@ -58,7 +58,7 @@ test_that("Contrasts (Wald test)", {
 test_that("ContrastsModerated", {
   istar <- sim_lfq_data(n_proteins = 20)
   lProt <- LFQData$new(istar$data, istar$config)
-  lProt$rename_response("transformedIntensity")
+  lProt <- lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
   mod <- .build_model_strategy(lProt, modelFunction)
@@ -186,9 +186,8 @@ test_that("ropeca_nested equals per-peptide lm fits summarised by median and bet
     coefs <- summary(stats::lm(abundance ~ group_, data = d))$coefficients
     data.frame(protein_Id = d$protein_Id[1], estimate = -coefs["group_Ctrl", "Estimate"], p = coefs["group_Ctrl", 4])
   })
-  peptide_fits <- do.call(rbind, peptide_fits)
-  reference <- do.call(
-    rbind,
+  peptide_fits <- dplyr::bind_rows(peptide_fits)
+  reference <- dplyr::bind_rows(
     lapply(split(peptide_fits, peptide_fits$protein_Id), function(p) {
       scaled <- ifelse(p$estimate > 0, 1 - p$p, p$p - 1)
       median_p <- 1 - abs(stats::median(scaled))
@@ -209,7 +208,7 @@ test_that("ContrastsTable (passive container)", {
   # Build a contrast result to feed into ContrastsTable
   istar <- sim_lfq_data(n_proteins = 20, weight_missing = 0.4)
   lProt <- LFQData$new(istar$data, istar$config)
-  lProt$rename_response("transformedIntensity")
+  lProt <- lProt$rename_response("transformedIntensity")
 
   Contr <- c("AvsCtrl" = "group_A - group_Ctrl")
   fa <- ContrastsLMImputeFacade$new(lProt, "~ group_", Contr)
@@ -305,7 +304,7 @@ test_that("merge_contrasts_results labels rows when both inputs share a model na
   prefer <- ContrastsTable$new(prefer_df, feature_id = "protein_Id", model_name = "lm")
   add <- ContrastsTable$new(add_df, feature_id = "protein_Id", model_name = "lm")
 
-  merged <- merge_contrasts_results(prefer, add)$merged
+  merged <- merge_contrasts_results(prefer, add)
   res <- merged$get_contrasts()
   expect_equal(as.character(res$model_name), c("lm_prefer", "lm_add"))
   expect_equal(res$estimate, c(1, 2.1))
@@ -396,7 +395,7 @@ test_that("compute_lmer_contrast reports an empty contrast matrix instead of fai
   expect_true(is.na(res))
 })
 
-test_that("merge_contrasts_results errors on duplicated feature-contrast rows instead of multiplying them (review B3)", {
+test_that("merge_contrasts_results errors on duplicated feature-contrast rows (review B3)", {
   prefer_df <- data.frame(
     protein_Id = c("P1", "P2"),
     contrast = "A_vs_B",
@@ -406,11 +405,12 @@ test_that("merge_contrasts_results errors on duplicated feature-contrast rows in
     FDR = c(0.02, 0.2),
     statistic = c(3, NA)
   )
+  # P2 has no statistic in prefer, so its duplicated add rows would be taken over
   add_df <- data.frame(
-    protein_Id = c("P1", "P1", "P2"),
+    protein_Id = c("P1", "P2", "P2"),
     contrast = "A_vs_B",
     model_name = "add",
-    estimate = c(1.1, 1.2, 2.1),
+    estimate = c(1.1, 2.1, 2.2),
     p.value = c(0.02, 0.02, 0.03),
     FDR = c(0.03, 0.03, 0.04),
     statistic = c(2.8, 2.7, 2.5)

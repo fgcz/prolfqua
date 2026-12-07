@@ -365,7 +365,8 @@ ContrastsBinomialFirthNestedFacade <- R6::R6Class(
     counts,
     strategy,
     feature_id = lfqdata$feature_id(),
-    model_name = strategy$model_name
+    model_name = strategy$model_name,
+    inputs = list(lfqdata$get_record())
   )
   base_contrast <- Contrasts$new(model, contrasts, model_name = strategy$model_name)
   base_contrast$config <- ContrastConfiguration$new(

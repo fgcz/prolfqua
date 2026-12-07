@@ -95,36 +95,30 @@ ContrastsFacadeBase <- R6::R6Class(
     #' @description convert results to wide format
     #' @param ... passed to the inner contrast object's to_wide
     to_wide = function(...) self$contrast$to_wide(...),
-    #' @description problems and dropped items of this analysis, read from the input data, the aggregated data
-    #'   (\code{hurdle_nested}, \code{limpa_nested}) and the model(s), plus the features absent from the contrasts
-    #'   with the reason
-    #' @return tibble with columns source, step, event, n, ids (list), reason, failure, response
-    provenance = function() {
-      absent <- .absent_provenance(self$get_missing(), self$model, self$.lfqdata$feature_id())
-      dplyr::bind_rows(self$.recorded_provenance(), dplyr::mutate(absent, source = "contrasts", .before = 1))
-    },
-    #' @description internal: the entries recorded in the input data, the aggregated data and the model(s),
-    #'   without evaluating contrasts (used by \code{print()})
-    #' @return tibble as \code{provenance()}, without the absent features
-    .recorded_provenance = function() {
-      sources <- list(`input data` = private$.input$provenance())
-      if (!identical(self$.lfqdata, private$.input)) {
-        sources[["aggregated data"]] <- self$.lfqdata$provenance()
+    #' @description internal: the record of this analysis: the steps of its input data and model(s) plus one
+    #'   \code{build_contrast_analysis} step, and the problems recorded on the way; see \code{\link{settings}} and
+    #'   \code{\link{provenance}}, which adds the features absent from the contrasts
+    #' @return Record object
+    get_record = function() {
+      if (is.null(private$.record)) {
+        models <- if (is.null(self$model)) {
+          list(self$contrast$intensity$model, self$contrast$detection$model)
+        } else {
+          list(self$model)
+        }
+        private$.record <- Record$new()
+        private$.record$add_step(
+          "build_contrast_analysis",
+          private$.call_args,
+          inputs = lapply(models, function(model) model$get_record())
+        )
       }
-      models <- if (is.null(self$model)) {
-        list(`model (intensity)` = self$contrast$intensity$model, `model (detection)` = self$contrast$detection$model)
-      } else {
-        list(model = self$model)
-      }
-      for (name in names(models)) {
-        sources[[name]] <- models[[name]]$provenance()
-      }
-      dplyr::bind_rows(sources, .id = "source")
+      private$.record
     }
   ),
   private = list(
-    # the input LFQData copy made by .setup(); hurdle_nested and limpa_nested replace .lfqdata afterwards
-    .input = NULL,
+    # method, facade class, model formula and contrasts, recorded in the build_contrast_analysis step
+    .call_args = NULL,
     # input shape this class takes: "aggregated" (feature_id equals the hierarchy) or "nested" (child-level input);
     # nested facades override it. The registry's `needs` mirrors it for callers that look up a method by name.
     .needs = "aggregated",
@@ -145,7 +139,7 @@ ContrastsFacadeBase <- R6::R6Class(
       .assert_contrast_groups(lfqdata, contrasts)
       .assert_full_rank_design(lfqdata, modelstr)
       self$.lfqdata <- lfqdata$get_copy()
-      private$.input <- self$.lfqdata
+      private$.call_args <- list(method = key, class = class(self)[1], modelstr = modelstr, contrasts = contrasts)
       self$.contrast_names <- names(contrasts)
       self$facade_name <- key
       paste(lfqdata$response(), modelstr)
@@ -154,37 +148,41 @@ ContrastsFacadeBase <- R6::R6Class(
 )
 
 
-#' Provenance entries for the features absent from the contrasts
+#' Events for the features absent from the contrasts of an analysis
 #'
-#' The reason is the failure text when the feature's fit failed, otherwise "contrast not estimable".
+#' One `features not tested` event per contrast and reason, belonging to the analysis's last step. The reason is
+#' the failure text when the feature's fit failed, otherwise "contrast not estimable".
 #' @param missing get_missing() result: feature columns and contrast
-#' @param model fitted model (ModelInterface) or NULL
+#' @param record the analysis's Record
 #' @param feature_id feature key columns
+#' @return tibble with the columns of `Record$events()`
 #' @noRd
-.absent_provenance <- function(missing, model, feature_id) {
-  log <- Provenance$new()
+.absent_events <- function(missing, record, feature_id) {
   if (nrow(missing) == 0L) {
-    return(log$entries())
+    return(record$events()[0, ])
   }
-  missing$id <- do.call(paste, c(as.data.frame(missing)[, feature_id, drop = FALSE], sep = "~"))
+  missing$id <- .unite_keys(missing, feature_id)
   missing$reason <- "contrast not estimable"
-  if (!is.null(model)) {
-    entries <- model$provenance()
-    failed <- entries[entries$event == "fits failed", ]
-    for (i in seq_len(nrow(failed))) {
-      missing$reason[missing$id %in% failed$ids[[i]]] <- paste("fit failed:", failed$reason[i])
-    }
+  failed <- record$events()
+  failed <- failed[failed$event == "fit failed", ]
+  for (i in seq_len(nrow(failed))) {
+    missing$reason[missing$id %in% failed$ids[[i]]] <- paste("fit failed:", failed$reason[i])
   }
   contrast_col <- setdiff(colnames(missing), c(feature_id, "id", "reason"))[1]
   groups <- unique(missing[, c(contrast_col, "reason")])
-  for (i in seq_len(nrow(groups))) {
+  steps <- record$steps()
+  dplyr::bind_rows(lapply(seq_len(nrow(groups)), function(i) {
     rows <- missing[[contrast_col]] == groups[[contrast_col]][i] & missing$reason == groups$reason[i]
-    log$record(
-      "get_missing",
-      paste0("features absent from contrast ", groups[[contrast_col]][i]),
-      missing$id[rows],
-      groups$reason[i]
+    ids <- unique(missing$id[rows])
+    tibble::tibble(
+      step_id = record$head(),
+      call = utils::tail(steps$call, 1L),
+      event = "features not tested",
+      n = length(ids),
+      ids = list(ids),
+      reason = paste0("absent from contrast ", groups[[contrast_col]][i], ": ", groups$reason[i]),
+      failure = FALSE,
+      response = NA_character_
     )
-  }
-  log$entries()
+  }))
 }

@@ -94,8 +94,7 @@ Other modelling:
     \item \href{#method-ContrastsFacadeBase-get_missing}{\code{ContrastsFacadeBase$get_missing()}}
     \item \href{#method-ContrastsFacadeBase-get_plotter}{\code{ContrastsFacadeBase$get_plotter()}}
     \item \href{#method-ContrastsFacadeBase-to_wide}{\code{ContrastsFacadeBase$to_wide()}}
-    \item \href{#method-ContrastsFacadeBase-provenance}{\code{ContrastsFacadeBase$provenance()}}
-    \item \href{#method-ContrastsFacadeBase-.recorded_provenance}{\code{ContrastsFacadeBase$.recorded_provenance()}}
+    \item \href{#method-ContrastsFacadeBase-get_record}{\code{ContrastsFacadeBase$get_record()}}
     \item \href{#method-ContrastsFacadeBase-clone}{\code{ContrastsFacadeBase$clone()}}
   }
 }
@@ -194,35 +193,19 @@ the inner contrast object's configuration
 }
 
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ContrastsFacadeBase-provenance"></a>}}
-\if{latex}{\out{\hypertarget{method-ContrastsFacadeBase-provenance}{}}}
-\subsection{\code{ContrastsFacadeBase$provenance()}}{
-  problems and dropped items of this analysis, read from the input data, the aggregated data
-(\code{hurdle_nested}, \code{limpa_nested}) and the model(s), plus the features absent from the contrasts
-with the reason
+\if{html}{\out{<a id="method-ContrastsFacadeBase-get_record"></a>}}
+\if{latex}{\out{\hypertarget{method-ContrastsFacadeBase-get_record}{}}}
+\subsection{\code{ContrastsFacadeBase$get_record()}}{
+  internal: the record of this analysis: the steps of its input data and model(s) plus one
+\code{build_contrast_analysis} step, and the problems recorded on the way; see \code{\link{settings}} and
+\code{\link{provenance}}, which adds the features absent from the contrasts
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{ContrastsFacadeBase$provenance()}
+    \preformatted{ContrastsFacadeBase$get_record()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    tibble with columns source, step, event, n, ids (list), reason, failure, response
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ContrastsFacadeBase-.recorded_provenance"></a>}}
-\if{latex}{\out{\hypertarget{method-ContrastsFacadeBase-.recorded_provenance}{}}}
-\subsection{\code{ContrastsFacadeBase$.recorded_provenance()}}{
-  internal: the entries recorded in the input data, the aggregated data and the model(s),
-without evaluating contrasts (used by \code{print()})
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ContrastsFacadeBase$.recorded_provenance()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    tibble as \code{provenance()}, without the absent features
+    Record object
   }
 }
 

@@ -36,7 +36,7 @@ Other configuration:
 \code{\link{AnalysisConfiguration}},
 \code{\link{ContrastConfiguration}},
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link[=r6_extract_values]{r6_extract_values()}},
-\code{\link[=setup_analysis]{setup_analysis()}}
+\code{\link[=build_lfqdata]{build_lfqdata()}},
+\code{\link[=r6_extract_values]{r6_extract_values()}}
 }
 \concept{configuration}

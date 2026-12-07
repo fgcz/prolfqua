@@ -41,7 +41,7 @@ Create the `LFQData` class instance and remove zero or very small intensities, w
 
 ```{r removeSmallIntensities}
 lfqdata <- prolfqua::LFQData$new(xx$data, xx$config)
-lfqdata$remove_small_intensities()
+lfqdata <- lfqdata$remove_small_intensities()
 lfqdata$factors()
 ```
 
@@ -157,8 +157,7 @@ The proteins with FDR < 0.1 in at least one contrast:
 
 ```{r createSigHeatmap}
 sig <- dplyr::filter(contrdf, FDR < 0.1)
-signif <- transformed$get_copy()
-signif$set_data(signif$data_long() |> dplyr::filter(protein_Id %in% sig$protein_Id))
+signif <- transformed$with_data(transformed$data_long() |> dplyr::filter(protein_Id %in% sig$protein_Id))
 hmSig <- signif$get_plotter()$heatmap()
 ```
 

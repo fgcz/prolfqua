@@ -26,7 +26,7 @@
 #' which have neither a likelihood nor an F-test of nested models.
 #'
 #' Features present in one model only, without a fit in either model, or with the same design in both models (for
-#' example when missing values remove a factor level) are not tested; they are listed in the provenance and
+#' example when missing values remove a factor level) are not tested; they are listed in [provenance()] and
 #' reported in one message. Comparisons that fail keep their row with `NA` and are reported in a warning.
 #'
 #' @param complete,reduced models from [build_model()] with `method = "lm"` or `"lmer"`, fitted on the same data
@@ -34,10 +34,11 @@
 #' @param p.adjust function adjusting the p-values, called as `p.adjust(result, column = "p.value", group_by_col =
 #'   character(0))`
 #' @return a tibble with one row per feature: the feature columns, `test` (`"F"`, `"LRT"` or `"LRT_boundary"`),
-#'   `statistic`, `df1`, `df2` (`NA` for the LRT), `p.value` and `FDR`. The attribute `settings` lists the model
-#'   names, formulas and methods, the test and its reference distribution, whether models were refitted by ML, the
-#'   moderation prior (`df.prior`, `var.prior`), the adjustment and the numbers of features tested and not tested.
-#'   The attribute `provenance` holds the record of features not tested.
+#'   `statistic`, `df1`, `df2` (`NA` for the LRT), `p.value` and `FDR`, of class `prolfqua_nested_test`. Its last
+#'   step in [settings()] lists the model names, the test and its reference distribution, whether models were
+#'   refitted by ML, the moderation prior (`df.prior`, `var.prior`), the adjustment and the numbers of features
+#'   tested and not tested; the steps before it are those of both models. [provenance()] lists the features not
+#'   tested.
 #' @references Self, S. G. and Liang, K.-Y. (1987). Asymptotic properties of maximum likelihood estimators and
 #'   likelihood ratio tests under nonstandard conditions. Journal of the American Statistical Association, 82,
 #'   605-610.
@@ -48,7 +49,7 @@
 #' mod_treatment <- build_model(lfq2, "~ Treatment", method = "lm")
 #' res <- nested_model_test(mod_both, mod_treatment)
 #' head(res)
-#' attr(res, "settings")$reference
+#' utils::tail(settings(res), 1)$args[[1]]$reference
 #' hist(res$p.value, breaks = 20)
 #' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
 #' # Does a random peptide effect improve the fit?
@@ -67,8 +68,8 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
   .check_nested_arguments(complete, reduced, moderate)
   test <- .nested_test_kind(complete, reduced)
   feature_id <- complete$feature_id
-  log <- Provenance$new()
-  step <- "nested_model_test()"
+  # events are collected while testing and recorded once the step with the test settings exists
+  not_tested <- list()
 
   fits_a <- .nested_fits(complete, "a")
   fits_b <- .nested_fits(reduced, "b")
@@ -80,10 +81,10 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
     dplyr::anti_join(fits_a, fits_b, by = feature_id),
     dplyr::anti_join(fits_b, fits_a, by = feature_id)
   )
-  log$record(step, "features in one model only", .key_ids(one_model, feature_id), "not tested")
-  ids <- do.call(paste, c(as.data.frame(fits)[feature_id], sep = "~"))
+  not_tested[["in one model only"]] <- .key_ids(one_model, feature_id)
+  ids <- .unite_keys(fits, feature_id)
   usable <- fits$has_fit_a & fits$has_fit_b
-  log$record(step, "features without a fit", ids[!usable], "one of the models has no fit; not tested")
+  not_tested[["one of the models has no fit"]] <- ids[!usable]
 
   nesting <- rep(NA_character_, nrow(fits))
   nesting[usable] <- purrr::map2_chr(fits$fit_a[usable], fits$fit_b[usable], .nesting_relation)
@@ -100,12 +101,8 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
     fit0 <- fits$fit_b
   }
   same_design <- usable & nesting == "equal" & test != "LRT_boundary"
-  log$record(
-    step,
-    "features with the same design in both models",
-    ids[same_design],
-    "no parameter to test, e.g. a factor level without observations; not tested"
-  )
+  not_tested[["same design in both models: no parameter to test, e.g. a factor level without observations"]] <-
+    ids[same_design]
   tested <- usable & !same_design
 
   result <- tibble::tibble(
@@ -117,31 +114,28 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
     p.value = NA_real_
   )
   moderation <- NULL
+  failed <- list()
   if (test == "F") {
     # the moderation prior uses every complete fit with a residual variance, as limma does; untested rows get NA
     f <- .nested_f_test(fit1[usable], fit0[usable], moderate)
     f$table[same_design[usable], ] <- NA
     result[usable, c("statistic", "df1", "df2", "p.value")] <- f$table
     moderation <- f$moderation
-    log$record(
-      step,
-      "features without residual degrees of freedom",
-      ids[usable][is.na(f$table$p.value) & !same_design[usable]],
-      "the complete model fits the data exactly; not tested"
-    )
+    not_tested[["no residual degrees of freedom: the complete model fits the data exactly"]] <-
+      ids[usable][is.na(f$table$p.value) & !same_design[usable]]
   } else {
     lrt <- purrr::map2(fit1[tested], fit0[tested], .nested_lrt, boundary = test == "LRT_boundary")
     errors <- vapply(lrt, function(x) if (is.character(x)) x else NA_character_, character(1))
     ok <- is.na(errors)
-    result[which(tested)[ok], c("statistic", "df1", "p.value")] <- do.call(rbind, lrt[ok])
+    result[which(tested)[ok], c("statistic", "df1", "p.value")] <- dplyr::bind_rows(lapply(lrt[ok], as.list))
     for (reason in unique(errors[!ok])) {
-      log$record(step, "comparisons failed", ids[tested][!ok & errors == reason], reason, failure = TRUE)
+      failed[[reason]] <- ids[tested][!ok & errors == reason]
     }
   }
   result <- p.adjust(result, column = "p.value", group_by_col = character(0))
-  log$report()
 
-  attr(result, "settings") <- list(
+  record <- Record$new()
+  args <- list(
     complete = .model_settings(models$complete),
     reduced = .model_settings(models$reduced),
     test = test,
@@ -157,8 +151,15 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
     n_tested = sum(!is.na(result$p.value)),
     n_not_tested = sum(is.na(result$p.value)) + nrow(one_model)
   )
-  attr(result, "provenance") <- log
-  result
+  record$add_step("nested_model_test", args, inputs = list(complete$get_record(), reduced$get_record()))
+  for (reason in names(not_tested)) {
+    record$record("features not tested", not_tested[[reason]], reason)
+  }
+  for (reason in names(failed)) {
+    record$record("comparison failed", failed[[reason]], reason)
+  }
+  record$report()
+  .as_prolfqua_result(result, "prolfqua_nested_test", record)
 }
 
 #' Check the arguments of nested_model_test()

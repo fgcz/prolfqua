@@ -41,7 +41,7 @@ fx <- hurdle_components_fixture()
 # proteins detected in every sample once the peptide x sample grid is completed
 fully_detected_proteins <- function(lfq_peptide) {
   completed <- lfq_peptide$get_copy()
-  completed$complete_cases()
+  completed <- completed$complete_cases()
   completed$data_long() |>
     dplyr::group_by(.data$protein_Id) |>
     dplyr::summarise(full = !anyNA(.data[[completed$response()]]), .groups = "drop") |>

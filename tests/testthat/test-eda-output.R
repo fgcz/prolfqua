@@ -5,7 +5,7 @@ eda_fixture <- function() {
   LFQData$new(sim$data, sim$config)
 }
 
-test_that("LFQData prints samples, response, hierarchy, factor levels, missing values and provenance", {
+test_that("LFQData prints samples, response, hierarchy, factor levels, missing values and its record", {
   lfq <- eda_fixture()
   out <- capture.output(print(lfq))
   expect_match(out[1], "^LFQData: 12 samples$")
@@ -13,7 +13,7 @@ test_that("LFQData prints samples, response, hierarchy, factor levels, missing v
   expect_match(out[3], "protein_Id 5, peptide_Id")
   expect_match(out[4], "^Samples per group_: A 4, B 4, Ctrl 4$")
   expect_match(out[5], "^Response range: .*; missing [0-9]+ of [0-9]+ \\(.*%\\)$")
-  expect_match(out[6], "^Provenance:")
+  expect_match(out[6], "^Record: 1 steps; 0 failures and 0 other events")
   expect_invisible(print(lfq))
   range_text <- function(digits) {
     sub("^Response range: ([^;]+);.*$", "\\1", capture.output(print(lfq, digits = digits))[5])
@@ -79,12 +79,12 @@ test_that("duplicate sample and hierarchy keys are rejected at data, model and a
     class = "prolfqua_error_duplicate_keys"
   )
   expect_error(LFQData$new(data[, -1], lfq$get_config()), class = "prolfqua_error_missing_column")
-  doubled <- lfq$get_copy()$set_data(rbind(data, data[1:3, ]))
+  # with_data() builds a new LFQData, so duplicate keys stop there before any model or aggregation sees them
   expect_error(
-    build_contrast_analysis(doubled, "~ group_ + (1 | peptide_Id)", c(AvsC = "group_A - group_Ctrl"), "lmer_nested"),
+    lfq$with_data(rbind(data, data[1:3, ])),
+    "More than one row for 3",
     class = "prolfqua_error_duplicate_keys"
   )
-  expect_error(doubled$get_aggregator()$aggregate(), "More than one row for 3", class = "prolfqua_error_duplicate_keys")
 })
 
 test_that("a response with extra attributes is used as plain numeric values", {
@@ -178,11 +178,11 @@ test_that("main returned tables have the documented dimensions and column classe
   expect_identical(unname(column_classes(counts)), c("integer", "integer"))
   expect_identical(counts$protein_Id, n_protein)
 
-  provenance <- fixture$protein$provenance()
-  expect_identical(ncol(provenance), 7L)
+  provenance <- provenance(fixture$protein)
+  expect_identical(ncol(provenance), 8L)
   expect_identical(
     unname(column_classes(provenance)),
-    c("character", "character", "integer", "list", "character", "logical", "character")
+    c("character", "character", "character", "integer", "list", "character", "logical", "character")
   )
 
   factors <- fixture$peptide$factors()

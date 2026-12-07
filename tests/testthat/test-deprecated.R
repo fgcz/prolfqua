@@ -20,33 +20,12 @@ test_that("volcano functions take `data`; `.data` warns and gives the same plot"
   skip_if_not_installed("plotly")
   skip_if_not_installed("crosstalk")
   saint <- list(effect = "fc", significance = "BFDR", contrast = "condition")
-  expect_warning(old <- do.call(volcano_plotly, c(list(.data = d, feature_id = "Prey"), saint)), "deprecated")
-  new <- do.call(volcano_plotly, c(list(d, feature_id = "Prey"), saint))
+  expect_warning(old <- rlang::exec(volcano_plotly, .data = d, feature_id = "Prey", !!!saint), "deprecated")
+  new <- rlang::exec(volcano_plotly, d, feature_id = "Prey", !!!saint)
   expect_length(old, length(new))
   expect_equal(plotly::plotly_build(old[[1]])$x$data[[1]]$x, plotly::plotly_build(new[[1]])$x$data[[1]]$x)
-  expect_warning(by_protein_id <- do.call(volcano_plotly, c(list(d, proteinID = "Prey"), saint)), "feature_id")
+  expect_warning(by_protein_id <- rlang::exec(volcano_plotly, d, proteinID = "Prey", !!!saint), "feature_id")
   expect_length(by_protein_id, length(new))
-})
-
-test_that("merge_contrasts_results warns on `model_name` and ignores it", {
-  tab <- function(model, diff) {
-    df <- data.frame(
-      protein_Id = c("P1", "P2"),
-      contrast = "A_vs_B",
-      model_name = model,
-      estimate = diff,
-      p.value = c(0.01, 0.2),
-      FDR = c(0.02, 0.2),
-      statistic = c(3, NA)
-    )
-    ContrastsTable$new(df, feature_id = "protein_Id", model_name = model)
-  }
-  prefer <- tab("prefer", c(1, 2))
-  add <- tab("add", c(1.1, 2.1))
-  expect_warning(old <- merge_contrasts_results(prefer, add, model_name = "my_merge"), "deprecated")
-  new <- merge_contrasts_results(prefer, add)
-  expect_identical(old$merged$get_contrasts(), new$merged$get_contrasts())
-  expect_identical(old$merged$model_name, "prefer_add")
 })
 
 test_that("subject_id names still work with a deprecation warning", {

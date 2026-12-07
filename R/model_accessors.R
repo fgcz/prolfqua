@@ -721,21 +721,14 @@
 #' @noRd
 .model_predict <- function(model, newdata) UseMethod(".model_predict")
 
-#' Feature keys joined with "~"
-#' @param data data frame
-#' @param feature_id feature identifier columns
-#' @noRd
-.feature_key <- function(data, feature_id) {
-  do.call(paste, c(as.data.frame(data)[, feature_id, drop = FALSE], sep = "~"))
-}
 
 #' @rdname dot-model_predict
 #' @noRd
 #' @export
 .model_predict.Model <- function(model, newdata) {
   fits <- .model_fits(model)
-  rows_by_feature <- split(seq_len(nrow(newdata)), .feature_key(newdata, model$feature_id))
-  fit_keys <- .feature_key(fits, model$feature_id)
+  rows_by_feature <- split(seq_len(nrow(newdata)), .unite_keys(newdata, model$feature_id))
+  fit_keys <- .unite_keys(fits, model$feature_id)
   prediction <- rep(NA_real_, nrow(newdata))
   imputed <- rep(FALSE, nrow(newdata))
   for (i in seq_len(nrow(fits))) {
@@ -759,7 +752,7 @@
 #' @export
 .model_predict.ModelLimma <- function(model, newdata) {
   dummy <- model$dummy_model
-  feature <- match(.feature_key(newdata, model$feature_id), .feature_key(model$rowdata, model$feature_id))
+  feature <- match(.unite_keys(newdata, model$feature_id), .unite_keys(model$rowdata, model$feature_id))
   known <- !is.na(feature)
   for (variable in names(dummy$xlevels)) {
     known <- known & as.character(newdata[[variable]]) %in% dummy$xlevels[[variable]]

@@ -193,7 +193,7 @@
 #' @noRd
 .setup_duplicate_message <- function(offending, configuration) {
   paste0(
-    "setup_analysis: there is more than one observation for ",
+    "build_lfqdata: there is more than one observation for ",
     nrow(offending),
     " ",
     toString(configuration$hierarchy_keys()),
@@ -205,7 +205,7 @@
     "Each hierarchy key must be observed at most once per sample.\n",
     "First offending keys:\n",
     paste(utils::capture.output(utils::head(offending, 5)), collapse = "\n"),
-    "\nRe-run setup_analysis(..., debug = TRUE) to return the full count table for inspection ",
+    "\nRe-run prolfqua:::setup_analysis(data, config, debug = TRUE) to return the full count table for inspection ",
     "(rows where n > 1)."
   )
 }
@@ -232,12 +232,14 @@
   )
 }
 
-#' Setup a tidy table compatible with a \code{\link{AnalysisConfiguration}}
+#' Build LFQData from a long table and its configuration
 #'
-#' Extracts columns relevant for a configuration from a data frame
-#' and create new columns e.g. sampleName column etc.
-#' @details `setup_analysis()` is optional: `LFQData$new(setup = FALSE)`, the
-#'   default, applies none of the steps below. Each step that changes the data
+#' The entry point for quantification data in long format, one row per feature (e.g. peptide) and sample: keeps
+#' the columns the \code{\link{AnalysisConfiguration}} names, prepares them as described below and returns an
+#' [LFQData] whose record ([settings()]) starts with a `build_lfqdata` step holding the configuration. Wide
+#' matrices are converted to long format first, e.g. with `tidyr::pivot_longer()`; data already prepared, such as
+#' the output of [sim_lfq_data()], go to `LFQData$new()` directly.
+#' @details Each step that changes the data
 #'   says so with a message (class `prolfqua_message`) or warning:
 #'   \itemize{
 #'   \item several configured hierarchy or factor source columns are united into
@@ -260,16 +262,12 @@
 #'   \item feature and sample combinations absent from the input are added as
 #'     rows with NA response, so every feature has a row in every sample.
 #'   }
-#' @param data a data.frame with the configured source hierarchy, factor,
-#'   file-name and numeric response columns
-#' @param configuration AnalysisConfiguration
-#' @param debug if FALSE (default) and any hierarchy-key/sample combination has
-#'   more than one observation, stop with an informative error. If TRUE, warn
-#'   and return the diagnostic count table (inspect rows where n > 1) instead.
-#' @return A tibble with the columns relevant for \code{configuration}
-#'   (sample, hierarchy, factor and response columns). Stops if any
-#'   hierarchy-key/sample combination is observed more than once (unless
-#'   \code{debug = TRUE}).
+#' @param data a data.frame, tibble or data.table with the configured source hierarchy, factor, file-name and
+#'   numeric response columns
+#' @param config AnalysisConfiguration
+#' @param prefix output prefix of the LFQData, e.g. `"peptide"`
+#' @return [LFQData] with the configured analysis columns (sample, hierarchy, factor and response). Stops if any
+#'   hierarchy-key/sample combination is observed more than once.
 #' @export
 #' @family configuration
 #' @examples
@@ -292,8 +290,14 @@
 #' config$set_response("abundance")
 #' config$norm_value = "creatinine"
 #'
-#' adata <- setup_analysis(data, config)
+#' lfqdata <- build_lfqdata(data, config)
+#' settings(lfqdata)$call
 #'
+#' @srrstats {G2.7} Long tables as data.frame, tibble or data.table are accepted; data.table input gives the same
+#'   results as data.frame (test-input-types.R). Wide matrices are converted to long format before. Limit: no
+#'   SummarizedExperiment or QFeatures input; `lfqdata_to_summarized_experiment()` exports to it.
+#' @srrstats {G2.10} `LFQData` stores its input as a tibble, and columns are extracted by name with `[[`, so column
+#'   extraction does not depend on the input class (test-input-types.R).
 #' @srrstats {G2.9} Setup announces conversion of factor columns to character, united key columns, inserted default
 #'   columns and dropped unconfigured columns; `LFQData$new()` announces dropped response attributes.
 #' @srrstats {RE1.2} Setup help documents categorical predictors, numeric coercion, kept level order and the
@@ -303,6 +307,22 @@
 #' @srrstats {RE2.0} Every setup transformation is documented in Details, announced by a message or warning when
 #'   it changes the data, and avoidable: setup is opt-in (`LFQData$new(setup = FALSE)` is the default), and each step
 #'   is skipped when the input already has the configured form (test-setup-messages.R).
+build_lfqdata <- function(data, config, prefix = "ms_") {
+  record <- Record$new()
+  record$add_step("build_lfqdata", list(config = r6_extract_values(config), prefix = prefix))
+  LFQData$new(setup_analysis(data, config), config, prefix = prefix, record = record)
+}
+
+#' Prepare a long table for an AnalysisConfiguration
+#'
+#' The steps listed in [build_lfqdata()]: keep the configured columns, unite key columns, convert factors, derive
+#' the sample name, add default columns and complete every feature and sample combination.
+#' @param data data frame with the configured source columns
+#' @param configuration AnalysisConfiguration
+#' @param debug if FALSE (default) and any hierarchy-key/sample combination has more than one observation, stop
+#'   with an informative error. If TRUE, warn and return the diagnostic count table (inspect rows where n > 1).
+#' @return tibble with the configured analysis columns
+#' @noRd
 setup_analysis <- function(data, configuration, debug = FALSE) {
   .assert_response_data(data, configuration)
   .assert_flag(debug)
@@ -322,7 +342,7 @@ setup_analysis <- function(data, configuration, debug = FALSE) {
   data <- .add_setup_default_columns(data, configuration)
   dropped <- setdiff(names(data), c(configuration$id_vars(), configuration$value_vars()))
   if (length(dropped) > 0L) {
-    inform_prolfqua("setup_analysis: dropped ", length(dropped), " unconfigured columns: ", toString(dropped), ".")
+    inform_prolfqua("build_lfqdata: dropped ", length(dropped), " unconfigured columns: ", toString(dropped), ".")
   }
   data <- data |> dplyr::select(dplyr::all_of(c(configuration$id_vars(), configuration$value_vars())))
 
@@ -345,7 +365,7 @@ setup_analysis <- function(data, configuration, debug = FALSE) {
   )
   if (nrow(data) > n_input) {
     inform_prolfqua(
-      "setup_analysis: added ",
+      "build_lfqdata: added ",
       nrow(data) - n_input,
       " rows with NA response for feature and sample combinations absent from the input."
     )

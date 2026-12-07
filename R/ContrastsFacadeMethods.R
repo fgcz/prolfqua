@@ -120,7 +120,8 @@ print.ContrastsFacadeBase <- function(x, digits = 3, ...) {
   input <- x$.lfqdata
   cat("Input features:", nrow(unique(input$data_long()[, input$feature_id(), drop = FALSE])), "\n")
   print(.facade_fit_status(x))
-  cat(.provenance_line(x$.recorded_provenance()), "\n")
+  record <- x$get_record()
+  cat(.record_line(record$steps(), record$events()), "\n")
   if (is.null(x$model)) {
     cat("Intensity coefficient preview:\n")
     print(.signif_columns(.model_coef(x$contrast$intensity$model, n = 6L), digits))
@@ -182,7 +183,7 @@ summary.ContrastsFacadeBase <- function(object, FDR_threshold = 0.05, diff_thres
       formula = .facade_formulas(object),
       fit_status = .facade_fit_status(object),
       per_contrast = dplyr::bind_rows(per_contrast),
-      provenance = .provenance_line(object$provenance())
+      record = .record_line(settings(object), provenance(object))
     ),
     class = "summary.ContrastsFacadeBase"
   )
@@ -195,7 +196,7 @@ print.summary.ContrastsFacadeBase <- function(x, digits = 3, ...) {
   .print_analysis_formulas(x$formula)
   print(x$fit_status)
   print(.signif_columns(x$per_contrast, digits))
-  cat(x$provenance, "\n")
+  cat(x$record, "\n")
   invisible(x)
 }
 
@@ -373,8 +374,8 @@ plot.ContrastsFacadeBase <- function(
   factors <- intersect(attr(stats::terms(.model_formula(x$model)), "term.labels"), x$.lfqdata$factor_keys())
   observed$group <- as.character(.make_interaction_column(observed, factors, sep = ":")$interaction)
   means <- .model_group_means(x$model, feature, level)
-  observed$feature <- do.call(paste, c(observed[keys], sep = " / "))
-  means$feature <- do.call(paste, c(means[keys], sep = " / "))
+  observed$feature <- .unite_keys(observed, keys, sep = " / ")
+  means$feature <- .unite_keys(means, keys, sep = " / ")
   ggplot2::ggplot(observed, ggplot2::aes(x = .data$group, y = .data$response)) +
     theme_prolfqua(grid = TRUE) +
     ggplot2::geom_point(position = ggplot2::position_jitter(width = 0.15, height = 0, seed = 1), alpha = 0.5) +
@@ -386,18 +387,4 @@ plot.ContrastsFacadeBase <- function(
     ) +
     ggplot2::facet_wrap(ggplot2::vars(.data$feature), scales = "free_y") +
     ggplot2::labs(x = "Group", y = "Modelled response")
-}
-
-
-#' One-line provenance summary for print() and summary()
-#' @param entries provenance entries
-#' @noRd
-.provenance_line <- function(entries) {
-  paste0(
-    "Provenance: ",
-    sum(entries$failure),
-    " failure and ",
-    sum(!entries$failure),
-    " other entries; see $provenance()"
-  )
 }

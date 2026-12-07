@@ -51,6 +51,7 @@ build_model <- function(lfqdata, modelstr, method = "lm", ...) {
 #' @param model_strategy strategy object, e.g. from `strategy_lm()`
 #' @param feature_id grouping columns, default the feature of an LFQData, else `"protein_Id"`
 #' @param model_name model name
+#' @param inputs records the model is computed from, by default the record of `data`
 #' @return a `Model`
 #' @noRd
 .build_model_strategy <- function(
@@ -61,12 +62,34 @@ build_model <- function(lfqdata, modelstr, method = "lm", ...) {
   } else {
     "protein_Id"
   },
-  model_name = model_strategy$model_name
+  model_name = model_strategy$model_name,
+  inputs = if (inherits(data, "LFQData")) list(data$get_record()) else list()
 ) {
   model <- .build_model_core(data, model_strategy, feature_id, model_name)
-  .record_model_fits(model$get_provenance_log(), model$model_df, model$feature_id, model_strategy, model$model_name)
-  model$get_provenance_log()$report()
+  .add_model_step(model, model_strategy, inputs)
+  .record_model_fits(model$get_record(), model$model_df, model$feature_id, model_strategy)
+  model$get_record()$report()
   model
+}
+
+#' Start a model's record: a build_model step continuing the records of its inputs
+#' @param model model object
+#' @param strategy its strategy (formula, model name, controls, weights, backend packages)
+#' @param inputs records the model was computed from, usually the input LFQData's
+#' @noRd
+.add_model_step <- function(model, strategy, inputs) {
+  model$get_record()$add_step(
+    "build_model",
+    list(
+      model_name = model$model_name,
+      formula = paste(deparse(strategy$formula), collapse = " "),
+      strategy = class(strategy)[1],
+      control = strategy$control,
+      weights = strategy$weights
+    ),
+    inputs = inputs,
+    packages = strategy$packages
+  )
 }
 
 #' build_model() without recording and reporting, for builders that change the fits afterwards
@@ -173,8 +196,9 @@ build_model_impute <- function(
     nr_children_col = nr_children_col,
     on_misalign = on_misalign
   )
-  .record_model_fits(model$get_provenance_log(), model$model_df, model$feature_id, model_strategy, model$model_name)
-  model$get_provenance_log()$report()
+  .add_model_step(model, model_strategy, list(lfqdata$get_record()))
+  .record_model_fits(model$get_record(), model$model_df, model$feature_id, model_strategy)
+  model$get_record()$report()
   model
 }
 
@@ -227,20 +251,20 @@ build_model_impute <- function(
 #'   \code{\link{build_contrast_analysis}(method = "lm_impute")} result
 #' @param lfqdata the \code{\link{LFQData}} the model was fitted on (same
 #'   response and feature_id)
-#' @return list with \code{lfqdata}, a new \code{\link{LFQData}} holding every
-#'   feature x sample row with missing responses filled, and \code{summary}, a
-#'   tibble with the feature_id columns and \code{n_observed}, \code{n_imputed}
-#'   and \code{route} per feature; the provenance of \code{lfqdata} lists the features of each imputation route
+#' @return a new \code{\link{LFQData}} holding every feature x sample row with missing responses filled, and two
+#'   added columns: \code{imputed}, TRUE for a filled cell, and \code{imputation_route}, the route of the row's
+#'   feature. Its \code{\link{provenance}} lists the features imputed per route.
 #' @family modelling
 #' @export
 #' @examples
 #' istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' mod <- build_model(lfqdata, "~ group_")
-#' res <- impute_from_model(mod, lfqdata)
-#' table(res$summary$route)
+#' filled <- impute_from_model(mod, lfqdata)
+#' table(filled$data_long()$imputation_route)
 #' n_missing <- function(x) sum(is.na(x$data_long()$abundance))
-#' stopifnot(n_missing(res$lfqdata) <= n_missing(lfqdata))
+#' stopifnot(n_missing(filled) <= n_missing(lfqdata))
+#' provenance(filled)
 impute_from_model <- function(model, lfqdata) {
   feature_id <- model$feature_id
   if (!identical(feature_id, lfqdata$feature_id())) {
@@ -304,38 +328,26 @@ impute_from_model <- function(model, lfqdata) {
     response = response
   )
 
-  summary <- per_feature |>
-    dplyr::select(dplyr::all_of(feature_id)) |>
-    dplyr::mutate(
-      n_observed = vapply(filled, `[[`, integer(1), "n_observed"),
-      n_imputed = vapply(filled, `[[`, integer(1), "n_imputed"),
-      route = vapply(filled, `[[`, character(1), "route")
-    )
+  routes <- vapply(filled, `[[`, character(1), "route")
   imputed_data <- per_feature |>
     dplyr::select(dplyr::all_of(feature_id)) |>
-    dplyr::mutate(data = lapply(filled, `[[`, "data")) |>
+    dplyr::mutate(data = lapply(filled, `[[`, "data"), imputation_route = routes) |>
     tidyr::unnest("data") |>
-    dplyr::select(dplyr::all_of(colnames(data)))
+    dplyr::select(dplyr::all_of(c(colnames(data), "imputed", "imputation_route")))
 
-  log <- lfqdata$get_provenance_log()$clone(deep = TRUE)
+  result <- LFQData$new(imputed_data, lfqdata$get_config(), prefix = lfqdata$prefix, record = lfqdata$get_record())
+  record <- result$get_record()
+  record$add_step("impute_from_model", list(model_name = model$model_name), inputs = list(model$get_record()))
   reasons <- c(
     lod_refit = "missing responses predicted by the fit at the limit of detection",
-    fitted = "missing responses predicted by the observed-data fit",
-    none = "no usable fit; missing responses stay NA"
+    fitted = "missing responses predicted by the observed-data fit"
   )
+  feature_ids <- .key_ids(per_feature, feature_id)
   for (route in names(reasons)) {
-    log$record(
-      "impute_from_model()",
-      paste("features imputed by route", route),
-      .key_ids(summary[summary$route == route, , drop = FALSE], feature_id),
-      reasons[[route]],
-      response = response
-    )
+    record$record("features imputed", feature_ids[routes == route], reasons[[route]], response = response)
   }
-  list(
-    lfqdata = LFQData$new(imputed_data, lfqdata$get_config(), prefix = lfqdata$prefix, provenance = log),
-    summary = summary
-  )
+  record$report()
+  result
 }
 
 #' Fill missing responses from an available fitted model
@@ -359,6 +371,7 @@ impute_from_model <- function(model, lfqdata) {
   if (route %in% c("fitted", "lod_refit")) {
     rows[[response]][missing] <- stats::predict(fit, newdata = rows[missing, ])
   }
+  rows$imputed <- missing & !is.na(rows[[response]])
   list(
     data = rows,
     n_observed = sum(!missing),
@@ -779,8 +792,8 @@ impute_refit_singular <- function(
 #'   the fitted `linear_model` (the error message for a failed fit), `fit_warnings`, `has_model_fit`,
 #'   `is_singular`, `df.residual`, `sigma`, `nr_coef`, `nr_coef_not_NA`, `converged` and `iterations`
 #' @srrstats {RE3.1} model_analyse keeps each feature's fit error and fit warnings (e.g. non-convergence) in
-#'   model_df and the model's provenance; the one summary warning per step can be suppressed while $provenance()
-#'   keeps the record.
+#'   model_df and the model's record; the one summary warning per step can be suppressed while provenance()
+#'   keeps the events.
 #' @srrstats {RE4.7} model_df keeps per feature `converged` and `iterations` (rlm, glm and Firth, lmer optimizer,
 #'   logistf; NA where the backend keeps no status, e.g. rfit), counted as `not_converged` in the fit status.
 #' @noRd
@@ -853,23 +866,21 @@ impute_refit_singular <- function(
   list(fit = captured$result, warnings = unique(captured$warnings))
 }
 
-#' Record the per-feature fit outcomes of a model_df in a provenance log
+#' Record the per-feature fit outcomes of a model_df in the model's record
 #'
 #' Failed fits (with their error text) and warnings raised while fitting are failures; singular fits, fits refit
 #' at the limit of detection and missing responses dropped per fit are reported as a message.
-#' @param log Provenance object
+#' @param log Record of the model, its last step the fit
 #' @param model_df model table from model_analyse() or impute_refit_singular()
 #' @param feature_id feature key columns
 #' @param model_strategy strategy with the model formula
-#' @param model_name model identity, used as the step name
 #' @noRd
-.record_model_fits <- function(log, model_df, feature_id, model_strategy, model_name) {
-  step <- paste0("fit (", model_name, ")")
+.record_model_fits <- function(log, model_df, feature_id, model_strategy) {
   ids <- .key_ids(model_df, feature_id)
   fitted <- model_df$has_model_fit
   errors <- trimws(vapply(model_df$linear_model, function(m) if (is.character(m)) m else NA_character_, ""))
   for (reason in unique(errors[!fitted])) {
-    log$record(step, "fits failed", ids[!fitted & errors == reason], reason, failure = TRUE)
+    log$record("fit failed", ids[!fitted & errors == reason], reason)
   }
   if ("fit_warnings" %in% colnames(model_df)) {
     warned <- tibble::tibble(
@@ -877,22 +888,21 @@ impute_refit_singular <- function(
       warning = as.character(unlist(model_df$fit_warnings))
     )
     for (reason in unique(warned$warning)) {
-      log$record(step, "fits with a warning", warned$id[warned$warning == reason], reason, failure = TRUE)
+      log$record("fit warning", warned$id[warned$warning == reason], reason)
     }
   }
   if ("converged" %in% colnames(model_df)) {
     warned_ids <- if ("fit_warnings" %in% colnames(model_df)) ids[lengths(model_df$fit_warnings) > 0L] else character(0)
     silent <- fitted & !is.na(model_df$converged) & !model_df$converged & !ids %in% warned_ids
-    log$record(step, "fits not converged", ids[silent], "iteration limit reached without convergence", failure = TRUE)
+    log$record("fit not converged", ids[silent], "iteration limit reached without convergence")
   }
   singular <- fitted & !is.na(model_df$is_singular) & model_df$is_singular
-  log$record(step, "singular fits", ids[singular], "coefficients not estimable or fewer than 2 residual df")
+  log$record("fit singular", ids[singular], "coefficients not estimable or fewer than 2 residual df")
   if ("imputed" %in% colnames(model_df)) {
     log$record(
-      step,
-      "refit at the limit of detection",
+      "features imputed",
       ids[model_df$imputed],
-      "fit failed, singular or missing a group; missing responses imputed at the LOD"
+      "refit at the limit of detection: fit failed, singular or missing a group; missing responses imputed at the LOD"
     )
   }
   responses <- all.vars(model_strategy$formula[[2]])
@@ -906,8 +916,7 @@ impute_refit_singular <- function(
   )
   n_dropped[!fitted] <- 0L
   log$record(
-    step,
-    "missing responses dropped",
+    "responses dropped",
     ids[n_dropped > 0],
     "NA response (missing observation) left out of the fit",
     n = sum(n_dropped)

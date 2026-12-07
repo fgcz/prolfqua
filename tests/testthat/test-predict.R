@@ -59,7 +59,7 @@ test_that("a group absent from one protein is predicted from the LOD refit, NA w
   absent <- unique(lfq$data_long()$protein_Id)[1]
   data <- lfq$data_long()
   data$abundance[data$protein_Id == absent & data$group_ == "A"] <- NA
-  lfq$set_data(data)
+  lfq <- lfq$with_data(data)
   contrasts <- c(AvsC = "group_A - group_Ctrl")
   newdata <- data.frame(protein_Id = absent, group_ = c("A", "Ctrl"))
   plain <- predict(suppressWarnings(build_contrast_analysis(lfq, "~ group_", contrasts, "lm")), newdata)

@@ -32,7 +32,7 @@
 #'
 #' lfqdata <- LFQData$new(bb$data, bb$config)
 #' # treated as raw intensities, the statistics include the CV
-#' lfqdata$is_transformed(FALSE)
+#' lfqdata <- lfqdata$with_config("is_response_transformed", FALSE)
 #' lfqstats <- lfqdata$get_stats()
 #' stopifnot(ncol(lfqstats$stats_wide()) == 30)
 #' lfqstats$violin()
@@ -43,7 +43,7 @@
 #'
 #'
 #' lfqdata <- LFQData$new(bb$data, bb$config)
-#' lfqdata$is_transformed(TRUE)
+#' lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 #' lfqstats <- lfqdata$get_stats()
 #' stopifnot(ncol(lfqstats$stats_wide()) == 26)
 #' runallfuncs(lfqstats)
@@ -105,7 +105,7 @@ LFQDataStats <- R6::R6Class(
       )
       if (all(tb$n == 1)) {
         if (self$lfq$get_config()$factor_depth > 1) {
-          self$lfq$set_config_value("factor_depth", self$lfq$get_config()$factor_depth - 1)
+          self$lfq <- self$lfq$with_config("factor_depth", self$lfq$get_config()$factor_depth - 1)
         } else {
           stats <- "all"
         }

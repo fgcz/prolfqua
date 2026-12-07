@@ -36,7 +36,7 @@ bb <- prolfqua::sim_lfq_data(level = "peptide")
 
 lfqdata <- LFQData$new(bb$data, bb$config)
 # treated as raw intensities, the statistics include the CV
-lfqdata$is_transformed(FALSE)
+lfqdata <- lfqdata$with_config("is_response_transformed", FALSE)
 lfqstats <- lfqdata$get_stats()
 stopifnot(ncol(lfqstats$stats_wide()) == 30)
 lfqstats$violin()
@@ -47,7 +47,7 @@ x <- lfqstats
 
 
 lfqdata <- LFQData$new(bb$data, bb$config)
-lfqdata$is_transformed(TRUE)
+lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 lfqstats <- lfqdata$get_stats()
 stopifnot(ncol(lfqstats$stats_wide()) == 26)
 runallfuncs(lfqstats)
@@ -84,7 +84,6 @@ Other LFQData:
 \code{\link{LFQData}},
 \code{\link{LFQDataPlotter}},
 \code{\link{LFQDataSummariser}},
-\code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
 \code{\link[=lfqdata_to_summarized_experiment]{lfqdata_to_summarized_experiment()}},
 \code{\link[=plot.LFQData]{plot.LFQData()}},
 \code{\link[=transform_lfqdata]{transform_lfqdata()}},

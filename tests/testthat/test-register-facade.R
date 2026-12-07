@@ -72,10 +72,10 @@ test_that("register_facade refuses the names of built-in methods", {
 test_that("built-in facades check their input shape themselves, not through the registry", {
   protein <- sim_lfq_data(n_proteins = 10, with_missing = FALSE)
   lfq_protein <- LFQData$new(protein$data, protein$config)
-  lfq_protein$is_transformed(TRUE)
+  lfq_protein <- lfq_protein$with_config("is_response_transformed", TRUE)
   peptide <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)
   lfq_peptide <- LFQData$new(peptide$data, peptide$config)
-  lfq_peptide$is_transformed(TRUE)
+  lfq_peptide <- lfq_peptide$with_config("is_response_transformed", TRUE)
   contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl")
 
   # a registry entry changed behind the class's back no longer changes what the class accepts

@@ -25,7 +25,7 @@ of the per-feature \code{R2}.
 bb <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 20)
 bb$config$factor_depth <- 2
 lfqdata <- LFQData$new(bb$data, bb$config)
-lfqdata$is_transformed(TRUE)
+lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 pooled <- pooled_variance_explained(summarize_variance_explained(lfqdata))
 pooled
 # pooled R^2

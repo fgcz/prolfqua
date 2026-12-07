@@ -610,7 +610,7 @@ is_contaminant <- function(ids, pattern = NULL) {
   for (col in cols) {
     contrast_result[[col]][zero] <- NA
   }
-  features <- unique(do.call(paste, c(as.data.frame(contrast_result)[zero, feature_id, drop = FALSE], sep = "~")))
+  features <- .key_ids(contrast_result[zero, , drop = FALSE], feature_id)
   rlang::warn(
     paste0(
       length(features),

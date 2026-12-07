@@ -37,6 +37,7 @@ can resolve column names without hard-coding them.}
 \section{Methods}{
 \subsection{Public methods}{
   \itemize{
+    \item \href{#method-ContrastsInterface-get_record}{\code{ContrastsInterface$get_record()}}
     \item \href{#method-ContrastsInterface-get_config}{\code{ContrastsInterface$get_config()}}
     \item \href{#method-ContrastsInterface-get_contrast_sides}{\code{ContrastsInterface$get_contrast_sides()}}
     \item \href{#method-ContrastsInterface-get_contrasts}{\code{ContrastsInterface$get_contrasts()}}
@@ -53,6 +54,22 @@ can resolve column names without hard-coding them.}
     \item \href{#method-ContrastsInterface-clone}{\code{ContrastsInterface$clone()}}
   }
 }
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-ContrastsInterface-get_record"></a>}}
+\if{latex}{\out{\hypertarget{method-ContrastsInterface-get_record}{}}}
+\subsection{\code{ContrastsInterface$get_record()}}{
+  internal: the record of these contrasts, see \code{\link{settings}} and \code{\link{provenance}}; contrasts
+not produced by a prolfqua factory start with one step named by their class
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{ContrastsInterface$get_record()}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    Record object
+  }
+}
+
 \if{html}{\out{<hr>}}
 \if{html}{\out{<a id="method-ContrastsInterface-get_config"></a>}}
 \if{latex}{\out{\hypertarget{method-ContrastsInterface-get_config}{}}}

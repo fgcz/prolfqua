@@ -132,10 +132,10 @@ comparison$coverage() |>
 comparison$upset()
 ```
 
-`lmer_nested` does not estimate the `r sum(peptides_per_protein$n == 1)` proteins with a single peptide: its random peptide effect needs at least two peptides. `$provenance()` records them:
+`lmer_nested` does not estimate the `r sum(peptides_per_protein$n == 1)` proteins with a single peptide: its random peptide effect needs at least two peptides. `provenance()` records them:
 
 ```{r provenance_lmer}
-analyses$lmer_nested$provenance()
+provenance(analyses$lmer_nested)[, c("call", "event", "n", "reason")]
 ```
 
 ```{r gap}

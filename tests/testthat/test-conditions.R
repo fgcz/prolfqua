@@ -9,18 +9,18 @@
 
 # Typed error conditions raised at prolfqua's public boundaries.
 
-test_that("setup_analysis aborts (typed) when the file_name column is missing", {
+test_that("build_lfqdata aborts (typed) when the file_name column is missing", {
   istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   cfg <- istar$config$clone(deep = TRUE)
   cfg$file_name <- "column_that_does_not_exist"
 
   expect_error(
-    prolfqua::setup_analysis(istar$data, cfg),
+    prolfqua::build_lfqdata(istar$data, cfg),
     class = "prolfqua_error_missing_column"
   )
 })
 
-test_that("setup_analysis aborts (typed) when no factors are configured", {
+test_that("build_lfqdata aborts (typed) when no factors are configured", {
   raw <- data.frame(
     sample = c("s1", "s2"),
     proteinID = c("P1", "P1"),
@@ -36,12 +36,12 @@ test_that("setup_analysis aborts (typed) when no factors are configured", {
   cfg$set_response("abundance")
 
   expect_error(
-    prolfqua::setup_analysis(raw, cfg),
+    prolfqua::build_lfqdata(raw, cfg),
     class = "prolfqua_error_invalid_configuration"
   )
 })
 
-test_that("setup_analysis aborts (typed) on duplicate hierarchy-key / sample combinations", {
+test_that("build_lfqdata aborts (typed) on duplicate hierarchy-key / sample combinations", {
   raw <- data.frame(
     sample = c("s1", "s1"),
     group = c("A", "A"),
@@ -59,29 +59,29 @@ test_that("setup_analysis aborts (typed) on duplicate hierarchy-key / sample com
   cfg$hierarchy[["peptide_Id"]] <- "peptideID"
   cfg$set_response("abundance")
 
-  # raw has no nr_children column, which setup_analysis() warns about before it checks the keys
+  # raw has no nr_children column, which build_lfqdata() warns about before it checks the keys
   expect_error(
-    muffle_warnings_matching(prolfqua::setup_analysis(raw, cfg), "no nr_children column"),
+    muffle_warnings_matching(prolfqua::build_lfqdata(raw, cfg), "no nr_children column"),
     class = "prolfqua_error_duplicate_keys"
   )
 })
 
-test_that("LFQData$set_data rejects a non-data-frame (typed)", {
+test_that("LFQData$with_data rejects a non-data-frame (typed)", {
   istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
 
   expect_error(
-    lfq$set_data(list(a = 1)),
+    lfq <- lfq$with_data(list(a = 1)),
     class = "prolfqua_error_bad_argument"
   )
 })
 
-test_that("LFQData$set_data enforces the configured schema (typed)", {
+test_that("LFQData$with_data enforces the configured schema (typed)", {
   istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
 
   expect_error(
-    lfq$set_data(data.frame(unrelated = 1)),
+    lfq <- lfq$with_data(data.frame(unrelated = 1)),
     class = "prolfqua_error_missing_column"
   )
 })
@@ -89,7 +89,7 @@ test_that("LFQData$set_data enforces the configured schema (typed)", {
 test_that("build_contrast_analysis aborts (typed) on an unknown method", {
   istar <- prolfqua::sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfq$rename_response("transformedIntensity")
+  lfq <- lfq$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
   expect_error(
@@ -191,58 +191,6 @@ test_that("setup requires a file-name configuration", {
   x <- sim_lfq_data(n_proteins = 5, seed = 42)
   x$config$file_name <- NULL
   expect_error(setup_analysis(x$data, x$config), class = "prolfqua_error_invalid_configuration")
-})
-
-test_that("wide values must be a named list of matrices", {
-  expect_error(.check_wide_values(list(1)), class = "prolfqua_error_bad_argument")
-})
-
-test_that("wide matrices must have matching shapes and samples", {
-  expect_error(
-    .check_wide_values(list(a = matrix(1, 2, 2), b = matrix(1, 2, 3))),
-    class = "prolfqua_error_bad_argument"
-  )
-})
-
-test_that("wide rowdata must carry configured hierarchy columns", {
-  cfg <- AnalysisConfiguration$new()
-  cfg$hierarchy <- list(protein = "protein")
-  expect_error(
-    .check_wide_input(list(a = matrix(1)), data.frame(x = 1), data.frame(), cfg),
-    class = "prolfqua_error_missing_column"
-  )
-})
-
-test_that("wide annotation must carry the sample-name column", {
-  cfg <- AnalysisConfiguration$new()
-  cfg$hierarchy <- list(protein = "protein")
-  expect_error(
-    .check_wide_input(list(a = matrix(1)), data.frame(protein = "p1"), data.frame(), cfg),
-    class = "prolfqua_error_missing_column"
-  )
-})
-
-test_that("wide rowdata must match the matrix row count", {
-  cfg <- AnalysisConfiguration$new()
-  cfg$hierarchy <- list(protein = "protein")
-  expect_error(
-    .check_wide_input(list(a = matrix(1, 2, 1)), data.frame(protein = "p1"), data.frame(sampleName = "s1"), cfg),
-    class = "prolfqua_error_bad_argument"
-  )
-})
-
-test_that("wide annotation must match matrix column names uniquely", {
-  cfg <- AnalysisConfiguration$new()
-  cfg$hierarchy <- list(protein = "protein")
-  expect_error(
-    .check_wide_input(
-      list(a = matrix(1, dimnames = list(NULL, "s1"))),
-      data.frame(protein = "p1"),
-      data.frame(sampleName = "s2"),
-      cfg
-    ),
-    class = "prolfqua_error_bad_argument"
-  )
 })
 
 test_that("contrast configuration rejects unknown fields", {
@@ -347,7 +295,7 @@ test_that("imputation rejects mismatched responses", {
   x <- sim_lfq_data(n_proteins = 5, seed = 42)
   lfq <- LFQData$new(x$data, x$config)
   model <- .build_model_strategy(lfq, strategy_lm("abundance ~ group_"))
-  lfq$rename_response("other")
+  lfq <- lfq$rename_response("other")
   expect_error(impute_from_model(model, lfq), class = "prolfqua_error")
 })
 

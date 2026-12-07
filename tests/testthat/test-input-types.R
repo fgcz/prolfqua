@@ -19,7 +19,7 @@ test_that("single-valued arguments reject vectors, NA, wrong types and non-whole
     expect_error(expr, paste0("`", arg, "`"), class = "prolfqua_error_bad_argument")
   }
   bad(LFQData$new(x$data, x$config, prefix = 1:3), "prefix")
-  bad(LFQData$new(x$data, x$config, setup = NA), "setup")
+  bad(build_lfqdata(x$data, x$config, prefix = NA), "prefix")
   bad(setup_analysis(x$data, x$config, debug = "no"), "debug")
   bad(.sim_lfq_data_raw(n_per_group = 2.5), "n_per_group")
   bad(.sim_lfq_data_raw(n_proteins = c(5, 6)), "n_proteins")
@@ -70,10 +70,10 @@ test_that("a factor column keeps its level order, which sets the reference level
   withr::local_options(prolfqua.verbose = FALSE)
   x <- types_input()
   contrasts <- c(AvsCtrl = "group_A - group_Ctrl", BvsCtrl = "group_B - group_Ctrl")
-  as_character <- build_contrast_analysis(LFQData$new(x$data, x$config, setup = TRUE), "~ group_", contrasts, "lm")
+  as_character <- build_contrast_analysis(build_lfqdata(x$data, x$config), "~ group_", contrasts, "lm")
 
   x$data$group <- factor(x$data$group, levels = c("Ctrl", "B", "A"))
-  lfq <- LFQData$new(x$data, x$config, setup = TRUE)
+  lfq <- build_lfqdata(x$data, x$config)
   expect_identical(levels(lfq$data_long()$group_), c("Ctrl", "B", "A"))
   as_factor <- build_contrast_analysis(lfq, "~ group_", contrasts, "lm")
   fit <- as_factor$model$model_df$linear_model[[1]]
@@ -84,7 +84,7 @@ test_that("a factor column keeps its level order, which sets the reference level
   withr::local_options(prolfqua.verbose = TRUE)
   x$data$group <- factor(x$data$group, levels = c("Ctrl", "B", "A", "unused"), ordered = TRUE)
   expect_message(
-    lfq <- LFQData$new(x$data, x$config, setup = TRUE),
+    lfq <- build_lfqdata(x$data, x$config),
     "kept as an unordered factor with levels Ctrl, B, A",
     class = "prolfqua_message"
   )
@@ -97,7 +97,7 @@ test_that("an integer response is stored as double", {
   x <- types_input()
   x$data$abundance <- as.integer(round(x$data$abundance))
   expect_type(setup_analysis(x$data, x$config)$abundance, "double")
-  expect_type(LFQData$new(x$data, x$config, setup = TRUE)$data_long()$abundance, "double")
+  expect_type(build_lfqdata(x$data, x$config)$data_long()$abundance, "double")
   set_up <- setup_analysis(x$data, x$config)
   set_up$abundance <- as.integer(set_up$abundance)
   expect_type(LFQData$new(set_up, x$config)$data_long()$abundance, "double")
@@ -109,7 +109,7 @@ test_that("factor and hierarchy columns of class Date or AsIs are used by their 
   days <- c(Ctrl = "2024-01-01", A = "2024-02-01", B = "2024-03-01")
   x$data$day <- as.Date(days[x$data$group])
   x$data$proteinID <- I(x$data$proteinID)
-  lfq <- LFQData$new(x$data, x$config, setup = TRUE)
+  lfq <- build_lfqdata(x$data, x$config)
   expect_setequal(unique(lfq$data_long()$day_), unname(days))
   expect_type(lfq$data_long()$protein_Id, "character")
   expect_setequal(lfq$get_stats()$stats()$day_, c(unname(days), "All"))
@@ -122,14 +122,14 @@ test_that("list columns in configured roles are refused; other list columns are 
     data <- tibble::as_tibble(x$data)
     data[[column]] <- as.list(data[[column]])
     expect_error(
-      LFQData$new(data, x$config, setup = TRUE),
+      build_lfqdata(data, x$config),
       paste0("list columns `", column, "`"),
       class = "prolfqua_error_bad_argument"
     )
   }
   data <- tibble::as_tibble(x$data)
   data$notes <- as.list(seq_len(nrow(data)))
-  expect_false("notes" %in% names(LFQData$new(data, x$config, setup = TRUE)$data_long()))
+  expect_false("notes" %in% names(build_lfqdata(data, x$config)$data_long()))
 })
 
 test_that("data.frame, tibble and data.table input give the same results", {
@@ -143,7 +143,7 @@ test_that("data.frame, tibble and data.table input give the same results", {
   )
   contrasts <- c(AvsCtrl = "group_A - group_Ctrl")
   results <- lapply(inputs, function(data) {
-    lfq <- LFQData$new(data, x$config, setup = TRUE)
+    lfq <- build_lfqdata(data, x$config)
     expect_s3_class(lfq$data_long(), "tbl_df")
     build_contrast_analysis(lfq, "~ group_", contrasts, method = "lm")$get_contrasts()
   })

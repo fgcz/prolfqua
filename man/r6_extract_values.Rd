@@ -27,7 +27,7 @@ Other configuration:
 \code{\link{AnalysisConfiguration}},
 \code{\link{ContrastConfiguration}},
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
-\code{\link[=list_to_contrast_configuration]{list_to_contrast_configuration()}},
-\code{\link[=setup_analysis]{setup_analysis()}}
+\code{\link[=build_lfqdata]{build_lfqdata()}},
+\code{\link[=list_to_contrast_configuration]{list_to_contrast_configuration()}}
 }
 \concept{configuration}

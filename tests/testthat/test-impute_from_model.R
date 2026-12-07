@@ -10,6 +10,17 @@ set_missing <- function(lfqdata, protein, keep) {
   LFQData$new(data, lfqdata$get_config())
 }
 
+# per-feature route and counts, derived from the imputed and imputation_route columns of the result
+route_summary <- function(filled) {
+  dplyr::summarise(
+    filled$data_long(),
+    route = dplyr::first(.data$imputation_route),
+    n_imputed = sum(.data$imputed),
+    n_observed = sum(!is.na(.data$abundance) & !.data$imputed),
+    .by = "protein_Id"
+  )
+}
+
 imputed_cells <- function(before, after) {
   dplyr::inner_join(
     before$data_long(),
@@ -34,11 +45,16 @@ test_that("a ~ group_ fit fills a missing cell with the group mean of the observ
   observed_a <- lfq_na$data_long() |>
     dplyr::filter(protein_Id == protein, group_ == "A", !is.na(abundance)) |>
     dplyr::pull(abundance)
-  filled <- res$lfqdata$data_long() |>
+  filled <- res$data_long() |>
     dplyr::filter(protein_Id == protein, sampleName == missing_sample) |>
     dplyr::pull(abundance)
   expect_equal(filled, mean(observed_a))
-  row <- res$summary[res$summary$protein_Id == protein, ]
+  filled_flag <- res$data_long() |>
+    dplyr::filter(protein_Id == protein) |>
+    dplyr::pull(imputed)
+  expect_equal(sum(filled_flag), 1L)
+  summary <- route_summary(res)
+  row <- summary[summary$protein_Id == protein, ]
   expect_equal(row$route, "fitted")
   expect_equal(row$n_imputed, 1L)
   expect_equal(row$n_observed, nrow(lfq_na$factors()) - 1L)
@@ -58,11 +74,12 @@ test_that("an additive paired design fills a missing cell with group plus pair e
 
   res <- impute_from_model(mod, lfq_na)
 
-  filled <- res$lfqdata$data_long() |>
+  filled <- res$data_long() |>
     dplyr::filter(protein_Id == protein, group_ == "B", subject_ == "P4") |>
     dplyr::pull(abundance)
   expect_equal(filled, 20 + 1 + 1)
-  expect_equal(res$summary$route[res$summary$protein_Id == protein], "fitted")
+  summary <- route_summary(res)
+  expect_equal(summary$route[summary$protein_Id == protein], "fitted")
 })
 
 test_that("a feature missing a whole group gets finite predictions through lod_refit", {
@@ -77,12 +94,13 @@ test_that("a feature missing a whole group gets finite predictions through lod_r
 
   res <- impute_from_model(mod, lfq_na)
 
-  filled <- res$lfqdata$data_long() |>
+  filled <- res$data_long() |>
     dplyr::filter(protein_Id == protein, group_ == "A") |>
     dplyr::pull(abundance)
   expect_length(filled, 4)
   expect_true(all(is.finite(filled)))
-  row <- res$summary[res$summary$protein_Id == protein, ]
+  summary <- route_summary(res)
+  row <- summary[summary$protein_Id == protein, ]
   expect_equal(row$route, "lod_refit")
   expect_equal(row$n_imputed, 4L)
 })
@@ -95,11 +113,14 @@ test_that("nearly complete data still has a LOD, so a feature missing a whole gr
 
   res <- impute_from_model(mod, lfq_na)
 
-  expect_equal(res$summary$route[res$summary$protein_Id == protein], "lod_refit")
-  expect_false(anyNA(res$lfqdata$data_long()$abundance))
-  entries <- res$lfqdata$provenance()
-  refit <- entries[entries$event == "features imputed by route lod_refit", ]
+  summary <- route_summary(res)
+  expect_equal(summary$route[summary$protein_Id == protein], "lod_refit")
+  expect_false(anyNA(res$data_long()$abundance))
+  events <- provenance(res)
+  refit <- events[events$call == "impute_from_model" & grepl("limit of detection", events$reason), ]
+  expect_equal(refit$event, "features imputed")
   expect_true(protein %in% unlist(refit$ids))
+  expect_equal(utils::tail(settings(res)$call, 1), "impute_from_model")
 })
 
 test_that("a feature missing a whole pair is refitted at the LOD and its pair cells are predicted", {
@@ -111,12 +132,13 @@ test_that("a feature missing a whole pair is refitted at the LOD and its pair ce
 
   res <- impute_from_model(mod, lfq_na)
 
-  filled <- res$lfqdata$data_long() |>
+  filled <- res$data_long() |>
     dplyr::filter(protein_Id == protein, subject_ == "P1") |>
     dplyr::pull(abundance)
   expect_length(filled, 3)
   expect_true(all(is.finite(filled)))
-  expect_equal(res$summary$route[res$summary$protein_Id == protein], "lod_refit")
+  summary <- route_summary(res)
+  expect_equal(summary$route[summary$protein_Id == protein], "lod_refit")
 })
 
 test_that("the weighted lm_impute facade model fills rows absent from the long table", {
@@ -128,10 +150,11 @@ test_that("the weighted lm_impute facade model fills rows absent from the long t
 
   res <- impute_from_model(facade$model, lfq)
 
-  expect_equal(nrow(res$lfqdata$data_long()), nrow(lfq$factors()) * dplyr::n_distinct(data$protein_Id))
-  filled <- res$summary$route %in% c("fitted", "lod_refit")
+  expect_equal(nrow(res$data_long()), nrow(lfq$factors()) * dplyr::n_distinct(data$protein_Id))
+  summary <- route_summary(res)
+  filled <- summary$route %in% c("fitted", "lod_refit")
   expect_true(any(filled))
-  expect_equal(res$summary$n_observed + res$summary$n_imputed, rep(nrow(lfq$factors()), nrow(res$summary)))
+  expect_equal(summary$n_observed + summary$n_imputed, rep(nrow(lfq$factors()), nrow(summary)))
 })
 
 test_that("observed values are unchanged and every feature x sample row is present", {
@@ -145,12 +168,12 @@ test_that("observed values are unchanged and every feature x sample row is prese
 
   n_samples <- nrow(lfq$factors())
   n_proteins <- dplyr::n_distinct(lfq$data_long()$protein_Id)
-  expect_equal(nrow(res$lfqdata$data_long()), n_samples * n_proteins)
-  cells <- imputed_cells(lfq, res$lfqdata)
+  expect_equal(nrow(res$data_long()), n_samples * n_proteins)
+  cells <- imputed_cells(lfq, res)
   observed <- !is.na(cells$abundance.before)
   expect_equal(cells$abundance.after[observed], cells$abundance.before[observed])
-  expect_equal(sum(res$summary$n_observed), sum(!is.na(lfq$data_long()$abundance)))
-  expect_false(identical(res$lfqdata$get_config(), lfq$get_config()))
+  expect_equal(sum(route_summary(res)$n_observed), sum(!is.na(lfq$data_long()$abundance)))
+  expect_false(identical(res$get_config(), lfq$get_config()))
 })
 
 test_that("a complete feature gets route complete and no imputed cells", {
@@ -159,9 +182,10 @@ test_that("a complete feature gets route complete and no imputed cells", {
 
   res <- impute_from_model(mod, lfq)
 
-  expect_true(all(res$summary$route == "complete"))
-  expect_true(all(res$summary$n_imputed == 0L))
-  cells <- imputed_cells(lfq, res$lfqdata)
+  summary <- route_summary(res)
+  expect_true(all(summary$route == "complete"))
+  expect_true(all(summary$n_imputed == 0L))
+  cells <- imputed_cells(lfq, res)
   expect_equal(nrow(cells), nrow(lfq$data_long()))
   expect_equal(cells$abundance.after, cells$abundance.before)
 })
@@ -175,11 +199,11 @@ test_that("build_model fits that cannot predict the missing cells get route none
 
   res <- impute_from_model(mod, lfq_na)
 
-  none <- res$summary |> dplyr::filter(protein_Id %in% proteins[1:2])
+  none <- route_summary(res) |> dplyr::filter(protein_Id %in% proteins[1:2])
   expect_equal(none$route, c("none", "none"))
   expect_equal(none$n_imputed, c(0L, 0L))
   expect_equal(none$n_observed, c(8L, 9L))
-  still_na <- res$lfqdata$data_long() |> dplyr::filter(protein_Id %in% proteins[1:2], is.na(abundance))
+  still_na <- res$data_long() |> dplyr::filter(protein_Id %in% proteins[1:2], is.na(abundance))
   expect_equal(nrow(still_na), 4L + 3L)
 })
 

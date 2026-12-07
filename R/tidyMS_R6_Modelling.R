@@ -43,6 +43,8 @@ sigma.rlm <- function(object, ...) {
 StrategyBase <- R6::R6Class(
   "StrategyBase",
   public = list(
+    #' @field packages packages the fitting backend comes from, recorded in the model's settings
+    packages = character(0),
     #' @field formula model formula
     formula = NULL,
     #' @field model_name name of model
@@ -124,7 +126,7 @@ StrategyBase <- R6::R6Class(
 #' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
 #' istar <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)
 #' istar <- prolfqua::LFQData$new(istar$data, istar$config)
-#' istar$set_data(istar$data_long() |> dplyr::group_by(protein_Id) |>
+#' istar <- istar$with_data(istar$data_long() |> dplyr::group_by(protein_Id) |>
 #'   dplyr::mutate(abundanceC = abundance - mean(abundance)) |> dplyr::ungroup())
 #' strat <- StrategyLmer$new("abundanceC ~ group_ + (1|peptide_Id)",
 #'   model_name = "random_example")
@@ -135,6 +137,8 @@ StrategyLmer <- R6::R6Class(
   "StrategyLmer",
   inherit = StrategyBase,
   public = list(
+    #' @field packages packages the fitting backend comes from, recorded in the model's settings
+    packages = c("lme4", "lmerTest"),
     #' @description Check if model is singular
     #' @param model fitted model
     isSingular = function(model) lme4::isSingular(model),
@@ -147,7 +151,7 @@ StrategyLmer <- R6::R6Class(
   private = list(
     check_packages = function() rlang::check_installed(c("lme4", "lmerTest"), reason = "for mixed models."),
     control_names = function() names(formals(lme4::lmerControl)),
-    fit = function(x) lmerTest::lmer(self$formula, data = x, control = do.call(lme4::lmerControl, self$control))
+    fit = function(x) lmerTest::lmer(self$formula, data = x, control = rlang::exec(lme4::lmerControl, !!!self$control))
   )
 )
 
@@ -242,6 +246,8 @@ StrategyRLM <- R6::R6Class(
   "StrategyRLM",
   inherit = StrategyBase,
   public = list(
+    #' @field packages packages the fitting backend comes from, recorded in the model's settings
+    packages = "MASS",
     #' @description Get the robust scale estimate used by \code{vcov()}
     #'
     #' Returns \code{model$s}, the robust scale \code{MASS::rlm} builds its

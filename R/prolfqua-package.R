@@ -12,7 +12,7 @@
 #' Approximate figures, measured on simulated data with 12 to 48 samples on one laptop; times scale with the machine.
 #' \itemize{
 #'   \item Memory: the long table takes about 75 bytes per row (one feature in one sample).
-#'     \code{setup_analysis()} needs about 8 times that for a short time, because it completes the feature by
+#'     \code{build_lfqdata()} needs about 8 times that for a short time, because it completes the feature by
 #'     sample grid, adding `NA` rows for absent combinations.
 #'   \item Matrix backends (`limma`, `limma_impute`, `limma_voom`, `limma_voom_impute`, `deqms_voom`, `limpa`)
 #'     analyse 5,000 to 10,000 proteins in about a second or less; `limpa_nested`, which also aggregates, takes
@@ -59,7 +59,7 @@
 #' \code{\link{LFQData}}`$new()` accepts a long table as data.frame, tibble or
 #' data.table and stores it as a tibble. The response must be numeric; it is
 #' stored as a plain double, without extra classes or attributes such as `I()`,
-#' units or labels (announced). In \code{\link{setup_analysis}}, factor columns
+#' units or labels (announced). In \code{\link{build_lfqdata}}, factor columns
 #' stay factors, so their level order sets the reference level of the design;
 #' ordered factors become unordered and unused levels are dropped (announced).
 #' Numeric, logical or Date factor columns become character labels (announced),
@@ -69,25 +69,24 @@
 #' columns are dropped by setup. Single-valued arguments (flags, counts, seeds,
 #' probabilities) must have length one; counts must be whole numbers and are
 #' converted to integer.
-#' @section Provenance:
-#' Each \code{LFQData}, model and analysis records the problems and dropped
-#' items that happen in it; \code{$provenance()} returns them as a table (step,
-#' event, count, IDs, reason). Recorded are values set to `NA`
-#' (\code{remove_small_intensities()}, zeros in log transforms), removed rows,
-#' features and proteins (\code{remove_decoys()}, \code{remove_contaminants()},
-#' \code{filter_proteins_by_peptide_count()}), estimation warnings in
-#' aggregation (e.g. `rlm` not converging), failed, warned, singular and
-#' LOD-refit fits, missing responses dropped per fit and, for an analysis, the
-#' features absent from the contrasts with the reason. Each step reports its
-#' new entries once: failures as one warning of class `prolfqua_fit_failed`,
-#' everything else as one `prolfqua_message`, which `prolfqua.verbose = FALSE`
-#' silences. Derived data (transformed, subset, rows removed) continues the
-#' record of its input; aggregated data and models start their own.
+#' @section Analysis record:
+#' Each \code{LFQData}, model, analysis and tibble result keeps a record of how
+#' it was produced. \code{\link{settings}()} lists the steps (call, arguments,
+#' package versions, parent steps); \code{\link{provenance}()} lists the events,
+#' the problems and dropped items, each with the step that recorded it.
+#' Recorded are values set to `NA` (\code{remove_small_intensities()}, zeros in
+#' log transforms), removed features (\code{remove_decoys()},
+#' \code{remove_contaminants()}, \code{filter_proteins_by_peptide_count()}),
+#' estimation warnings in aggregation (e.g. `rlm` not converging), failed,
+#' warned, singular and imputed fits, missing responses dropped per fit and,
+#' for an analysis, the features not tested with the reason. Each step reports
+#' its new events once: failures as one warning of class
+#' `prolfqua_fit_failed`, everything else as one `prolfqua_message`, which
+#' `prolfqua.verbose = FALSE` silences. A result continues the record of its
+#' inputs; \code{\link{write_record}()} writes it as JSON.
 #' @section Lifecycle:
-#' prolfqua is stable. Its exported API follows the Bioconductor deprecation
-#' cycle: a renamed or removed interface calls \code{.Deprecated()} for one
-#' release before calling \code{.Defunct()} in a subsequent release. Changes
-#' affecting analyses are recorded in NEWS.
+#' prolfqua is stable. Renamed or removed interfaces are changed without a
+#' deprecation period; NEWS lists every such change.
 #'
 #' @section Glossary:
 #' \describe{
@@ -101,7 +100,7 @@
 #'   \item{feature_id}{The identifier columns of a modelled feature, usually
 #'     one protein or a protein-peptide pair.}
 #'   \item{Factor}{An explanatory variable defining experimental groups.
-#'     \code{setup_analysis()} converts configured predictors to character
+#'     \code{build_lfqdata()} converts configured predictors to character
 #'     labels, including numeric and ordered-factor inputs; numeric covariates
 #'     and ordered-factor contrasts are not preserved through this setup.}
 #'   \item{Response}{The numeric intensity column selected by the configuration,

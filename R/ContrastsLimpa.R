@@ -16,6 +16,8 @@
 StrategyLimpa <- R6::R6Class(
   "StrategyLimpa",
   public = list(
+    #' @field packages packages the fitting backend comes from, recorded in the model's settings
+    packages = c("limma", "limpa"),
     #' @field formula model formula
     formula = NULL,
     #' @field model_name name of model
@@ -136,6 +138,8 @@ build_model_limpa <- function(lfqdata, strategy, model_name = strategy$model_nam
   if (!is.null(strategy$span)) {
     fit_args$span <- strategy$span
   }
-  fit <- do.call(limpa::voomaLmFitWithImputation, fit_args)
-  .new_model_limma(fit, setup, strategy, model_name, fit$EList$E, fit$EList$weights, !imputed)
+  fit <- rlang::exec(limpa::voomaLmFitWithImputation, !!!fit_args)
+  model <- .new_model_limma(fit, setup, strategy, model_name, fit$EList$E, fit$EList$weights, !imputed)
+  .add_model_step(model, strategy, list(lfqdata$get_record()))
+  model
 }

@@ -48,9 +48,9 @@ saint$has_pvalue()
 Other configuration:
 \code{\link{AnalysisConfiguration}},
 \code{\link{INTERNAL_FUNCTIONS_BY_FAMILY}},
+\code{\link[=build_lfqdata]{build_lfqdata()}},
 \code{\link[=list_to_contrast_configuration]{list_to_contrast_configuration()}},
-\code{\link[=r6_extract_values]{r6_extract_values()}},
-\code{\link[=setup_analysis]{setup_analysis()}}
+\code{\link[=r6_extract_values]{r6_extract_values()}}
 }
 \concept{configuration}
 \section{Public fields}{

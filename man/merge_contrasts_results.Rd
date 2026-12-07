@@ -4,20 +4,17 @@
 \alias{merge_contrasts_results}
 \title{Merge contrast results coming from two different model.}
 \usage{
-merge_contrasts_results(prefer, add, model_name)
+merge_contrasts_results(prefer, add)
 }
 \arguments{
 \item{prefer}{contrasts to use preferentially}
 
 \item{add}{contrasts to add from if missing in prefer}
-
-\item{model_name}{deprecated and ignored; the merged model is named \verb{<prefer>_<add>} after the model names of
-\code{prefer} and \code{add}}
 }
 \value{
-A list of three \code{ContrastsTable} objects: \code{merged}, all contrasts of \code{prefer} plus those of \code{add} for
-features missing from \code{prefer}; \code{more}, only the added contrasts; \code{same}, the contrasts of \code{add} for features
-that \code{prefer} already has.
+A \code{ContrastsTable} with all contrasts of \code{prefer} plus those of \code{add} for features missing from
+\code{prefer}; its \code{model_name} column says which input each row comes from, and its \code{\link[=settings]{settings()}} holds the steps
+of both inputs plus a \code{merge_contrasts_results} step.
 }
 \description{
 Typically used to fill proteins missing from \code{Contrasts} with
@@ -45,7 +42,7 @@ add_df <- data.frame(
 prefer <- contrasts_table(prefer_df, feature_id = "protein_Id", model_name = "prefer")
 add <- contrasts_table(add_df, feature_id = "protein_Id", model_name = "add")
 merged <- merge_contrasts_results(prefer, add)
-merged$merged$get_contrasts()
+merged$get_contrasts()
 }
 \seealso{
 Other modelling:

@@ -57,7 +57,7 @@ test_that("an interaction cell without samples is rejected; a complete two-facto
   contrasts <- c(TB_vs_A = "TreatmentB - TreatmentA")
   expect_no_error(build_contrast_analysis(lfq, "~ Treatment * Background", contrasts, "lm"))
   empty_cell <- lfq$get_copy()
-  empty_cell$set_data(dplyr::filter(lfq$data_long(), !(Treatment == "B" & Background == "Z")))
+  empty_cell <- empty_cell$with_data(dplyr::filter(lfq$data_long(), !(Treatment == "B" & Background == "Z")))
   expect_error(
     build_contrast_analysis(empty_cell, "~ Treatment * Background", contrasts, "lm"),
     "TreatmentB:BackgroundZ",

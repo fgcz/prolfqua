@@ -1,8 +1,8 @@
 # ModelInterface -----
 #' R6 interface class representing modelling result
 #'
-#' Defines the methods every model class provides: coefficients, ANOVA tables, their plots and the provenance log of
-#' the fit. `Model`, `ModelFirth` and the limma-based models implement it.
+#' Defines the methods every model class provides: coefficients, ANOVA tables, their plots and the record of the
+#' fit. `Model`, `ModelFirth` and the limma-based models implement it.
 #'
 #' @return An R6 class generator.
 #' @examples
@@ -16,20 +16,14 @@ ModelInterface <- R6::R6Class(
   "ModelInterface",
   public = list(
     #' @description
-    #' problems recorded while fitting: failed fits, fit warnings (e.g. non-convergence), singular fits, fits refit
-    #' at the limit of detection, missing responses dropped
-    #' @return tibble with columns step, event, n, ids (list), reason, failure, response
-    provenance = function() {
-      self$get_provenance_log()$entries()
-    },
-    #' @description
-    #' internal: the model's provenance record
-    #' @return Provenance object
-    get_provenance_log = function() {
-      if (is.null(private$.provenance)) {
-        private$.provenance <- Provenance$new()
+    #' internal: the model's record (the steps of its input data, the fit, and the problems recorded while
+    #'   fitting), see \code{\link{settings}} and \code{\link{provenance}}
+    #' @return Record object
+    get_record = function() {
+      if (is.null(private$.record)) {
+        private$.record <- Record$new()
       }
-      private$.provenance
+      private$.record
     },
     #' @description
     #' return model coefficients
@@ -92,7 +86,7 @@ ModelInterface <- R6::R6Class(
     }
   ),
   private = list(
-    .provenance = NULL,
+    .record = NULL,
     # coefficient p-value column of get_coefficients()
     coef_pvalue = "p.value",
     # colour column of the coefficient volcano plot

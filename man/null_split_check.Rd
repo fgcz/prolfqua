@@ -41,8 +41,8 @@ p-value), \code{p_below_0.05}, \code{p_below_0.01} (shares of p-values),
 \code{n_FDR_below_0.05}, \code{ks_D} (Kolmogorov-Smirnov distance of the p-values
 from the uniform distribution), and the list-columns \code{assignment} (sample
 name and \code{pseudo_group_} per sample) and \code{contrasts} (feature keys,
-\code{estimate}, \code{p.value} and \code{FDR}). The attribute \code{settings} holds the method, model formula, contrast, strata,
-number of splits drawn, \code{n_features} and \code{seed}.
+\code{estimate}, \code{p.value} and \code{FDR}). Of class \code{prolfqua_null_split}: its last step in \code{\link[=settings]{settings()}} holds the
+method, model formula, contrast, strata, number of splits drawn, \code{n_features} and \code{seed}.
 }
 \description{
 Splits the samples within every stratum at random into two pseudo-groups, A
@@ -69,7 +69,7 @@ calibration carries over, power does not.
 \examples{
 bb <- sim_lfq_data(n_proteins = 50, with_missing = FALSE)
 lfqdata <- LFQData$new(bb$data, bb$config)
-lfqdata$is_transformed(TRUE)
+lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 res <- null_split_check(lfqdata, method = "limma", n_splits = 5, seed = 1)
 res[, c("split", "n", "p_below_0.05", "n_FDR_below_0.05", "ks_D")]
 }

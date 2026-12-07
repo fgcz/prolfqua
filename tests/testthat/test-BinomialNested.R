@@ -4,7 +4,7 @@ test_that("binomial counts reuse the completed Firth missingness representation"
   response <- lfqdata$response()
 
   sparse <- lfqdata$get_copy()
-  sparse$set_data(sparse$data_long()[!is.na(sparse$data_long()[[response]]), ])
+  sparse <- sparse$with_data(sparse$data_long()[!is.na(sparse$data_long()[[response]]), ])
 
   prepared <- .prepare_detection_lfqdata(sparse)
   expect_setequal(unique(prepared$data_long()$bin_resp), c(0L, 1L))

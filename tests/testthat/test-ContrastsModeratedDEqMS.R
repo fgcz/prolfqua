@@ -22,7 +22,7 @@ test_that("find_d0_deqms returns sensible values", {
 test_that("moderated_p_deqms works on simulated data", {
   istar <- sim_lfq_data(n_proteins = 50)
   lProt <- LFQData$new(istar$data, istar$config)
-  lProt$rename_response("transformedIntensity")
+  lProt <- lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
   mod <- .build_model_strategy(lProt, modelFunction)
@@ -70,7 +70,7 @@ test_that("moderated_p_deqms works on simulated data", {
 deqms_fixture <- function() {
   istar <- sim_lfq_data(n_proteins = 50)
   lProt <- LFQData$new(istar$data, istar$config)
-  lProt$rename_response("transformedIntensity")
+  lProt <- lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
   mod <- .build_model_strategy(lProt, modelFunction)
@@ -149,7 +149,7 @@ test_that("ContrastsModeratedDEqMS delegates to the wrapped contrasts", {
 test_that("ContrastsModeratedDEqMS works with multiple contrasts", {
   istar <- sim_lfq_data(n_proteins = 30)
   lProt <- LFQData$new(istar$data, istar$config)
-  lProt$rename_response("transformedIntensity")
+  lProt <- lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
   mod <- .build_model_strategy(lProt, modelFunction)
@@ -176,7 +176,7 @@ test_that("ContrastsModeratedDEqMS works with multiple contrasts", {
 test_that("merge_contrasts_results works with ContrastsModeratedDEqMS", {
   istar <- sim_lfq_data(n_proteins = 50, weight_missing = 0.4)
   lProt <- LFQData$new(istar$data, istar$config)
-  lProt$rename_response("transformedIntensity")
+  lProt <- lProt$rename_response("transformedIntensity")
 
   Contr <- c("AvsCtrl" = "group_A - group_Ctrl")
 
@@ -196,18 +196,17 @@ test_that("merge_contrasts_results works with ContrastsModeratedDEqMS", {
   imp <- ContrastsLMImputeFacade$new(lProt, "~ group_", Contr)$contrast
 
   merged <- muffle_warnings_matching(merge_contrasts_results(deqms, imp), loess_ties_warning)
-  expect_true("merged" %in% names(merged))
-  expect_true("more" %in% names(merged))
-  expect_true("same" %in% names(merged))
+  expect_s3_class(merged, "ContrastsTable")
+  expect_equal(utils::tail(settings(merged), 1)$call, "merge_contrasts_results")
 
-  merged_contrasts <- merged$merged$get_contrasts()
+  merged_contrasts <- merged$get_contrasts()
   expect_s3_class(merged_contrasts, "data.frame")
 })
 
 test_that("ContrastsModeratedDEqMS volcano renders", {
   istar <- sim_lfq_data(n_proteins = 30)
   lProt <- LFQData$new(istar$data, istar$config)
-  lProt$rename_response("transformedIntensity")
+  lProt <- lProt$rename_response("transformedIntensity")
 
   modelFunction <- strategy_lm("transformedIntensity ~ group_")
   mod <- .build_model_strategy(lProt, modelFunction)

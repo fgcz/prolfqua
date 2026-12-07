@@ -7,8 +7,8 @@
 An R6 class generator.
 }
 \description{
-Defines the methods every model class provides: coefficients, ANOVA tables, their plots and the provenance log of
-the fit. \code{Model}, \code{ModelFirth} and the limma-based models implement it.
+Defines the methods every model class provides: coefficients, ANOVA tables, their plots and the record of the
+fit. \code{Model}, \code{ModelFirth} and the limma-based models implement it.
 }
 \examples{
 istar <- sim_lfq_data(n_proteins = 10)
@@ -21,8 +21,7 @@ head(mod$get_coefficients())
 \section{Methods}{
 \subsection{Public methods}{
   \itemize{
-    \item \href{#method-ModelInterface-provenance}{\code{ModelInterface$provenance()}}
-    \item \href{#method-ModelInterface-get_provenance_log}{\code{ModelInterface$get_provenance_log()}}
+    \item \href{#method-ModelInterface-get_record}{\code{ModelInterface$get_record()}}
     \item \href{#method-ModelInterface-get_coefficients}{\code{ModelInterface$get_coefficients()}}
     \item \href{#method-ModelInterface-get_anova}{\code{ModelInterface$get_anova()}}
     \item \href{#method-ModelInterface-coef_histogram}{\code{ModelInterface$coef_histogram()}}
@@ -33,33 +32,18 @@ head(mod$get_coefficients())
   }
 }
 \if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ModelInterface-provenance"></a>}}
-\if{latex}{\out{\hypertarget{method-ModelInterface-provenance}{}}}
-\subsection{\code{ModelInterface$provenance()}}{
-  problems recorded while fitting: failed fits, fit warnings (e.g. non-convergence), singular fits, fits refit
-at the limit of detection, missing responses dropped
+\if{html}{\out{<a id="method-ModelInterface-get_record"></a>}}
+\if{latex}{\out{\hypertarget{method-ModelInterface-get_record}{}}}
+\subsection{\code{ModelInterface$get_record()}}{
+  internal: the model's record (the steps of its input data, the fit, and the problems recorded while
+fitting), see \code{\link{settings}} and \code{\link{provenance}}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{ModelInterface$provenance()}
+    \preformatted{ModelInterface$get_record()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    tibble with columns step, event, n, ids (list), reason, failure, response
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ModelInterface-get_provenance_log"></a>}}
-\if{latex}{\out{\hypertarget{method-ModelInterface-get_provenance_log}{}}}
-\subsection{\code{ModelInterface$get_provenance_log()}}{
-  internal: the model's provenance record
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ModelInterface$get_provenance_log()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    Provenance object
+    Record object
   }
 }
 

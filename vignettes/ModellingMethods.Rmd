@@ -61,10 +61,10 @@ names(analyses) <- names(facades)
 results <- lapply(analyses, function(fa) fa$get_contrasts())
 ```
 
-The warnings come from single proteins: `lmer_nested` cannot fit a protein with one peptide, because its random peptide effect needs at least two; `rlm` stops at its iteration limit for one protein; `ropeca_nested` cannot fit a peptide observed in one group only; and the DEqMS moderation reports its note on the variance fit. Each analysis keeps the other proteins and records the failures, which `$provenance()` lists:
+The warnings come from single proteins: `lmer_nested` cannot fit a protein with one peptide, because its random peptide effect needs at least two; `rlm` stops at its iteration limit for one protein; `ropeca_nested` cannot fit a peptide observed in one group only; and the DEqMS moderation reports its note on the variance fit. Each analysis keeps the other proteins and records the failures, which `provenance()` lists:
 
 ```{r provenance}
-analyses$lmer_nested$provenance()
+provenance(analyses$lmer_nested)[, c("call", "event", "n", "reason")]
 ```
 
 # One line per method
@@ -115,7 +115,7 @@ An `NA` intensity is a missing observation, and the method decides what happens 
 
 The `log2()` transform turns zero intensities, which mean "not detected", into `NA`. `Inf`, `-Inf` and `NaN` intensities, and `NA` in protein, peptide, group or sample columns, stop the analysis with a classed error.
 
-What happened on the way is recorded: `$provenance()` of the analysis lists the values set to `NA`, removed rows, failed or singular fits, missing responses dropped per fit, and the proteins absent from a contrast with the reason.
+What happened on the way is recorded: `provenance()` of the analysis lists the values set to `NA`, removed rows, failed or singular fits, missing responses dropped per fit, and the proteins absent from a contrast with the reason.
 
 # One protein, all methods
 
@@ -137,8 +137,7 @@ Here one protein has no observations in group `A`: `lm` and `limma` cannot estim
 ```{r compare-methods}
 protein_data <- lfq_protein$data_long()
 gap <- sort(unique(protein_data$protein_Id))[1]
-lfq_gap <- lfq_protein$get_copy()
-lfq_gap$set_data(protein_data[!(protein_data$protein_Id == gap & protein_data$group_ == "A"), ])
+lfq_gap <- lfq_protein$with_data(protein_data[!(protein_data$protein_Id == gap & protein_data$group_ == "A"), ])
 methods <- c("lm", "limma", "lm_impute", "limma_impute")
 gap_analyses <- lapply(stats::setNames(methods, methods), function(method) {
   build_contrast_analysis(lfq_gap, "~ group_", contrasts, method = method)
@@ -152,13 +151,12 @@ knitr::kable(conflicts[flagged, ])
 
 # Inspecting a fitted analysis
 
-The fitted analysis supports standard R methods. `print()` gives the model specification, fit counts, a one-line provenance summary and a coefficient preview without calculating contrasts. `summary()` evaluates the contrasts and counts estimated, missing and significant results; the significance defaults are FDR < 0.05 and absolute effect > 1.
+The fitted analysis supports standard R methods. `print()` gives the model specification, fit counts, a one-line record summary and a coefficient preview without calculating contrasts. `summary()` evaluates the contrasts and counts estimated, missing and significant results; the significance defaults are FDR < 0.05 and absolute effect > 1.
 
 ```{r inspect-analysis}
 analysis <- build_contrast_analysis(lfq_protein, "~ group_", contrasts, method = "lm")
 print(analysis)
 summary(analysis)
-analysis$provenance()
 head(coef(analysis))
 head(vcov(analysis))
 head(confint(analysis))
@@ -168,6 +166,17 @@ head(fitted(analysis))
 head(residuals(analysis))
 plot(analysis)
 plot(analysis, type = "volcano")
+```
+
+# The record of an analysis
+
+Every result keeps a record of how it was produced. `settings()` lists the steps, one row per call from the data object on, with the arguments and package versions; `provenance()` lists the problems and dropped items, each with the step that recorded it. `write_record()` writes both as JSON, in the format described by the schema in `inst/schema/`.
+
+```{r analysis-record}
+settings(analysis)[, c("call", "args")]
+provenance(analysis)[, c("call", "event", "n", "reason")]
+record_file <- write_record(analysis, tempfile(fileext = ".json"))
+names(jsonlite::read_json(record_file))
 ```
 
 Coefficient tables describe the fitted model; requested comparisons remain available through `analysis$get_contrasts()`. Confidence intervals are Wald t intervals, with moderated standard errors and degrees of freedom for limma and normal Wald intervals for the Firth logistic backend. ROPECA coefficient tables are keyed by protein and peptide because those methods fit peptide-level models.

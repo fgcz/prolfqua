@@ -18,16 +18,16 @@ test_that("LFQData creation and basic accessors", {
 test_that("LFQData filtering and subsetting", {
   lfq_copy <- lfqdata$get_copy()
   orig_hier <- lfq_copy$hierarchy()
-  lfq_copy$filter_proteins_by_peptide_count()
+  lfq_copy <- lfq_copy$filter_proteins_by_peptide_count()
   # After filtering, should have same or fewer hierarchy entries
   expect_true(nrow(lfq_copy$hierarchy()) <= nrow(orig_hier))
 
   cc <- lfqdata$get_copy()
-  cc$complete_cases()
+  cc <- cc$complete_cases()
   expect_s3_class(cc, "LFQData")
 
   rsi <- lfqdata$get_copy()
-  rsi$remove_small_intensities()
+  rsi <- rsi$remove_small_intensities()
   expect_s3_class(rsi, "LFQData")
 
   samp <- lfqdata$get_sample(5, seed = 4)
@@ -57,8 +57,8 @@ test_that("filter_proteins_by_peptide_count counts the second hierarchy level wi
 
   # peptide-level modelling (hierarchy_depth 2) used to make this a no-op
   depth2 <- lfqdata$get_copy()
-  depth2$set_config_value("hierarchy_depth", 2)
-  depth2$filter_proteins_by_peptide_count()
+  depth2 <- depth2$with_config("hierarchy_depth", 2)
+  depth2 <- depth2$filter_proteins_by_peptide_count()
   expect_equal(kept_proteins(depth2), kept_proteins(by_default))
 
   stricter <- lfqdata$get_copy()$filter_proteins_by_peptide_count(threshold = 3)
@@ -85,22 +85,26 @@ test_that("the packaged IonStar peptides aggregate to proteins", {
   expect_true(all(observed[[proteins$get_config()$nr_children]] >= 1))
 })
 
-test_that("rename_response and the is_transformed setter return the object", {
+test_that("rename_response and with_config return new objects and leave the input unchanged", {
   lfq <- lfqdata$get_copy()
-  expect_identical(lfq$is_transformed(TRUE), lfq)
-  expect_true(lfq$is_transformed())
+  transformed <- lfq$with_config("is_response_transformed", !lfq$is_transformed())
+  expect_false(identical(transformed, lfq))
+  expect_equal(transformed$is_transformed(), !lfq$is_transformed())
+  expect_equal(utils::tail(settings(transformed), 1)$call, "with_config")
 
   old <- lfq$response()
   expect_identical(lfq$rename_response(old), lfq)
-  expect_equal(lfq$response(), old)
 
   expect_error(lfq$rename_response(lfq$file_name()), class = "prolfqua_error_bad_argument")
   expect_equal(lfq$response(), old)
 
-  expect_identical(lfq$rename_response("transformedIntensity"), lfq)
-  expect_equal(lfq$response(), "transformedIntensity")
-  expect_true("transformedIntensity" %in% colnames(lfq$data_long()))
-  expect_false(old %in% colnames(lfq$data_long()))
+  renamed <- lfq$rename_response("transformedIntensity")
+  expect_false(identical(renamed, lfq))
+  expect_equal(renamed$response(), "transformedIntensity")
+  expect_true("transformedIntensity" %in% colnames(renamed$data_long()))
+  expect_false(old %in% colnames(renamed$data_long()))
+  expect_equal(lfq$response(), old)
+  expect_true(old %in% colnames(lfq$data_long()))
 })
 
 test_that("remove_small_intensities re-establishes explicit missing rows", {
@@ -108,7 +112,7 @@ test_that("remove_small_intensities re-establishes explicit missing rows", {
   lfq_missing <- LFQData$new(istar_missing$data, istar_missing$config)
 
   filtered <- lfq_missing$get_copy()
-  filtered$remove_small_intensities()
+  filtered <- filtered$remove_small_intensities()
 
   response <- filtered$response()
   expect_gt(sum(is.na(filtered$data_long()[[response]])), 0)
@@ -129,7 +133,7 @@ test_that("LFQData data_wide aligns matrix columns and annotation rows", {
   shuffled <- lfqdata$get_copy()
   sample_order <- unique(lfqdata$data_long()$sampleName)
   interleaved <- sample_order[c(9, 2, 10, 1, 11, 3, 5, 12, 4, 6, 7, 8)]
-  shuffled$set_data(
+  shuffled <- shuffled$with_data(
     lfqdata$data_long() |>
       dplyr::mutate(.sample_order = match(.data$sampleName, interleaved)) |>
       dplyr::arrange(.data$.sample_order) |>
@@ -149,7 +153,7 @@ test_that("LFQData get_copy and rename", {
   expect_s3_class(copy, "LFQData")
   # Verify it's independent
   old_response <- copy$response()
-  copy$rename_response("test_intensity")
+  copy <- copy$rename_response("test_intensity")
   expect_equal(copy$response(), "test_intensity")
   # Original unchanged
   expect_equal(lfqdata$response(), old_response)
@@ -268,7 +272,7 @@ test_that("LFQDataStats", {
 
   # With transformed data, stat should be "sd"
   lfq_t <- lfqdata$get_copy()
-  lfq_t$is_transformed(TRUE)
+  lfq_t <- lfq_t$with_config("is_response_transformed", TRUE)
   stats_t <- lfq_t$get_stats()
   expect_equal(stats_t$stat, "sd")
 })
@@ -339,7 +343,7 @@ test_that("Transformer and Summariser deep-clone their input", {
 test_that("tidy_to_wide_config takes the row keys", {
   default <- .tidy_to_wide_config(lfqdata, as.matrix = TRUE)
   expect_equal(colnames(default$rowdata), lfqdata$hierarchy_keys())
-  united <- do.call(paste, c(default$rowdata, sep = "~lfq~"))
+  united <- .unite_keys(default$rowdata, colnames(default$rowdata), sep = "~lfq~")
   expect_identical(rownames(default$data), united)
 
   # a reduced key set must still identify one value per sample
@@ -363,58 +367,6 @@ test_that("lfqdata_to_summarized_experiment returns a SummarizedExperiment", {
   expect_equal(ncol(se), nrow(lfqdata$data_wide()$annotation))
 })
 
-test_that("lfqdata_from_wide inverts .tidy_to_wide_config", {
-  istar <- sim_lfq_data(level = "peptide", n_proteins = 10)
-  lfq <- LFQData$new(istar$data, istar$config)
-  wide <- .tidy_to_wide_config(lfq, as.matrix = TRUE)
-  nr <- .tidy_to_wide_config(lfq, as.matrix = TRUE, value = lfq$nr_children_col())
-  values <- stats::setNames(list(wide$data, nr$data), c(lfq$response(), lfq$nr_children_col()))
-  back <- lfqdata_from_wide(values, wide$rowdata, wide$annotation, lfq$get_config())
-  expect_s3_class(back, "LFQData")
-
-  keys <- c(lfq$hierarchy_keys(), lfq$sample_name())
-  cols <- c(keys, lfq$file_name(), lfq$factor_keys(), lfq$response(), lfq$nr_children_col())
-  tidy <- function(x) {
-    x <- dplyr::select(x$data_long(), dplyr::all_of(cols))
-    as.data.frame(dplyr::arrange(x, dplyr::across(dplyr::all_of(keys))))
-  }
-  expect_equal(tidy(back), tidy(lfq))
-
-  single <- lfqdata_from_wide(wide$data, wide$rowdata, wide$annotation, lfq$get_config())
-  expect_equal(single$response(), lfq$response())
-
-  expect_error(
-    lfqdata_from_wide(wide$data, wide$rowdata[-1, ], wide$annotation, lfq$get_config()),
-    class = "prolfqua_error_bad_argument"
-  )
-  expect_error(
-    lfqdata_from_wide(wide$data, wide$rowdata, wide$annotation[-1, ], lfq$get_config()),
-    class = "prolfqua_error_bad_argument"
-  )
-  expect_error(
-    lfqdata_from_wide(wide$data, wide$rowdata[, "protein_Id", drop = FALSE], wide$annotation, lfq$get_config()),
-    class = "prolfqua_error_missing_column"
-  )
-
-  duplicated_rowdata <- wide$rowdata
-  duplicated_rowdata[2, ] <- duplicated_rowdata[1, ]
-  expect_error(
-    lfqdata_from_wide(wide$data, duplicated_rowdata, wide$annotation, lfq$get_config()),
-    class = "prolfqua_error_bad_argument"
-  )
-  renamed <- nr$data
-  rownames(renamed) <- rev(rownames(renamed))
-  expect_error(
-    lfqdata_from_wide(
-      stats::setNames(list(wide$data, renamed), c(lfq$response(), lfq$nr_children_col())),
-      wide$rowdata,
-      wide$annotation,
-      lfq$get_config()
-    ),
-    class = "prolfqua_error_bad_argument"
-  )
-})
-
 test_that("intensity_array can mark a back-transform as untransformed", {
   logged <- LFQDataTransformer$new(lfqdata)$intensity_array(log)$lfq
   expect_true(logged$is_transformed())
@@ -429,7 +381,7 @@ test_that("is_aggregatable tells whether there is a level below the modelled one
   prot <- sim_lfq_data()
   expect_false(LFQData$new(prot$data, prot$config)$is_aggregatable())
   depth2 <- lfqdata$get_copy()
-  depth2$set_config_value("hierarchy_depth", 2)
+  depth2 <- depth2$with_config("hierarchy_depth", 2)
   expect_false(depth2$is_aggregatable())
 })
 

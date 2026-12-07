@@ -146,7 +146,12 @@ LFQDataTransformer <- R6::R6Class(
       cfg <- self$lfq$get_config()$clone(deep = TRUE)
       scaled <- .scale_with_subset(self$lfq, lfqsubset, preserve_mean = preserve_mean, colname = colname)
       cfg$set_response(scaled$colname)
-      self$lfq <- LFQData$new(scaled$data, cfg, provenance = self$lfq$get_provenance_log())
+      self$lfq <- private$.continue(
+        scaled$data,
+        cfg,
+        list(method = "robscale", preserve_mean = preserve_mean),
+        inputs = list(lfqsubset$get_record())
+      )
       invisible(self)
     },
     #' @description
@@ -182,7 +187,7 @@ LFQDataTransformer <- R6::R6Class(
       data[[colname]] <- data[[response]] - matched_offsets
       cfg <- self$lfq$get_config()$clone(deep = TRUE)
       cfg$set_response(colname)
-      self$lfq <- LFQData$new(data, cfg, prefix = self$lfq$prefix, provenance = self$lfq$get_provenance_log())
+      self$lfq <- private$.continue(data, cfg, list(method = "subtract_offsets", offsets = offsets))
       invisible(self)
     },
 
@@ -205,6 +210,7 @@ LFQDataTransformer <- R6::R6Class(
       private$.set_transformed(
         force,
         .transform_work_intensity(self$lfq$data_long(), self$lfq$response(), .func, .funcname),
+        .funcname,
         transformed = transformed
       )
     },
@@ -218,12 +224,18 @@ LFQDataTransformer <- R6::R6Class(
     #'
     intensity_matrix = function(.func = .robust_scale, force = FALSE) {
       .funcname <- deparse(match.call()$.func)
-      private$.set_transformed(force, .apply_to_response_matrix(self$lfq, .func, .funcname))
+      private$.set_transformed(force, .apply_to_response_matrix(self$lfq, .func, .funcname), .funcname)
     }
   ),
   private = list(
+    # new LFQData continuing the record of self$lfq with a transform_lfqdata step
+    .continue = function(data, cfg, args, inputs = list()) {
+      result <- LFQData$new(data, cfg, prefix = self$lfq$prefix, record = self$lfq$get_record())
+      result$get_record()$add_step("transform_lfqdata", args, inputs = inputs)
+      result
+    },
     # `res` (list with data and colname) is a promise: the transformation only runs if it is applied
-    .set_transformed = function(force, res, transformed = TRUE) {
+    .set_transformed = function(force, res, funcname, transformed = TRUE) {
       if (self$lfq$is_transformed() && !force) {
         warning("The data are already transformed; set `force = TRUE` to log2-transform them again.")
         return(invisible(self))
@@ -232,18 +244,17 @@ LFQDataTransformer <- R6::R6Class(
       cfg$set_response(res$colname)
       cfg$is_response_transformed <- transformed
       response <- self$lfq$response()
-      result <- LFQData$new(res$data, cfg, provenance = self$lfq$get_provenance_log())
+      result <- private$.continue(res$data, cfg, list(method = funcname, force = force, transformed = transformed))
       zeros <- res$zeros %||% rep(FALSE, nrow(res$data))
-      log <- result$get_provenance_log()
-      log$record(
-        "log transform",
+      record <- result$get_record()
+      record$record(
         "values set to NA",
         .key_ids(res$data[zeros, ], self$lfq$hierarchy_keys()),
         "zero intensity (not detected)",
         n = sum(zeros),
         response = response
       )
-      log$report()
+      record$report()
       self$lfq <- result
       invisible(self)
     }
@@ -552,18 +563,21 @@ center_to_reference <- function(
 #'
 #' bb <- sim_lfq_data(level = "peptide", n_proteins = 100)
 #' x <- LFQData$new(bb$data, bb$config)
-#' xc <- x$get_copy()
-#' xc$set_data(xc$data_long() |> dplyr::filter(protein_Id == "0EfVhX~3967"))
+#' xc <- x$with_data(x$data_long() |> dplyr::filter(protein_Id == "0EfVhX~3967"))
 #' xxd <- center_to_reference_cfg(x, xc)
 #' xxd$response()
 #' x$response()
 #'
 #' @noRd
 center_to_reference_cfg <- function(lfqdata, lfqdareference) {
-  resdata <- lfqdata$get_copy()
-  cfg <- resdata$get_config()
+  cfg <- lfqdata$get_config()
   data <- center_to_reference(lfqdata$data_long(), lfqdareference$data_long(), cfg$sample_name, cfg$get_response())
-  resdata$set_data(data)
   cfg$set_response("centered_abundance_by_median")
-  invisible(resdata)
+  result <- LFQData$new(data, cfg, prefix = lfqdata$prefix, record = lfqdata$get_record())
+  result$get_record()$add_step(
+    "transform_lfqdata",
+    list(method = "center_to_reference"),
+    inputs = list(lfqdareference$get_record())
+  )
+  invisible(result)
 }

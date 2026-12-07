@@ -25,8 +25,8 @@
 #'   `n_FDR_below_0.05`, `ks_D` (Kolmogorov-Smirnov distance of the p-values
 #'   from the uniform distribution), and the list-columns `assignment` (sample
 #'   name and `pseudo_group_` per sample) and `contrasts` (feature keys,
-#'   `estimate`, `p.value` and `FDR`). The attribute `settings` holds the method, model formula, contrast, strata,
-#'   number of splits drawn, `n_features` and `seed`.
+#'   `estimate`, `p.value` and `FDR`). Of class `prolfqua_null_split`: its last step in [settings()] holds the
+#'   method, model formula, contrast, strata, number of splits drawn, `n_features` and `seed`.
 #' @details
 #' Within each stratum the samples are split into halves; an odd number of
 #' samples gives halves that differ by one. Splits that differ only by swapping
@@ -44,7 +44,7 @@
 #' @examples
 #' bb <- sim_lfq_data(n_proteins = 50, with_missing = FALSE)
 #' lfqdata <- LFQData$new(bb$data, bb$config)
-#' lfqdata$is_transformed(TRUE)
+#' lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 #' res <- null_split_check(lfqdata, method = "limma", n_splits = 5, seed = 1)
 #' res[, c("split", "n", "p_below_0.05", "n_FDR_below_0.05", "ks_D")]
 #' @family stats
@@ -80,7 +80,7 @@ null_split_check <- function(
   stratum <- if (length(strata) == 0L) {
     rep("all", nrow(samples))
   } else {
-    do.call(paste, c(as.list(samples[strata]), sep = "~"))
+    .unite_keys(samples, strata)
   }
   stratum_size <- table(stratum)
   if (any(stratum_size < 2L)) {
@@ -119,7 +119,6 @@ null_split_check <- function(
     data <- drawn$data
     data$pseudo_group_ <- assignment$pseudo_group_[match(data[[sample_name]], assignment[[sample_name]])]
     lfq <- LFQData$new(data, config)
-    lfq$is_transformed(lfqdata$is_transformed())
     fa <- build_contrast_analysis(lfq, modelstr, contrast, method = method, ...)
     ct <- dplyr::ungroup(fa$get_contrasts())
     keys <- intersect(lfq$hierarchy_keys(), colnames(ct))
@@ -137,16 +136,21 @@ null_split_check <- function(
     )
   })
   result <- dplyr::bind_rows(rows)
-  attr(result, "settings") <- list(
-    method = method,
-    modelstr = modelstr,
-    contrast = contrast,
-    strata = strata,
-    n_splits = length(drawn$splits),
-    n_features = n_features,
-    seed = seed
+  record <- Record$new()
+  record$add_step(
+    "null_split_check",
+    list(
+      method = method,
+      modelstr = modelstr,
+      contrast = contrast,
+      strata = strata,
+      n_splits = length(drawn$splits),
+      n_features = n_features,
+      seed = seed
+    ),
+    inputs = list(lfqdata$get_record())
   )
-  result
+  .as_prolfqua_result(result, "prolfqua_null_split", record)
 }
 
 #' Draw distinct random half-splits within strata

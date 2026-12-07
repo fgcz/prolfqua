@@ -2,7 +2,7 @@
 
 .ve_lfq <- function(data, config) {
   lfq <- LFQData$new(data, config)
-  lfq$is_transformed(TRUE)
+  lfq <- lfq$with_config("is_response_transformed", TRUE)
   lfq
 }
 
@@ -104,7 +104,11 @@ test_that("features without a usable fit are left out with a message", {
   first <- bb$data$protein_Id == unique(bb$data$protein_Id)[1] & bb$data$group_ == "A"
   bb$data$abundance[first] <- NA
   lfq <- .ve_lfq(bb$data, bb$config)
-  expect_message(ve <- summarize_variance_explained(lfq), "1 of 10 features left out", class = "prolfqua_message")
+  expect_message(
+    ve <- summarize_variance_explained(lfq),
+    "summarize_variance_explained: 1 features not tested",
+    class = "prolfqua_message"
+  )
   expect_length(unique(ve$protein_Id), 9)
 })
 
@@ -147,9 +151,11 @@ test_that("the result records its formula and the features left out", {
   bb$data$abundance[first] <- NA
   lfq <- .ve_lfq(bb$data, bb$config)
   ve <- suppressMessages(summarize_variance_explained(lfq))
-  expect_identical(attr(ve, "settings")$formula, paste(lfq$response(), "~ group_"))
-  expect_identical(attr(ve, "settings")$n_used, 9L)
-  entries <- attr(ve, "provenance")$entries()
-  expect_identical(entries$event, "features left out")
-  expect_length(unlist(entries$ids), 1)
+  expect_s3_class(ve, "prolfqua_variance_explained")
+  expect_identical(last_step_args(ve)$modelstr, "~ group_")
+  expect_identical(last_step_args(ve)$n_used, 9L)
+  events <- provenance(ve)
+  events <- events[events$call == "summarize_variance_explained", ]
+  expect_identical(events$event, "features not tested")
+  expect_length(unlist(events$ids), 1)
 })

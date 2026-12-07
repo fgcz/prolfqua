@@ -332,8 +332,7 @@ LFQDataPlotter <- R6::R6Class(
         pull()
       if (length(samples) > max) {
         limit <- samples[round(seq(1, length(samples), length.out = max))]
-        lfq <- lfq$get_copy()
-        lfq$set_data(dplyr::filter(lfq$data_long(), .data[[sample_col]] %in% .env$limit))
+        lfq <- lfq$with_data(dplyr::filter(lfq$data_long(), .data[[sample_col]] %in% .env$limit))
       }
       .pairs_smooth(lfq$data_wide(as.matrix = TRUE)$data)
       NULL

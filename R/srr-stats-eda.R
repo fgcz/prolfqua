@@ -34,5 +34,7 @@ NULL
 #'
 #' @srrstatsNA {EA2.2b} Index columns are identified through a class system (EA2.2a), not table attributes.
 #' @srrstatsNA {EA5.6} No JavaScript library is bundled; interactive plots use the plotly package.
+#' @srrstatsNA {EA2.4, EA2.5} Input is one long table plus an `AnalysisConfiguration` naming its columns; there is
+#'   no multi-table input.
 #' @noRd
 NULL

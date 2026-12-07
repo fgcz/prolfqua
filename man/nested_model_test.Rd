@@ -20,10 +20,11 @@ nested_model_test(
 }
 \value{
 a tibble with one row per feature: the feature columns, \code{test} (\code{"F"}, \code{"LRT"} or \code{"LRT_boundary"}),
-\code{statistic}, \code{df1}, \code{df2} (\code{NA} for the LRT), \code{p.value} and \code{FDR}. The attribute \code{settings} lists the model
-names, formulas and methods, the test and its reference distribution, whether models were refitted by ML, the
-moderation prior (\code{df.prior}, \code{var.prior}), the adjustment and the numbers of features tested and not tested.
-The attribute \code{provenance} holds the record of features not tested.
+\code{statistic}, \code{df1}, \code{df2} (\code{NA} for the LRT), \code{p.value} and \code{FDR}, of class \code{prolfqua_nested_test}. Its last
+step in \code{\link[=settings]{settings()}} lists the model names, the test and its reference distribution, whether models were
+refitted by ML, the moderation prior (\code{df.prior}, \code{var.prior}), the adjustment and the numbers of features
+tested and not tested; the steps before it are those of both models. \code{\link[=provenance]{provenance()}} lists the features not
+tested.
 }
 \description{
 Compares two models from \code{\link[=build_model]{build_model()}} fitted on the same data, one nested in the other, for each feature (by
@@ -53,7 +54,7 @@ or by more than one variance component, \code{"lmer"} with different random effe
 which have neither a likelihood nor an F-test of nested models.
 
 Features present in one model only, without a fit in either model, or with the same design in both models (for
-example when missing values remove a factor level) are not tested; they are listed in the provenance and
+example when missing values remove a factor level) are not tested; they are listed in \code{\link[=provenance]{provenance()}} and
 reported in one message. Comparisons that fail keep their row with \code{NA} and are reported in a warning.
 }
 \examples{
@@ -63,7 +64,7 @@ mod_both <- build_model(lfq2, "~ Treatment + Background", method = "lm")
 mod_treatment <- build_model(lfq2, "~ Treatment", method = "lm")
 res <- nested_model_test(mod_both, mod_treatment)
 head(res)
-attr(res, "settings")$reference
+utils::tail(settings(res), 1)$args[[1]]$reference
 hist(res$p.value, breaks = 20)
 \dontshow{if (requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 # Does a random peptide effect improve the fit?

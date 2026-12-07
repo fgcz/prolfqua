@@ -35,8 +35,7 @@ fit_contrasts <- function(method, lfqdata, modelstr = "~ group_") {
 
 # Per seed: |bias| < 0.25, |slope - 1| < 0.3, RMSE < max_rmse. Over seeds: |mean bias| < 0.08, |mean slope - 1| < 0.1.
 expect_recovery <- function(method, seeds, N = 4) {
-  stats <- do.call(
-    rbind,
+  stats <- dplyr::bind_rows(
     lapply(seeds, function(seed) {
       sim <- sim_with_truth(n_proteins = 200, n_per_group = N, seed = seed, counts = grepl("deqms", method))
       recovery_stats(with_truth(fit_contrasts(method, sim$lfqdata), sim$truth))
@@ -123,8 +122,7 @@ test_that("nested methods recover the simulated peptide-level differences (exten
       skip_if_not_installed(package)
     }
     spec <- NESTED_RECOVERY[[method]]
-    stats <- do.call(
-      rbind,
+    stats <- dplyr::bind_rows(
       lapply(1:20, function(seed) {
         sim <- sim_with_truth(n_proteins = 100, n_per_group = 4, seed = seed, peptide = TRUE)
         recovery_stats(with_truth(fit_contrasts(method, sim$lfqdata, spec$modelstr), sim$truth, spec$truth))

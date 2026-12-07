@@ -17,8 +17,9 @@ the response of \code{lfqdata} is prepended. \code{NULL} (default) uses the full
 A tibble with one row per feature and ANOVA term, residuals included:
 the feature keys, \code{term}, \code{df}, \code{sumsq}, \code{sumsq_total} (the feature's total
 sum of squares), \code{eta2} (\code{sumsq / sumsq_total}) and \code{R2} (the feature's model
-R^2, \code{1 - SS_residual / sumsq_total}, repeated on each of its rows). The attribute \code{settings} holds the
-formula and the numbers of features fitted and used; the attribute \code{provenance} lists the features left out.
+R^2, \code{1 - SS_residual / sumsq_total}, repeated on each of its rows). Of class
+\code{prolfqua_variance_explained}: its last step in \code{\link[=settings]{settings()}} holds the formula and the numbers of features
+fitted and used; \code{\link[=provenance]{provenance()}} lists the features left out.
 }
 \description{
 Fits a least-squares model to every feature of a log-transformed \link{LFQData}
@@ -52,7 +53,7 @@ differences tested afterwards.
 bb <- prolfqua::sim_lfq_data(n_proteins = 20)
 lfqdata <- LFQData$new(bb$data, bb$config)
 # the simulated intensities are already on the log2 scale
-lfqdata$is_transformed(TRUE)
+lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 ve <- summarize_variance_explained(lfqdata)
 head(ve)
 pooled_variance_explained(ve)

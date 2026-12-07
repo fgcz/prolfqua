@@ -9,7 +9,7 @@ make_peptide_lfqdata <- function(n_proteins = 30) {
     dplyr::group_by(protein_Id) |>
     dplyr::summarise(n_peptides = dplyr::n_distinct(peptide_Id), .groups = "drop") |>
     dplyr::filter(n_peptides > 1)
-  lfqdata$set_data(dplyr::semi_join(lfqdata$data_long(), keep, by = "protein_Id"))
+  lfqdata <- lfqdata$with_data(dplyr::semi_join(lfqdata$data_long(), keep, by = "protein_Id"))
   lfqdata
 }
 
@@ -311,7 +311,7 @@ test_that("detection preparation completes sparse LFQData before encoding missin
   response <- lfqdata$response()
 
   lfq_sparse <- lfqdata$get_copy()
-  lfq_sparse$set_data(lfq_sparse$data_long()[!is.na(lfq_sparse$data_long()[[response]]), ])
+  lfq_sparse <- lfq_sparse$with_data(lfq_sparse$data_long()[!is.na(lfq_sparse$data_long()[[response]]), ])
   expect_setequal(unique(.encode_bin_resp(lfq_sparse)$bin_resp), 1L)
 
   lfq_missing <- prolfqua:::.prepare_detection_lfqdata(lfq_sparse)
@@ -428,7 +428,7 @@ test_that("ContrastsTable$new stores a passed ContrastConfiguration", {
 
 test_that("a contrast naming a group without samples is a typed error", {
   lfq <- make_protein_lfqdata()$lfqdata
-  lfq$set_data(dplyr::filter(lfq$data_long(), .data$group_ != "A"))
+  lfq <- lfq$with_data(dplyr::filter(lfq$data_long(), .data$group_ != "A"))
   expect_error(
     ContrastsLMFacade$new(lfq, MODELSTR, c(AvsCtrl = "group_A - group_Ctrl")),
     regexp = "group_A",

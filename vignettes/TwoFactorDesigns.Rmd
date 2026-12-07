@@ -323,10 +323,11 @@ fa_binomial_firth_2f <- build_contrast_analysis(
 )
 ```
 
-The warnings name the proteins that could not be fitted: `lmer_nested` needs at least two peptides per protein for its random peptide effect, and `ropeca_nested` skips peptides observed in one group only. The other proteins are analysed, and `$provenance()` records the failures:
+The warnings name the proteins that could not be fitted: `lmer_nested` needs at least two peptides per protein for its random peptide effect, and `ropeca_nested` skips peptides observed in one group only. The other proteins are analysed. `summary()` counts the estimated, missing and significant contrasts, and `provenance()` lists the failures with the step that recorded them:
 
 ```{r provenance_two_factor}
-fa_lmer_2f$provenance()
+summary(fa_lmer_2f)
+provenance(fa_lmer_2f)[, c("call", "event", "n", "reason")]
 ```
 
 ```{r collect_peptide_two_factor}
@@ -383,7 +384,7 @@ model_interaction <- build_model(lfq_nested, "~ Condition * Genotype", method = 
 genotype_effect <- nested_model_test(model_additive, model_condition)
 interaction_effect <- nested_model_test(model_interaction, model_additive)
 head(interaction_effect)
-attr(interaction_effect, "settings")$reference
+utils::tail(settings(interaction_effect), 1)$args[[1]]$reference
 c(
   genotype = sum(genotype_effect$FDR < 0.05, na.rm = TRUE),
   interaction = sum(interaction_effect$FDR < 0.05, na.rm = TRUE)

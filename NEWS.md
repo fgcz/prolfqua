@@ -1,3 +1,31 @@
+# prolfqua 1.12.0
+
+Every analysis result keeps a record of how it was produced and what went wrong on the way, and `LFQData` is functional: methods that change data return a new object and leave the original unchanged. Removed and renamed functions are gone without a deprecation period.
+
+## New
+
+- `settings(x)` lists the steps that produced a result, one row per call from the data object on, with arguments, package versions and the steps each was computed from; `provenance(x)` lists the problems and dropped items, each with the step that recorded it. Both work on `LFQData`, models from `build_model()`, analyses from `build_contrast_analysis()`, `ContrastsComparison`, contrast tables and the results of `nested_model_test()`, `summarize_variance_explained()` and `null_split_check()`.
+- `write_record(x, path)` writes both as JSON; the format is described by the JSON Schema in `inst/schema/analysis_record.schema.json` (`schema_version` 1.0.0).
+- `build_lfqdata(data, config)` builds an `LFQData` from a long table and its configuration; it replaces `setup_analysis()` followed by `LFQData$new()`.
+- `LFQData$with_data(new_data)` and `LFQData$with_config(field, value)` return a new `LFQData` with other data or one configuration field changed.
+- `summary()` of an `LFQData`, a model, a `ContrastsComparison`, a contrast table or a tibble result lists its steps and counts its events; models, comparisons and contrast tables print their last step and a one-line record summary; tibble results show the record line in their header.
+
+## Breaking changes
+
+- `LFQData$remove_small_intensities()`, `$filter_proteins_by_peptide_count()`, `$complete_cases()` and `$rename_response()` return a new `LFQData` and leave the original unchanged: assign the result, `lfq <- lfq$remove_small_intensities()`. A call without assignment no longer changes anything.
+- Removed: `LFQData$set_data()` (use `with_data()`), `LFQData$set_config_value()` and the setter form of `is_transformed()` (use `with_config()`, e.g. `with_config("is_response_transformed", TRUE)`), the `setup` argument of `LFQData$new()` (use `build_lfqdata()`), `LFQData$provenance()`, `$provenance()` of models and analyses (use `provenance()`), and the `settings` and `provenance` attributes of tibble results (use `settings()` and `provenance()`).
+- `LFQData$get_config()` returns a copy; changing it no longer changes the data object.
+- `setup_analysis()` is no longer exported; `build_lfqdata()` runs it. `lfqdata_from_wide()` is removed: convert wide matrices to a long table, e.g. with `tidyr::pivot_longer()`, and pass it to `build_lfqdata()`.
+- Provenance events have one fixed vocabulary: "fit failed", "fit not converged", "fit warning", "comparison failed" (failures, reported as one warning) and "fit singular", "responses dropped", "values set to NA", "features removed", "features not tested", "features imputed" (reported as one message). The specific cause is in `reason`. The `step` and `source` columns are replaced by `step_id` and `call`.
+- `impute_from_model()` returns the imputed `LFQData`, with the columns `imputed` (filled cell) and `imputation_route` (route of the row's feature); it returned `list(lfqdata, summary)`.
+- `merge_contrasts_results()` returns the merged `ContrastsTable`; it returned a list of three tables (`merged`, `more`, `same`). Its ignored argument `model_name` is removed.
+- `nested_model_test()`, `summarize_variance_explained()` and `null_split_check()` return tibbles of class `prolfqua_nested_test`, `prolfqua_variance_explained` and `prolfqua_null_split`.
+- Aggregated data continue the record of their input, so `provenance()` of a protein-level analysis also lists what happened to the peptides.
+
+## Fixes
+
+- `merge_contrasts_results()`: rows taken from `add` no longer get NA as `model_name` when the `add` analysis's name differs from its `model_name` column (e.g. the `lm_impute` facade).
+
 # prolfqua 1.11.2
 
 - `nested_model_test()` estimates the variance prior of the moderated F-test from every complete fit with a residual variance, as limma does; before, features without a parameter to test were left out, which shifted the prior slightly.

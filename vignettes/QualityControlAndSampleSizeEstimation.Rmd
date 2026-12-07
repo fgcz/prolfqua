@@ -33,7 +33,7 @@ Generate Simulated data. To learn how to create prolfqua LFQData objects see the
 ```{r filterdata}
 simdata <- prolfqua::sim_lfq_data(level = "peptide")
 lfqdata <- prolfqua::LFQData$new(simdata$data,simdata$config)
-lfqdata$remove_small_intensities()
+lfqdata <- lfqdata$remove_small_intensities()
 ```
 
 You can convert the data into a data frame in a wide format, where the
@@ -181,8 +181,7 @@ Like this we can estimate how many samples are necessary per group to quantify p
 
 First, we need to filter our data for `group_` _A_ only.
 ```{r filter_condition_a}
-transformedA <- transformed$get_copy()
-transformedA$set_data(transformedA$data_long() |> dplyr::filter(group_ == "A"))
+transformedA <- transformed$with_data(transformed$data_long() |> dplyr::filter(group_ == "A"))
 stats <- transformedA$get_stats()
 ```
 

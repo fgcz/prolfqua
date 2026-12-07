@@ -5,11 +5,9 @@
   if (!inherits(lfqdata, "LFQData")) {
     abort_bad_argument("lfqdata", "be an LFQData object")
   }
-  lfq_missing <- lfqdata$get_copy()
-  lfq_missing$complete_cases()
-  lfq_missing$set_data(.encode_bin_resp(lfq_missing))
-  lfq_missing$set_config_value("bin_resp", "bin_resp")
-  lfq_missing
+  lfq_missing <- lfqdata$complete_cases()
+  lfq_missing <- lfq_missing$with_data(.encode_bin_resp(lfq_missing))
+  lfq_missing$with_config("bin_resp", "bin_resp")
 }
 
 
@@ -62,8 +60,9 @@ build_model_glm_protein <- function(lfqdata, modelstr, control = list()) {
   )
   models$strategy <- strategy
   model <- ModelFirth$new(models, feature_id = data$feature_id())
-  .record_model_fits(model$get_provenance_log(), models$model_df, data$feature_id(), strategy, model$model_name)
-  model$get_provenance_log()$report()
+  .add_model_step(model, strategy, list(data$get_record()))
+  .record_model_fits(model$get_record(), models$model_df, data$feature_id(), strategy)
+  model$get_record()$report()
   model
 }
 
@@ -82,6 +81,8 @@ StrategyLogistf <- R6::R6Class(
   "StrategyLogistf",
   inherit = StrategyBase,
   public = list(
+    #' @field packages packages the fitting backend comes from, recorded in the model's settings
+    packages = "logistf",
     #' @description Create a new StrategyLogistf
     #' @param modelstr model formula string
     #' @param model_name name of model
@@ -120,7 +121,7 @@ StrategyLogistf <- R6::R6Class(
         data = DFT,
         weights = Freq,
         pl = FALSE,
-        control = do.call(logistf::logistf.control, self$control)
+        control = rlang::exec(logistf::logistf.control, !!!self$control)
       )
     }
   )

@@ -12,7 +12,7 @@ as_untransformed <- function(sim) {
 protein_lfqdata_fixture <- function(n_proteins = 30, seed = 42, ...) {
   istar <- prolfqua::sim_lfq_data(n_proteins = n_proteins, seed = seed, ...)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
-  lfqdata$rename_response("transformedIntensity")
+  lfqdata <- lfqdata$rename_response("transformedIntensity")
   lfqdata
 }
 

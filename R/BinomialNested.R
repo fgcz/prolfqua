@@ -107,7 +107,7 @@ StrategyBinomial <- R6::R6Class(
         self$formula,
         data = x,
         family = stats::quasibinomial(),
-        control = do.call(stats::glm.control, private$glm_control())
+        control = rlang::exec(stats::glm.control, !!!private$glm_control())
       )
       if (anyNA(stats::coef(model)) || model$rank < length(stats::coef(model))) {
         abort_prolfqua("The binomial design is rank-deficient.")
@@ -168,6 +168,8 @@ StrategyBinomialFirth <- R6::R6Class(
   "StrategyBinomialFirth",
   inherit = StrategyBinomial,
   public = list(
+    #' @field packages packages the fitting backend comes from, recorded in the model's settings
+    packages = "logistf",
     #' @description Create a Firth-penalized quasibinomial count strategy.
     #' @param modelstr right-hand-side model formula, for example
     #'   \code{"~ group_"}

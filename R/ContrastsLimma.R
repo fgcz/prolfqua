@@ -14,6 +14,8 @@
 StrategyLimma <- R6::R6Class(
   "StrategyLimma",
   public = list(
+    #' @field packages packages the fitting backend comes from, recorded in the model's settings
+    packages = "limma",
     #' @field formula model formula
     formula = NULL,
     #' @field model_name name of model
@@ -311,7 +313,7 @@ compute_borrowed_variance_limma <- function(fit) {
   failed <- if (impute) which(rowSums(is.na(fit$coefficients)) > 0) else integer(0)
   if (length(failed) == 0) {
     model <- .new_model_limma(fit, setup, strategy, model_name, setup$expr_matrix, fitted$weights, observed)
-    return(.record_limma_fits(model, setup, fit_warnings = captured$warnings))
+    return(.record_limma_fits(model, setup, lfqdata, strategy, fit_warnings = captured$warnings))
   }
 
   lod <- .resolve_lod(lod, lfqdata)
@@ -344,42 +346,42 @@ compute_borrowed_variance_limma <- function(fit) {
     dummy_model = .limma_dummy_model(setup$annotation, setup$rhs_formula, imputed$expression[1, ]),
     imputed_proteins = setup$rowdata[failed, setup$feature_id[1], drop = TRUE]
   )
-  .record_limma_fits(model, setup, refit = failed, fit_warnings = captured$warnings)
+  .record_limma_fits(model, setup, lfqdata, strategy, refit = failed, fit_warnings = captured$warnings)
 }
 
-#' Record the per-protein outcomes of a limma fit in the model's provenance and report them
+#' Start the record of a limma model and record its per-protein outcomes, then report them
 #'
 #' Rows with NA coefficients (a factor level without observations) are singular fits, as in build_model();
 #' refit rows were imputed at the LOD; NA responses of the other rows are dropped by lmFit.
 #' @param model ModelLimma
 #' @param setup matrix data and metadata returned by .lfqdata_to_elist
+#' @param lfqdata the LFQData the model was fitted on
+#' @param strategy the limma strategy
 #' @param refit row indices refit at the limit of detection
 #' @param fit_warnings warning texts limma raised while fitting all proteins; failures unless rows are singular
 #' @noRd
-.record_limma_fits <- function(model, setup, refit = integer(0), fit_warnings = character(0)) {
-  log <- model$get_provenance_log()
-  step <- paste0("fit (", model$model_name, ")")
+.record_limma_fits <- function(model, setup, lfqdata, strategy, refit = integer(0), fit_warnings = character(0)) {
+  .add_model_step(model, strategy, list(lfqdata$get_record()))
+  log <- model$get_record()
   ids <- .key_ids(setup$rowdata, setup$feature_id)
   singular <- rowSums(is.na(model$fit$coefficients)) > 0
-  log$record(step, "singular fits", ids[singular], "coefficients not estimable (Partial NA coefficients)")
+  log$record("fit singular", ids[singular], "coefficients not estimable (Partial NA coefficients)")
   # lmFit warns about the rows with NA coefficients, recorded as singular fits or refit at the LOD; a warning without
   # such rows concerns the matrix fit of all features
   if (!any(singular) && length(refit) == 0L) {
     for (w in unique(fit_warnings)) {
-      log$record(step, "fits with a limma warning", ids, w, failure = TRUE)
+      log$record("fit warning", ids, paste0("limma: ", w))
     }
   }
   log$record(
-    step,
-    "refit at the limit of detection",
+    "features imputed",
     ids[refit],
-    "fit failed, singular or missing a group; missing responses imputed at the LOD"
+    "refit at the limit of detection: fit failed, singular or missing a group; missing responses imputed at the LOD"
   )
   n_dropped <- rowSums(is.na(setup$expr_matrix))
   n_dropped[refit] <- 0
   log$record(
-    step,
-    "missing responses dropped",
+    "responses dropped",
     ids[n_dropped > 0],
     "NA response (missing observation) left out of the fit",
     n = sum(n_dropped)

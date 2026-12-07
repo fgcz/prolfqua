@@ -16,6 +16,8 @@ Holds the fields, constructor and default methods shared by \code{StrategyLM},
 \section{Public fields}{
   \if{html}{\out{<div class="r6-fields">}}
   \describe{
+    \item{\code{packages}}{packages the fitting backend comes from, recorded in the model's settings}
+
     \item{\code{formula}}{model formula}
 
     \item{\code{model_name}}{name of model}

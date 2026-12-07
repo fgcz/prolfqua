@@ -20,7 +20,14 @@ ContrastsTable <- R6::R6Class(
     #' @param model_name default ContrastTable
     #' @param config optional \code{\link{ContrastConfiguration}} describing the
     #'   result columns; default \code{NULL} builds an LM-flavoured one on demand
-    initialize = function(contrastsdf, feature_id = "protein_Id", model_name = "ContrastTable", config = NULL) {
+    #' @param record internal: record of the step that produced the table; NULL starts one named by the class
+    initialize = function(
+      contrastsdf,
+      feature_id = "protein_Id",
+      model_name = "ContrastTable",
+      config = NULL,
+      record = NULL
+    ) {
       if (!is.null(config) && !inherits(config, "ContrastConfiguration")) {
         abort_bad_argument("config", "be a ContrastConfiguration or NULL", not = paste(class(config), collapse = "/"))
       }
@@ -28,6 +35,7 @@ ContrastsTable <- R6::R6Class(
       self$feature_id <- feature_id
       self$model_name <- model_name
       self$config <- config
+      private$.record <- record
     },
     #' @description
     #' return sides of contrast

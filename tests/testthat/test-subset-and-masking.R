@@ -9,7 +9,7 @@
   copy <- lfq$get_copy()
   data <- copy$data_long()
   data[[name]] <- value
-  copy$set_data(data)
+  copy <- copy$with_data(data)
   copy
 }
 
@@ -25,9 +25,9 @@ test_that("get_subset() errors when x has no feature-id column and keeps partial
 test_that("a data column named threshold does not replace the threshold argument", {
   lfq <- .masking_lfq()
   expected <- lfq$get_copy()
-  expected$remove_small_intensities(4)
+  expected <- expected$remove_small_intensities(4)
   shadowed <- .with_column(lfq, "threshold", 1e6)
-  shadowed$remove_small_intensities(4)
+  shadowed <- shadowed$remove_small_intensities(4)
   expect_equal(nrow(shadowed$data_long()), nrow(expected$data_long()))
 
   data <- lfq$data_long()

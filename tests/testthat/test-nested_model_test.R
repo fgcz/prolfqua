@@ -50,13 +50,16 @@ test_that("the moderated F-test equals the moderated F of limma", {
   fit <- limma::eBayes(limma::lmFit(wide$data, design))
   top <- limma::topTable(fit, coef = grep("^Background", colnames(design)), number = Inf, sort.by = "none")
   expect_equal(res$p.value, top$P.Value[match(res$protein_Id, rownames(top))], tolerance = 1e-6)
-  expect_equal(attr(res, "settings")$moderation$df.prior, fit$df.prior, tolerance = 1e-6)
+  expect_equal(last_step_args(res)$moderation$df.prior, fit$df.prior, tolerance = 1e-6)
 })
 
 test_that("the argument order does not matter", {
   m <- two_factor_models()
-  expect_equal(nested_model_test(m$both, m$treatment), nested_model_test(m$treatment, m$both), ignore_attr = TRUE)
-  settings <- attr(nested_model_test(m$treatment, m$both), "settings")
+  expect_equal(
+    drop_record(nested_model_test(m$both, m$treatment)),
+    drop_record(nested_model_test(m$treatment, m$both))
+  )
+  settings <- last_step_args(nested_model_test(m$treatment, m$both))
   expect_equal(settings$complete$formula, "abundance ~ Treatment + Background")
 })
 
@@ -70,9 +73,11 @@ test_that("a feature with the same design in both models is not tested and is in
   })
   expect_message(res <- nested_model_test(m$both, m$treatment), "same design in both models")
   expect_true(is.na(res$p.value[res$protein_Id == first]))
-  entries <- attr(res, "provenance")$entries()
-  expect_true(first %in% unlist(entries$ids[entries$event == "features with the same design in both models"]))
-  expect_equal(attr(res, "settings")$n_not_tested, 1)
+  events <- provenance(res)
+  same_design <- events$event == "features not tested" & grepl("^same design in both models", events$reason)
+  expect_true(first %in% unlist(events$ids[same_design]))
+  expect_s3_class(res, "prolfqua_nested_test")
+  expect_equal(last_step_args(res)$n_not_tested, 1)
 
   # the untested feature still enters the moderation prior, as in limma
   wide <- m$lfq$data_wide(as.matrix = TRUE)
@@ -81,7 +86,7 @@ test_that("a feature with the same design in both models is not tested and is in
   fit <- suppressWarnings(limma::eBayes(limma::lmFit(wide$data, design)))
   top <- limma::topTable(fit, coef = grep("^Background", colnames(design)), number = Inf, sort.by = "none")
   tested <- res$protein_Id != first
-  expect_equal(attr(res, "settings")$moderation$df.prior, fit$df.prior, tolerance = 1e-6)
+  expect_equal(last_step_args(res)$moderation$df.prior, fit$df.prior, tolerance = 1e-6)
   expect_equal(res$p.value[tested], top$P.Value[match(res$protein_Id[tested], rownames(top))], tolerance = 1e-6)
 })
 
@@ -105,7 +110,7 @@ test_that("lmer vs lmer is the ML likelihood ratio test of anova()", {
   ))
   expect_equal(res$p.value, expected[match(res$protein_Id, m$lmer$model_df$protein_Id)], tolerance = 1e-6)
   expect_true(all(res$test == "LRT"))
-  expect_true(attr(res, "settings")$ml_refit)
+  expect_true(last_step_args(res)$ml_refit)
 })
 
 test_that("lm vs lmer halves the chi-squared p-value of the random effect", {
@@ -118,6 +123,6 @@ test_that("lm vs lmer halves the chi-squared p-value of the random effect", {
   ))
   expect_equal(res$p.value, expected[match(res$protein_Id, m$lmer$model_df$protein_Id)], tolerance = 1e-6)
   expect_true(all(res$test == "LRT_boundary"))
-  expect_equal(attr(res, "settings")$complete$method, "lmer")
+  expect_equal(last_step_args(res)$complete$method, "lmer")
   expect_error(nested_model_test(m$lmer_null, m$lm), "differ in their fixed effects", class = "prolfqua_error")
 })

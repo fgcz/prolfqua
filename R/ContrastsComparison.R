@@ -49,6 +49,19 @@ ContrastsComparison <- R6::R6Class(
       private$methods <- names(contrasts)
       tables <- Map(.comparison_table, contrasts, names(contrasts))
       private$long <- .align_comparison_tables(tables, self$feature_id, fdr_threshold)
+      private$.record <- Record$new()
+      private$.record$add_step(
+        "ContrastsComparison",
+        list(methods = names(contrasts), fdr_threshold = fdr_threshold),
+        inputs = lapply(contrasts, function(x) x$get_record())
+      )
+    },
+    #' @description
+    #' internal: the record of the comparison: the steps of every compared analysis plus one step; see
+    #'   \code{\link{settings}} and \code{\link{provenance}}
+    #' @return Record object
+    get_record = function() {
+      private$.record
     },
     #' @description
     #' one row per feature, contrast and method over all pairs any method reports: `effect`, `statistic`, `p.value`,
@@ -108,12 +121,13 @@ ContrastsComparison <- R6::R6Class(
     upset = function() {
       rlang::check_installed("UpSetR", reason = "for UpSet plots.")
       estimated <- private$long[private$long$status != "not estimated", ]
-      keys <- do.call(paste, c(estimated[c(self$feature_id, "contrast")], sep = "~"))
+      keys <- .unite_keys(estimated, c(self$feature_id, "contrast"))
       sets <- split(keys, factor(estimated$method, levels = private$methods))
       UpSetR::upset(UpSetR::fromList(sets), nsets = length(sets), order.by = "freq")
     }
   ),
   private = list(
+    .record = NULL,
     long = NULL,
     methods = character()
   )

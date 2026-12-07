@@ -93,10 +93,25 @@ AggregatorBase <- R6::R6Class(
       if (is.null(subset)) self$lfq_agg else self$lfq_agg$get_subset(subset)
     },
     .check_transformed = function(lfq) NULL,
-    .set_result = function(lfq_agg) {
-      self$lfq_agg <- lfq_agg
-      self$lfq_agg$complete_cases()
-      invisible(self$lfq_agg)
+    # aggregated LFQData continuing the input's record with an aggregate step; `failures` (id, warning) are the
+    # features whose estimation raised a warning
+    .set_result = function(data, config, args, failures = NULL) {
+      data <- .complete_cases_impl(
+        data,
+        config$file_name,
+        config$sample_name,
+        config$factor_keys(),
+        config$hierarchy_keys()
+      )
+      result <- LFQData$new(data, config, prefix = self$prefix, record = self$lfq$get_record())
+      record <- result$get_record()
+      record$add_step("aggregate", c(args, prefix = self$prefix))
+      for (reason in unique(failures$warning)) {
+        record$record("fit warning", failures$id[failures$warning == reason], reason, response = result$response())
+      }
+      record$report()
+      self$lfq_agg <- result
+      invisible(result)
     }
   )
 )
@@ -147,7 +162,7 @@ AggregateMedpolish <- R6::R6Class(
     #' @return LFQData
     aggregate = function() {
       res <- .estimate_intensity(self$lfq, method = "medpolish", control = self$control)
-      private$.set_result(.aggregated_with_failures(res, self$prefix, "medpolish"))
+      private$.set_result(res$data, res$config, list(method = "medpolish"), res$failures)
     }
   ),
   private = list(
@@ -218,7 +233,7 @@ AggregateLinearModel <- R6::R6Class(
     #' @return LFQData
     aggregate = function() {
       res <- .estimate_intensity(self$lfq, method = self$strategy, control = self$control)
-      private$.set_result(.aggregated_with_failures(res, self$prefix, self$strategy))
+      private$.set_result(res$data, res$config, list(method = self$strategy), res$failures)
     }
   ),
   private = list(
@@ -298,7 +313,7 @@ AggregateTopN <- R6::R6Class(
         self$lfq$hierarchy_keys()
       )
       res_topn <- .aggregate_intensity_top_n(ranked, self$lfq, .func = .func, N = self$N)
-      private$.set_result(LFQData$new(res_topn$data, res_topn$config, prefix = self$prefix))
+      private$.set_result(res_topn$data, res_topn$config, list(method = "topN", N = self$N, func = self$func))
     }
   ),
   private = list(
@@ -315,10 +330,10 @@ AggregateTopN <- R6::R6Class(
 #' @param elist limpa EList with expression and uncertainty
 #' @param wide wide-format data, row identifiers and sample annotations
 #' @param config AnalysisConfiguration defining the column roles
-#' @param prefix prefix identifying the output level
 #' @param impute_only return imputed input without protein rollup
+#' @return list with the long data and its configuration
 #' @noRd
-.elist_to_lfqdata <- function(elist, wide, config, prefix, impute_only) {
+.elist_to_lfqdata <- function(elist, wide, config, impute_only) {
   if (impute_only) {
     newconfig <- config$clone(deep = TRUE)
     newconfig$work_intensity <- "limpa"
@@ -338,7 +353,7 @@ AggregateTopN <- R6::R6Class(
   newconfig$nr_children <- paste0("nr_children_", paste(newconfig$hierarchy_keys(), collapse = "_"))
   long_data[[newconfig$nr_children]] <- as.vector(t(elist$other$n.observations))
   newconfig$opt_se <- "limpa_se"
-  LFQData$new(long_data, newconfig, prefix = prefix)
+  list(data = long_data, config = newconfig)
 }
 
 #' Call the limpa detection probability curve with its slope bound
@@ -351,7 +366,7 @@ AggregateTopN <- R6::R6Class(
   if ("b1.upper" %in% names(formals(dpc_fun))) {
     dpc_args$b1.upper <- b1.upper
   }
-  do.call(dpc_fun, dpc_args)
+  rlang::exec(dpc_fun, !!!dpc_args)
 }
 
 
@@ -436,7 +451,7 @@ AggregateLimpa <- R6::R6Class(
       } else {
         # protein ID: hierarchy keys at depth, united like the rownames of data_wide
         id_cols <- self$lfq$relevant_hierarchy_keys()
-        protein_ids <- do.call(paste, c(wide$rowdata[, id_cols, drop = FALSE], sep = "~lfq~"))
+        protein_ids <- .unite_keys(wide$rowdata, id_cols, sep = "~lfq~")
         elist <- limpa::dpcQuant(
           expr_matrix,
           protein.id = protein_ids,
@@ -446,7 +461,12 @@ AggregateLimpa <- R6::R6Class(
         )
       }
 
-      private$.set_result(.elist_to_lfqdata(elist, wide, self$lfq$get_config(), self$prefix, self$impute_only))
+      res <- .elist_to_lfqdata(elist, wide, self$lfq$get_config(), self$impute_only)
+      private$.set_result(
+        res$data,
+        res$config,
+        list(method = "limpa", dpc_slope = self$dpc_slope, impute_only = self$impute_only)
+      )
     },
 
     #' @description
@@ -479,26 +499,3 @@ AggregateLimpa <- R6::R6Class(
     }
   )
 )
-
-
-#' Protein-level LFQData of an estimate_intensity() result, with its estimation warnings in a new record
-#' @param res result of \code{estimate_intensity()}
-#' @param prefix output prefix
-#' @param method aggregation method
-#' @noRd
-.aggregated_with_failures <- function(res, prefix, method) {
-  result <- LFQData$new(res$data, res$config, prefix = prefix)
-  log <- result$get_provenance_log()
-  for (reason in unique(res$failures$warning)) {
-    log$record(
-      paste0("aggregate (", method, ")"),
-      "features with estimation warning",
-      res$failures$id[res$failures$warning == reason],
-      reason,
-      failure = TRUE,
-      response = result$response()
-    )
-  }
-  log$report()
-  result
-}

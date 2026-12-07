@@ -87,39 +87,16 @@ config$hierarchy[["protein_Id"]] <- "protein_Id"
 config$factors[["Group"]] <- "Group"
 ```
 
-`setup_analysis()` checks the table against the configuration and completes it, and `LFQData$new()` creates the data object.
+`build_lfqdata()` checks the table against the configuration, completes it and creates the data object.
 
 ```{r buildLFQData}
-analysis_data <- prolfqua::setup_analysis(table_long, config)
-lfqdata <- prolfqua::LFQData$new(analysis_data, config)
+lfqdata <- prolfqua::build_lfqdata(table_long, config)
 ```
 
 ```{r basicPlotting}
 lfqdata$get_summariser()$hierarchy_counts()
 smrz <- lfqdata$get_summariser()
 smrz$plot_hierarchy_counts_sample()
-```
-
-# A matrix with row and sample annotation
-
-When the intensities are already a matrix, with features in rows and samples in columns, plus a table describing the rows and one describing the samples, `lfqdata_from_wide()` builds the `LFQData` object directly. It is the inverse of `LFQData$data_wide(as.matrix = TRUE)`; row `i` of the matrix belongs to row `i` of the row table.
-
-```{r fromWide}
-intensities <- as.matrix(df[, -1])
-rowdata <- data.frame(protein_Id = df$protein_Id)
-samples <- data.frame(
-  sampleName = annot$Sample,
-  Sample = annot$Sample,
-  Group = annot$Group
-)
-children <- matrix(1L, nrow = nrow(intensities), ncol = ncol(intensities), dimnames = dimnames(intensities))
-from_wide <- prolfqua::lfqdata_from_wide(
-  list(Intensity = intensities, nr_children = children),
-  rowdata,
-  samples,
-  config
-)
-from_wide$get_summariser()$hierarchy_counts()
 ```
 
 # A table in long format
@@ -149,11 +126,11 @@ config$hierarchy[["peptide_Id"]] <- "peptide_Id"
 config$factors[["group"]] <- "group_"
 ```
 
-`setup_analysis()` creates from the long table a table that matches the configuration, and `LFQData$new()` the data object, which is the start of every further analysis.
+`build_lfqdata()` creates from the long table the data object, which is the start of every further analysis. Its record starts with the configuration:
 
 ```{r mateDataAndConfig}
-analysis_data <- prolfqua::setup_analysis(dataLongFormat, config)
-lfqdata <- prolfqua::LFQData$new(analysis_data, config)
+lfqdata <- prolfqua::build_lfqdata(dataLongFormat, config)
+prolfqua::settings(lfqdata)$call
 lfqdata$get_summariser()$summarize_hierarchy()
 ```
 

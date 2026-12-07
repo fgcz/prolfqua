@@ -87,6 +87,8 @@ StrategyRfit <- R6::R6Class(
   "StrategyRfit",
   inherit = StrategyBase,
   public = list(
+    #' @field packages packages the fitting backend comes from, recorded in the model's settings
+    packages = "Rfit",
     #' @description Create a new StrategyRfit. Residual df and scale come from
     #'   \code{df.residual()} and \code{sigma()} of the augmented fit.
     #' @param modelstr model formula string

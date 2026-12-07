@@ -3,7 +3,7 @@
 .raw_lfq <- function() {
   bb <- prolfqua::sim_lfq_data(n_proteins = 3, with_missing = FALSE)
   lfq <- LFQData$new(bb$data, bb$config)
-  lfq$is_transformed(FALSE)
+  lfq <- lfq$with_config("is_response_transformed", FALSE)
   lfq
 }
 

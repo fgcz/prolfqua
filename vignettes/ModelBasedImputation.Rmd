@@ -53,7 +53,7 @@ To test for differences you do not need to impute anything yourself: `build_cont
 
 # Model-based imputation
 
-`impute_from_model()` fills every missing cell with the prediction of its protein model and keeps the observed values. The summary tells which route each protein took:
+`impute_from_model()` fills every missing cell with the prediction of its protein model and keeps the observed values. It returns a new data object with two more columns: `imputed` marks the filled cells, and `imputation_route` tells which route each protein took:
 
 - `complete`: no missing values, nothing to fill
 - `fitted`: the model fitted on the observed values predicts the missing cells from their group
@@ -63,7 +63,8 @@ To test for differences you do not need to impute anything yourself: `build_cont
 contrasts <- c(AvsC = "group_A - group_Ctrl", BvsC = "group_B - group_Ctrl")
 fa <- build_contrast_analysis(lfq, "~ group_", contrasts, method = "lm_impute")
 filled <- impute_from_model(fa$model, lfq)
-table(filled$summary$route)
+routes <- dplyr::distinct(filled$data_long(), protein_Id, imputation_route)
+table(routes$imputation_route)
 ```
 
 `MissingHelpers` estimates the LOD from the data. Groups in which a protein is observed in only one sample, or in the fewest samples, are the closest the data comes to the detection limit; the LOD is the median of their mean intensities. Pass `lod` to `build_contrast_analysis()` to use a LOD of your own.
@@ -75,7 +76,7 @@ MissingHelpers$new(lfq)$get_lod()
 The proteins with an empty group after imputation; compare with the table above:
 
 ```{r filledCells}
-filled$lfqdata$data_long() |>
+filled$data_long() |>
   dplyr::filter(protein_Id %in% empty_group$protein_Id) |>
   dplyr::select(protein_Id, sampleName, abundance) |>
   tidyr::pivot_wider(names_from = sampleName, values_from = abundance) |>
@@ -87,7 +88,7 @@ filled$lfqdata$data_long() |>
 We cluster the proteins once, on the imputed data, and draw both heatmaps with that row order, so each row shows the same protein before and after.
 
 ```{r heatmapOrder}
-after <- filled$lfqdata$data_wide(as.matrix = TRUE)
+after <- filled$data_wide(as.matrix = TRUE)
 row_order <- rownames(after$data)[hclust(dist(t(scale(t(after$data)))))$order]
 ```
 
@@ -97,7 +98,7 @@ ht_before
 ```
 
 ```{r heatmapAfter, fig.cap = "After imputation: every cell holds a value."}
-ht_after <- filled$lfqdata$get_plotter()$heatmap(row_order = row_order)
+ht_after <- filled$get_plotter()$heatmap(row_order = row_order)
 ht_after
 ```
 
@@ -106,12 +107,12 @@ ht_after
 Before imputation PCA can only use the proteins without missing values; after imputation it uses all proteins.
 
 ```{r pca, fig.cap = "PCA before (top) and after (bottom) imputation.", fig.height = 8}
-n_complete <- sum(filled$summary$route == "complete")
+n_complete <- sum(routes$imputation_route == "complete")
 gridExtra::grid.arrange(
   lfq$get_plotter()$pca() +
     ggtitle(paste0("Before imputation: ", n_complete, " complete proteins")),
-  filled$lfqdata$get_plotter()$pca() +
-    ggtitle(paste0("After imputation: ", nrow(filled$summary), " proteins")),
+  filled$get_plotter()$pca() +
+    ggtitle(paste0("After imputation: ", nrow(routes), " proteins")),
   ncol = 1
 )
 ```

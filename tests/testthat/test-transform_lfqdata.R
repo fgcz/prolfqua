@@ -74,7 +74,7 @@ test_that("transform_lfqdata() vsn normalizes the matrix and falls back to log2 
     transform_lfqdata(lfq, "log2")$data_long()[["log2_abundance"]]
   ))
   one <- lfq$get_subset(lfq$hierarchy())
-  one$set_data(one$data_long()[one$data_long()$sampleName == one$data_long()$sampleName[1], ])
+  one <- one$with_data(one$data_long()[one$data_long()$sampleName == one$data_long()$sampleName[1], ])
   expect_warning(single <- transform_lfqdata(one, "vsn"), "vsn requires at least 2 samples")
   expect_equal(single$data_long(), transform_lfqdata(one, "log2")$data_long())
 })
@@ -86,7 +86,7 @@ test_that("center_to_reference stops on samples without a finite reference value
   data <- reference$data_long()
   first <- data[[lfq$sample_name()]][1]
   data[[lfq$response()]][data[[lfq$sample_name()]] == first] <- NA
-  reference$set_data(data)
+  reference <- reference$with_data(data)
   expect_error(
     transform_lfqdata(lfq, "center_to_reference", reference = reference),
     paste0("No finite reference intensity for samples: ", first),

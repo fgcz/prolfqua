@@ -11,6 +11,10 @@ agent-instruction or repository meta files (`AGENTS.md`, `CLAUDE.md`, and simila
 new-version` bumps the version, commits, and tags but does not write `NEWS.md`, so add the entry as part of the change
 itself.
 
+## API changes: cut clean, no deprecation
+
+prolfqua has no external users; its only callers are the ecosystem packages. Rename or remove exported functions, arguments and R6 methods directly: no `.Deprecated()` / `lifecycle` warnings, no aliases, no transition releases. Update the ecosystem callers (prolfquapp, prolfquappPTMreaders, prophosqua, prolfquabenchmark, prolfquasaint, prolfquatakeoutmissing) in the same piece of work, and list the break in `NEWS.md`.
+
 ## What is prolfqua
 
 An R package for mass spectrometry-based label-free quantification (LFQ) proteomics analysis. It provides a complete workflow: QC, normalization, protein aggregation, statistical modelling, hypothesis testing, and sample size estimation. Data is always in long (tidy) format. Branch `main` is the active development branch.
@@ -54,7 +58,7 @@ Use the normal user / system R libraries for this workspace; `renv` autoload is 
 ### Core Data Flow
 
 ```
-Raw Data + AnalysisConfiguration → LFQData
+Long data + AnalysisConfiguration → build_lfqdata(data, config) → LFQData
     ├── transform_lfqdata() → LFQData          (log2, robscale, vsn, normalize)
     ├── get_aggregator()  → LFQDataAggregator   (peptide → protein rollup)
     ├── get_stats()       → LFQDataStats         (CV, variance per group)
@@ -90,7 +94,7 @@ There are no same-level `lmer`/`ropeca` facades — mixed-model and ROPECA analy
 
 2. **DEqMS variance moderation** (experiment-wide): `ContrastsDEqMSFacade` additionally aggregates `nr_children` via `max()` per protein across all samples for count-dependent variance shrinkage. This is separate from the fitting weights.
 
-**Protein-level input must carry `nr_children`.** If the column is missing, `setup_analysis()` adds it set to 1 with a warning — but this defeats the purpose for aggregated data where the actual peptide count matters.
+**Protein-level input must carry `nr_children`.** If the column is missing, `build_lfqdata()` adds it set to 1 with a warning — but this defeats the purpose for aggregated data where the actual peptide count matters.
 
 ### Key Design Patterns
 
@@ -100,7 +104,9 @@ There are no same-level `lmer`/`ropeca` facades — mixed-model and ROPECA analy
 
 **Strategy pattern for models**: **Strategy R6 classes for models**: `StrategyLM`, `StrategyRLM`, `StrategyLmer`, `StrategyLogistf` — each with `model_fun`, `isSingular`, `contrast_fun`, `df_residual`, `sigma` methods. Wrapper functions `strategy_lm()`, `strategy_rlm()`, `strategy_lmer()`, `strategy_logistf()` create instances. `strategy_limma()` returns a plain list (formula, trend, robust, weights) consumed by `build_model_limma()`.
 
-**Config immutability**: AnalysisConfiguration is always deep-cloned when passed to new LFQData instances. Never modify config in-place on an existing LFQData.
+**Functional LFQData**: data-changing methods (`remove_small_intensities()`, `filter_proteins_by_peptide_count()`, `complete_cases()`, `rename_response()`, `with_data()`, `with_config()`) return a new `LFQData` and leave the original unchanged; there are no setters. `get_config()` returns a copy, and AnalysisConfiguration is deep-cloned into every new LFQData.
+
+**Analysis record** (`R/Record.R`, `R/record_accessors.R`): every result carries an internal `Record`, with one step per call (call, arguments, parent steps, package versions) and events from the fixed vocabulary `.RECORD_EVENTS`. A new object continues its input's record; results with several inputs merge them. Users read it with `settings(x)` and `provenance(x)` and write it with `write_record(x, path)` (schema in `inst/schema/analysis_record.schema.json`). A new result type gets a `.record_of()` method; tibble results get a `prolfqua_result` subclass through `.as_prolfqua_result()`.
 
 ### R6 Classes (62 R6 generators across R/; the main ones)
 

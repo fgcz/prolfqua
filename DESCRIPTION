@@ -1,7 +1,7 @@
 Package: prolfqua
 Type: Package
 Title: Differential Abundance Analysis for Proteomics
-Version: 1.11.2
+Version: 1.12.0
 Authors@R: c(
     person("Witold", "Wolski",
         email = "witold.wolski@fgcz.uzh.ch",
@@ -49,12 +49,13 @@ Imports:
     dplyr (>= 1.1.1),
     ggplot2 (>= 3.4.0),
     ggrepel,
+    jsonlite,
     limma,
     MASS,
     methods,
     purrr (>= 1.0.0),
     R6,
-    rlang,
+    rlang (>= 1.0.0),
     stringi,
     tidyr (>= 1.3.0),
     tibble,
@@ -73,6 +74,7 @@ Suggests:
     ggbeeswarm,
     goodpractice,
     gridExtra,
+    jsonvalidate,
     KernSmooth,
     knitr,
     limpa,

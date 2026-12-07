@@ -268,8 +268,7 @@ test_that("Firth histogram choices match exactly", {
 
 test_that("robscale_subset aborts on mismatched transformation state", {
   x <- validation_fixture()
-  ref <- x$lfq$get_copy()
-  ref$is_transformed(!x$lfq$is_transformed())
+  ref <- x$lfq$with_config("is_response_transformed", !x$lfq$is_transformed())
   expect_error(LFQDataTransformer$new(x$lfq)$robscale_subset(ref), class = "prolfqua_error_bad_argument")
 })
 

@@ -110,7 +110,7 @@ parse_contrast_sides <- function(contrasts) {
   if (as_list) {
     res
   } else {
-    do.call(rbind, res)
+    rbind(res$linfct_factors, res$linfct_interactions)
   }
 }
 

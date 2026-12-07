@@ -130,7 +130,7 @@ test_that("rfit handles per-protein rank deficiency without crashing", {
   deficient_pids <- pids[seq(1, length(pids), by = 2)]
   d <- lfqdata$data_long() |>
     dplyr::filter(!(protein_Id %in% deficient_pids & Treatment == "B" & Background == "Z"))
-  lfqdata$set_data(d)
+  lfqdata <- lfqdata$with_data(d)
 
   contrasts <- c(
     "TB_vs_A" = "TreatmentB - TreatmentA",

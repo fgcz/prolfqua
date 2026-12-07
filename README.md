@@ -127,10 +127,9 @@ config$hierarchy[["protein_Id"]] <- "protein_Id"
 config$factors[["Group"]] <- "Group"
 
 # Build LFQData object
-analysis_data <- prolfqua::setup_analysis(table_long, config)
+lfqdata <- prolfqua::build_lfqdata(table_long, config)
 #> creating sampleName from file_name column
 #> no qValue column specified in the data. Creating column qValue and setting qValues to 0.
-lfqdata <- prolfqua::LFQData$new(analysis_data, config)
 lfqdata$get_summariser()$hierarchy_counts()
 #> # A tibble: 1 × 1
 #>   protein_Id
@@ -149,10 +148,10 @@ lfqpep <- LFQData$new(startdata$data, startdata$config)
 
 ## normalize intensities and aggregate peptides to proteins
 lfqpep <- transform_lfqdata(lfqpep, "robscale")
-lfqpep$rename_response("log_peptide_abundance")
+lfqpep <- lfqpep$rename_response("log_peptide_abundance")
 agr <- lfqpep$get_aggregator()
 lfqpro <- agr$aggregate()
-lfqpro$rename_response("log_protein_abundance")
+lfqpro <- lfqpro$rename_response("log_protein_abundance")
 
 ## plot Figure 3 panels A-D
 pl <- lfqpep$get_plotter()
@@ -177,8 +176,8 @@ Contr <- c(
 
 ## fit a model per protein and compute the contrasts, here with limma
 fa <- build_contrast_analysis(lfqpro, "~ group_", Contr, method = "limma")
-#> fit (limma): 4 missing responses dropped (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 4 responses dropped (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147): NA response (missing observation) left out of the fit
+#> See provenance().
 head(fa$get_contrasts())
 #> # A tibble: 6 × 16
 #>   model_name estimate_type protein_Id  contrast estimate        FDR
@@ -248,10 +247,13 @@ prolfqua stores the data in one table in long format, with an
 example protein and peptide), the explanatory factors, the sample and
 the response. Data in long format, as written by Spectronaut, Skyline or
 DIA-NN, needs only this configuration; wide matrices, as written by
-MaxQuant, are converted with `lfqdata_from_wide()`, and the
-[prolfquapp](https://github.com/prolfqua/prolfquapp) package reads the
-output of common quantification software. Results are data frames, so
-dplyr and ggplot2 work on every step.
+MaxQuant, are converted to long format with `tidyr::pivot_longer()`
+first, and the [prolfquapp](https://github.com/prolfqua/prolfquapp)
+package reads the output of common quantification software. Results are
+data frames, so dplyr and ggplot2 work on every step, and every result
+keeps a record of the steps that produced it (`settings()`) and of what
+went wrong or was dropped (`provenance()`), which `write_record()`
+writes as JSON.
 
 Models are specified with R’s formula interface, including lme4 formulas
 for mixed models, so parallel, factorial and repeated-measurement

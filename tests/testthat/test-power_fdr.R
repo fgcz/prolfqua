@@ -11,7 +11,7 @@ test_that("FDR probability inputs have classed errors", {
   for (argument in c("fdr", "pi0", "power")) {
     for (value in invalid) {
       expect_error(
-        do.call(fdr_sig_level, setNames(list(value), argument)),
+        rlang::exec(fdr_sig_level, !!!setNames(list(value), argument)),
         argument,
         class = "prolfqua_error_bad_argument"
       )
@@ -33,7 +33,7 @@ test_that("pilot prior inputs are validated before fitting", {
     for (value in invalid[[argument]]) {
       args <- valid
       args[argument] <- list(value)
-      expect_error(do.call(power_fdr_prior_n, args), argument, class = "prolfqua_error_bad_argument")
+      expect_error(rlang::exec(power_fdr_prior_n, !!!args), argument, class = "prolfqua_error_bad_argument")
     }
   }
   for (variances in list(numeric(), 1, c(1, 2), rep(NA_real_, 4))) {
@@ -156,7 +156,7 @@ test_that("LFQData pilot planning pools observed within-group variances", {
   expect_equal(sum(pooled$df), sum(pmax(.summarize_stats(lfq)$nrMeasured - 1, 0)))
   data <- lfq$data_long()
   first <- !duplicated(data[, c(lfq$hierarchy_keys(), lfq$relevant_factor_keys())])
-  lfq$set_data(data[first, ])
+  lfq <- lfq$with_data(data[first, ])
   expect_error(lfq$get_stats()$power_fdr_pilot(0.1), "needs replicates", class = "prolfqua_error_bad_argument")
 })
 

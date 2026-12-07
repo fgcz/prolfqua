@@ -42,7 +42,6 @@ Other LFQData:
 \code{\link{LFQDataPlotter}},
 \code{\link{LFQDataStats}},
 \code{\link{LFQDataSummariser}},
-\code{\link[=lfqdata_from_wide]{lfqdata_from_wide()}},
 \code{\link[=plot.LFQData]{plot.LFQData()}},
 \code{\link[=transform_lfqdata]{transform_lfqdata()}},
 \code{\link[=transform_response]{transform_response()}}

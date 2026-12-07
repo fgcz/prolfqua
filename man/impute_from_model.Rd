@@ -15,10 +15,9 @@ impute_from_model(model, lfqdata)
 response and feature_id)}
 }
 \value{
-list with \code{lfqdata}, a new \code{\link{LFQData}} holding every
-feature x sample row with missing responses filled, and \code{summary}, a
-tibble with the feature_id columns and \code{n_observed}, \code{n_imputed}
-and \code{route} per feature; the provenance of \code{lfqdata} lists the features of each imputation route
+a new \code{\link{LFQData}} holding every feature x sample row with missing responses filled, and two
+added columns: \code{imputed}, TRUE for a filled cell, and \code{imputation_route}, the route of the row's
+feature. Its \code{\link{provenance}} lists the features imputed per route.
 }
 \description{
 Completes the data to every feature x every sample and fills each missing
@@ -42,10 +41,11 @@ factor level of the missing cells; its predictions fill them.}
 istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 lfqdata <- LFQData$new(istar$data, istar$config)
 mod <- build_model(lfqdata, "~ group_")
-res <- impute_from_model(mod, lfqdata)
-table(res$summary$route)
+filled <- impute_from_model(mod, lfqdata)
+table(filled$data_long()$imputation_route)
 n_missing <- function(x) sum(is.na(x$data_long()$abundance))
-stopifnot(n_missing(res$lfqdata) <= n_missing(lfqdata))
+stopifnot(n_missing(filled) <= n_missing(lfqdata))
+provenance(filled)
 }
 \seealso{
 Other modelling:

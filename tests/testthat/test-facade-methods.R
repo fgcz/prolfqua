@@ -54,7 +54,7 @@ test_that("imputed accessors use borrowed uncertainty and omit filled responses"
   lfq <- facade_methods_input()
   data <- lfq$data_long()
   protein <- unique(data$protein_Id)[1]
-  lfq$set_data(data[!(data$protein_Id == protein & data$group_ == "A"), ])
+  lfq <- lfq$with_data(data[!(data$protein_Id == protein & data$group_ == "A"), ])
   facade <- facade_methods_fit("lm_impute", lfq)
   model <- facade$model
   fit <- model$model_df$linear_model[[which(model$model_df$protein_Id == protein)]]
@@ -220,7 +220,7 @@ test_that("public imputed residuals exclude the filled observations", {
   lfq <- facade_methods_input()
   data <- lfq$data_long()
   protein <- unique(data$protein_Id)[1]
-  lfq$set_data(data[!(data$protein_Id == protein & data$group_ == "A"), ])
+  lfq <- lfq$with_data(data[!(data$protein_Id == protein & data$group_ == "A"), ])
   facade <- facade_methods_fit("lm_impute", lfq)
   values <- stats::fitted(facade)
   expect_false(any(values$protein_Id == protein & values$group_ == "A"))
@@ -231,7 +231,7 @@ test_that("matrix residuals remain aligned when observed cells are missing", {
   lfq <- facade_methods_input()
   data <- lfq$data_long()
   data[[lfq$response()]][c(1, 14, 27)] <- NA_real_
-  lfq$set_data(data)
+  lfq <- lfq$with_data(data)
   facade <- facade_methods_fit("limma", lfq)
   values <- stats::fitted(facade)
   residuals <- stats::residuals(facade)
@@ -381,7 +381,7 @@ test_that("matrix covariance uses each feature's measured cells and precision we
     lfq <- facade_methods_input()
     data <- lfq$data_long()
     data[[lfq$response()]][c(1, 14, 27)] <- NA_real_
-    lfq$set_data(data)
+    lfq <- lfq$with_data(data)
     facade <- facade_methods_fit(method, lfq)
     model <- facade$model
     covariance <- stats::vcov(facade)

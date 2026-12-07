@@ -61,6 +61,7 @@ Other modelling:
 \subsection{Public methods}{
   \itemize{
     \item \href{#method-ContrastsComparison-initialize}{\code{ContrastsComparison$new()}}
+    \item \href{#method-ContrastsComparison-get_record}{\code{ContrastsComparison$get_record()}}
     \item \href{#method-ContrastsComparison-aligned}{\code{ContrastsComparison$aligned()}}
     \item \href{#method-ContrastsComparison-pairs}{\code{ContrastsComparison$pairs()}}
     \item \href{#method-ContrastsComparison-coverage}{\code{ContrastsComparison$coverage()}}
@@ -87,6 +88,22 @@ names label the methods}
       \item{\code{fdr_threshold}}{FDR below which a contrast is significant}
     }
     \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-ContrastsComparison-get_record"></a>}}
+\if{latex}{\out{\hypertarget{method-ContrastsComparison-get_record}{}}}
+\subsection{\code{ContrastsComparison$get_record()}}{
+  internal: the record of the comparison: the steps of every compared analysis plus one step; see
+\code{\link{settings}} and \code{\link{provenance}}
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{ContrastsComparison$get_record()}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    Record object
   }
 }
 
