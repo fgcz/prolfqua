@@ -13,7 +13,7 @@ of the other is the reduced model."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,7 +104,7 @@ The attribute <code>provenance</code> holds the record of features not tested.</
 <dd><p>F-test of the extra residual sum of squares, \(F = ((RSS_0 - RSS_1) / q) / s^2\),
 with \(q\) the difference in the number of estimable coefficients and \(s^2\) the residual variance of the
 complete model, compared with \(F(q, n - p)\). It gives the p-values of <code>anova(reduced, complete)</code>. With
-<code>moderate = TRUE</code>, \(s^2\) is the posterior variance of <code><a href="https://rdrr.io/pkg/limma/man/squeezeVar.html" class="external-link">limma::squeezeVar()</a></code> over all features, and the
+<code>moderate = TRUE</code>, \(s^2\) is the posterior variance of <code><a href="https://rdrr.io/pkg/limma/man/squeezeVar.html" class="external-link">limma::squeezeVar()</a></code> over all complete fits, and the
 reference is \(F(q, n - p + d_0)\), the moderated F-test of limma; the p-values then differ from
 <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>.</p></dd>
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,12 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.11.2" id="prolfqua-1112">prolfqua 1.11.2<a class="anchor" aria-label="anchor" href="#prolfqua-1112"></a></h2>
+<ul><li>
+<code><a href="../reference/nested_model_test.html">nested_model_test()</a></code> estimates the variance prior of the moderated F-test from every complete fit with a residual variance, as limma does; before, features without a parameter to test were left out, which shifted the prior slightly.</li>
+<li>The two-factor vignette tests the genotype main effect (<code>~ Condition</code> against <code>~ Condition + Genotype</code>) and the interaction (<code>~ Condition + Genotype</code> against <code>~ Condition * Genotype</code>) with <code><a href="../reference/nested_model_test.html">nested_model_test()</a></code>, and shows that the interaction test gives the p-values of the difference-of-differences contrast.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.1" id="prolfqua-1111">prolfqua 1.11.1<a class="anchor" aria-label="anchor" href="#prolfqua-1111"></a></h2>
 <ul><li>The “Low-level API” article uses the 1.11.0 column names (<code>is_singular</code>, <code>estimate</code>); it stopped on <code>isSingular</code>.</li>

@@ -62,8 +62,8 @@ The test depends on the two models:
   `anova(reduced, complete)`. With `moderate = TRUE`, \\s^2\\ is the
   posterior variance of
   [`limma::squeezeVar()`](https://rdrr.io/pkg/limma/man/squeezeVar.html)
-  over all features, and the reference is \\F(q, n - p + d_0)\\, the
-  moderated F-test of limma; the p-values then differ from
+  over all complete fits, and the reference is \\F(q, n - p + d_0)\\,
+  the moderated F-test of limma; the p-values then differ from
   [`anova()`](https://rdrr.io/r/stats/anova.html).
 
 - `"lmer"` and `"lmer"`, same random effects:

@@ -525,68 +525,100 @@ backends.](TwoFactorDesigns_files/figure-html/volcano_peptide_2f-1.png)
 Volcano plots for the peptide-level facades. Rows are contrasts, columns
 are backends.
 
-## Does the genotype matter at all? A test of nested models
+## Does the genotype matter? Tests of nested models
 
-The contrasts above test single comparisons. Whether genotype has any
-effect, as a main effect or by changing the treatment effect, compares
-two nested models: `~ Subgroup` with all four subgroups, and
-`~ Condition` without genotype. `~ Condition` is nested in `~ Subgroup`
-because each subgroup belongs to one condition; adding `Condition` to
-`~ Subgroup` would change nothing and only give aliased coefficients.
+The contrasts above test single comparisons on the subgroup model.
+Whether a factor matters at all compares two nested models fitted with
+[`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md):
+the reduced model lacks the terms in question, the complete model has
+them.
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
-tests the reduced model against the complete one for each protein. Both
-models are fitted with
-[`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
-on the same protein data, which needs both factors in the configuration.
+compares them for each protein. Here the formulas name the terms tested,
+so they use `Condition` and `Genotype` instead of `Subgroup`;
+`~ Condition * Genotype` fits the same model as `~ Subgroup`. Two
+questions, asked in sequence:
+
+- Does genotype shift the abundance? `~ Condition` against
+  `~ Condition + Genotype`
+- Does genotype change the treatment effect? `~ Condition + Genotype`
+  against `~ Condition * Genotype`
 
 ``` r
-cfg_lrt <- dd$config$clone(deep = TRUE)
-cfg_lrt$factors <- c(Subgroup = "Subgroup", Condition = "Condition")
-cfg_lrt$factor_depth <- 1
-lfq_lrt <- LFQData$new(data_subgroup, cfg_lrt)
-lfq_lrt <- lfq_lrt$get_aggregator()$aggregate()
+cfg_nested <- dd$config$clone(deep = TRUE)
+cfg_nested$factors <- c(Condition = "Condition", Genotype = "Genotype")
+cfg_nested$factor_depth <- 2
+lfq_nested <- LFQData$new(data_subgroup, cfg_nested)$get_aggregator()$aggregate()
 
-model_subgroup <- build_model(lfq_lrt, "~ Subgroup", method = "lm")
-model_condition <- build_model(lfq_lrt, "~ Condition", method = "lm")
-genotype <- nested_model_test(model_subgroup, model_condition)
-head(genotype)
+model_condition <- build_model(lfq_nested, "~ Condition", method = "lm")
+model_additive <- build_model(lfq_nested, "~ Condition + Genotype", method = "lm")
+model_interaction <- build_model(lfq_nested, "~ Condition * Genotype", method = "lm")
+
+genotype_effect <- nested_model_test(model_additive, model_condition)
+interaction_effect <- nested_model_test(model_interaction, model_additive)
+head(interaction_effect)
 ```
 
     ## # A tibble: 6 × 7
-    ##   protein_Id  test  statistic   df1   df2       p.value          FDR
-    ##   <chr>       <chr>     <dbl> <dbl> <dbl>         <dbl>        <dbl>
-    ## 1 38wikS~6412 F          3.79     2 17.1  0.0434        0.0609      
-    ## 2 3OqWqK~1702 F         13.2      2 15.1  0.000490      0.00142     
-    ## 3 3psotQ~9012 F         87.0      2 16.1  0.00000000242 0.0000000387
-    ## 4 5uBCHn~9941 F         10.6      2 14.1  0.00158       0.00352     
-    ## 5 a4nGHi~7840 F          4.31     2 17.1  0.0305        0.0460      
-    ## 6 bPqM4p~9458 F          4.19     2  8.06 0.0567        0.0782
+    ##   protein_Id  test  statistic   df1   df2     p.value        FDR
+    ##   <chr>       <chr>     <dbl> <dbl> <dbl>       <dbl>      <dbl>
+    ## 1 38wikS~6412 F       6.93        1 17.1  0.0174      0.0427    
+    ## 2 3OqWqK~1702 F      23.0         1 15.1  0.000235    0.00119   
+    ## 3 3psotQ~9012 F      70.9         1 16.1  0.000000276 0.00000350
+    ## 4 5uBCHn~9941 F      20.4         1 14.1  0.000480    0.00192   
+    ## 5 a4nGHi~7840 F       0.302       1 17.1  0.590       0.669     
+    ## 6 bPqM4p~9458 F       0.00639     1  8.06 0.938       0.938
 
 ``` r
-attr(genotype, "settings")$reference
+attr(interaction_effect, "settings")$reference
 ```
 
     ## [1] "F(df1, df2), df2 = residual df + df.prior (moderated)"
 
 ``` r
-sum(genotype$FDR < 0.05)
+c(
+  genotype = sum(genotype_effect$FDR < 0.05, na.rm = TRUE),
+  interaction = sum(interaction_effect$FDR < 0.05, na.rm = TRUE)
+)
 ```
 
-    ## [1] 54
+    ##    genotype interaction 
+    ##          24          32
+
+Each test has one numerator degree of freedom (`df1`). The residual
+variance is moderated across proteins, as for the contrasts, which adds
+the prior degrees of freedom to `df2`; `moderate = FALSE` gives the
+p-values of [`anova()`](https://rdrr.io/r/stats/anova.html). Proteins
+that miss a whole subgroup have the same design in both interaction
+models and are not tested (`NA`).
 
 ``` r
-hist(genotype$p.value, breaks = 20, main = "", xlab = "p-value")
+par(mfrow = c(1, 2))
+hist(genotype_effect$p.value, breaks = 20, main = "Genotype", xlab = "p-value")
+hist(interaction_effect$p.value, breaks = 20, main = "Interaction", xlab = "p-value")
 ```
 
-![](TwoFactorDesigns_files/figure-html/nested_model_test_genotype-1.png)
+![](TwoFactorDesigns_files/figure-html/nested_model_test_histograms-1.png)
 
-The reduced model has two parameters fewer (four subgroup means against
-two condition means), so the F-test has two numerator degrees of freedom
-(`df1`) and detects any pattern of genotype effects, not only the ones
-named in the contrasts. The residual variance is moderated across
-proteins, as for the contrasts, which adds the prior degrees of freedom
-to `df2`; `moderate = FALSE` gives the p-values of
-[`anova()`](https://rdrr.io/r/stats/anova.html).
+In a 2 x 2 design the interaction has one degree of freedom, so its
+moderated F-test is the squared moderated t-test of the
+difference-of-differences contrast `WT_KO_comp`. The limma facade
+without weights gives the same p-values:
+
+``` r
+limma_unweighted <- build_contrast_analysis(
+  lfq_protein_2f,
+  "~ Subgroup",
+  contrasts_2f,
+  method = "limma",
+  weights = NULL
+)
+interaction_contrast <- limma_unweighted$get_contrasts() |>
+  dplyr::filter(contrast == "WT_KO_comp")
+compared <- dplyr::inner_join(interaction_effect, interaction_contrast, by = "protein_Id")
+max(abs(compared$p.value.x - compared$p.value.y))
+```
+
+    ## [1] 9.148238e-14
 
 ## Remarks
 
@@ -630,7 +662,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.11.1  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.11.2  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

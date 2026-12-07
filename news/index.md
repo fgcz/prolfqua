@@ -1,5 +1,19 @@
 # Changelog
 
+## prolfqua 1.11.2
+
+- [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
+  estimates the variance prior of the moderated F-test from every
+  complete fit with a residual variance, as limma does; before, features
+  without a parameter to test were left out, which shifted the prior
+  slightly.
+- The two-factor vignette tests the genotype main effect (`~ Condition`
+  against `~ Condition + Genotype`) and the interaction
+  (`~ Condition + Genotype` against `~ Condition * Genotype`) with
+  [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
+  and shows that the interaction test gives the p-values of the
+  difference-of-differences contrast.
+
 ## prolfqua 1.11.1
 
 - The “Low-level API” article uses the 1.11.0 column names
