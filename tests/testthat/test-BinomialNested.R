@@ -270,8 +270,7 @@ test_that("binomial_nested supports multifactor contrasts and rejects aggregated
     lfqdata,
     "~ Treatment * Background",
     contrasts,
-    method = "binomial_nested",
-    binomial_bound = FALSE
+    method = list(name = "binomial_nested", binomial_bound = FALSE)
   )
   result <- facade$get_contrasts()
   # one row per protein and contrast

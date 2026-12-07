@@ -9,7 +9,8 @@
 #'
 #' @param lfqdata the model input: a normalized [LFQData] object, aggregated or
 #'   not as `method` requires.
-#' @param method facade name passed to [build_contrast_analysis()].
+#' @param method the method of [build_contrast_analysis()]: one facade name or a named list of the name and the
+#'   method's parameters, e.g. `list(name = "limma", weights = NULL)`.
 #' @param n_splits one positive whole number of distinct random splits.
 #' @param strata factor keys within whose levels the samples are split; the
 #'   model is `~ <strata> + pseudo_group_`. `character(0)` splits all samples
@@ -19,7 +20,6 @@
 #'   chosen at random.
 #' @param seed `NULL` (default) uses the current random number generator state;
 #'   one whole number runs the draws under [withr::with_seed()].
-#' @param ... further arguments to [build_contrast_analysis()].
 #' @return A tibble with one row per split: `split`, `n` (tests with a
 #'   p-value), `p_below_0.05`, `p_below_0.01` (shares of p-values),
 #'   `n_FDR_below_0.05`, `ks_D` (Kolmogorov-Smirnov distance of the p-values
@@ -55,8 +55,7 @@ null_split_check <- function(
   n_splits = 20,
   strata = lfqdata$relevant_factor_keys(),
   n_features = NULL,
-  seed = NULL,
-  ...
+  seed = NULL
 ) {
   if (!inherits(lfqdata, "LFQData")) {
     abort_bad_argument("lfqdata", "be an LFQData object")
@@ -119,7 +118,7 @@ null_split_check <- function(
     data <- drawn$data
     data$pseudo_group_ <- assignment$pseudo_group_[match(data[[sample_name]], assignment[[sample_name]])]
     lfq <- LFQData$new(data, config)
-    fa <- build_contrast_analysis(lfq, modelstr, contrast, method = method, ...)
+    fa <- build_contrast_analysis(lfq, modelstr, contrast, method = method)
     ct <- dplyr::ungroup(fa$get_contrasts())
     keys <- intersect(lfq$hierarchy_keys(), colnames(ct))
     ct <- ct[, c(keys, "estimate", "p.value", "FDR")]

@@ -9,7 +9,8 @@ list_facades()
 \value{
 A list mirroring \code{\link{FACADE_REGISTRY}} but reflecting
 any entries added via \code{\link{register_facade}} from downstream
-packages.
+packages. Each entry also holds \code{params}: the parameters the method takes in the \code{method} list of
+\code{\link[=build_contrast_analysis]{build_contrast_analysis()}}, as a named character vector of their default expressions.
 }
 \description{
 The methods \code{\link[=build_contrast_analysis]{build_contrast_analysis()}} accepts: the built-in ones and those added by downstream packages
@@ -17,6 +18,7 @@ with \code{\link[=register_facade]{register_facade()}}.
 }
 \examples{
 head(names(list_facades()))
+list_facades()$lm_impute$params
 }
 \seealso{
 Other modelling:

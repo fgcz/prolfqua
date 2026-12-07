@@ -239,7 +239,7 @@ test_that("an analysis built from filtered, transformed and aggregated data list
     )
   )
   last <- utils::tail(steps, 1)
-  expect_equal(last$args[[1]]$method, "lm")
+  expect_equal(last$args[[1]]$method$name, "lm")
   expect_equal(last$args[[1]]$contrasts, c(AvsC = "group_A - group_Ctrl"))
   expect_equal(last$parents[[1]], steps$step_id[5])
   expect_true(all(c("R", "prolfqua") %in% names(last$versions[[1]])))

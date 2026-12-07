@@ -1,7 +1,7 @@
 Package: prolfqua
 Type: Package
 Title: Differential Abundance Analysis for Proteomics
-Version: 1.12.0
+Version: 1.13.0
 Authors@R: c(
     person("Witold", "Wolski",
         email = "witold.wolski@fgcz.uzh.ch",

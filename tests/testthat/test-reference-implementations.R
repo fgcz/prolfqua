@@ -147,7 +147,12 @@ test_that("deqms equals stored DEqMS::spectraCounteBayes output", {
   setup <- .sim_setup(stored$raw, list(group_ = "group"), peptide = FALSE, nr_children = "nrPeptides")
   setup$config$is_response_transformed <- TRUE
   lfq <- LFQData$new(setup$data, setup$config)
-  res <- build_contrast_analysis(lfq, "~ group_", RECOVERY_CONTRASTS, "deqms", weights = NULL)$get_contrasts()
+  res <- build_contrast_analysis(
+    lfq,
+    "~ group_",
+    RECOVERY_CONTRASTS,
+    list(name = "deqms", weights = NULL)
+  )$get_contrasts()
   joined <- merge(res, stored$reference, by = c("protein_Id", "contrast"))
   expect_equal(nrow(joined), nrow(stored$reference))
   expect_equal(joined$estimate, joined$logFC, tolerance = 1e-10)

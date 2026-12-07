@@ -13,10 +13,13 @@ registering it with \code{\link{register_facade}} (usually from its \code{.onLoa
 the uniform API: \code{get_contrasts()} (stamped with the method name), \code{get_missing()},
 \code{get_plotter()}, \code{to_wide()} and \code{get_config()}.
 
-A subclass implements \code{initialize(lfqdata, modelstr, contrasts, ...)}:
+A subclass implements \code{initialize(lfqdata, modelstr, contrasts, <parameters>)}; the named parameters with
+defaults after the first three are the method's parameters, which \code{build_contrast_analysis()} takes in its
+\code{method} list and \code{\link{list_facades}()} lists:
 \itemize{
 \item call the private \code{.setup(lfqdata, contrasts, key, modelstr)} first; it checks the input shape,
-the contrasts and the design, stores a copy of the input, and returns the full model formula string
+the contrasts and the design, stores a copy of the input, records the parameters' values in the analysis
+record (resolve \code{match.arg()} choices before calling it), and returns the full model formula string
 \item set \code{self$model} to the fitted model and \code{self$contrast} to the contrast object the facade
 delegates to (e.g. \code{ContrastsModerated})
 \item set the private field \code{.needs} to \code{"nested"} if the facade takes child-level input
@@ -33,7 +36,7 @@ ContrastsUnweightedLMFacade <- R6::R6Class(
   public = list(
     initialize = function(lfqdata, modelstr, contrasts) {
       private$.setup(lfqdata, contrasts, "lm_unweighted", modelstr)
-      lm_fa <- build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", weights = NULL)
+      lm_fa <- build_contrast_analysis(lfqdata, modelstr, contrasts, method = list(name = "lm", weights = NULL))
       self$model <- lm_fa$model
       self$contrast <- lm_fa$contrast
     }

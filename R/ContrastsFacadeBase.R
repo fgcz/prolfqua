@@ -8,10 +8,13 @@
 #' the uniform API: \code{get_contrasts()} (stamped with the method name), \code{get_missing()},
 #' \code{get_plotter()}, \code{to_wide()} and \code{get_config()}.
 #'
-#' A subclass implements \code{initialize(lfqdata, modelstr, contrasts, ...)}:
+#' A subclass implements \code{initialize(lfqdata, modelstr, contrasts, <parameters>)}; the named parameters with
+#' defaults after the first three are the method's parameters, which \code{build_contrast_analysis()} takes in its
+#' \code{method} list and \code{\link{list_facades}()} lists:
 #' \itemize{
 #'   \item call the private \code{.setup(lfqdata, contrasts, key, modelstr)} first; it checks the input shape,
-#'     the contrasts and the design, stores a copy of the input, and returns the full model formula string
+#'     the contrasts and the design, stores a copy of the input, records the parameters' values in the analysis
+#'     record (resolve \code{match.arg()} choices before calling it), and returns the full model formula string
 #'   \item set \code{self$model} to the fitted model and \code{self$contrast} to the contrast object the facade
 #'     delegates to (e.g. \code{ContrastsModerated})
 #'   \item set the private field \code{.needs} to \code{"nested"} if the facade takes child-level input
@@ -32,7 +35,7 @@
 #'   public = list(
 #'     initialize = function(lfqdata, modelstr, contrasts) {
 #'       private$.setup(lfqdata, contrasts, "lm_unweighted", modelstr)
-#'       lm_fa <- build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", weights = NULL)
+#'       lm_fa <- build_contrast_analysis(lfqdata, modelstr, contrasts, method = list(name = "lm", weights = NULL))
 #'       self$model <- lm_fa$model
 #'       self$contrast <- lm_fa$contrast
 #'     }
@@ -123,8 +126,11 @@ ContrastsFacadeBase <- R6::R6Class(
     # nested facades override it. The registry's `needs` mirrors it for callers that look up a method by name.
     .needs = "aggregated",
     # Shared initialize() prologue: check the input shape required by `.needs`, store the input and the contrast
-    # names, record the facade key, and return the full model formula string.
+    # names, record the facade key with the values of the caller's parameters (its defaults evaluated; resolve
+    # match.arg() choices before calling), and return the full model formula string.
     .setup = function(lfqdata, contrasts, key, modelstr) {
+      initialize_frame <- parent.frame()
+      initialize_params <- names(.method_params(sys.function(sys.parent())))
       if (!inherits(lfqdata, "LFQData")) {
         abort_bad_argument("lfqdata", "be an LFQData object")
       }
@@ -139,7 +145,12 @@ ContrastsFacadeBase <- R6::R6Class(
       .assert_contrast_groups(lfqdata, contrasts)
       .assert_full_rank_design(lfqdata, modelstr)
       self$.lfqdata <- lfqdata$get_copy()
-      private$.call_args <- list(method = key, class = class(self)[1], modelstr = modelstr, contrasts = contrasts)
+      private$.call_args <- list(
+        method = c(list(name = key), mget(initialize_params, envir = initialize_frame)),
+        class = class(self)[1],
+        modelstr = modelstr,
+        contrasts = contrasts
+      )
       self$.contrast_names <- names(contrasts)
       self$facade_name <- key
       paste(lfqdata$response(), modelstr)

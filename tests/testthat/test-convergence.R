@@ -39,7 +39,12 @@ test_that("an rlm iteration limit reaches MASS::rlm through build_contrast_analy
   withr::local_options(prolfqua.verbose = FALSE)
   protein <- conv_protein()$protein
   contrasts <- c(AvsC = "group_A - group_Ctrl")
-  facade <- suppressWarnings(build_contrast_analysis(protein, "~ group_", contrasts, "rlm", control = list(maxit = 1)))
+  facade <- suppressWarnings(build_contrast_analysis(
+    protein,
+    "~ group_",
+    contrasts,
+    list(name = "rlm", control = list(maxit = 1))
+  ))
   fits <- facade$model$model_df$linear_model[facade$model$model_df$has_model_fit]
   expect_true(all(vapply(fits, function(f) f$control$maxit %||% length(f$conv), numeric(1)) <= 1))
   failures <- provenance(facade$model)
@@ -106,8 +111,7 @@ test_that("model tables record convergence and iterations per feature", {
     fixture$protein,
     "~ group_",
     contrasts,
-    "rlm",
-    control = list(maxit = 1)
+    list(name = "rlm", control = list(maxit = 1))
   ))
   model_df <- rlm$model$model_df
   expect_type(model_df$converged, "logical")
@@ -159,8 +163,7 @@ test_that("an lmer optimizer choice reaches lme4 through build_contrast_analysis
     conv_protein()$peptide,
     "~ group_ + (1 | peptide_Id)",
     c(AvsC = "group_A - group_Ctrl"),
-    "lmer_nested",
-    control = list(optimizer = "bobyqa")
+    list(name = "lmer_nested", control = list(optimizer = "bobyqa"))
   )))
   model_df <- facade$model$model_df
   fits <- model_df$linear_model[model_df$has_model_fit]
@@ -179,7 +182,7 @@ test_that("a logistf iteration limit reaches logistf through build_contrast_anal
   expect_true(all(default$model$models$model_df$converged))
 
   expect_warning(
-    limited <- build_contrast_analysis(protein, "~ group_", contrasts, "firth", control = list(maxit = 1)),
+    limited <- build_contrast_analysis(protein, "~ group_", contrasts, list(name = "firth", control = list(maxit = 1))),
     "Maximum number of iterations",
     class = "prolfqua_fit_failed"
   )

@@ -21,7 +21,9 @@
 #'   \code{lfqdata$get_config()$get_response()}.
 #' @param contrasts nonempty named character vector of contrast expressions
 #'   (e.g. \code{c("A_vs_B" = "group_A - group_B")})
-#' @param method a registered facade key. The built-in keys are:
+#' @param method the method and its parameters as one named list: element \code{name} is a registered facade key,
+#'   every other element a parameter of that method, e.g. \code{list(name = "limma", weights = NULL)}. One string is
+#'   shorthand for \code{list(name = <string>)}. The built-in keys are:
 #'   linear models \code{"lm"}, \code{"rlm"}, \code{"rfit"};
 #'   limma \code{"limma"}, \code{"limma_voom"}, \code{"deqms"},
 #'   \code{"deqms_voom"}, \code{"limpa"}, \code{"limpa_nested"};
@@ -35,9 +37,11 @@
 #'   Downstream packages may add more via \code{\link{register_facade}}.
 #'   Method names are case sensitive and must match exactly, as must the factor
 #'   and column names in \code{modelstr} and \code{contrasts}. The
-#'   authoritative list is \code{names(\link{list_facades}())}. Defaults to
+#'   authoritative list is \code{names(\link{list_facades}())}; its element \code{params} gives each method's
+#'   parameters and defaults. A parameter the method does not take is an error before fitting. The analysis record
+#'   (\code{\link{settings}()}) holds the method with every parameter as the method resolved it. Defaults to
 #'   \code{"lm"}.
-#' @param ... arguments of the method; an argument the method does not take is an error:
+#' @section Method parameters:
 #'   \describe{
 #'     \item{\code{weights}}{\code{lm}, \code{lm_impute}, \code{limma}, \code{limma_impute}, \code{limma_voom},
 #'       \code{limma_voom_impute}, \code{deqms}: column with per-observation weights, default
@@ -55,6 +59,14 @@
 #'     \item{\code{borrow_method}}{\code{lm_impute}: \code{"sigma"} (default) borrows the residual standard deviation
 #'       and keeps each protein's inverse cross-product of the design matrix; \code{"vcov"} borrows the element-wise
 #'       median covariance matrix}
+#'     \item{\code{lod_weight}}{\code{lm_impute}: weight P of each missing value entered at the LOD.
+#'       \code{"rescue"} (default) enters them only for proteins whose fit on the observed values fails, usually
+#'       because a group has none, with P = 1. \code{"detection"} enters them for every protein with missing values,
+#'       P from a logistic curve of missingness on the value of the protein's fit to its observed values at the missing
+#'       cell (in \code{~ group_} the observed mean of the cell's group); a cell in a group without observations gets
+#'       P = 1. \code{"detection_sample"} adds the sample to that curve, so P also follows each sample's detection
+#'       depth. Refitted proteins keep \code{n_observed - p} residual degrees of freedom, the LOD values add none. The
+#'       column \code{lod_weight_sum} of the results sums P per protein}
 #'     \item{\code{prefix}, \code{dpc_slope}}{\code{limpa_nested}: name of the protein level (default
 #'       \code{"protein"}) and the slope of limpa's detection probability curve (default 0.8)}
 #'     \item{\code{prior_count}}{\code{binomial_nested}: symmetric pseudo-count of detections (default 0.1)}
@@ -210,7 +222,7 @@
 #'   MASS, Rfit, lme4, logistf) wrapped by prolfqua on one dataset; MSstats, msqrob2 and proDA comparisons are in
 #'   prolfquabenchmark.
 #' @srrstats {G2.1a} The help pages state the expected type of vector inputs: here `lfqdata` (LFQData), `modelstr`
-#'   (one formula string), `contrasts` (named character vector) and `method` (one string); the simulators,
+#'   (one formula string), `contrasts` (named character vector) and `method` (one string or named list); the simulators,
 #'   `LFQData$new()`, `null_split_check()`, the sample-size methods and the strategies state "one TRUE/FALSE", "one
 #'   positive whole number" or "numeric vector".
 #' @srrstats {G2.3b} Builder help explicitly requires case-sensitive method keys and column names.
@@ -223,17 +235,31 @@ build_contrast_analysis <- function(
   lfqdata,
   modelstr,
   contrasts,
-  method = "lm",
-  ...
+  method = "lm"
 ) {
-  # The facade registry (seeded by .seed_facade_registry(), extensible via
-  # register_facade()) is the single source of truth for method -> class.
-  choices <- names(list_facades())
   if (!inherits(lfqdata, "LFQData")) {
     abort_bad_argument("lfqdata", "be an LFQData object")
   }
-  method <- .arg_match_prolfqua(method, choices, "method")
-  entry <- lookup_facade(method)
+  method <- .method_spec(method)
+  # The facade registry (seeded by .seed_facade_registry(), extensible via
+  # register_facade()) is the single source of truth for method -> class.
+  name <- .arg_match_prolfqua(method$name, names(.registry_entries()), "method")
+  entry <- lookup_facade(name)
+  facade_class <- utils::getFromNamespace(entry$class, entry$package)
+  params <- method[names(method) != "name"]
+  allowed <- names(.facade_params(facade_class))
+  unknown <- setdiff(names(params), allowed)
+  if (length(unknown) > 0L) {
+    abort_bad_argument(
+      "method",
+      sprintf(
+        "name only parameters of method `%s`: %s",
+        name,
+        if (length(allowed) == 0L) "it takes none" else toString(paste0("`", allowed, "`"))
+      ),
+      not = toString(paste0("`", unknown, "`"))
+    )
+  }
   if (isTRUE(entry$needs_log)) {
     .assert_log_scale(lfqdata)
   }
@@ -247,6 +273,46 @@ build_contrast_analysis <- function(
     # remove_decoys() records and reports the dropped decoys
     lfqdata <- lfqdata$remove_decoys()
   }
-  facade_class <- utils::getFromNamespace(entry$class, entry$package)
-  facade_class$new(lfqdata, modelstr, contrasts, ...)
+  # defaults stay with the facade: it evaluates them against its own input
+  rlang::exec(facade_class$new, lfqdata, modelstr, contrasts, !!!params)
+}
+
+#' The method argument as a named list: `name` plus the method's parameters
+#'
+#' One string is shorthand for `list(name = <string>)`; whether the name is registered is checked by the caller.
+#' @param method one string or a named list with element `name`
+#' @param call the call shown in the error header
+#' @noRd
+.method_spec <- function(method, call = rlang::caller_env()) {
+  if (!is.list(method)) {
+    return(list(name = method))
+  }
+  nms <- names(method)
+  if (is.null(nms) || !all(nzchar(nms)) || anyDuplicated(nms) > 0L || !"name" %in% nms) {
+    abort_bad_argument(
+      "method",
+      "be one string or a list with an element `name` and uniquely named parameters",
+      call = call
+    )
+  }
+  method
+}
+
+#' Parameters of a facade: the formals of its initialize() after lfqdata, modelstr and contrasts
+#' @param generator R6 class generator of a facade
+#' @return pairlist of parameters with their default expressions
+#' @noRd
+.facade_params <- function(generator) {
+  while (is.null(generator$public_methods$initialize)) {
+    generator <- generator$get_inherit()
+  }
+  .method_params(generator$public_methods$initialize)
+}
+
+#' Method parameters of a facade initialize() function
+#' @param initialize the function
+#' @noRd
+.method_params <- function(initialize) {
+  params <- formals(initialize)
+  params[setdiff(names(params), c("lfqdata", "modelstr", "contrasts"))]
 }

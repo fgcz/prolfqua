@@ -35,11 +35,12 @@ test_that("register_facade and unregister_facade roundtrip", {
 
 test_that("list_facades reflects registered entries", {
   on.exit(unregister_facade("test_listed"), add = TRUE)
-  register_facade("test_listed", class = "Whatever", needs = "aggregated")
+  register_facade("test_listed", class = "ContrastsLMFacade", needs = "aggregated")
   all_facades <- list_facades()
   expect_true("test_listed" %in% names(all_facades))
   expect_true("lm" %in% names(all_facades))
-  expect_equal(all_facades$test_listed$class, "Whatever")
+  expect_equal(all_facades$test_listed$class, "ContrastsLMFacade")
+  expect_equal(all_facades$test_listed$params, all_facades$lm$params)
 })
 
 test_that("FACADE_REGISTRY snapshot lists built-in entries", {

@@ -1,3 +1,19 @@
+# prolfqua 1.13.0
+
+`build_contrast_analysis()` takes the method and its parameters as one named list, and `lm_impute` can weight the values it enters at the limit of detection (LOD) by their detection probability.
+
+## New
+
+- `lm_impute` takes `lod_weight`. `"rescue"` (default) gives the results of earlier versions: missing values enter at the LOD only for proteins whose fit on the observed values fails, usually because a group has none. `"detection"` enters them for every protein with missing values, each with weight P from a logistic curve of missingness on the value of the protein's observed-data fit at the missing cell (in a one-factor design, the observed mean of the cell's group); cells of groups without observations get P = 1. `"detection_sample"` adds the sample to that curve. Refitted proteins keep the residual degrees of freedom of their observed values. On simulated intensity-dependent dropout the detection modes reduce the upward bias of partly observed group means from 0.17-0.32 to at most 0.11 (log2).
+- `lm_impute` and `rfit_impute` results have the column `lod_weight_sum`: the summed weight of a protein's values at the LOD, their number in the rescue.
+- `list_facades()` gives each method's parameters and their defaults in `params`.
+- The `build_contrast_analysis` step of `settings()` holds the method as a list of its name and every parameter as the method resolved it.
+
+## Breaking changes
+
+- `build_contrast_analysis()` has no `...`: method parameters go into `method` as a named list, e.g. `method = list(name = "limma", weights = NULL)`; a string is shorthand for `list(name = <string>)`. A parameter the method does not take is an error before fitting.
+- `null_split_check()` has no `...`; pass method parameters in its `method` list.
+
 # prolfqua 1.12.0
 
 Every analysis result keeps a record of how it was produced and what went wrong on the way, and `LFQData` is functional: methods that change data return a new object and leave the original unchanged. Removed and renamed functions are gone without a deprecation period.

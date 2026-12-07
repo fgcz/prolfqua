@@ -10,15 +10,15 @@ null_split_check(
   n_splits = 20,
   strata = lfqdata$relevant_factor_keys(),
   n_features = NULL,
-  seed = NULL,
-  ...
+  seed = NULL
 )
 }
 \arguments{
 \item{lfqdata}{the model input: a normalized \link{LFQData} object, aggregated or
 not as \code{method} requires.}
 
-\item{method}{facade name passed to \code{\link[=build_contrast_analysis]{build_contrast_analysis()}}.}
+\item{method}{the method of \code{\link[=build_contrast_analysis]{build_contrast_analysis()}}: one facade name or a named list of the name and the
+method's parameters, e.g. \code{list(name = "limma", weights = NULL)}.}
 
 \item{n_splits}{one positive whole number of distinct random splits.}
 
@@ -32,8 +32,6 @@ chosen at random.}
 
 \item{seed}{\code{NULL} (default) uses the current random number generator state;
 one whole number runs the draws under \code{\link[withr:with_seed]{withr::with_seed()}}.}
-
-\item{...}{further arguments to \code{\link[=build_contrast_analysis]{build_contrast_analysis()}}.}
 }
 \value{
 A tibble with one row per split: \code{split}, \code{n} (tests with a

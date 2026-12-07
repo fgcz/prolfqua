@@ -406,8 +406,7 @@ limma_unweighted <- build_contrast_analysis(
   lfq_protein_2f,
   "~ Subgroup",
   contrasts_2f,
-  method = "limma",
-  weights = NULL
+  method = list(name = "limma", weights = NULL)
 )
 interaction_contrast <- limma_unweighted$get_contrasts() |>
   dplyr::filter(contrast == "WT_KO_comp")

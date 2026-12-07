@@ -4,7 +4,7 @@
 \alias{build_contrast_analysis}
 \title{Build a contrast analysis using one of several statistical methods}
 \usage{
-build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", ...)
+build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm")
 }
 \arguments{
 \item{lfqdata}{\link{LFQData} object with the data and its configuration}
@@ -16,7 +16,9 @@ build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", ...)
 \item{contrasts}{nonempty named character vector of contrast expressions
 (e.g. \code{c("A_vs_B" = "group_A - group_B")})}
 
-\item{method}{a registered facade key. The built-in keys are:
+\item{method}{the method and its parameters as one named list: element \code{name} is a registered facade key,
+every other element a parameter of that method, e.g. \code{list(name = "limma", weights = NULL)}. One string is
+shorthand for \code{list(name = <string>)}. The built-in keys are:
 linear models \code{"lm"}, \code{"rlm"}, \code{"rfit"};
 limma \code{"limma"}, \code{"limma_voom"}, \code{"deqms"},
 \code{"deqms_voom"}, \code{"limpa"}, \code{"limpa_nested"};
@@ -30,36 +32,10 @@ the hurdle model \code{"hurdle_nested"}, combining intensity and detection.
 Downstream packages may add more via \code{\link{register_facade}}.
 Method names are case sensitive and must match exactly, as must the factor
 and column names in \code{modelstr} and \code{contrasts}. The
-authoritative list is \code{names(\link{list_facades}())}. Defaults to
+authoritative list is \code{names(\link{list_facades}())}; its element \code{params} gives each method's
+parameters and defaults. A parameter the method does not take is an error before fitting. The analysis record
+(\code{\link{settings}()}) holds the method with every parameter as the method resolved it. Defaults to
 \code{"lm"}.}
-
-\item{...}{arguments of the method; an argument the method does not take is an error:
-\describe{
-\item{\code{weights}}{\code{lm}, \code{lm_impute}, \code{limma}, \code{limma_impute}, \code{limma_voom},
-\code{limma_voom_impute}, \code{deqms}: column with per-observation weights, default
-\code{lfqdata$nr_children_col()}; \code{NULL} for unweighted fits}
-\item{\code{trend}, \code{robust}}{limma and limpa methods: passed to the empirical Bayes moderation,
-\code{\link[limma]{eBayes}}; default \code{FALSE}}
-\item{\code{span}, \code{plot}}{voom, \code{deqms_voom} and limpa methods: lowess span of the mean-variance
-trend (default 0.5; limpa \code{NULL}, chosen automatically) and whether to plot the trend (default
-\code{FALSE})}
-\item{\code{lod}}{\code{_impute} methods: limit of detection on the response scale; \code{NULL} (default)
-estimates it from the data}
-\item{\code{df_method}}{\code{_impute} methods: residual degrees of freedom of imputed proteins,
-\code{"observed"} (default, \code{max(n_observed - p, 1)}) or \code{"borrowed"} (median of the complete
-fits)}
-\item{\code{borrow_method}}{\code{lm_impute}: \code{"sigma"} (default) borrows the residual standard deviation
-and keeps each protein's inverse cross-product of the design matrix; \code{"vcov"} borrows the element-wise
-median covariance matrix}
-\item{\code{prefix}, \code{dpc_slope}}{\code{limpa_nested}: name of the protein level (default
-\code{"protein"}) and the slope of limpa's detection probability curve (default 0.8)}
-\item{\code{prior_count}}{\code{binomial_nested}: symmetric pseudo-count of detections (default 0.1)}
-\item{\code{binomial_bound}}{\code{binomial_nested}, \code{binomial_firth_nested}: bound the posterior
-dispersion below by one (default \code{TRUE})}
-\item{\code{control}}{\code{rlm}, \code{rfit}, \code{rfit_impute}, \code{lmer_nested}, \code{firth},
-\code{binomial_nested}, \code{binomial_firth_nested}: named list of convergence controls merged over the
-defaults; see the section Convergence controls}
-}}
 }
 \value{
 a facade object of the class registered for \code{method}, see
@@ -121,6 +97,44 @@ missingness and mixed-model convergence affect cost. Some mixed fits in
 this run emitted convergence warnings. Reproduction code and environment
 details are in \code{srr/benchmark-runtime.R} in the source repository.
 }
+\section{Method parameters}{
+
+\describe{
+\item{\code{weights}}{\code{lm}, \code{lm_impute}, \code{limma}, \code{limma_impute}, \code{limma_voom},
+\code{limma_voom_impute}, \code{deqms}: column with per-observation weights, default
+\code{lfqdata$nr_children_col()}; \code{NULL} for unweighted fits}
+\item{\code{trend}, \code{robust}}{limma and limpa methods: passed to the empirical Bayes moderation,
+\code{\link[limma]{eBayes}}; default \code{FALSE}}
+\item{\code{span}, \code{plot}}{voom, \code{deqms_voom} and limpa methods: lowess span of the mean-variance
+trend (default 0.5; limpa \code{NULL}, chosen automatically) and whether to plot the trend (default
+\code{FALSE})}
+\item{\code{lod}}{\code{_impute} methods: limit of detection on the response scale; \code{NULL} (default)
+estimates it from the data}
+\item{\code{df_method}}{\code{_impute} methods: residual degrees of freedom of imputed proteins,
+\code{"observed"} (default, \code{max(n_observed - p, 1)}) or \code{"borrowed"} (median of the complete
+fits)}
+\item{\code{borrow_method}}{\code{lm_impute}: \code{"sigma"} (default) borrows the residual standard deviation
+and keeps each protein's inverse cross-product of the design matrix; \code{"vcov"} borrows the element-wise
+median covariance matrix}
+\item{\code{lod_weight}}{\code{lm_impute}: weight P of each missing value entered at the LOD.
+\code{"rescue"} (default) enters them only for proteins whose fit on the observed values fails, usually
+because a group has none, with P = 1. \code{"detection"} enters them for every protein with missing values,
+P from a logistic curve of missingness on the value of the protein's fit to its observed values at the missing
+cell (in \code{~ group_} the observed mean of the cell's group); a cell in a group without observations gets
+P = 1. \code{"detection_sample"} adds the sample to that curve, so P also follows each sample's detection
+depth. Refitted proteins keep \code{n_observed - p} residual degrees of freedom, the LOD values add none. The
+column \code{lod_weight_sum} of the results sums P per protein}
+\item{\code{prefix}, \code{dpc_slope}}{\code{limpa_nested}: name of the protein level (default
+\code{"protein"}) and the slope of limpa's detection probability curve (default 0.8)}
+\item{\code{prior_count}}{\code{binomial_nested}: symmetric pseudo-count of detections (default 0.1)}
+\item{\code{binomial_bound}}{\code{binomial_nested}, \code{binomial_firth_nested}: bound the posterior
+dispersion below by one (default \code{TRUE})}
+\item{\code{control}}{\code{rlm}, \code{rfit}, \code{rfit_impute}, \code{lmer_nested}, \code{firth},
+\code{binomial_nested}, \code{binomial_firth_nested}: named list of convergence controls merged over the
+defaults; see the section Convergence controls}
+}
+}
+
 \section{Convergence controls}{
 
 Defaults of \code{control}, chosen so that the stopping rule does not depend on the scale of the data:

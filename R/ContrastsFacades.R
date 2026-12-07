@@ -235,6 +235,7 @@ ContrastsLimmaImputeFacade <- R6::R6Class(
       trend = FALSE,
       robust = FALSE
     ) {
+      df_method <- match.arg(df_method)
       full_formula <- private$.setup(lfqdata, contrasts, "limma_impute", modelstr)
       strat <- strategy_limma(full_formula, trend = trend, robust = robust, weights = weights)
       self$model <- build_model_limma_impute(lfqdata, strat, lod = lod, df_method = df_method)
@@ -344,6 +345,7 @@ ContrastsLimmaVoomImputeFacade <- R6::R6Class(
       trend = FALSE,
       robust = FALSE
     ) {
+      df_method <- match.arg(df_method)
       full_formula <- private$.setup(lfqdata, contrasts, "limma_voom_impute", modelstr)
       strat <- strategy_limma(full_formula, trend = trend, robust = robust, weights = weights)
       self$model <- build_model_limma_voom_impute(
@@ -542,6 +544,11 @@ ContrastsRfitFacade <- R6::R6Class(
 #' The covariance matrix is borrowed from successful fits so that the
 #' variance is not underestimated by the constant imputation.
 #'
+#' With \code{lod_weight = "detection"} or \code{"detection_sample"}, every protein with missing values is refitted:
+#' each missing value enters at the LOD with weight P, the missing rate of cells whose observed-data fit has the
+#' cell's value (and, with the sample term, in that sample); P = 1 in a group without observations. Its residual
+#' variance has \code{n_observed - p} degrees of freedom; below 2 it is borrowed as above.
+#'
 #' @return An R6 class generator.
 #' @examples
 #' istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
@@ -568,6 +575,9 @@ ContrastsLMImputeFacade <- R6::R6Class(
     #'   "borrowed" uses median df from successful fits
     #' @param weights column name for per-observation weights (default:
     #'   \code{lfqdata$nr_children_col()}). Pass \code{NULL} for unweighted.
+    #' @param lod_weight weight P of each missing response entered at the LOD: "rescue" (P = 1 for proteins without
+    #'   an observed-data fit, 0 otherwise), "detection" (P per cell from the detection curve on the observed-data
+    #'   fit's value at the cell) or "detection_sample" (the curve with a sample term)
     initialize = function(
       lfqdata,
       modelstr,
@@ -575,8 +585,12 @@ ContrastsLMImputeFacade <- R6::R6Class(
       lod = NULL,
       borrow_method = c("sigma", "vcov"),
       df_method = c("observed", "borrowed"),
-      weights = lfqdata$nr_children_col()
+      weights = lfqdata$nr_children_col(),
+      lod_weight = c("rescue", "detection", "detection_sample")
     ) {
+      borrow_method <- match.arg(borrow_method)
+      df_method <- match.arg(df_method)
+      lod_weight <- match.arg(lod_weight)
       full_formula <- private$.setup(lfqdata, contrasts, "lm_impute", modelstr)
       strat <- strategy_lm(full_formula, weights = weights)
       self$model <- build_model_impute(
@@ -584,7 +598,8 @@ ContrastsLMImputeFacade <- R6::R6Class(
         strat,
         lod = lod,
         borrow_method = borrow_method,
-        df_method = df_method
+        df_method = df_method,
+        lod_weight = lod_weight
       )
       self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "lm_impute"))
     }
@@ -655,8 +670,8 @@ ContrastsRfitImputeFacade <- R6::R6Class(
       df_method = c("observed", "borrowed"),
       control = list()
     ) {
-      full_formula <- private$.setup(lfqdata, contrasts, "rfit_impute", modelstr)
       df_method <- match.arg(df_method)
+      full_formula <- private$.setup(lfqdata, contrasts, "rfit_impute", modelstr)
       strat <- strategy_rfit(full_formula, control = control)
       self$model <- build_model_impute(
         lfqdata,
@@ -971,12 +986,24 @@ lookup_facade <- function(name) {
 #'
 #' @return A list mirroring \code{\link{FACADE_REGISTRY}} but reflecting
 #'   any entries added via \code{\link{register_facade}} from downstream
-#'   packages.
+#'   packages. Each entry also holds \code{params}: the parameters the method takes in the \code{method} list of
+#'   [build_contrast_analysis()], as a named character vector of their default expressions.
 #' @export
 #' @family modelling
 #' @examples
 #' head(names(list_facades()))
+#' list_facades()$lm_impute$params
 list_facades <- function() {
+  lapply(.registry_entries(), function(entry) {
+    generator <- utils::getFromNamespace(entry$class, entry$package)
+    entry$params <- vapply(.facade_params(generator), function(x) paste(deparse(x), collapse = " "), character(1))
+    entry
+  })
+}
+
+#' Registry entries by method name, as registered
+#' @noRd
+.registry_entries <- function() {
   names_ <- ls(envir = .facade_registry_env, sorted = TRUE)
   out <- lapply(names_, get, envir = .facade_registry_env, inherits = FALSE)
   names(out) <- names_
@@ -1001,6 +1028,6 @@ list_facades <- function() {
 #' names(FACADE_REGISTRY)
 #' FACADE_REGISTRY$limma$class
 FACADE_REGISTRY <- structure(
-  list_facades(),
+  .registry_entries(),
   class = c("facade_registry", "list")
 )

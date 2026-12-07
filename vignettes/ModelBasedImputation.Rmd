@@ -67,7 +67,7 @@ routes <- dplyr::distinct(filled$data_long(), protein_Id, imputation_route)
 table(routes$imputation_route)
 ```
 
-`MissingHelpers` estimates the LOD from the data. Groups in which a protein is observed in only one sample, or in the fewest samples, are the closest the data comes to the detection limit; the LOD is the median of their mean intensities. Pass `lod` to `build_contrast_analysis()` to use a LOD of your own.
+`MissingHelpers` estimates the LOD from the data. Groups in which a protein is observed in only one sample, or in the fewest samples, are the closest the data comes to the detection limit; the LOD is the median of their mean intensities. To use a LOD of your own, pass it with the method: `build_contrast_analysis(..., method = list(name = "lm_impute", lod = 20))`.
 
 ```{r lod}
 MissingHelpers$new(lfq)$get_lod()

@@ -344,7 +344,7 @@ limma_columns <- ContrastConfiguration$new(
 limma_comparison <- ContrastsComparison$new(
   list(
     plain_limma = contrasts_table(plain_limma, model_name = "plain limma", config = limma_columns),
-    limma_unweighted = build_contrast_analysis(lfq_protein, "~ group_", contrasts, method = "limma", weights = NULL),
+    limma_unweighted = build_contrast_analysis(lfq_protein, "~ group_", contrasts, method = list(name = "limma", weights = NULL)),
     limma = analyses$limma
   ),
   fdr_threshold = 0.1

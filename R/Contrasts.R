@@ -256,11 +256,12 @@ Contrasts <- R6::R6Class(
         # Stamp model_name uniformly with the model identity. Rescue/imputation
         # state lives in a separate `estimate_type` column: rows refit from an
         # LOD-imputed model (flagged by impute_refit_singular) get
-        # "lod_imputed", everything else "observed".
+        # "lod_imputed", everything else "observed". Models of build_model_impute() also pass on
+        # `lod_weight_sum`, the weight their LOD rows received.
         estimate_type <- "observed"
         if ("imputed" %in% colnames(self$models)) {
           imputed_lookup <- self$models |>
-            dplyr::select(dplyr::all_of(c(self$feature_id, "imputed")))
+            dplyr::select(dplyr::all_of(c(self$feature_id, "imputed")), dplyr::any_of("lod_weight_sum"))
           contrast_result <- dplyr::left_join(
             contrast_result,
             imputed_lookup,

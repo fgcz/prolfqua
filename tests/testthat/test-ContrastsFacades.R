@@ -506,21 +506,89 @@ test_that("facade constructors name their arguments instead of taking ...", {
   }
   lfq <- make_protein_lfqdata()$lfqdata
   contrasts <- c(AvsCtrl = "group_A - group_Ctrl")
-  expect_error(build_contrast_analysis(lfq, MODELSTR, contrasts, method = "lm", trend = TRUE), "unused argument")
-  skip_if_not_installed("logistf")
-  expect_error(build_contrast_analysis(lfq, MODELSTR, contrasts, method = "firth", trend = TRUE), "unused argument")
+  expect_error(
+    build_contrast_analysis(lfq, MODELSTR, contrasts, method = list(name = "lm", trend = TRUE)),
+    "`trend`",
+    class = "prolfqua_error_bad_argument"
+  )
+  expect_error(
+    build_contrast_analysis(lfq, MODELSTR, contrasts, method = list(name = "firth", trend = TRUE)),
+    "`trend`",
+    class = "prolfqua_error_bad_argument"
+  )
 })
 
 test_that("limma trend and robust and the rlm controls reach the fit", {
   lfq <- make_protein_lfqdata()$lfqdata
   contrasts <- c(AvsCtrl = "group_A - group_Ctrl")
   default <- build_contrast_analysis(lfq, MODELSTR, contrasts, method = "limma")$get_contrasts()
-  trended <- build_contrast_analysis(lfq, MODELSTR, contrasts, method = "limma", trend = TRUE)$get_contrasts()
+  trended <- build_contrast_analysis(
+    lfq,
+    MODELSTR,
+    contrasts,
+    method = list(name = "limma", trend = TRUE)
+  )$get_contrasts()
   expect_false(isTRUE(all.equal(default$p.value, trended$p.value)))
   expect_equal(default$estimate, trended$estimate)
   expect_error(
-    build_contrast_analysis(lfq, MODELSTR, contrasts, method = "rlm", control = list(no_such_control = 1)),
+    build_contrast_analysis(lfq, MODELSTR, contrasts, method = list(name = "rlm", control = list(no_such_control = 1))),
     "no_such_control",
     class = "prolfqua_error_bad_argument"
   )
+})
+
+test_that("a method string is shorthand for a list holding only the name", {
+  lfq <- make_protein_lfqdata()$lfqdata
+  by_string <- build_contrast_analysis(lfq, MODELSTR, CONTRASTS, method = "limma")$get_contrasts()
+  by_list <- build_contrast_analysis(lfq, MODELSTR, CONTRASTS, method = list(name = "limma"))$get_contrasts()
+  expect_equal(by_list, by_string)
+})
+
+test_that("a parameter the method does not take is refused before fitting", {
+  lfq <- make_protein_lfqdata()$lfqdata
+  local_mocked_bindings(.build_model_strategy = function(...) stop("fitted"))
+  expect_error(
+    build_contrast_analysis(lfq, MODELSTR, CONTRASTS, method = list(name = "lm", lod = 20)),
+    "parameters of method `lm`: `weights`",
+    class = "prolfqua_error_bad_argument"
+  )
+  expect_error(
+    build_contrast_analysis(lfq, MODELSTR, CONTRASTS, method = list(name = "ropeca_nested", weights = NULL)),
+    "it takes none",
+    class = "prolfqua_error_bad_argument"
+  )
+  for (malformed in list(list("lm"), list(weights = NULL), list(name = "lm", weights = NULL, weights = "x"))) {
+    expect_error(
+      build_contrast_analysis(lfq, MODELSTR, CONTRASTS, method = malformed),
+      "uniquely named parameters",
+      class = "prolfqua_error_bad_argument"
+    )
+  }
+})
+
+test_that("the analysis record holds the method with every parameter as resolved", {
+  lfq <- make_protein_lfqdata()$lfqdata
+  fa <- build_contrast_analysis(lfq, MODELSTR, CONTRASTS, method = list(name = "lm_impute", lod = 20))
+  method <- utils::tail(settings(fa), 1)$args[[1]]$method
+  expect_equal(
+    method,
+    list(
+      name = "lm_impute",
+      lod = 20,
+      borrow_method = "sigma",
+      df_method = "observed",
+      weights = lfq$nr_children_col(),
+      lod_weight = "rescue"
+    )
+  )
+  default <- build_contrast_analysis(lfq, MODELSTR, CONTRASTS, method = "lm")
+  expect_equal(utils::tail(settings(default), 1)$args[[1]]$method, list(name = "lm", weights = lfq$nr_children_col()))
+})
+
+test_that("list_facades() lists each method's parameters and defaults", {
+  facades <- list_facades()
+  expect_equal(facades$lm$params, c(weights = "lfqdata$nr_children_col()"))
+  expect_equal(names(facades$lm_impute$params), c("lod", "borrow_method", "df_method", "weights", "lod_weight"))
+  expect_equal(facades$ropeca_nested$params, stats::setNames(character(0), character(0)))
+  expect_null(FACADE_REGISTRY$lm$params)
 })
