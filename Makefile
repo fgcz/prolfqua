@@ -14,7 +14,7 @@ CHECK_CMD ?= Rscript -e "devtools::check()"
 CHECK_FAST_CMD ?= Rscript -e "devtools::check(build_args = '--no-build-vignettes', args = '--no-vignettes', vignettes = FALSE)"
 CHECK_BIOC_CMD ?= Rscript -e "BiocCheck::BiocCheck()"
 BUILD_VIGNETTES_CMD ?= Rscript -e "devtools::build_vignettes()"
-TEST_CMD ?= Rscript -e "devtools::test()"
+TEST_CMD ?= Rscript -e "devtools::test(stop_on_failure = TRUE)"
 COVERAGE_CMD ?= Rscript -e "covr::package_coverage() |> print()"
 INSTALL_CMD ?= R CMD INSTALL $(TARBALL)
 INSTALL_BUILD_TARGET ?= build
