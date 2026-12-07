@@ -1,3 +1,8 @@
+# prolfqua 1.11.1
+
+- The "Low-level API" article uses the 1.11.0 column names (`is_singular`, `estimate`); it stopped on `isSingular`.
+- The `ContrastsPlotter` example runs its plotly plots only when plotly is installed.
+
 # prolfqua 1.11.0
 
 The public API follows one naming scheme: snake_case functions, methods, arguments and result columns, broom's column names where broom has one, and UpperCamelCase only for R6 class names. Renamed functions, methods and arguments keep working for one Bioconductor release with a deprecation warning; renamed result columns change without warning.

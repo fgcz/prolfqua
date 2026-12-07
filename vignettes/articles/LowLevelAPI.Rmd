@@ -44,7 +44,7 @@ The facade keeps its intermediate objects: `fa$model` is the model, `fa$contrast
 
 ```{r modelDf}
 mod$model_df |>
-  dplyr::select(protein_Id, has_model_fit, isSingular, nr_coef_not_NA, sigma, df.residual) |>
+  dplyr::select(protein_Id, has_model_fit, is_singular, nr_coef_not_NA, sigma, df.residual) |>
   head()
 ```
 
@@ -86,7 +86,7 @@ A contrast string refers to group means, not to coefficients. `fa$contrast$get_l
 weights <- fa$contrast$get_linfct()
 weights
 drop(weights %*% coef(fit))
-dplyr::filter(fa$get_contrasts(), protein_Id == fa$model$model_df$protein_Id[1])[, c("contrast", "diff")]
+dplyr::filter(fa$get_contrasts(), protein_Id == fa$model$model_df$protein_Id[1])[, c("contrast", "estimate")]
 ```
 
 If another level were the reference, the coefficients and the weights would change, but each contrast of group means would estimate the same difference.
@@ -115,7 +115,7 @@ unique(model.matrix(fit2))
 weights2 <- fa2$contrast$get_linfct()
 weights2[!startsWith(rownames(weights2), "avg_"), ]
 drop(weights2 %*% coef(fit2))[names(contrasts2)]
-dplyr::filter(fa2$get_contrasts(), protein_Id == fa2$model$model_df$protein_Id[1])[, c("contrast", "diff")]
+dplyr::filter(fa2$get_contrasts(), protein_Id == fa2$model$model_df$protein_Id[1])[, c("contrast", "estimate")]
 ```
 
 The weights assume categorical predictors and the usual intercept-based coding; they do not give marginal means for continuous covariates or other contrast codings. When a protein lacks a factor combination, a contrast that needs a coefficient the protein cannot estimate is `NA` for that protein; `build_contrast_analysis()` rejects a group that is absent from the whole dataset.

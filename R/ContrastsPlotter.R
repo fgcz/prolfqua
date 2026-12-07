@@ -23,17 +23,18 @@
 #'   score =list(list(score = "statistic",  thresh = 5))
 #'   )
 #'
-#' stopifnot("plotly" %in% class(cp$volcano_plotly()$FDR))
 #' stopifnot("ggplot" %in% class(cp$score_plot(legend=FALSE)$statistic))
 #' p <- cp$histogram()
 #' stopifnot("ggplot" %in% class(p$FDR))
 #' stopifnot("ggplot" %in% class(p$p.value))
 #' res <- cp$volcano()
 #' stopifnot("ggplot" %in% class(res$FDR))
-#' res_plotly <- cp$volcano_plotly()
-#' stopifnot("plotly" %in% class(res_plotly$FDR))
 #' stopifnot("ggplot" %in%  class(cp$ma_plot()))
-#' stopifnot("plotly" %in%   class(cp$ma_plotly(rank=TRUE)))
+#' if (requireNamespace("plotly", quietly = TRUE)) {
+#'   res_plotly <- cp$volcano_plotly()
+#'   stopifnot("plotly" %in% class(res_plotly$FDR))
+#'   stopifnot("plotly" %in% class(cp$ma_plotly(rank = TRUE)))
+#' }
 #' res  <- cp$barplot_threshold()
 #' stopifnot("ggplot" %in% class(res$FDR$plot))
 #' stopifnot("ggplot" %in%  class(cp$histogram_diff()))
