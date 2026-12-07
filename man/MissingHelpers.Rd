@@ -30,7 +30,7 @@ mh$get_lod()
 
     \item{\code{config}}{AnalysisConfiguration of the LFQData}
 
-    \item{\code{prob}}{quantile of groups with one observed value to estimate LOD}
+    \item{\code{prob}}{quantile of the values of the groups at most half observed that is the LOD}
 
     \item{\code{stats}}{data.frame with group statistics}
   }
@@ -52,14 +52,14 @@ mh$get_lod()
   initialize
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{MissingHelpers$new(lfqdata, prob = 0.5)}
+    \preformatted{MissingHelpers$new(lfqdata, prob = 0.1)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{lfqdata}}{\link{LFQData} object}
-      \item{\code{prob}}{default 0.5, median of groups with one observed value}
+      \item{\code{prob}}{default 0.1, the 10\% quantile of the values of the groups at most half observed}
     }
     \if{html}{\out{</div>}}
   }
@@ -85,10 +85,13 @@ mh$get_lod()
 \if{latex}{\out{\hypertarget{method-MissingHelpers-get_lod}{}}}
 \subsection{\code{MissingHelpers$get_lod()}}{
   determine limit of detection
-computes quantile of abundances in groups with a single observation;
-without such groups, of the partly observed groups with the fewest
-observations, and when every group is complete or empty, the lowest
-group mean
+A group is a feature in one combination of factor levels. The observed
+values of the groups at most half observed are collected, groups seen
+once first, then twice, and so on, until there are at least 100; the LOD
+is their \code{prob} quantile. If these groups hold fewer than 100 values, the
+partly observed groups are collected the same way and the LOD is the 5\%
+quantile; if these too hold fewer, it is the 1\% quantile of all observed
+values.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{MissingHelpers$get_lod()}

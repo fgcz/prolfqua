@@ -25,15 +25,15 @@ MissingHelpers <- R6::R6Class(
     data = NULL,
     #' @field config AnalysisConfiguration of the LFQData
     config = NULL,
-    #' @field prob quantile of groups with one observed value to estimate LOD
-    prob = 0.5,
+    #' @field prob quantile of the values of the groups at most half observed that is the LOD
+    prob = 0.1,
     #' @field stats data.frame with group statistics
     stats = NULL,
     #' @description
     #' initialize
     #' @param lfqdata [LFQData] object
-    #' @param prob default 0.5, median of groups with one observed value
-    initialize = function(lfqdata, prob = 0.5) {
+    #' @param prob default 0.1, the 10% quantile of the values of the groups at most half observed
+    initialize = function(lfqdata, prob = 0.1) {
       if (!inherits(lfqdata, "LFQData")) {
         abort_bad_argument("lfqdata", "be an LFQData object")
       }
@@ -54,14 +54,22 @@ MissingHelpers <- R6::R6Class(
     },
     #' @description
     #' determine limit of detection
-    #' computes quantile of abundances in groups with a single observation;
-    #' without such groups, of the partly observed groups with the fewest
-    #' observations, and when every group is complete or empty, the lowest
-    #' group mean
+    #' A group is a feature in one combination of factor levels. The observed
+    #' values of the groups at most half observed are collected, groups seen
+    #' once first, then twice, and so on, until there are at least 100; the LOD
+    #' is their `prob` quantile. If these groups hold fewer than 100 values, the
+    #' partly observed groups are collected the same way and the LOD is the 5%
+    #' quantile; if these too hold fewer, it is the 1% quantile of all observed
+    #' values.
     #' @return numeric LOD
     get_lod = function() {
       if (is.null(private$.lod_cache)) {
-        private$.lod_cache <- .lod_from_group_stats(self$get_stats(), self$prob)
+        private$.lod_cache <- .lod_from_values(
+          self$data,
+          group_keys = c(self$config$hierarchy_keys(), self$config$factor_keys_depth()),
+          response = self$config$get_response(),
+          prob = self$prob
+        )
       }
       private$.lod_cache
     }
@@ -71,23 +79,57 @@ MissingHelpers <- R6::R6Class(
   )
 )
 
-#' Groups seen once are the nearest the data comes to its detection limit. A
+#' The groups seen least often are the nearest the data comes to its detection limit. Their values are collected,
 #'
-#' nearly complete dataset can have none while one feature still misses a whole
-#' group and needs a value to refit, so the partly observed groups with the
-#' fewest observations stand in, and when every group is complete or empty, the
-#' lowest group mean.
-#' @param stats group means and observation counts
-#' @param prob quantile used to estimate the detection limit
+#' groups seen once first, then twice, and so on, until at least `min_values` are collected: from the groups at most
+#' half observed, with `prob` as quantile; else from all partly observed groups, whose higher values the lower 5%
+#' quantile offsets; else the 1% quantile of all observed values. A group of one sample seen once counts as at most
+#' half observed.
+#' @param data long-format data with one row per feature and sample, missing values as NA
+#' @param group_keys columns that define a group: the hierarchy keys and the factors
+#' @param response response column
+#' @param prob quantile of the values of the groups at most half observed that is the LOD
+#' @param min_values number of values to collect
 #' @noRd
-#' @srrstats {G2.15} LOD estimation excludes unavailable group means; summaries over possibly missing values set `na.rm`
+#' @srrstats {G2.15} LOD estimation uses the observed values only; summaries over possibly missing values set `na.rm`
 #'   explicitly or filter NA first (moderation prior df, topN q-value, ROPECA), and `which_missing()` rejects NA.
-.lod_from_group_stats <- function(stats, prob) {
-  measured <- dplyr::filter(stats, .data$nrMeasured > 0)
-  partial <- dplyr::filter(measured, .data$nrMeasured == 1 | .data$nrMeasured < .data$nrReplicates)
-  if (nrow(partial) == 0) {
-    return(if (nrow(measured) == 0) NA_real_ else min(measured$meanAbundance))
+.lod_from_values <- function(data, group_keys, response, prob, min_values = 100) {
+  data <- dplyr::mutate(
+    data,
+    nr_samples = dplyr::n(),
+    nr_measured = sum(!is.na(.data[[response]])),
+    .by = dplyr::all_of(group_keys)
+  )
+  observed <- data[!is.na(data[[response]]), ]
+  if (nrow(observed) == 0) {
+    return(NA_real_)
   }
-  fewest <- dplyr::filter(partial, .data$nrMeasured == min(.data$nrMeasured))
-  unname(stats::quantile(fewest$meanAbundance, probs = prob, na.rm = TRUE))
+  seen_once <- observed$nr_measured == 1
+  at_most_half <- seen_once | observed$nr_measured <= observed$nr_samples / 2
+  partly <- seen_once | observed$nr_measured < observed$nr_samples
+  collected <- .values_by_tier(observed[[response]][at_most_half], observed$nr_measured[at_most_half], min_values)
+  if (!is.null(collected)) {
+    return(unname(stats::quantile(collected, prob)))
+  }
+  collected <- .values_by_tier(observed[[response]][partly], observed$nr_measured[partly], min_values)
+  if (!is.null(collected)) {
+    return(unname(stats::quantile(collected, 0.05)))
+  }
+  unname(stats::quantile(observed[[response]], 0.01))
+}
+
+#' The values of the groups seen once, then twice, and so on, up to the first number of observations at which at
+#'
+#' least `min_values` values are collected; NULL if all of them together are fewer.
+#' @param values observed values
+#' @param nr_measured number of observed values of the group of each value
+#' @param min_values number of values to collect
+#' @noRd
+.values_by_tier <- function(values, nr_measured, min_values) {
+  collected <- cumsum(table(nr_measured))
+  enough <- which(collected >= min_values)
+  if (length(enough) == 0) {
+    return(NULL)
+  }
+  values[nr_measured <= as.integer(names(collected)[min(enough)])]
 }

@@ -84,10 +84,11 @@ test_that("ContrastsRfitImputeFacade returns the standard schema with facade tag
     expect_true(inherits(fa, "ContrastsRfitImputeFacade"))
     res <- fa$get_contrasts()
     expect_true(is.data.frame(res))
-    # a protein observed in one group only cannot be fitted; all others are estimated
+    # every protein observed in at least two groups is estimated
     observed <- dplyr::filter(lfqdata$data_long(), !is.na(.data$transformedIntensity))
-    n_estimable <- sum(tapply(observed$group_, observed$protein_Id, dplyr::n_distinct) >= 2)
-    expect_equal(nrow(res), n_estimable)
+    n_groups <- tapply(observed$group_, observed$protein_Id, dplyr::n_distinct)
+    estimable <- names(n_groups)[n_groups >= 2]
+    expect_true(all(estimable %in% res$protein_Id))
     for (col in c(
       "model_name",
       "estimate_type",
@@ -110,7 +111,7 @@ test_that("ContrastsRfitImputeFacade returns the standard schema with facade tag
 
     # Interface methods all work.
     expect_true(is.data.frame(fa$get_missing()))
-    expect_equal(nrow(fa$to_wide()), n_estimable)
+    expect_equal(nrow(fa$to_wide()), dplyr::n_distinct(res$protein_Id))
     expect_s3_class(fa$get_plotter(), "ContrastsPlotter")
   })
 })

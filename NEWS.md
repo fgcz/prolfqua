@@ -1,3 +1,11 @@
+# prolfqua 1.14.0
+
+The limit of detection (LOD) that the imputing methods enter for missing values is estimated anew, lower and closer to where values go missing.
+
+## Behaviour changes
+
+- `MissingHelpers$get_lod()`, and with it the LOD of `lm_impute`, `limma_impute`, `limma_voom_impute`, `rfit_impute` and `hurdle_nested` when no `lod` is given: the observed values of the groups (a protein in one combination of factor levels) at most half observed are collected, groups seen once first, then twice, until there are at least 100; the LOD is their 10% quantile (`prob`, default 0.1, was 0.5). If these groups hold fewer than 100 values, the partly observed groups are collected the same way and the LOD is their 5% quantile; if these too hold fewer, the 1% quantile of all observed values. Before, the LOD was the median of the groups seen once, which lies above most values that go missing. In the six prolfquabenchmark datasets the LOD now sits at 0.4-0.8% of the observed values (was 4.5-25.6%), and the spiked-in proteins rank better: pAUC at 10% FPR of `lm_impute` +0.1 to +13.7 (mean 75.1 to 80.5), of `hurdle_nested` +1.3 to +9.2 (mean 79.3 to 84.3).
+
 # prolfqua 1.13.0
 
 `build_contrast_analysis()` takes the method and its parameters as one named list, and `lm_impute` can weight the values it enters at the limit of detection (LOD) by their detection probability.

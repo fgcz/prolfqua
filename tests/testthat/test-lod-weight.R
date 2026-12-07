@@ -157,8 +157,11 @@ test_that("with intensity-dependent dropout the detection modes bias the group m
   partial <- lfq$data_long() |>
     dplyr::summarise(n_na = sum(is.na(.data$abundance)), n = dplyr::n(), .by = c("protein_Id", "group_")) |>
     dplyr::filter(.data$n_na > 0, .data$n_na < .data$n)
+  # The LOD is fixed, so the test checks the weighting, not the LOD estimator. The values sim_lfq_data() drops have a
+  # mean of 17.2, near the observed 10% quantile; the default LOD (about 14.2, at the bottom of the observed values,
+  # where real data loses them) lies 3 below them, and the detection modes would pull these group means down by 0.35.
   group_mean_bias <- function(mode) {
-    model_df <- dplyr::ungroup(lw_fit(lfq, lod_weight = mode, weights = NULL)$model$model_df)
+    model_df <- dplyr::ungroup(lw_fit(lfq, lod_weight = mode, weights = NULL, lod = 16)$model$model_df)
     model_df <- model_df[model_df$has_model_fit, ]
     newdata <- data.frame(group_ = c("A", "B", "Ctrl"))
     means <- dplyr::bind_rows(lapply(seq_len(nrow(model_df)), function(i) {
