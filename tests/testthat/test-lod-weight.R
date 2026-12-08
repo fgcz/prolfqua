@@ -24,10 +24,10 @@ lw_partial_gaps <- function(n_proteins = 20, n_na = 2) {
 local_detection_probability <- function(p, env = parent.frame()) {
   real <- .detection_probability
   local_mocked_bindings(
-    .detection_probability = function(lfqdata, model_df, lod, lod_weight) {
-      cells <- real(lfqdata, model_df, lod, lod_weight)
+    .detection_probability = function(lfqdata, model_df, lod, lod_weight, weights) {
+      cells <- real(lfqdata, model_df, lod, lod_weight, weights)
       cells$p_missing <- p
-      cells
+      .curve_weights(cells)
     },
     .env = env
   )
@@ -44,7 +44,7 @@ lw_detection <- function(lose, lod_weight, lod = 14) {
     dplyr::mutate(n_observed = sum(!is.na(.data$abundance)), .by = c("protein_Id", "group_")) |>
     dplyr::mutate(first_sample = .data$sampleName == sim$data$sampleName[1])
   dplyr::inner_join(
-    .detection_probability(lfq, model$model_df, lod = lod, lod_weight = lod_weight),
+    .detection_probability(lfq, model$model_df, lod = lod, lod_weight = lod_weight, weights = NULL),
     cells,
     by = c("protein_Id", "sampleName")
   )
@@ -62,7 +62,7 @@ lw_random_loss_p <- function(rate_first, rate_rest, lod_weight) {
 }
 
 test_that("values missing at random get no weight: P counts only the missing rate above the top quarter's", {
-  for (mode in c("detection", "detection_p0_sample", "tobit")) {
+  for (mode in c("detection", "detection_p0_sample", "tobit", "posterior")) {
     p <- lw_random_loss_p(0.2, 0.2, mode)
     # the curve alone gives about 0.2 everywhere
     expect_lt(mean(p$p_missing), 0.05, label = mode)
@@ -70,7 +70,7 @@ test_that("values missing at random get no weight: P counts only the missing rat
 })
 
 test_that("p0 per sample: a sample with more random loss gets no extra weight", {
-  for (mode in c("detection_p0_sample", "tobit")) {
+  for (mode in c("detection_p0_sample", "tobit", "posterior")) {
     p <- lw_random_loss_p(0.4, 0.1, mode)
     # with one p0 for all samples, P in the first sample would be about (0.4 - 0.125) / (1 - 0.125) = 0.31
     expect_lt(mean(p$p_missing[p$first_sample]), 0.15, label = mode)
@@ -104,6 +104,46 @@ test_that("tobit values follow each sample's detection threshold, the LOD is one
   expect_true(all(detection$value == 17))
 })
 
+test_that("the weighted modes do not change when every observation weight is multiplied by a constant", {
+  sim <- sim_lfq_data(n_proteins = 100, weight_missing = 0.5, seed = 1)
+  sim$data$w <- withr::with_seed(2, sample(1:5, nrow(sim$data), replace = TRUE))
+  sim$data$w10 <- 10 * sim$data$w
+  lfq <- LFQData$new(sim$data, sim$config)
+  columns <- c("protein_Id", "contrast", "estimate", "std.error", "p.value")
+  for (mode in c("detection", "tobit", "posterior")) {
+    w1 <- lw_fit(lfq, lod_weight = mode, weights = "w")$get_contrasts()
+    w10 <- lw_fit(lfq, lod_weight = mode, weights = "w10")$get_contrasts()
+    expect_equal(w10[columns], w1[columns], label = mode)
+  }
+})
+
+test_that("posterior: values lost at random leave the estimates and standard errors of the observed-data lm", {
+  # the gaps fall on the first sample of each group, whatever the intensity, and no group is empty
+  lfq <- lw_partial_gaps(n_proteins = 200)
+  res <- lw_fit(lfq, lod_weight = "posterior")$get_contrasts()
+  lm <- suppressMessages(build_contrast_analysis(lfq, "~ group_", LW_CONTRASTS, "lm"))$get_contrasts()
+  columns <- c("protein_Id", "contrast", "estimate", "std.error", "df")
+  expect_equal(res[columns], lm[columns])
+})
+
+test_that("posterior values follow each sample's detection threshold, with information between 0 and 1", {
+  # every sample loses its values below its 20% quantile, the first sample below its 40% quantile
+  lose <- function(data) {
+    prob <- ifelse(data$sampleName == data$sampleName[1], 0.4, 0.2)
+    threshold <- stats::ave(as.numeric(seq_along(prob)), data$sampleName, FUN = function(i) {
+      stats::quantile(data$abundance[i], prob[i][1])
+    })
+    data$abundance < threshold
+  }
+  cells <- suppressWarnings(lw_detection(lose, "posterior"))
+  missing <- cells[is.na(cells$abundance) & cells$n_observed > 0, ]
+  expect_gt(mean(missing$value[missing$first_sample]), mean(missing$value[!missing$first_sample]) + 0.5)
+  expect_true(all(cells$information >= 0 & cells$information <= 1))
+  # one observation in the estimate; outside the residual sum of squares unless entered at the LOD (lw_detection: 14)
+  expect_true(all(missing$fit_weight == 1))
+  expect_true(all(missing$residual_weight[missing$value != 14] == 0))
+})
+
 test_that("rescue is the default and its LOD weight sum counts the LOD rows of rescued proteins", {
   lfq <- protein_lfqdata_fixture(weight_missing = 0.5)
   default <- lw_fit(lfq)$get_contrasts()
@@ -119,7 +159,7 @@ test_that("on complete data every lod_weight mode gives the lm results", {
   lfq <- protein_lfqdata_fixture(with_missing = FALSE)
   columns <- c("protein_Id", "contrast", "estimate", "std.error", "df", "p.value", "FDR")
   lm <- suppressMessages(build_contrast_analysis(lfq, "~ group_", LW_CONTRASTS, "lm"))$get_contrasts()
-  for (mode in c("detection", "detection_p0_sample", "tobit")) {
+  for (mode in c("detection", "detection_p0_sample", "tobit", "posterior")) {
     res <- lw_fit(lfq, lod_weight = mode)$get_contrasts()
     expect_equal(res[columns], lm[columns], label = mode)
     expect_true(all(res$lod_weight_sum == 0))
@@ -183,12 +223,12 @@ test_that("the detection curve reads P per cell from the observed-data fit, with
     ) |>
     dplyr::select("protein_Id", "sampleName", "group_", "group_mean", "n_observed")
   by_protein <- dplyr::inner_join(
-    .detection_probability(lfq, model$model_df, lod = 20, lod_weight = "detection"),
+    .detection_probability(lfq, model$model_df, lod = 20, lod_weight = "detection", weights = NULL),
     cells,
     by = c("protein_Id", "sampleName")
   )
   by_sample <- dplyr::inner_join(
-    .detection_probability(lfq, model$model_df, lod = 20, lod_weight = "tobit"),
+    .detection_probability(lfq, model$model_df, lod = 20, lod_weight = "tobit", weights = NULL),
     cells,
     by = c("protein_Id", "sampleName")
   )
@@ -257,4 +297,5 @@ test_that("with intensity-dependent dropout the detection modes bias the group m
   # tobit does not use the LOD set near the dropped values; it takes the group mean and the residual standard deviation
   # from the observed values, which the dropout biases up and down, so it removes less of the bias (0.22 to 0.14)
   expect_lt(abs(group_mean_bias("tobit")), rescue * 0.75)
+  expect_lt(abs(group_mean_bias("posterior")), rescue / 2)
 })

@@ -545,11 +545,14 @@ ContrastsRfitFacade <- R6::R6Class(
 #' variance is not underestimated by the constant imputation.
 #'
 #' With \code{lod_weight = "detection"}, \code{"detection_p0_sample"} or \code{"tobit"}, every protein with missing
-#' values is refitted: each missing value enters with weight P, the missing rate of cells whose observed-data fit has
+#' values is refitted: each missing value counts P typical observations (P times the harmonic mean of the protein's
+#' weights); P is the missing rate of cells whose observed-data fit has
 #' the cell's value (with \code{"tobit"}, in that sample), less p0, the missing rate of the top quarter of values (per
 #' sample except with \code{"detection"}), which does not depend on intensity: P = max(0, (P - p0) / (1 - p0)). It
 #' enters at the LOD, with \code{"tobit"} at the mean of the protein's normal below the sample's detection threshold.
-#' P = 1 and the LOD in a group without observations. Its residual
+#' P = 1 and the LOD in a group without observations. With \code{"posterior"} each missing value enters at its mean
+#' given that it is missing, from a probit curve with a random-loss floor per sample, counts as one observation in the
+#' estimate, by its information in the standard errors, and not in the residual variance. Its residual
 #' variance has \code{n_observed - p} degrees of freedom; below 2 it is borrowed as above.
 #'
 #' @return An R6 class generator.
@@ -580,8 +583,10 @@ ContrastsLMImputeFacade <- R6::R6Class(
     #'   \code{lfqdata$nr_children_col()}). Pass \code{NULL} for unweighted.
     #' @param lod_weight weight P and value of each missing response: "rescue" (at the LOD, P = 1 for proteins
     #'   without an observed-data fit, 0 otherwise), "detection" (at the LOD, P per cell from the detection curve on
-    #'   the observed-data fit's value at the cell), "detection_p0_sample" (as "detection", p0 per sample) or "tobit"
-    #'   (curve with a sample term, p0 per sample, value below the sample's detection threshold)
+    #'   the observed-data fit's value at the cell), "detection_p0_sample" (as "detection", p0 per sample), "tobit"
+    #'   (curve with a sample term, p0 per sample, value below the sample's detection threshold) or "posterior"
+    #'   (probit curve with a random-loss floor per sample; each missing response at its posterior mean, counted as one
+    #'   observation in the estimate and by its information in the standard errors)
     initialize = function(
       lfqdata,
       modelstr,
@@ -590,7 +595,7 @@ ContrastsLMImputeFacade <- R6::R6Class(
       borrow_method = c("sigma", "vcov"),
       df_method = c("observed", "borrowed"),
       weights = lfqdata$nr_children_col(),
-      lod_weight = c("rescue", "detection", "detection_p0_sample", "tobit")
+      lod_weight = c("rescue", "detection", "detection_p0_sample", "tobit", "posterior")
     ) {
       borrow_method <- match.arg(borrow_method)
       df_method <- match.arg(df_method)

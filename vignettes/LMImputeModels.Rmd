@@ -98,6 +98,7 @@ cells <- dplyr::mutate(cells,
 | `"detection"` | every protein with missing values | curve `missing ~ x`, one $p_0$ | LOD |
 | `"detection_p0_sample"` | every protein with missing values | curve `missing ~ x`, $p_0$ per sample | LOD |
 | `"tobit"` | every protein with missing values | curve `missing ~ x + sample`, $p_0$ per sample | mean below the sample's detection threshold |
+| `"posterior"` | every protein with missing values | 1 in the estimate, its information $f_{ij}$ in the standard errors | mean given that it is missing |
 
 The mode is set in the method list:
 
@@ -110,7 +111,8 @@ build_contrast_analysis(lfqdata, "~ group_", contrasts, method = list(name = "lm
 - $i$: protein; $j$: sample; $y_{ij}$: response (log2 intensity)
 - $O_i$, $M_i$: samples in which protein $i$ is observed or missing; $n_i = |O_i|$
 - $\mathbf d_j$: row of sample $j$ in the design matrix of the model formula (e.g. `~ group_`); $p$: number of coefficients
-- $w_{ij}$: observation weight, by default the number of peptides (`nr_children`)
+- $w_{ij}$: observation weight, by default the number of peptides (`nr_children`); an observation of weight $w_{ij}$ has variance $\sigma_i^2 / w_{ij}$
+- $\bar w_i = n_i / \sum_{j \in O_i} w_{ij}^{-1}$: weight of a typical observation of protein $i$, the harmonic mean of its observed weights; $\bar w_i = 1$ without weights
 - $\phi$, $\Phi$: density and distribution function of the standard normal
 
 # The observed-data fit
@@ -123,7 +125,7 @@ $$
 \hat\sigma_i^2 = \frac{1}{n_i - p} \sum_{j \in O_i} w_{ij} \left(y_{ij} - \mathbf d_j^\top \hat{\boldsymbol\beta}_i\right)^2 .
 $$
 
-Its value at a cell is $x_{ij} = \mathbf d_j^\top \hat{\boldsymbol\beta}_i$; in `~ group_` that is the observed mean of the cell's group. A cell is *predictable* when the fit has no NA coefficient and every factor level of $\mathbf d_j$ is observed for protein $i$. A cell of a group without observations is not.
+A typical observation has standard deviation $\hat\sigma_{ci} = \hat\sigma_i / \sqrt{\bar w_i}$. Its value at a cell is $x_{ij} = \mathbf d_j^\top \hat{\boldsymbol\beta}_i$; in `~ group_` that is the observed mean of the cell's group. A cell is *predictable* when the fit has no NA coefficient and every factor level of $\mathbf d_j$ is observed for protein $i$. A cell of a group without observations is not.
 
 The fit *fails* for a protein when it has no fit, is singular, or has fewer coefficients than the other proteins, usually because a group has no observations.
 
@@ -138,24 +140,24 @@ One value for the whole dataset:
 
 # The refit
 
-A protein that is refitted gets one row per missing cell, with value $v_{ij}$ and weight $P_{ij}$:
+A protein that is refitted gets one row per missing cell, with value $v_{ij}$ and weight $P_{ij} \bar w_i$, $P_{ij}$ times the weight of a typical observation:
 
 $$
-\tilde{\boldsymbol\beta}_i = \arg\min_{\boldsymbol\beta} \left[ \sum_{j \in O_i} w_{ij} \left(y_{ij} - \mathbf d_j^\top \boldsymbol\beta\right)^2 + \sum_{j \in M_i} P_{ij} \left(v_{ij} - \mathbf d_j^\top \boldsymbol\beta\right)^2 \right].
+\tilde{\boldsymbol\beta}_i = \arg\min_{\boldsymbol\beta} \left[ \sum_{j \in O_i} w_{ij} \left(y_{ij} - \mathbf d_j^\top \boldsymbol\beta\right)^2 + \sum_{j \in M_i} P_{ij} \bar w_i \left(v_{ij} - \mathbf d_j^\top \boldsymbol\beta\right)^2 \right].
 $$
 
-In `~ group_` with $w_{ij} = 1$, the mean of group $g$ becomes
+Multiplying every weight $w_{ij}$ by a constant changes neither the refit nor its tests. In `~ group_` with $w_{ij} = 1$, the mean of group $g$ becomes
 
 $$
 \tilde\mu_{ig} = \frac{\sum_{j \in O_{ig}} y_{ij} + \sum_{j \in M_{ig}} P_{ij}\, v_{ij}}{n_{ig} + \sum_{j \in M_{ig}} P_{ij}} ,
 $$
 
-so $P_{ij}$ is how much a missing value counts relative to an observed one. With $P_{ij} = 0$ for all missing cells, the refit is the observed-data fit.
+so $P_{ij}$ is how much a missing value counts relative to a typical observation. With $P_{ij} = 0$ for all missing cells, the refit is the observed-data fit.
 
 The residual variance counts the entered rows with their weights, but not in the degrees of freedom:
 
 $$
-\tilde\sigma_i^2 = \frac{1}{n_i - p} \left[ \sum_{j \in O_i} w_{ij}\, \tilde r_{ij}^2 + \sum_{j \in M_i} P_{ij}\, \tilde r_{ij}^2 \right],
+\tilde\sigma_i^2 = \frac{1}{n_i - p} \left[ \sum_{j \in O_i} w_{ij}\, \tilde r_{ij}^2 + \sum_{j \in M_i} P_{ij} \bar w_i\, \tilde r_{ij}^2 \right],
 \qquad
 \widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 \left(\mathbf D_i^\top \mathbf W_i \mathbf D_i\right)^{-1},
 $$
@@ -291,17 +293,17 @@ ggplot(per_sample, aes(x = x, y = value, group = sample, colour = kind)) +
 
 # The Tobit value
 
-`"detection"` and `"detection_p0_sample"` enter every missing value at the LOD, one value for all proteins and samples. `"tobit"` enters the expected value of a censored observation instead. The response is taken as normal around the observed-data fit, $y_{ij} \sim N(x_{ij}, \hat\sigma_i^2)$, and censored below the threshold $t_j$ of its sample:
+`"detection"` and `"detection_p0_sample"` enter every missing value at the LOD, one value for all proteins and samples. `"tobit"` enters the expected value of a censored observation instead. The response is taken as normal around the observed-data fit with the standard deviation of a typical observation, $y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)$, and censored below the threshold $t_j$ of its sample:
 
 $$
-v_{ij} = \operatorname{E}\left[y_{ij} \mid y_{ij} < t_j\right] = x_{ij} - \hat\sigma_i\, \frac{\phi(\alpha_{ij})}{\Phi(\alpha_{ij})},
+v_{ij} = \operatorname{E}\left[y_{ij} \mid y_{ij} < t_j\right] = x_{ij} - \hat\sigma_{ci}\, \frac{\phi(\alpha_{ij})}{\Phi(\alpha_{ij})},
 \qquad
-\alpha_{ij} = \frac{t_j - x_{ij}}{\hat\sigma_i} .
+\alpha_{ij} = \frac{t_j - x_{ij}}{\hat\sigma_{ci}} .
 $$
 
 - $t_j \gg x_{ij}$: the threshold cuts off almost nothing, $v_{ij} \to x_{ij}$
 - $t_j \ll x_{ij}$: only the lower tail is cut off, $v_{ij} \to t_j$ from below
-- $\hat\sigma_i$ not finite ($n_i \le p$): the median $\hat\sigma$ of all proteins
+- $\hat\sigma_{ci}$ not finite ($n_i \le p$): the median $\hat\sigma_c$ of all proteins
 
 The threshold $t_j$ is where the censoring probability of sample $j$ reaches one half:
 
@@ -377,11 +379,77 @@ $$
 \ell_i(\boldsymbol\beta, \sigma) = \sum_{j \in O_i} \log \frac{1}{\sigma} \phi\!\left(\frac{y_{ij} - \mathbf d_j^\top \boldsymbol\beta}{\sigma}\right) + \sum_{j \in M_i} \log \Phi\!\left(\frac{t_j - \mathbf d_j^\top \boldsymbol\beta}{\sigma}\right).
 $$
 
-The one step takes $x_{ij}$ and $\hat\sigma_i$ from the observed values instead. Censoring biases the observed mean up and the observed spread down, so the entered values stay somewhat high, and some of the bias of the group means remains.
+The one step takes $x_{ij}$ and $\hat\sigma_{ci}$ from the observed values instead. Censoring biases the observed mean up and the observed spread down, so the entered values stay somewhat high, and some of the bias of the group means remains.
+
+# The posterior of a missing cell
+
+`"posterior"` replaces the weight read off a curve and the hard cut at $t_j$ by the distribution of the missing response itself. Detection is a probit curve with a random-loss floor per sample,
+
+$$
+\pi_j(x_{ij}) = p_{0j} + (1 - p_{0j})\, \Phi(\eta_{ij}), \qquad \eta_{ij} = a + s_j + b\, x_{ij},
+$$
+
+fitted by maximum likelihood over all cells, $p_{0j}$ included. The floor is part of the model, so the sample term $s_j$ no longer takes up random loss (Figure \@ref(fig:sample-curves)).
+
+Let the response be normal around the observed-data fit, $y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)$, and let it be censored with probability $\Phi(c_j + d\, y_{ij})$. Integrated over the response, that is a probit curve on $x_{ij}$ with slope $b = d / \sqrt{1 + d^2 \hat\sigma_{ci}^2}$. So $k_i = \hat\sigma_{ci} b$, kept within $[-1, 1]$, says how sharp the curve is on the scale of the protein's noise: $|k_i| \to 1$ is a hard threshold, $k_i \to 0$ a curve much wider than the noise. With $\lambda_{ij} = \phi(\eta_{ij}) / \Phi(\eta_{ij})$, a missing cell
+
+- was censored, not lost at random, with probability $w_{ij} = \dfrac{(1 - p_{0j})\, \Phi(\eta_{ij})}{p_{0j} + (1 - p_{0j})\, \Phi(\eta_{ij})}$ (reported as P)
+- has the mean $v_{ij} = \operatorname{E}[y_{ij} \mid \text{missing}] = x_{ij} + w_{ij}\, \hat\sigma_{ci}\, k_i\, \lambda_{ij}$
+- has the variance $\operatorname{Var}[y_{ij} \mid \text{missing}] = \hat\sigma_{ci}^2 \left[1 - f_{ij}\right]$, with the information fraction $f_{ij} = w_{ij}\, k_i^2\, \lambda_{ij} \left(\eta_{ij} + w_{ij} \lambda_{ij}\right)$
+
+$f_{ij}$ is the share of a typical observation's information that the missing cell carries about the protein's mean: $\partial v_{ij} / \partial x_{ij} = 1 - f_{ij}$. The mixture can make it negative; the cell then adds none.
+
+The refit enters each missing cell at $v_{ij}$, as one typical observation in the estimate (weight $\bar w_i$, a one-step EM update). Its standard errors count the cell by its information, $\widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 (\mathbf D_i^\top \mathbf W^f_i \mathbf D_i)^{-1}$, with weight $f_{ij} \bar w_i$ for missing rows. $\tilde\sigma_i^2$ is the residual sum of squares of the observed values over $n_i - p$: the entered values add neither residual nor degrees of freedom. Cells that are not predictable keep the LOD with weight 1: a group without observations has no finite mean under this model, because losing all of its values is most likely at $\mu \to -\infty$.
+
+- Random loss ($w_{ij} \to 0$): $v_{ij} = x_{ij}$, $f_{ij} = 0$, the refit is the observed-data fit
+- Soft curve ($k_i \to 0$): $v_{ij} \approx x_{ij}$ and $f_{ij} \approx 0$ even for censored cells: losing a value at high intensity says little about it
+- Hard curve ($|k_i| \to 1$): just above $t_j$ the cell was most likely censored; it enters below $x_{ij}$, towards $t_j$, and carries up to half the information of an observation
+- Far above $t_j$: a missing value was much more likely lost at random ($w_{ij} \to 0$); it stays at $x_{ij}$ without information, whatever the curve (Figure \@ref(fig:posterior-moments))
+
+```{r posterior-data}
+posterior_moments <- function(x_minus_t, k, sigma = 0.3, p0 = 0.05) {
+  eta <- k / sigma * x_minus_t
+  log_censored <- log1p(-p0) + pnorm(eta, log.p = TRUE)
+  w <- exp(log_censored - log(p0 + exp(log_censored)))
+  lambda <- exp(dnorm(eta, log = TRUE) - pnorm(eta, log.p = TRUE))
+  data.frame(x_minus_t = x_minus_t, shift = w * sigma * k * lambda, information = pmax(0, w * k^2 * lambda *
+    (eta + w * lambda)))
+}
+x_minus_t <- seq(-1.5, 2.5, length.out = 200)
+curves_posterior <- rbind(
+  data.frame(posterior_moments(x_minus_t, -0.15), curve = "soft, k = -0.15"),
+  data.frame(posterior_moments(x_minus_t, -0.5), curve = "medium, k = -0.5"),
+  data.frame(posterior_moments(x_minus_t, -0.95), curve = "hard, k = -0.95")
+)
+curves_posterior$curve <- factor(curves_posterior$curve, unique(curves_posterior$curve))
+posterior_long <- rbind(
+  data.frame(curves_posterior[c("x_minus_t", "curve")], panel = "shift v - x", value = curves_posterior$shift),
+  data.frame(curves_posterior[c("x_minus_t", "curve")], panel = "information f", value = curves_posterior$information)
+)
+posterior_long$panel <- factor(posterior_long$panel, c("shift v - x", "information f"))
+cap_posterior <- paste(
+  "The posterior of a missing cell against the distance of its observed-data value x to the sample's threshold t,",
+  "for a protein with $\\hat\\sigma_c$ = 0.3, random loss p0 = 0.05 and three slopes k of the detection curve.",
+  "Left: how far the cell enters below x; right: its information fraction f.",
+  "A soft curve leaves the cell near x with almost no information. A hard curve moves a cell just above t towards t;",
+  "far above t the random loss explains the missing value and the cell stays at x."
+)
+```
+
+```{r posterior-moments, fig.width = 8, fig.cap = cap_posterior}
+ggplot(posterior_long, aes(x = x_minus_t, y = value, colour = curve)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_line(linewidth = 1) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_colour_manual(values = c("#009E73", "#0072B2", "#D55E00"), name = NULL) +
+  labs(x = "x - t (log2)", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
 
 # The refit of one protein
 
-Figure \@ref(fig:refit-example) shows the refit of one simulated protein with one missing value. The entered value moves its group's mean by $P_{ij}$ times its distance to the mean, divided by $n_{ig} + P_{ij}$. In the residual variance $\tilde\sigma_i^2$ it adds $P_{ij} \tilde r_{ij}^2$ to the residual sum of squares but no degree of freedom. The entered value lies below the group's observed values by construction, at the LOD or near $t_j$, so its residual is a shift rather than noise, and $\tilde\sigma_i$ comes out larger than $\hat\sigma_i$.
+Figure \@ref(fig:refit-example) shows the refit of one simulated protein with one missing value, under `"detection"` and `"tobit"`. The entered value moves its group's mean by $P_{ij}$ times its distance to the mean, divided by $n_{ig} + P_{ij}$. In the residual variance $\tilde\sigma_i^2$ it adds $P_{ij} \tilde r_{ij}^2$ to the residual sum of squares but no degree of freedom. The entered value lies below the group's observed values by construction, at the LOD or near $t_j$, so its residual is a shift rather than noise, and $\tilde\sigma_i$ comes out larger than $\hat\sigma_i$. `"posterior"` leaves the entered values out of $\tilde\sigma_i$.
 
 ```{r refit-data}
 candidates <- cells |>

@@ -136,8 +136,8 @@ build_model <- function(lfqdata, modelstr, method = "lm", ...) {
 #'   behaviour; "fail" skips the rescue when a full covariance matrix cannot be
 #'   borrowed (used by the rfit backend, which has no sigma-method fallback).
 #' @param lod_weight weight P and value of the missing responses: "rescue" refits only the features without an
-#'   observed-data fit, at the LOD with P = 1; "detection", "detection_p0_sample" and "tobit" refit every feature with
-#'   missing responses, P and value from `.detection_probability()`; lm strategies only
+#'   observed-data fit, at the LOD with P = 1; "detection", "detection_p0_sample", "tobit" and "posterior" refit every
+#'   feature with missing responses, weights and value from `.detection_probability()`; lm strategies only
 #' @return a object of class \code{Model}; its \code{model_df} has the columns \code{imputed} (no observed-data fit,
 #'   refit at the LOD) and \code{lod_weight_sum} (sum of P over the feature's LOD rows)
 #' @seealso \code{\link{build_model}}, \code{impute_refit_singular}
@@ -161,7 +161,7 @@ build_model_impute <- function(
   borrow_method = c("sigma", "vcov"),
   df_method = c("observed", "borrowed"),
   on_misalign = c("fallback", "fail"),
-  lod_weight = c("rescue", "detection", "detection_p0_sample", "tobit")
+  lod_weight = c("rescue", "detection", "detection_p0_sample", "tobit", "posterior")
 ) {
   if (!inherits(lfqdata, "LFQData")) {
     abort_bad_argument("lfqdata", "be an LFQData object")
@@ -208,7 +208,7 @@ build_model_impute <- function(
       model$model_df,
       model_strategy,
       lfqdata = lfqdata,
-      detection = .detection_probability(lfqdata, model$model_df, lod, lod_weight),
+      detection = .detection_probability(lfqdata, model$model_df, lod, lod_weight, model_strategy$weights),
       borrow_method = borrow_method,
       df_method = df_method,
       on_misalign = on_misalign
@@ -217,16 +217,17 @@ build_model_impute <- function(
   .add_model_step(model, model_strategy, list(lfqdata$get_record()))
   .record_model_fits(model$get_record(), model$model_df, model$feature_id, model_strategy)
   weighted <- model$model_df$lod_weight_sum > 0 & !model$model_df$imputed
-  entered_at <- c(
-    rescue = "the LOD",
-    detection = "the LOD",
-    detection_p0_sample = "the LOD",
-    tobit = "their Tobit value"
+  entered <- c(
+    rescue = "at the LOD, weighted by their detection probability",
+    detection = "at the LOD, weighted by their detection probability",
+    detection_p0_sample = "at the LOD, weighted by their detection probability",
+    tobit = "at their Tobit value, weighted by their detection probability",
+    posterior = "at their posterior mean, the standard errors weighted by their information"
   )
   model$get_record()$record(
     "features imputed",
     .key_ids(model$model_df, model$feature_id)[weighted],
-    paste0("missing responses entered at ", entered_at[[lod_weight]], ", weighted by their detection probability")
+    paste0("missing responses entered ", entered[[lod_weight]])
   )
   model$get_record()$report()
   model
@@ -243,19 +244,29 @@ build_model_impute <- function(
 #' depends on intensity; P is that excess, `max(0, (P - p0) / (1 - p0))`, so values missing at random get no weight.
 #' - "detection": `missing ~ x`, one p0, value the LOD
 #' - "detection_p0_sample": `missing ~ x`, p0 per sample, value the LOD
-#' - "tobit": `missing ~ x + sample`, p0 per sample, value `.tobit_value()`
+#' - "tobit": `missing ~ x + sample`, p0 per sample, value `.tobit_value()` with the standard deviation of a typical
+#'   observation of the feature, its residual standard deviation over the square root of `.typical_weight()`
+#' - "posterior": `.posterior_cells()`, a probit curve with a random-loss floor per sample, the posterior of each cell
+#'
+#' Each cell has three weights relative to a typical observation: in the estimate (`fit_weight`), in the covariance
+#' (`information`) and in the residual sum of squares (`residual_weight`). The curve modes give all three P.
 #' @param lfqdata [LFQData] at the modelled level, one row per feature and sample
 #' @param model_df the observed-data fits, `model_df` of `.build_model_core()`
 #' @param lod limit of detection
-#' @param lod_weight "detection", "detection_p0_sample" or "tobit"
-#' @return tibble with the feature keys, the sample name column, `p_missing` and `value`
+#' @param lod_weight "detection", "detection_p0_sample", "tobit" or "posterior"
+#' @param weights name of the observation weight column of the fits, or NULL
+#' @return tibble with the feature keys, the sample name column, `p_missing`, `value`, `fit_weight`, `information` and
+#'   `residual_weight`
 #' @noRd
-.detection_probability <- function(lfqdata, model_df, lod, lod_weight) {
+.detection_probability <- function(lfqdata, model_df, lod, lod_weight, weights) {
   feature_id <- lfqdata$feature_id()
   sample_name <- lfqdata$sample_name()
   response <- lfqdata$response()
   sample_template <- .sample_template(lfqdata)
   model_df <- dplyr::ungroup(model_df)
+  # the fits' residual variance is per unit weight; an observation of weight w has variance sigma^2 / w
+  observation_sd <- model_df$sigma /
+    sqrt(vapply(model_df$data, function(d) .typical_weight(d, response, weights), numeric(1)))
   cells <- dplyr::bind_rows(lapply(seq_len(nrow(model_df)), function(i) {
     dat <- dplyr::left_join(sample_template, model_df$data[[i]], by = colnames(sample_template))
     fit <- model_df$linear_model[[i]]
@@ -277,16 +288,20 @@ build_model_impute <- function(
       missing = is.na(dat[[response]]),
       predictable = predictable,
       x = x,
-      sigma = model_df$sigma[i]
+      sigma = observation_sd[i]
     )
   }))
   cells$value <- lod
+  columns <- c(feature_id, sample_name, "p_missing", "value", "fit_weight", "information", "residual_weight")
   if (!any(cells$missing)) {
     # nothing is missing, so the missing rate is 0; a curve fitted to it would not converge
     cells$p_missing <- 0
-    return(cells[c(feature_id, sample_name, "p_missing", "value")])
+    return(.curve_weights(cells)[columns])
   }
   cells$sample <- factor(cells[[sample_name]])
+  if (lod_weight == "posterior") {
+    return(.posterior_cells(cells)[columns])
+  }
   formula <- if (lod_weight == "tobit") missing ~ x + sample else missing ~ x
   fit <- stats::glm(formula, family = stats::binomial, data = cells)
   predicted <- dplyr::mutate(
@@ -299,10 +314,34 @@ build_model_impute <- function(
   cells$p_missing[cells$predictable] <- pmax(0, (p - predicted$p0) / (1 - predicted$p0))
   if (lod_weight == "tobit") {
     sigma <- predicted$sigma
-    sigma[!is.finite(sigma)] <- stats::median(model_df$sigma[is.finite(model_df$sigma)])
+    sigma[!is.finite(sigma)] <- stats::median(observation_sd[is.finite(observation_sd)])
     cells$value[cells$predictable] <- .tobit_value(fit, predicted, sigma)
   }
-  cells[c(feature_id, sample_name, "p_missing", "value")]
+  .curve_weights(cells)[columns]
+}
+
+#' The curve modes weight a missing cell by P in the estimate, the covariance and the residual sum of squares
+#' @noRd
+.curve_weights <- function(cells) {
+  cells$fit_weight <- cells$p_missing
+  cells$information <- cells$p_missing
+  cells$residual_weight <- cells$p_missing
+  cells
+}
+
+#' Weight of a typical observation of a feature: the harmonic mean of its observed weights
+#'
+#' An observation of weight w has variance sigma^2 / w, so a typical observation has the mean variance
+#' sigma^2 * mean(1 / w). Without a weight column every observation has weight 1.
+#' @param dat the feature's data, one row per observation
+#' @param response name of the response column
+#' @param weights name of the observation weight column, or NULL
+#' @noRd
+.typical_weight <- function(dat, response, weights) {
+  if (is.null(weights)) {
+    return(1)
+  }
+  1 / mean(1 / dat[[weights]][!is.na(dat[[response]])])
 }
 
 #' Expected value of a response lost below its sample's detection threshold
@@ -326,16 +365,124 @@ build_model_impute <- function(
   predicted$x - sigma * exp(stats::dnorm(a, log = TRUE) - stats::pnorm(a, log.p = TRUE))
 }
 
-#' Refit every feature with missing responses, each missing response at its value with its detection probability P
+#' Posterior of each missing cell under a probit detection curve with a random-loss floor
+#'
+#' The curve `p0_j + (1 - p0_j) * pnorm(eta)`, `eta = a + s_j + b * x`, comes from `.detection_mixture()`. The
+#' response of a cell is normal around `x` with the standard deviation `sigma` of a typical observation; a probit curve
+#' on `x` with slope `b` is then the response's own detection curve integrated over that normal, and `k = sigma * b`,
+#' kept within [-1, 1], is its slope on the scale of sigma. A missing cell was censored, not lost at random, with
+#' probability `w`; censored, its response has mean `x + sigma * k * lambda` and variance
+#' `sigma^2 * (1 - k^2 * lambda * (eta + lambda))`, `lambda = dnorm(eta) / pnorm(eta)`. Lost at random, it keeps the
+#' normal around `x`. The cell enters at the mean of the two, `x + w * sigma * k * lambda`, counts as one observation
+#' in the estimate, adds nothing to the residual sum of squares, and carries its information fraction
+#' `1 - Var / sigma^2 = w * k^2 * lambda * (eta + w * lambda)` into the covariance. Where the mixture makes that
+#' fraction negative, the cell adds no information. Cells that are not predictable keep P = 1 and the LOD, with weight
+#' 1 everywhere.
+#' @param cells one row per feature and sample: `missing`, `predictable`, `x`, `sigma`, the factor `sample` and `value`
+#'   (the LOD)
+#' @return `cells` with `p_missing` (w), `value`, `fit_weight`, `information` and `residual_weight`
+#' @noRd
+.posterior_cells <- function(cells) {
+  curve <- .detection_mixture(cells)
+  eta <- drop(stats::model.matrix(~ x + sample, data = cells) %*% curve$coefficients)
+  p0 <- curve$p0[as.integer(cells$sample)]
+  log_censored <- log1p(-p0) + stats::pnorm(eta, log.p = TRUE)
+  w <- exp(log_censored - .log_add(log(p0), log_censored))
+  lambda <- exp(stats::dnorm(eta, log = TRUE) - stats::pnorm(eta, log.p = TRUE))
+  sigma <- cells$sigma
+  sigma[!is.finite(sigma)] <- stats::median(sigma[is.finite(sigma)])
+  k <- sigma * curve$coefficients[["x"]]
+  k <- sign(k) * pmin(abs(k), 1)
+  predictable <- cells$predictable
+  cells$p_missing <- ifelse(predictable, w, 1)
+  cells$value[predictable] <- (cells$x + w * sigma * k * lambda)[predictable]
+  cells$fit_weight <- 1
+  cells$information <- ifelse(predictable, pmax(0, w * k^2 * lambda * (eta + w * lambda)), 1)
+  cells$residual_weight <- ifelse(predictable, 0, 1)
+  cells
+}
+
+#' log(exp(a) + exp(b)) without overflow
+#' @noRd
+.log_add <- function(a, b) {
+  top <- pmax(a, b)
+  top + log1p(exp(pmin(a, b) - top))
+}
+
+#' Probit detection curve with a random-loss floor per sample, fitted by maximum likelihood
+#'
+#' `missing ~ p0_j + (1 - p0_j) * pnorm(a + s_j + b * x)` over all cells, p0_j on the logit scale. Starts from the
+#' pooled probit `glm()` `missing ~ x` with every s_j at 0, and from p0_j, the missing rate of the sample's cells in
+#' the top quarter of `x`; a curve per sample could separate for a sample without missing values.
+#' @param cells `missing`, `predictable`, `x` and the factor `sample`
+#' @return list with `coefficients` (of `~ x + sample`) and `p0` (per level of `sample`)
+#' @noRd
+.detection_mixture <- function(cells) {
+  design <- stats::model.matrix(~ x + sample, data = cells)
+  start <- stats::glm(missing ~ x, family = stats::binomial(link = "probit"), data = cells)
+  top <- cells[cells$predictable, ] |>
+    dplyr::summarise(p0 = mean(.data$missing[.data$x >= stats::quantile(.data$x, 0.75)]), .by = "sample")
+  p0_start <- top$p0[match(levels(cells$sample), top$sample)]
+  n_coef <- ncol(design)
+  sample_index <- as.integer(cells$sample)
+  missing <- cells$missing
+  parts <- function(par) {
+    eta <- drop(design %*% par[seq_len(n_coef)])
+    q <- par[-seq_len(n_coef)][sample_index]
+    log_p0 <- stats::plogis(q, log.p = TRUE)
+    log_kept <- stats::plogis(-q, log.p = TRUE)
+    list(
+      eta = eta,
+      p0 = exp(log_p0),
+      log_missing = .log_add(log_p0, log_kept + stats::pnorm(eta, log.p = TRUE)),
+      log_detected = log_kept + stats::pnorm(-eta, log.p = TRUE)
+    )
+  }
+  negative_log_likelihood <- function(par) {
+    terms <- parts(par)
+    -sum(ifelse(missing, terms$log_missing, terms$log_detected))
+  }
+  gradient <- function(par) {
+    terms <- parts(par)
+    density <- stats::dnorm(terms$eta, log = TRUE)
+    d_eta <- ifelse(
+      missing,
+      exp(log1p(-terms$p0) + density - terms$log_missing),
+      -exp(density - stats::pnorm(-terms$eta, log.p = TRUE))
+    )
+    d_q <- ifelse(
+      missing,
+      exp(stats::pnorm(-terms$eta, log.p = TRUE) - terms$log_missing) * terms$p0 * (1 - terms$p0),
+      -terms$p0
+    )
+    -c(drop(crossprod(design, d_eta)), drop(rowsum(d_q, sample_index)))
+  }
+  # start values only: p0 from the top quarter, kept away from 0 and 1 for the logit
+  par <- c(stats::coefficients(start), rep(0, n_coef - 2), stats::qlogis(pmin(pmax(p0_start, 1e-3), 0.5)))
+  fit <- stats::optim(par, negative_log_likelihood, gradient, method = "BFGS", control = list(maxit = 1000))
+  if (fit$convergence != 0) {
+    stop("the detection curve with random-loss floor did not converge: ", fit$message)
+  }
+  list(
+    coefficients = stats::setNames(fit$par[seq_len(n_coef)], colnames(design)),
+    p0 = stats::setNames(stats::plogis(fit$par[-seq_len(n_coef)]), levels(cells$sample))
+  )
+}
+
+#' Refit every feature with missing responses, each missing response at its value with its weights
 #'
 #' Features without missing responses keep their observed-data fit, unless that fit needs the rescue (failed,
-#' singular or missing a group). A refit feature's residual variance is its weighted residual sum of squares over
+#' singular or missing a group). A missing response has three weights relative to a typical observation, each
+#' multiplied by the feature's `.typical_weight()`: in the estimate, in the covariance and in the residual sum of
+#' squares (all P in the curve modes). A refit feature's residual variance is its weighted residual sum of squares over
 #' `n_observed - p` degrees of freedom: the entered rows add no degrees of freedom. Below 2 residual degrees of freedom
 #' the variance is borrowed as `impute_refit_singular()` borrows it, with `borrow_method` and `df_method`.
 #' @inheritParams impute_refit_singular
 #' @param lfqdata [LFQData] the model was fitted on
-#' @param detection result of `.detection_probability()`: `p_missing` and `value` per cell
+#' @param detection result of `.detection_probability()`: `p_missing`, `value`, `fit_weight`, `information` and
+#'   `residual_weight` per cell
 #' @return model_df with the refits, `imputed` (refit feature without an observed-data fit) and `lod_weight_sum`
+#'   (sum of `p_missing` over the entered rows)
 #' @noRd
 .refit_lod_weighted <- function(
   model_df,
@@ -362,7 +509,8 @@ build_model_impute <- function(
   model_df$lod_weight_sum <- 0
 
   ids <- .key_ids(model_df, feature_id)
-  by_feature <- split(detection[c(sample_name, "p_missing", "value")], .unite_keys(detection, feature_id))
+  cell_columns <- c(sample_name, "p_missing", "value", "fit_weight", "information", "residual_weight")
+  by_feature <- split(detection[cell_columns], .unite_keys(detection, feature_id))
   refits <- lapply(seq_len(nrow(model_df)), function(i) {
     dat <- dplyr::left_join(sample_template, model_df$data[[i]], by = colnames(sample_template))
     missing <- is.na(dat[[response]])
@@ -371,7 +519,10 @@ build_model_impute <- function(
     }
     cell <- by_feature[[ids[i]]][match(dat[[sample_name]], by_feature[[ids[i]]][[sample_name]]), ]
     observed_weight <- if (is.null(weights)) rep(1, nrow(dat)) else dat[[weights]]
-    dat$.lod_weight <- ifelse(missing, cell$p_missing, observed_weight)
+    typical <- .typical_weight(dat, response, weights)
+    dat$.lod_weight <- ifelse(missing, cell$fit_weight * typical, observed_weight)
+    information <- ifelse(missing, cell$information * typical, observed_weight)
+    residual_weight <- ifelse(missing, cell$residual_weight * typical, observed_weight)
     dat[[response]][missing] <- cell$value[missing]
     if (!is.null(weights)) {
       # the feature's own weight of a row without observation: 1, as in the rescue
@@ -386,6 +537,9 @@ build_model_impute <- function(
       warnings = refit$warnings,
       data = dat,
       missing = missing,
+      information = information,
+      residual_weight = residual_weight,
+      p_sum = sum(cell$p_missing[missing]),
       n_observed = sum(!missing),
       p = length(stats::coefficients(refit$fit))
     )
@@ -402,13 +556,14 @@ build_model_impute <- function(
   }
   wrapped <- Map(
     function(r, df) {
+      cov_unscaled <- .cov_unscaled_information(r$fit, r$information)
       if (df >= 2) {
-        sigma <- sqrt(sum(stats::weights(r$fit) * stats::residuals(r$fit)^2) / df)
-        vcov <- sigma^2 * .cov_unscaled(r$fit)
+        sigma <- sqrt(sum(r$residual_weight * stats::residuals(r$fit)^2) / df)
+        vcov <- sigma^2 * cov_unscaled
       } else {
         sigma <- borrowed$sigma
         df <- if (df_method == "observed") max(df, 1) else borrowed$df
-        vcov <- if (borrowed$method == "sigma") sigma^2 * .cov_unscaled(r$fit) else borrowed$vcov
+        vcov <- if (borrowed$method == "sigma") sigma^2 * cov_unscaled else borrowed$vcov
       }
       list(
         model = new_imputed_model(r$fit, vcov, sigma, df, n_observed = r$n_observed, imputed_rows = r$missing),
@@ -430,7 +585,7 @@ build_model_impute <- function(
   model_df$nr_coef[refit_idx] <- vapply(refits, `[[`, integer(1), "p")
   model_df$nr_coef_not_NA[refit_idx] <- vapply(refits, function(r) sum(!is.na(stats::coefficients(r$fit))), integer(1))
   model_df$fit_warnings[refit_idx] <- lapply(refits, `[[`, "warnings")
-  model_df$lod_weight_sum[refit_idx] <- vapply(refits, function(r) sum(r$data$.lod_weight[r$missing]), numeric(1))
+  model_df$lod_weight_sum[refit_idx] <- vapply(refits, `[[`, numeric(1), "p_sum")
   convergence <- lapply(refits, function(r) .fit_convergence(r$fit))
   model_df$converged[refit_idx] <- vapply(convergence, `[[`, logical(1), "converged")
   model_df$iterations[refit_idx] <- vapply(convergence, `[[`, integer(1), "iterations")
@@ -990,6 +1145,20 @@ impute_refit_singular <- function(
   p <- seq_len(fit$rank)
   cov_unscaled <- chol2inv(fit$qr$qr[p, p, drop = FALSE])
   coef_names <- names(stats::coef(fit))[fit$qr$pivot[p]]
+  dimnames(cov_unscaled) <- list(coef_names, coef_names)
+  cov_unscaled
+}
+
+#' Unscaled covariance (D'WD)^-1 of a fit's design, with the rows weighted by their information instead of the fit's
+#' weights; with the fit's weights it is `.cov_unscaled(fit)`
+#' @param fit an lm fit
+#' @param information weight of each row of the fit's data in the covariance
+#' @noRd
+.cov_unscaled_information <- function(fit, information) {
+  qr_information <- qr(sqrt(information) * stats::model.matrix(fit))
+  p <- seq_len(qr_information$rank)
+  cov_unscaled <- chol2inv(qr_information$qr[p, p, drop = FALSE])
+  coef_names <- colnames(qr_information$qr)[qr_information$pivot[p]]
   dimnames(cov_unscaled) <- list(coef_names, coef_names)
   cov_unscaled
 }

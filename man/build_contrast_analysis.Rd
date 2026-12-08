@@ -125,9 +125,13 @@ without observations gets P = 1. P counts only missingness that depends on inten
 the cells in the top quarter of these values, is taken as random loss and P becomes
 \code{max(0, (P - p0) / (1 - p0))}. \code{"detection_p0_sample"} takes p0 per sample. \code{"tobit"} adds
 the sample to the curve, takes p0 per sample and enters a missing value at the mean of the protein's normal
-below the sample's detection threshold instead of the LOD (vignette "lm_impute: the models"). Refitted
+below the sample's detection threshold instead of the LOD (vignette "lm_impute: the models").
+\code{"posterior"} fits a probit curve with a random-loss floor per sample and enters a missing value at its
+mean given that it is missing; it counts as one observation in the estimate and by its information in the
+standard errors, and P is the probability that it was censored rather than lost at random. Refitted
 proteins keep \code{n_observed - p} residual degrees of freedom, the entered values add none. The column
-\code{lod_weight_sum} of the results sums P per protein}
+\code{lod_weight_sum} of the results sums P per protein; in the curve modes a missing value counts P typical
+observations of its protein}
 \item{\code{prefix}, \code{dpc_slope}}{\code{limpa_nested}: name of the protein level (default
 \code{"protein"}) and the slope of limpa's detection probability curve (default 0.8)}
 \item{\code{prior_count}}{\code{binomial_nested}: symmetric pseudo-count of detections (default 0.1)}

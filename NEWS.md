@@ -1,3 +1,16 @@
+# prolfqua 1.17.0
+
+`lm_impute` has a posterior mode, which enters each missing value at its mean given that it is missing, and the weighted modes no longer depend on the scale of the observation weights.
+
+## New
+
+- `lm_impute` takes `lod_weight = "posterior"`. A probit detection curve with a random-loss floor per sample, `p0_j + (1 - p0_j) * pnorm(a + s_j + b * x)`, is fitted by maximum likelihood. Each missing value enters at its mean given that it is missing: near the sample's threshold below the observed mean, far above it (lost at random) at the observed mean. It counts as one observation in the estimate and by its information in the standard errors, and adds nothing to the residual variance; P (`lod_weight_sum`) is the probability that it was censored rather than lost at random. Groups without observations keep the LOD. On simulated data (3000 proteins, 2 x 4 samples, 5 runs) its mean pAUC at 10% FPR over the 8 scenarios is 86.9 (`"tobit"` 86.5, rescue 85.6), above rescue in every scenario, including random loss only (93.3 against 91.2; `"tobit"` 89.3). On the six prolfquabenchmark datasets the mean is 79.3 (rescue 80.5, `"tobit"` 78.8): above rescue on CPTAC_MaxQuant and SingleCell_DIANN, 1.3-3.3 below it on the four IonStar datasets.
+- Vignette "lm_impute: the models for missing values": section on the posterior of a missing cell, with a figure of the entered value and its information against the distance to the threshold; the notation gives the variance of an observation of weight w as sigma^2 / w.
+
+## Bug fixes
+
+- `lm_impute` with `lod_weight = "detection"`, `"detection_p0_sample"` or `"tobit"` and observation weights (by default the number of peptides): a missing value now counts P typical observations of its protein, P times the harmonic mean of its observed weights; before it counted P observations of weight 1, so its influence shrank with the peptide count. `"tobit"` takes the standard deviation of a typical observation, the residual standard deviation over the square root of that weight; before it took the residual standard deviation per unit weight, which grows with the peptide count, and entered the values of proteins with many peptides far below the LOD (down to 5.7 log2 in IonStar FragPipe). Multiplying every weight by a constant no longer changes the results. Unweighted fits, as in the simulation, do not change. On the six prolfquabenchmark datasets the mean pAUC at 10% FPR falls from 79.0 to 78.2 (`"detection"`) and from 79.1 to 78.8 (`"tobit"`), on the two peptide-weighted protein tables by up to 2.7: a missing value now carries its full weight, and its residual inflates the variance more.
+
 # prolfqua 1.16.0
 
 `lm_impute` has a Tobit mode, which enters each missing value below the detection threshold of its own sample instead of at the one limit of detection (LOD), and a new vignette states the models of `lm_impute` in formulas.
