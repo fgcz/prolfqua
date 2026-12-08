@@ -356,6 +356,22 @@ test_that("build_model_limma_impute recovers failed proteins", {
   expect_equal(na_count_imputed, 0)
 })
 
+test_that("build_model_limma_impute leaves observed values below the LOD unchanged", {
+  istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0.5, seed = 42)
+  lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)
+  lfqdata <- lfqdata$rename_response("transformedIntensity")
+  strat <- strategy_limma("transformedIntensity ~ group_")
+
+  plain <- build_model_limma(lfqdata, strat)
+  lod <- stats::median(plain$E, na.rm = TRUE)
+  mod_imp <- build_model_limma_impute(lfqdata, strat, lod = lod)
+
+  refit <- rowSums(is.na(plain$fit$coefficients)) > 0
+  observed_refit <- mod_imp$observed & refit
+  expect_gt(sum(plain$E[observed_refit] < lod), 0)
+  expect_equal(mod_imp$E[observed_refit], plain$E[observed_refit])
+})
+
 test_that("ContrastsLimmaImputeFacade end-to-end", {
   istar <- prolfqua::sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
   lfqdata <- prolfqua::LFQData$new(istar$data, istar$config)

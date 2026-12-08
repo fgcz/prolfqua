@@ -252,7 +252,6 @@ compute_borrowed_variance_limma <- function(fit) {
   na_mask <- is.na(expr_matrix)
   expr_imputed <- expr_matrix
   expr_imputed[na_mask] <- lod
-  expr_imputed <- pmax(expr_imputed, lod)
 
   weights_imputed <- weights
   if (is.matrix(weights_imputed)) {

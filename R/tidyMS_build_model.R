@@ -119,7 +119,7 @@ build_model <- function(lfqdata, modelstr, method = "lm", ...) {
 #' Build protein models with LOD imputation for failed fits
 #'
 #' Fits per-protein models, then re-fits failed/singular proteins after
-#' imputing missing values with the limit of detection (LOD) and clamping.
+#' imputing missing values with the limit of detection (LOD); observed values are not changed.
 #' Covariance is borrowed from successful fits so that variance is not
 #' underestimated by the constant imputation.
 #'
@@ -952,7 +952,7 @@ compute_borrowed_variance <- function(
 #' Impute and refit singular/failed models
 #'
 #' For proteins where the initial lm fit failed or produced NA coefficients,
-#' impute missing values with LOD, clamp, refit, and attach borrowed covariance.
+#' impute missing values with LOD, refit, and attach borrowed covariance.
 #'
 #' @param model_df tibble from model_analyse
 #' @param model_strategy strategy list from strategy_lm etc.
@@ -1085,9 +1085,8 @@ impute_refit_singular <- function(
 
   imputed_rows <- is.na(dat[[response]])
 
-  # Impute NAs with LOD, clamp all values to max(value, LOD)
+  # Missing responses enter at the LOD; observed responses stay as they are, also below the LOD
   dat[[response]] <- ifelse(is.na(dat[[response]]), lod, dat[[response]])
-  dat[[response]] <- pmax(dat[[response]], lod)
 
   # A refit that fails (e.g. Rfit on a response that is constant at the LOD) leaves the
   # protein unrescued: it keeps its first failure, and get_missing() reports it.

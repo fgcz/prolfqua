@@ -66,6 +66,36 @@ test_that("build_model_impute recovers singular proteins", {
   expect_true(grepl("Imputed", mod_impute$model_name))
 })
 
+test_that("the LOD refit leaves observed values below the LOD unchanged", {
+  istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)
+  lfqdata <- LFQData$new(istar$data, istar$config)
+  lfqdata <- lfqdata$rename_response("transformedIntensity")
+  response <- lfqdata$response()
+  keys <- c("protein_Id", lfqdata$sample_name())
+  input <- dplyr::select(lfqdata$data_long(na.omit = TRUE), dplyr::all_of(keys), input = dplyr::all_of(response))
+  lod <- stats::median(input$input)
+
+  model <- build_model_impute(lfqdata, strategy_lm(paste(response, "~ group_")), lod = lod)
+  refit <- tidyr::unnest(model$model_df[model$model_df$imputed, c("protein_Id", "data")], "data")
+  kept <- dplyr::inner_join(
+    dplyr::select(refit, dplyr::all_of(keys), refit = dplyr::all_of(response)),
+    input,
+    by = keys
+  )
+  expect_gt(sum(kept$input < lod), 0)
+  expect_equal(kept$refit, kept$input)
+
+  fa <- build_contrast_analysis(
+    lfqdata,
+    "~ group_",
+    c(AvsCtrl = "group_A - group_Ctrl"),
+    method = list(name = "lm_impute", lod = lod)
+  )
+  values <- dplyr::inner_join(dplyr::filter(fitted(fa), .data$imputed), input, by = keys)
+  expect_gt(sum(values$input < lod), 0)
+  expect_equal(values$response, values$input)
+})
+
 
 test_that("Contrasts work on imputed model", {
   istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 42)

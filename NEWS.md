@@ -1,3 +1,9 @@
+# prolfqua 1.17.1
+
+## Bug fixes
+
+- `lm_impute` (default `lod_weight = "rescue"`), `rfit_impute`, `limma_impute`, `limma_voom_impute` and `hurdle_nested`: the limit-of-detection refit no longer raises observed values below the LOD to the LOD. Only missing values are filled; observed values enter the refit, `fitted()` and `residuals()` unchanged. Results change for refit proteins with observed values below the LOD; on simulated data the rescue's group-mean bias falls from 0.22 to 0.18. The weighted modes (`"detection"`, `"detection_p0_sample"`, `"tobit"`, `"posterior"`) never changed observed values and are unchanged.
+
 # prolfqua 1.17.0
 
 `lm_impute` has a posterior mode, which enters each missing value at its mean given that it is missing, and the weighted modes no longer depend on the scale of the observation weights.
