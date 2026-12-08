@@ -33,6 +33,42 @@ local_detection_probability <- function(p, env = parent.frame()) {
   )
 }
 
+# P of the cells in groups with observations; complete sim_lfq_data() proteins, cells of the first sample lost at
+# random with `rate_first`, of the others with `rate_rest`; `first_sample` flags the first sample's cells
+lw_random_loss_p <- function(rate_first, rate_rest, by_sample) {
+  sim <- sim_lfq_data(n_proteins = 200, with_missing = FALSE, seed = 1)
+  first <- sim$data$sampleName == sim$data$sampleName[1]
+  withr::with_seed(1, sim$data$abundance[stats::runif(nrow(sim$data)) < ifelse(first, rate_first, rate_rest)] <- NA)
+  lfq <- LFQData$new(sim$data, sim$config)
+  model <- .build_model_core(lfq, strategy_lm(paste(lfq$response(), "~ group_")), lfq$feature_id(), "lm")
+  cells <- lfq$data_long() |>
+    dplyr::mutate(
+      n_observed = sum(!is.na(.data$abundance)),
+      .by = c("protein_Id", "group_")
+    ) |>
+    dplyr::mutate(first_sample = .data$sampleName == sim$data$sampleName[1])
+  p <- dplyr::inner_join(
+    .detection_probability(lfq, model$model_df, lod = 14, by_sample = by_sample),
+    cells,
+    by = c("protein_Id", "sampleName")
+  )
+  p[p$n_observed > 0, ]
+}
+
+test_that("values missing at random get no weight: P counts only the missing rate above the top quarter's", {
+  for (by_sample in c(FALSE, TRUE)) {
+    p <- lw_random_loss_p(0.2, 0.2, by_sample)
+    # the curve alone gives about 0.2 everywhere
+    expect_lt(mean(p$p_missing), 0.05, label = paste("by_sample", by_sample))
+  }
+})
+
+test_that("detection_sample takes p0 per sample, so a sample with more random loss gets no extra weight", {
+  p <- lw_random_loss_p(0.4, 0.1, by_sample = TRUE)
+  # with one p0 for all samples, P in the first sample would be about (0.4 - 0.125) / (1 - 0.125) = 0.31
+  expect_lt(mean(p$p_missing[p$first_sample]), 0.15)
+})
+
 test_that("rescue is the default and its LOD weight sum counts the LOD rows of rescued proteins", {
   lfq <- protein_lfqdata_fixture(weight_missing = 0.5)
   default <- lw_fit(lfq)$get_contrasts()
@@ -126,7 +162,10 @@ test_that("the detection curve reads P per cell from the observed-data fit, with
   expect_true(all(by_protein$p_missing[empty] == 1))
   expect_true(all(by_sample$p_missing[by_sample$n_observed == 0] == 1))
   seen <- by_protein[!empty, ]
-  expect_true(all(seen$p_missing > 0 & seen$p_missing < 1))
+  # cells at high intensity go missing no more often than the top quarter, so their P drops to 0
+  expect_true(all(seen$p_missing >= 0 & seen$p_missing < 1))
+  expect_true(any(seen$p_missing == 0))
+  expect_true(any(seen$p_missing > 0))
   # one P per group without the sample term, the groups of a protein differ, low groups go missing more often
   spread <- function(p, by) max(tapply(p$p_missing, by, function(x) diff(range(x))))
   expect_equal(spread(seen, paste(seen$protein_Id, seen$group_)), 0)

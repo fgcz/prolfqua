@@ -546,7 +546,9 @@ ContrastsRfitFacade <- R6::R6Class(
 #'
 #' With \code{lod_weight = "detection"} or \code{"detection_sample"}, every protein with missing values is refitted:
 #' each missing value enters at the LOD with weight P, the missing rate of cells whose observed-data fit has the
-#' cell's value (and, with the sample term, in that sample); P = 1 in a group without observations. Its residual
+#' cell's value (and, with the sample term, in that sample), less p0, the missing rate of the top quarter of values
+#' (per sample with the sample term), which does not depend on intensity: P = max(0, (P - p0) / (1 - p0)).
+#' P = 1 in a group without observations. Its residual
 #' variance has \code{n_observed - p} degrees of freedom; below 2 it is borrowed as above.
 #'
 #' @return An R6 class generator.

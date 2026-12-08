@@ -122,8 +122,10 @@ because a group has none, with P = 1. \code{"detection"} enters them for every p
 P from a logistic curve of missingness on the value of the protein's fit to its observed values at the missing
 cell (in \code{~ group_} the observed mean of the cell's group); a cell in a group without observations gets
 P = 1. \code{"detection_sample"} adds the sample to that curve, so P also follows each sample's detection
-depth. Refitted proteins keep \code{n_observed - p} residual degrees of freedom, the LOD values add none. The
-column \code{lod_weight_sum} of the results sums P per protein}
+depth. P counts only missingness that depends on intensity: p0, the missing rate of the cells in the top
+quarter of these values (per sample with \code{"detection_sample"}), is taken as random loss and P becomes
+\code{max(0, (P - p0) / (1 - p0))}. Refitted proteins keep \code{n_observed - p} residual degrees of
+freedom, the LOD values add none. The column \code{lod_weight_sum} of the results sums P per protein}
 \item{\code{prefix}, \code{dpc_slope}}{\code{limpa_nested}: name of the protein level (default
 \code{"protein"}) and the slope of limpa's detection probability curve (default 0.8)}
 \item{\code{prior_count}}{\code{binomial_nested}: symmetric pseudo-count of detections (default 0.1)}

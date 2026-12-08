@@ -1,3 +1,11 @@
+# prolfqua 1.15.0
+
+The detection modes of `lm_impute` give values missing at random no weight at the LOD.
+
+## Behaviour changes
+
+- `lm_impute` with `lod_weight = "detection"` or `"detection_sample"`: P counts only the missingness that depends on intensity, `max(0, (P - p0) / (1 - p0))`, with p0 the missing rate of the cells in the top quarter of the observed-data values (per sample with `"detection_sample"`). Before, values lost at random entered the LOD with about the overall missing rate as weight. On simulated data (3000 proteins, 2 x 4 samples) pAUC at 10% FPR of `"detection"` rises from 60.9 to 92.3 with 20% random loss and from 72.8 to 84.0 with half random, half intensity-dependent loss; with intensity-dependent loss only it stays at 82.5, and on the six prolfquabenchmark datasets it changes by at most 0.2.
+
 # prolfqua 1.14.0
 
 The limit of detection (LOD) that the imputing methods enter for missing values is estimated anew, lower and closer to where values go missing.

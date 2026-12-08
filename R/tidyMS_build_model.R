@@ -234,7 +234,9 @@ build_model_impute <- function(
 #' fit cannot predict (its group or level has no observation, or the feature has no fit without NA coefficients) gets
 #' `x` = LOD and P = 1; it enters the curve as a missing value at the LOD. `by_sample = TRUE` adds the sample as a
 #' factor, for the detection depth of each sample. For the other cells the curve is fitted and read on the same
-#' observed-data value, so P is the missing rate of cells whose observed-data fit there has that value.
+#' observed-data value, so P is the missing rate of cells whose observed-data fit there has that value. Only the
+#' missingness above p0, the missing rate of the cells in the top quarter of `x` (of each sample with `by_sample`),
+#' depends on intensity; P is that excess, `max(0, (P - p0) / (1 - p0))`, so values missing at random get no weight.
 #' @param lfqdata [LFQData] at the modelled level, one row per feature and sample
 #' @param model_df the observed-data fits, `model_df` of `.build_model_core()`
 #' @param lod limit of detection
@@ -278,8 +280,14 @@ build_model_impute <- function(
   cells$sample <- factor(cells[[sample_name]])
   formula <- if (by_sample) missing ~ x + sample else missing ~ x
   fit <- stats::glm(formula, family = stats::binomial, data = cells)
+  predicted <- dplyr::mutate(
+    cells[cells$predictable, ],
+    p0 = mean(.data$missing[.data$x >= stats::quantile(.data$x, 0.75)]),
+    .by = dplyr::all_of(if (by_sample) "sample" else character(0))
+  )
+  p <- stats::predict(fit, newdata = predicted, type = "response")
   cells$p_missing <- 1
-  cells$p_missing[cells$predictable] <- stats::predict(fit, newdata = cells[cells$predictable, ], type = "response")
+  cells$p_missing[cells$predictable] <- pmax(0, (p - predicted$p0) / (1 - predicted$p0))
   cells[c(feature_id, sample_name, "p_missing")]
 }
 
