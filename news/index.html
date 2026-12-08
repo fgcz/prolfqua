@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,14 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.17.1" id="prolfqua-1171">prolfqua 1.17.1<a class="anchor" aria-label="anchor" href="#prolfqua-1171"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-17-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-17-1"></a></h3>
+<ul><li>
+<code>lm_impute</code> (default <code>lod_weight = "rescue"</code>), <code>rfit_impute</code>, <code>limma_impute</code>, <code>limma_voom_impute</code> and <code>hurdle_nested</code>: the limit-of-detection refit no longer raises observed values below the LOD to the LOD. Only missing values are filled; observed values enter the refit, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> unchanged. Results change for refit proteins with observed values below the LOD; on simulated data the rescue’s group-mean bias falls from 0.22 to 0.18. The weighted modes (<code>"detection"</code>, <code>"detection_p0_sample"</code>, <code>"tobit"</code>, <code>"posterior"</code>) never changed observed values and are unchanged.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.17.0" id="prolfqua-1170">prolfqua 1.17.0<a class="anchor" aria-label="anchor" href="#prolfqua-1170"></a></h2>
 <p><code>lm_impute</code> has a posterior mode, which enters each missing value at its mean given that it is missing, and the weighted modes no longer depend on the scale of the observation weights.</p>

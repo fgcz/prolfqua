@@ -516,23 +516,23 @@ intensity_aligned |>
 |:---|:---|:---|:---|---:|---:|---:|:---|
 | 8mS8sK~0150 | A_vs_Ctrl | limpa | observed | -1.597 | 0.425 | 0.576 | not significant |
 | 8mS8sK~0150 | A_vs_Ctrl | limpa_nested | observed | -1.597 | 0.425 | 0.576 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | lm_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | limma_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | limma_voom_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | rfit_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | hurdle_nested | lod_imputed | 0.000 | 0.532 | 0.655 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | lm_impute | lod_imputed | 0.462 | 0.649 | 0.731 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | limma_impute | lod_imputed | 0.462 | 0.651 | 0.734 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | limma_voom_impute | lod_imputed | 0.462 | 0.615 | 0.713 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | rfit_impute | lod_imputed | 0.050 | 0.949 | 0.967 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | hurdle_nested | lod_imputed | 0.462 | 0.403 | 0.556 | not significant |
 | DTCi0N~0734 | A_vs_Ctrl | limpa | observed | -5.083 | 0.039 | 0.079 | down |
 | DTCi0N~0734 | A_vs_Ctrl | limpa_nested | observed | -5.083 | 0.039 | 0.079 | down |
 | DTCi0N~0734 | A_vs_Ctrl | lm_impute | lod_imputed | -4.017 | 0.003 | 0.009 | down |
 | DTCi0N~0734 | A_vs_Ctrl | limma_impute | lod_imputed | -4.017 | 0.003 | 0.010 | down |
-| DTCi0N~0734 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -4.017 | 0.005 | 0.015 | down |
+| DTCi0N~0734 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -4.017 | 0.006 | 0.016 | down |
 | DTCi0N~0734 | A_vs_Ctrl | rfit_impute | lod_imputed | -4.775 | 0.000 | 0.000 | down |
 | DTCi0N~0734 | A_vs_Ctrl | hurdle_nested | lod_imputed | -4.017 | 0.002 | 0.008 | down |
 | OrL0ux~1369 | B_vs_Ctrl | limpa | observed | -5.238 | 0.013 | 0.021 | down |
 | OrL0ux~1369 | B_vs_Ctrl | limpa_nested | observed | -5.238 | 0.013 | 0.021 | down |
 | OrL0ux~1369 | B_vs_Ctrl | lm_impute | lod_imputed | -3.466 | 0.011 | 0.018 | down |
 | OrL0ux~1369 | B_vs_Ctrl | limma_impute | lod_imputed | -3.466 | 0.011 | 0.019 | down |
-| OrL0ux~1369 | B_vs_Ctrl | limma_voom_impute | lod_imputed | -3.466 | 0.012 | 0.021 | down |
+| OrL0ux~1369 | B_vs_Ctrl | limma_voom_impute | lod_imputed | -3.466 | 0.014 | 0.022 | down |
 | OrL0ux~1369 | B_vs_Ctrl | rfit_impute | lod_imputed | -3.800 | 0.001 | 0.002 | down |
 | OrL0ux~1369 | B_vs_Ctrl | hurdle_nested | lod_imputed | -3.466 | 0.008 | 0.015 | down |
 
@@ -673,7 +673,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.17.0
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.17.1
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
