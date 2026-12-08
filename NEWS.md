@@ -6,7 +6,7 @@
 
 - `lm_impute` takes `lod_weight = "tobit"`: the detection curve has a sample term and p0 is taken per sample; each missing value enters at the mean of the protein's normal (its observed-data fit and residual standard deviation) cut at the sample's threshold, where the sample's curve less p0 crosses 1/2, kept within the range of the observed-data values. On simulated data (3000 proteins, 2 x 4 samples, 5 runs) pAUC at 10% FPR is above the default rescue under intensity-dependent loss (88.1 against 86.8) and with one to three samples censored deeper (86.3, 86.4, 83.9 against 84.7, 84.2, 81.6), below it under random loss only (89.3 against 91.2). On the six prolfquabenchmark datasets the mean is 79.1 (rescue 80.5, `"detection"` 79.0).
 - `lod_weight = "detection_p0_sample"`: as `"detection"`, with p0 per sample.
-- New vignette "lm_impute: the models for missing values": the observed-data fit, the LOD, the weighted refit, the rescue, the detection curve with its random-loss rate p0, and the Tobit value, in formulas; it runs no code.
+- New vignette "lm_impute: the models for missing values": the observed-data fit, the LOD, the weighted refit, the rescue, the detection curve with its random-loss rate p0, and the Tobit value, in formulas. Figures on one simulated dataset show the detection curve with p0 and the threshold, the per-sample curves of `"tobit"` (a sample with more random loss gets a higher threshold too), the Tobit value against the LOD, and the refit of one protein, whose entered value raises the residual standard deviation.
 
 ## Breaking changes
 

@@ -11,9 +11,86 @@ vignette: >
   %\VignetteEngine{knitr::rmarkdown}
 ---
 
+```{r setup, include = FALSE}
+library(ggplot2)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+```
+
 # Purpose
 
-`lm_impute` fits one linear model per protein. Its parameter `lod_weight` sets which proteins get missing values entered into that model, with which weight and at which value. This vignette states the models; it runs no code. The simulation that compares them is in the prolfquabenchmark article [Simulated missingness](https://prolfqua.github.io/prolfquabenchmark/vignettes/Missingness_simulation.html).
+`lm_impute` fits one linear model per protein. Its parameter `lod_weight` sets which proteins get missing values entered into that model, with which weight and at which value. This vignette states the models. The simulation that compares them is in the prolfquabenchmark article [Simulated missingness](https://prolfqua.github.io/prolfquabenchmark/vignettes/Missingness_simulation.html).
+
+The figures compute the formulas of this vignette on one simulated dataset: 2000 proteins, two groups of four samples (Ctrl: S1-S4, Trt: S5-S8), 20% of the proteins differ by a log2 fold change of 1. Every sample censors values at low intensity, half of them at 20.5, and loses 5% of its values at random. S1 is censored deeper, half at 21.5; S5 loses 25% at random.
+
+```{r simulate, include = FALSE}
+set.seed(1)
+n_proteins <- 2000
+samples <- tibble::tibble(
+  sample = factor(sprintf("S%d", 1:8)),
+  group = rep(c("Ctrl", "Trt"), each = 4),
+  # intensity at which half the values are censored, and the rate of random loss
+  censor_at = ifelse(sample == "S1", 21.5, 20.5),
+  random_loss = ifelse(sample == "S5", 0.25, 0.05)
+)
+proteins <- tibble::tibble(
+  protein = sprintf("P%04d", seq_len(n_proteins)),
+  mu = rnorm(n_proteins, 22, 1.5),
+  fc = c(sample(c(-1, 1), n_proteins / 5, replace = TRUE), rep(0, 4 * n_proteins / 5))
+)
+cells <- tidyr::crossing(proteins, samples) |>
+  dplyr::mutate(
+    y = mu + ifelse(group == "Trt", fc, 0) + rnorm(dplyr::n(), 0, 0.3),
+    missing = runif(dplyr::n()) < plogis((censor_at - y) / 0.4) | runif(dplyr::n()) < random_loss
+  )
+
+# observed-data fit of ~ group: x is the observed mean of the cell's group
+cells <- dplyr::mutate(cells,
+  n_group = sum(!missing),
+  x = if (any(!missing)) mean(y[!missing]) else NA_real_,
+  .by = c(protein, group)
+)
+lod_values <- numeric(0)
+for (k in 1:2) {
+  if (length(lod_values) < 100) {
+    lod_values <- c(lod_values, cells$y[!cells$missing & cells$n_group == k])
+  }
+}
+lod <- unname(stats::quantile(lod_values, 0.1))
+cells <- cells |>
+  dplyr::mutate(predictable = n_group > 0, x = ifelse(predictable, x, lod)) |>
+  dplyr::mutate(
+    sigma = sqrt(sum((y[!missing] - x[!missing])^2) / (sum(!missing) - dplyr::n_distinct(group[!missing]))),
+    .by = protein
+  )
+cells$sigma[!is.finite(cells$sigma)] <- stats::median(cells$sigma[is.finite(cells$sigma)])
+
+# detection curves, p0 and thresholds
+pred <- cells$predictable
+fit_pooled <- glm(missing ~ x, family = binomial, data = cells)
+fit_sample <- glm(missing ~ x + sample, family = binomial, data = cells)
+top_quarter <- function(x) x >= stats::quantile(x, 0.75)
+p0 <- mean(cells$missing[pred][top_quarter(cells$x[pred])])
+p0_sample <- dplyr::summarise(cells[pred, ], p0 = mean(missing[top_quarter(x)]), .by = sample)
+p0_j <- stats::setNames(p0_sample$p0, p0_sample$sample)[levels(cells$sample)]
+coef_s <- coef(fit_sample)
+s_j <- c(0, coef_s[paste0("sample", levels(cells$sample)[-1])])
+t_j <- (qlogis(p0_j + (1 - p0_j) / 2) - coef_s[["(Intercept)"]] - s_j) / coef_s[["x"]]
+t_j <- pmin(pmax(t_j, min(cells$x[pred])), max(cells$x[pred]))
+names(t_j) <- levels(cells$sample)
+t_pooled <- (qlogis(p0 + (1 - p0) / 2) - coef(fit_pooled)[[1]]) / coef(fit_pooled)[[2]]
+
+tobit_value <- function(x, sigma, t) {
+  a <- (t - x) / sigma
+  x - sigma * exp(dnorm(a, log = TRUE) - pnorm(a, log.p = TRUE))
+}
+censoring <- function(p, p0) pmax(0, (p - p0) / (1 - p0))
+cells <- dplyr::mutate(cells,
+  t_j = t_j[as.character(sample)],
+  P_detection = ifelse(predictable, censoring(predict(fit_pooled, cells, type = "response"), p0), 1),
+  P_tobit = ifelse(predictable, censoring(predict(fit_sample, cells, type = "response"), p0_j[as.character(sample)]), 1),
+  v_tobit = ifelse(predictable, tobit_value(x, sigma, t_j), lod)
+)
+```
 
 | `lod_weight` | proteins refitted | weight $P_{ij}$ of a missing value | value $v_{ij}$ of a missing value |
 |---|---|---|---|
@@ -131,6 +208,87 @@ $$
 
 With random loss only, $\hat\pi \approx \hat p_0$ and $P_{ij} \approx 0$: the refit is the observed-data fit. With censoring only, $\hat p_0 \approx 0$ and $P_{ij} = \hat\pi(x_{ij})$.
 
+Figure \@ref(fig:detection-curve) shows the curve of `"detection"` on the simulated data. Above $x \approx$ `r round(min(cells$x[pred][top_quarter(cells$x[pred])]), 1)`, the top quarter, the missing rate is the random loss $\hat p_0 =$ `r round(p0, 2)`; the weight $P$ removes it and reaches 0 where the curve meets $\hat p_0$.
+
+```{r detection-curve-data}
+grid <- data.frame(x = seq(min(cells$x[pred]), max(cells$x[pred]), length.out = 200))
+grid$pi <- predict(fit_pooled, grid, type = "response")
+grid$P <- censoring(grid$pi, p0)
+curves <- rbind(
+  data.frame(x = grid$x, value = grid$pi, curve = "missing rate \u03c0(x)"),
+  data.frame(x = grid$x, value = grid$P, curve = "weight P(x)")
+)
+binned <- cells[pred, ] |>
+  dplyr::mutate(bin = round(x * 4) / 4) |>
+  dplyr::summarise(missing = mean(missing), n = dplyr::n(), .by = bin) |>
+  dplyr::filter(n >= 30)
+cap_detection <- paste(
+  "The detection curve of `\"detection\"`, `missing ~ x`.",
+  "Points: missing rate of the predictable cells in bins of x (bins of at least 30 cells);",
+  "a group with an observation loses at most 3 of its 4 values, hence the ceiling at 0.75.",
+  "The cells of groups without observations enter the curve at x = LOD, all missing (cross);",
+  "they lift the curve above the points at low x.",
+  "Black: the fitted missing rate; dashed: p0; blue: the weight P; t: where P reaches 1/2."
+)
+```
+
+```{r detection-curve, fig.cap = cap_detection}
+ggplot() +
+  geom_point(data = binned, aes(x = bin, y = missing), colour = "grey55") +
+  geom_line(data = curves, aes(x = x, y = value, colour = curve), linewidth = 1) +
+  geom_hline(yintercept = p0, linetype = "dashed") +
+  geom_vline(xintercept = lod, linetype = "dotted") +
+  geom_vline(xintercept = t_pooled, linetype = "dashed") +
+  annotate("point", x = lod, y = 1, shape = 4, size = 3) +
+  annotate("segment", x = t_pooled + 0.6, xend = lod + 0.1, y = 1, yend = 1, linewidth = 0.3,
+    arrow = arrow(length = unit(0.15, "cm"))) +
+  annotate("text", x = t_pooled + 0.7, y = 1, label = "cells of empty groups, x = LOD", hjust = 0, size = 3.2) +
+  annotate("text", x = max(grid$x), y = p0, label = "p0", vjust = -0.5, hjust = 1, size = 3.5) +
+  annotate("text", x = c(lod, t_pooled), y = 0.3, label = c("LOD", "t"), hjust = -0.3, vjust = 0, size = 3.5) +
+  scale_colour_manual(values = c("black", "#0072B2"), name = NULL) +
+  labs(x = "x, value of the observed-data fit (log2)", y = "missing rate / weight") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+`"tobit"` fits one curve per sample and removes each sample's $\hat p_{0j}$ (Figure \@ref(fig:sample-curves)). The curve of S1, censored deeper, and its threshold lie higher. S5 loses only more at random, but its curve moves as well: a logistic curve has no floor, so the sample term $s_j$ takes up part of the random loss, and removing $\hat p_{0j}$ does not undo all of it.
+
+```{r sample-curves-data}
+grid_j <- merge(grid["x"], data.frame(sample = factor(levels(cells$sample), levels(cells$sample))))
+grid_j$pi <- predict(fit_sample, grid_j, type = "response")
+grid_j$P <- censoring(grid_j$pi, p0_j[as.character(grid_j$sample)])
+kinds <- c(S1 = "S1, censored deeper", S5 = "S5, more random loss")
+kind_of <- function(s) ifelse(s %in% names(kinds), kinds[as.character(s)], "other samples")
+grid_j$kind <- kind_of(grid_j$sample)
+panels <- c("missing rate \u03c0_j(x)", "weight P_j(x)")
+per_sample <- rbind(
+  data.frame(grid_j[c("x", "sample", "kind")], panel = panels[1], value = grid_j$pi),
+  data.frame(grid_j[c("x", "sample", "kind")], panel = panels[2], value = grid_j$P)
+)
+thresholds <- data.frame(x = t_j, value = 0.5, sample = names(t_j), panel = panels[2], kind = kind_of(names(t_j)))
+others <- setdiff(names(t_j), names(kinds))
+cap_sample <- sprintf(paste(
+  "The per-sample curves of `\"tobit\"`, `missing ~ x + sample`. Left: the missing rate; right: the weight P after",
+  "removing each sample's p0 (S5: %.2f, the others %.2f to %.2f); points: the thresholds t_j, where P = 1/2.",
+  "The threshold of S1 lies %.1f, that of S5 %.1f above the median of the other samples."
+), p0_j[["S5"]], min(p0_j[others]), max(p0_j[others]), t_j[["S1"]] - stats::median(t_j[others]),
+t_j[["S5"]] - stats::median(t_j[others]))
+```
+
+```{r sample-curves, fig.width = 8, fig.cap = cap_sample}
+ggplot(per_sample, aes(x = x, y = value, group = sample, colour = kind)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = thresholds, size = 2) +
+  facet_wrap(~panel) +
+  scale_colour_manual(
+    values = c("other samples" = "grey60", "S1, censored deeper" = "#D55E00", "S5, more random loss" = "#0072B2"),
+    name = NULL
+  ) +
+  labs(x = "x, value of the observed-data fit (log2)", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
 # The Tobit value
 
 `"detection"` and `"detection_p0_sample"` enter every missing value at the LOD, one value for all proteins and samples. `"tobit"` enters the expected value of a censored observation instead. The response is taken as normal around the observed-data fit, $y_{ij} \sim N(x_{ij}, \hat\sigma_i^2)$, and censored below the threshold $t_j$ of its sample:
@@ -157,6 +315,62 @@ kept within $[\min x, \max x]$ over the predictable cells. Without censoring, $\
 
 A deeper-censored sample has a higher $t_j$, so its missing values enter higher than those of the other samples. With one LOD for all samples, they would enter below their true values and pull their group's mean down.
 
+Figure \@ref(fig:tobit-density) shows the value of one cell; Figure \@ref(fig:tobit-value) shows $v_{ij}$ against $x_{ij}$. For most missing cells $x_{ij}$ lies well above $t_j$, and $v_{ij}$ is close to $t_j$: the Tobit value then acts as a per-sample LOD at the intensity where half the values are censored.
+
+```{r tobit-data}
+t_ex <- t_j[["S2"]]
+sigma_ex <- 0.3
+x_ex <- t_ex + 0.3
+v_ex <- tobit_value(x_ex, sigma_ex, t_ex)
+dens <- data.frame(y = seq(min(lod, x_ex - 4 * sigma_ex) - 0.2, x_ex + 4 * sigma_ex, length.out = 400))
+dens$density <- dnorm(dens$y, x_ex, sigma_ex)
+marks <- data.frame(
+  at = c(x_ex, t_ex, v_ex, lod),
+  label = c("x", "t", "v", "LOD"),
+  linetype = c("solid", "dashed", "solid", "dotted"),
+  colour = c("black", "black", "#0072B2", "black")
+)
+cap_density <- sprintf(paste(
+  "The Tobit value of one cell of S2. The response is normal around x = %.2f with $\\sigma$ = %.1f; censored below the",
+  "sample's threshold t = %.2f (shaded), its mean is v = %.2f. The LOD (%.2f) is the value of `\"detection\"`."
+), x_ex, sigma_ex, t_ex, v_ex, lod)
+xs <- seq(t_ex - 1.5, t_ex + 2.5, length.out = 200)
+values <- rbind(
+  data.frame(x = xs, v = tobit_value(xs, 0.3, t_ex), sigma = "\u03c3 = 0.3"),
+  data.frame(x = xs, v = tobit_value(xs, 0.6, t_ex), sigma = "\u03c3 = 0.6")
+)
+cap_value <- paste(
+  "The Tobit value v against x, at the threshold t of S2, for two residual standard deviations.",
+  "Below t, v follows x; above t, v approaches t from below, the closer the smaller $\\sigma$.",
+  "The LOD is one value for all cells."
+)
+```
+
+```{r tobit-density, fig.height = 3.5, fig.cap = cap_density}
+ggplot(dens, aes(x = y, y = density)) +
+  geom_area(data = dens[dens$y <= t_ex, ], fill = "#0072B2", alpha = 0.3) +
+  geom_line() +
+  geom_vline(data = marks, aes(xintercept = at), linetype = marks$linetype, colour = marks$colour) +
+  annotate("text", x = marks$at, y = max(dens$density) * 1.05, label = marks$label, colour = marks$colour,
+    hjust = -0.2, size = 3.5) +
+  labs(x = "response y (log2)", y = "density") +
+  theme_bw()
+```
+
+```{r tobit-value, fig.cap = cap_value}
+ggplot(values, aes(x = x, y = v, colour = sigma)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_hline(yintercept = t_ex, linetype = "dashed") +
+  geom_hline(yintercept = lod, linetype = "dotted") +
+  geom_line(linewidth = 1) +
+  annotate("text", x = min(xs), y = c(t_ex, lod), label = c("t", "LOD"), vjust = -0.4, hjust = 0, size = 3.5) +
+  annotate("text", x = max(xs), y = max(xs), label = "v = x", hjust = 1.2, vjust = 2, size = 3.5, colour = "grey40") +
+  scale_colour_manual(values = c("#0072B2", "#D55E00"), name = NULL) +
+  labs(x = "x, value of the observed-data fit (log2)", y = "Tobit value v (log2)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
 `"tobit"` takes one step towards a censored-normal (Tobit) regression. The full model would maximise, per protein,
 
 $$
@@ -164,3 +378,68 @@ $$
 $$
 
 The one step takes $x_{ij}$ and $\hat\sigma_i$ from the observed values instead. Censoring biases the observed mean up and the observed spread down, so the entered values stay somewhat high, and some of the bias of the group means remains.
+
+# The refit of one protein
+
+Figure \@ref(fig:refit-example) shows the refit of one simulated protein with one missing value. The entered value moves its group's mean by $P_{ij}$ times its distance to the mean, divided by $n_{ig} + P_{ij}$. In the residual variance $\tilde\sigma_i^2$ it adds $P_{ij} \tilde r_{ij}^2$ to the residual sum of squares but no degree of freedom. The entered value lies below the group's observed values by construction, at the LOD or near $t_j$, so its residual is a shift rather than noise, and $\tilde\sigma_i$ comes out larger than $\hat\sigma_i$.
+
+```{r refit-data}
+candidates <- cells |>
+  dplyr::summarise(
+    one_missing = sum(missing) == 1 && group[missing] == "Ctrl" && !sample[missing] %in% c("S1", "S5"),
+    P = sum(P_tobit[missing]),
+    above = sum((x - t_j)[missing]),
+    sigma = sigma[1],
+    .by = protein
+  ) |>
+  dplyr::filter(one_missing, P > 0.1, above > 0.5, sigma > 0.2, sigma < 0.4)
+example <- cells[cells$protein == candidates$protein[1], ]
+entered <- example[example$missing, ]
+ctrl <- example$y[!example$missing & example$group == "Ctrl"]
+trt <- example$y[example$group == "Trt"]
+mean_observed <- mean(ctrl)
+mean_detection <- (sum(ctrl) + entered$P_detection * lod) / (length(ctrl) + entered$P_detection)
+mean_tobit <- (sum(ctrl) + entered$P_tobit * entered$v_tobit) / (length(ctrl) + entered$P_tobit)
+r_tobit <- entered$v_tobit - mean_tobit
+df_example <- length(ctrl) + length(trt) - 2
+rss_observed <- sum((ctrl - mean_observed)^2) + sum((trt - mean(trt))^2)
+rss_tobit <- sum((ctrl - mean_tobit)^2) + sum((trt - mean(trt))^2)
+modes <- c("observed-data fit", "detection: LOD", "tobit: Tobit value")
+means <- data.frame(
+  from = c(0.6, 0.6, 0.6, 4.6),
+  to = c(4.4, 4.4, 4.4, 8.4),
+  mean = c(mean_observed, mean_detection, mean_tobit, mean(trt)),
+  mode = factor(c(modes, modes[1]), modes)
+)
+entered_points <- data.frame(
+  sample = as.integer(entered$sample),
+  value = c(lod, entered$v_tobit),
+  P = c(entered$P_detection, entered$P_tobit),
+  mode = factor(modes[2:3], modes)
+)
+cap_refit <- sprintf(paste(
+  "Refit of protein %s, missing in %s. Black: observed values and the observed-data fit.",
+  "The missing value enters at the LOD with P = %.2f (`\"detection\"`, orange) or at the Tobit value with",
+  "P = %.2f (`\"tobit\"`, blue); the lines are the group means of each fit. The residual r of the Tobit value",
+  "adds $P r^2$ = %.3f to the residual sum of squares of the observed values (%.3f, %d degrees of freedom):",
+  "$\\tilde\\sigma$ = %.2f against $\\hat\\sigma$ = %.2f."
+), entered$protein, entered$sample, entered$P_detection, entered$P_tobit, entered$P_tobit * r_tobit^2, rss_tobit,
+df_example, sqrt((rss_tobit + entered$P_tobit * r_tobit^2) / df_example), sqrt(rss_observed / df_example))
+```
+
+```{r refit-example, fig.height = 4.5, fig.cap = cap_refit}
+ggplot() +
+  geom_segment(data = means, aes(x = from, xend = to, y = mean, yend = mean, colour = mode), linewidth = 0.8) +
+  geom_point(data = example[!example$missing, ], aes(x = as.integer(sample), y = y), size = 2.5) +
+  geom_point(data = entered_points, aes(x = sample, y = value, colour = mode, size = P), shape = 1, stroke = 1.2) +
+  annotate("segment", x = entered_points$sample[2] + 0.15, xend = entered_points$sample[2] + 0.15,
+    y = entered$v_tobit, yend = mean_tobit, colour = "#0072B2", linetype = "dotted") +
+  annotate("text", x = entered_points$sample[2] + 0.25, y = (entered$v_tobit + mean_tobit) / 2, label = "r",
+    colour = "#0072B2", hjust = 0, size = 3.5) +
+  scale_x_continuous(breaks = 1:8, labels = levels(cells$sample)) +
+  scale_colour_manual(values = stats::setNames(c("black", "#D55E00", "#0072B2"), modes), name = NULL) +
+  scale_size_area(max_size = 6, limits = c(0, 1), breaks = c(0.25, 0.5, 1), name = "weight P") +
+  labs(x = "Ctrl (S1-S4) | Trt (S5-S8)", y = "response (log2)") +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
