@@ -11,6 +11,11 @@ An R6 class generator.
 
 ## Public fields
 
+- `packages`:
+
+  packages the fitting backend comes from, recorded in the model's
+  settings
+
 - `formula`:
 
   model formula

@@ -13,9 +13,9 @@ An R6 class generator.
 Other configuration:
 [`ContrastConfiguration`](https://fgcz.github.io/prolfqua/reference/ContrastConfiguration.md),
 [`INTERNAL_FUNCTIONS_BY_FAMILY`](https://fgcz.github.io/prolfqua/reference/INTERNAL_FUNCTIONS_BY_FAMILY.md),
+[`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md),
 [`list_to_contrast_configuration()`](https://fgcz.github.io/prolfqua/reference/list_to_contrast_configuration.md),
-[`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md),
-[`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
+[`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md)
 
 ## Public fields
 
@@ -287,8 +287,8 @@ The objects of this class are cloneable with this method.
 istar <- sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
 config <- istar$config
 stopifnot("AnalysisConfiguration" %in% class(config))
 stopifnot(length(config$hierarchy_keys()) > 0)

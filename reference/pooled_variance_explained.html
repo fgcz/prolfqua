@@ -17,7 +17,7 @@ of the per-feature R2."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,7 @@ of the per-feature R2."></head><body>
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -104,14 +105,14 @@ the order of the ANOVA table, residuals included.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">bb</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>design <span class="op">=</span> <span class="st">"two_factor"</span>, n_proteins <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> creating sampleName from file_name column</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: added 44 rows with NA response for feature and sample combinations absent from the input.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: added 44 rows with NA response for feature and sample combinations absent from the input.</span>
 <span class="r-in"><span><span class="va">bb</span><span class="op">$</span><span class="va">config</span><span class="op">$</span><span class="va">factor_depth</span> <span class="op">&lt;-</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va"><a href="LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">bb</span><span class="op">$</span><span class="va">data</span>, <span class="va">bb</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">is_transformed</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">with_config</span><span class="op">(</span><span class="st">"is_response_transformed"</span>, <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">pooled</span> <span class="op">&lt;-</span> <span class="fu">pooled_variance_explained</span><span class="op">(</span><span class="fu"><a href="summarize_variance_explained.html">summarize_variance_explained</a></span><span class="op">(</span><span class="va">lfqdata</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 44 missing responses dropped (e.g. 0EfVhX~5954, 0m5WN4~1448, 7cbcrd~8305, 9VUkAq~4562, At886V~3296, ...): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 44 responses dropped (e.g. 0EfVhX~5954, 0m5WN4~1448, 7cbcrd~8305, 9VUkAq~4562, At886V~3296, ...): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="va">pooled</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                   term      eta2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1            Treatment 0.4180986</span>

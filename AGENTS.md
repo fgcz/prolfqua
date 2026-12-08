@@ -15,6 +15,16 @@ touch agent-instruction or repository meta files (`AGENTS.md`,
 bumps the version, commits, and tags but does not write `NEWS.md`, so
 add the entry as part of the change itself.
 
+## API changes: cut clean, no deprecation
+
+prolfqua has no external users; its only callers are the ecosystem
+packages. Rename or remove exported functions, arguments and R6 methods
+directly: no [`.Deprecated()`](https://rdrr.io/r/base/Deprecated.html) /
+`lifecycle` warnings, no aliases, no transition releases. Update the
+ecosystem callers (prolfquapp, prolfquappPTMreaders, prophosqua,
+prolfquabenchmark, prolfquasaint, prolfquatakeoutmissing) in the same
+piece of work, and list the break in `NEWS.md`.
+
 ## What is prolfqua
 
 An R package for mass spectrometry-based label-free quantification (LFQ)
@@ -68,7 +78,7 @@ autoload is disabled.
 
 ### Core Data Flow
 
-    Raw Data + AnalysisConfiguration → LFQData
+    Long data + AnalysisConfiguration → build_lfqdata(data, config) → LFQData
         ├── transform_lfqdata() → LFQData          (log2, robscale, vsn, normalize)
         ├── get_aggregator()  → LFQDataAggregator   (peptide → protein rollup)
         ├── get_stats()       → LFQDataStats         (CV, variance per group)
@@ -131,7 +141,7 @@ sample-wise**. For peptide/precursor-level data it is typically 1.
 
 **Protein-level input must carry `nr_children`.** If the column is
 missing,
-[`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
+[`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)
 adds it set to 1 with a warning — but this defeats the purpose for
 aggregated data where the actual peptide count matters.
 
@@ -155,9 +165,22 @@ methods. Wrapper functions `strategy_lm()`, `strategy_rlm()`,
 `strategy_limma()` returns a plain list (formula, trend, robust,
 weights) consumed by `build_model_limma()`.
 
-**Config immutability**: AnalysisConfiguration is always deep-cloned
-when passed to new LFQData instances. Never modify config in-place on an
-existing LFQData.
+**Functional LFQData**: data-changing methods
+(`remove_small_intensities()`, `filter_proteins_by_peptide_count()`,
+`complete_cases()`, `rename_response()`, `with_data()`, `with_config()`)
+return a new `LFQData` and leave the original unchanged; there are no
+setters. `get_config()` returns a copy, and AnalysisConfiguration is
+deep-cloned into every new LFQData.
+
+**Analysis record** (`R/Record.R`, `R/record_accessors.R`): every result
+carries an internal `Record`, with one step per call (call, arguments,
+parent steps, package versions) and events from the fixed vocabulary
+`.RECORD_EVENTS`. A new object continues its input’s record; results
+with several inputs merge them. Users read it with `settings(x)` and
+`provenance(x)` and write it with `write_record(x, path)` (schema in
+`inst/schema/analysis_record.schema.json`). A new result type gets a
+`.record_of()` method; tibble results get a `prolfqua_result` subclass
+through `.as_prolfqua_result()`.
 
 ### R6 Classes (62 R6 generators across R/; the main ones)
 

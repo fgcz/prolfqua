@@ -19,7 +19,7 @@ columns and can be compared or combined."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,7 @@ columns and can be compared or combined."></head><body>
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -75,7 +76,7 @@ columns and can be compared or combined.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">build_contrast_analysis</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="va">modelstr</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"lm"</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">build_contrast_analysis</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="va">modelstr</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -98,7 +99,9 @@ columns and can be compared or combined.</p>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p>a registered facade key. The built-in keys are:
+<dd><p>the method and its parameters as one named list: element <code>name</code> is a registered facade key,
+every other element a parameter of that method, e.g. <code>list(name = "limma", weights = NULL)</code>. One string is
+shorthand for <code>list(name = &lt;string&gt;)</code>. The built-in keys are:
 linear models <code>"lm"</code>, <code>"rlm"</code>, <code>"rfit"</code>;
 limma <code>"limma"</code>, <code>"limma_voom"</code>, <code>"deqms"</code>,
 <code>"deqms_voom"</code>, <code>"limpa"</code>, <code>"limpa_nested"</code>;
@@ -112,57 +115,10 @@ the hurdle model <code>"hurdle_nested"</code>, combining intensity and detection
 Downstream packages may add more via <code><a href="register_facade.html">register_facade</a></code>.
 Method names are case sensitive and must match exactly, as must the factor
 and column names in <code>modelstr</code> and <code>contrasts</code>. The
-authoritative list is <code>names(<a href="list_facades.html">list_facades</a>())</code>. Defaults to
+authoritative list is <code>names(<a href="list_facades.html">list_facades</a>())</code>; its element <code>params</code> gives each method's
+parameters and defaults. A parameter the method does not take is an error before fitting. The analysis record
+(<code><a href="settings.html">settings()</a></code>) holds the method with every parameter as the method resolved it. Defaults to
 <code>"lm"</code>.</p></dd>
-
-
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>arguments of the method; an argument the method does not take is an error:</p><dl><dt><code>weights</code></dt>
-<dd><p><code>lm</code>, <code>lm_impute</code>, <code>limma</code>, <code>limma_impute</code>, <code>limma_voom</code>,
-<code>limma_voom_impute</code>, <code>deqms</code>: column with per-observation weights, default
-<code>lfqdata$nr_children_col()</code>; <code>NULL</code> for unweighted fits</p></dd>
-
-<dt><code>trend</code>, <code>robust</code></dt>
-<dd><p>limma and limpa methods: passed to the empirical Bayes moderation,
-<code><a href="https://rdrr.io/pkg/limma/man/ebayes.html" class="external-link">eBayes</a></code>; default <code>FALSE</code></p></dd>
-
-<dt><code>span</code>, <code>plot</code></dt>
-<dd><p>voom, <code>deqms_voom</code> and limpa methods: lowess span of the mean-variance
-trend (default 0.5; limpa <code>NULL</code>, chosen automatically) and whether to plot the trend (default
-<code>FALSE</code>)</p></dd>
-
-<dt><code>lod</code></dt>
-<dd><p><code>_impute</code> methods: limit of detection on the response scale; <code>NULL</code> (default)
-estimates it from the data</p></dd>
-
-<dt><code>df_method</code></dt>
-<dd><p><code>_impute</code> methods: residual degrees of freedom of imputed proteins,
-<code>"observed"</code> (default, <code>max(n_observed - p, 1)</code>) or <code>"borrowed"</code> (median of the complete
-fits)</p></dd>
-
-<dt><code>borrow_method</code></dt>
-<dd><p><code>lm_impute</code>: <code>"sigma"</code> (default) borrows the residual standard deviation
-and keeps each protein's inverse cross-product of the design matrix; <code>"vcov"</code> borrows the element-wise
-median covariance matrix</p></dd>
-
-<dt><code>prefix</code>, <code>dpc_slope</code></dt>
-<dd><p><code>limpa_nested</code>: name of the protein level (default
-<code>"protein"</code>) and the slope of limpa's detection probability curve (default 0.8)</p></dd>
-
-<dt><code>prior_count</code></dt>
-<dd><p><code>binomial_nested</code>: symmetric pseudo-count of detections (default 0.1)</p></dd>
-
-<dt><code>binomial_bound</code></dt>
-<dd><p><code>binomial_nested</code>, <code>binomial_firth_nested</code>: bound the posterior
-dispersion below by one (default <code>TRUE</code>)</p></dd>
-
-<dt><code>control</code></dt>
-<dd><p><code>rlm</code>, <code>rfit</code>, <code>rfit_impute</code>, <code>lmer_nested</code>, <code>firth</code>,
-<code>binomial_nested</code>, <code>binomial_firth_nested</code>: named list of convergence controls merged over the
-defaults; see the section Convergence controls</p></dd>
-
-
-</dl></dd>
 
 </dl></div>
     <div class="section level2">
@@ -215,6 +171,74 @@ missingness and mixed-model convergence affect cost. Some mixed fits in
 this run emitted convergence warnings. Reproduction code and environment
 details are in <code>srr/benchmark-runtime.R</code> in the source repository.</p>
     </div>
+    <div class="section level2">
+    <h2 id="method-parameters">Method parameters<a class="anchor" aria-label="anchor" href="#method-parameters"></a></h2>
+
+
+<dl><dt><code>weights</code></dt>
+<dd><p><code>lm</code>, <code>lm_impute</code>, <code>limma</code>, <code>limma_impute</code>, <code>limma_voom</code>,
+<code>limma_voom_impute</code>, <code>deqms</code>: column with per-observation weights, default
+<code>lfqdata$nr_children_col()</code>; <code>NULL</code> for unweighted fits</p></dd>
+
+<dt><code>trend</code>, <code>robust</code></dt>
+<dd><p>limma and limpa methods: passed to the empirical Bayes moderation,
+<code><a href="https://rdrr.io/pkg/limma/man/ebayes.html" class="external-link">eBayes</a></code>; default <code>FALSE</code></p></dd>
+
+<dt><code>span</code>, <code>plot</code></dt>
+<dd><p>voom, <code>deqms_voom</code> and limpa methods: lowess span of the mean-variance
+trend (default 0.5; limpa <code>NULL</code>, chosen automatically) and whether to plot the trend (default
+<code>FALSE</code>)</p></dd>
+
+<dt><code>lod</code></dt>
+<dd><p><code>_impute</code> methods: limit of detection on the response scale; <code>NULL</code> (default)
+estimates it from the data</p></dd>
+
+<dt><code>df_method</code></dt>
+<dd><p><code>_impute</code> methods: residual degrees of freedom of imputed proteins,
+<code>"observed"</code> (default, <code>max(n_observed - p, 1)</code>) or <code>"borrowed"</code> (median of the complete
+fits)</p></dd>
+
+<dt><code>borrow_method</code></dt>
+<dd><p><code>lm_impute</code>: <code>"sigma"</code> (default) borrows the residual standard deviation
+and keeps each protein's inverse cross-product of the design matrix; <code>"vcov"</code> borrows the element-wise
+median covariance matrix</p></dd>
+
+<dt><code>lod_weight</code></dt>
+<dd><p><code>lm_impute</code>: weight P and value of each missing value.
+<code>"rescue"</code> (default) enters them at the LOD only for proteins whose fit on the observed values fails,
+usually because a group has none, with P = 1. <code>"detection"</code> enters them at the LOD for every protein with
+missing values, P from a logistic curve of missingness on the value of the protein's fit to its observed
+values at the missing cell (in <code>~ group_</code> the observed mean of the cell's group); a cell in a group
+without observations gets P = 1. P counts only missingness that depends on intensity: p0, the missing rate of
+the cells in the top quarter of these values, is taken as random loss and P becomes
+<code>max(0, (P - p0) / (1 - p0))</code>. <code>"detection_p0_sample"</code> takes p0 per sample. <code>"tobit"</code> adds
+the sample to the curve, takes p0 per sample and enters a missing value at the mean of the protein's normal
+below the sample's detection threshold instead of the LOD (vignette "lm_impute: the models").
+<code>"posterior"</code> fits a probit curve with a random-loss floor per sample and enters a missing value at its
+mean given that it is missing; it counts as one observation in the estimate and by its information in the
+standard errors, and P is the probability that it was censored rather than lost at random. Refitted
+proteins keep <code>n_observed - p</code> residual degrees of freedom, the entered values add none. The column
+<code>lod_weight_sum</code> of the results sums P per protein; in the curve modes a missing value counts P typical
+observations of its protein</p></dd>
+
+<dt><code>prefix</code>, <code>dpc_slope</code></dt>
+<dd><p><code>limpa_nested</code>: name of the protein level (default
+<code>"protein"</code>) and the slope of limpa's detection probability curve (default 0.8)</p></dd>
+
+<dt><code>prior_count</code></dt>
+<dd><p><code>binomial_nested</code>: symmetric pseudo-count of detections (default 0.1)</p></dd>
+
+<dt><code>binomial_bound</code></dt>
+<dd><p><code>binomial_nested</code>, <code>binomial_firth_nested</code>: bound the posterior
+dispersion below by one (default <code>TRUE</code>)</p></dd>
+
+<dt><code>control</code></dt>
+<dd><p><code>rlm</code>, <code>rfit</code>, <code>rfit_impute</code>, <code>lmer_nested</code>, <code>firth</code>,
+<code>binomial_nested</code>, <code>binomial_firth_nested</code>: named list of convergence controls merged over the
+defaults; see the section Convergence controls</p></dd>
+
+
+</dl></div>
     <div class="section level2">
     <h2 id="convergence-controls">Convergence controls<a class="anchor" aria-label="anchor" href="#convergence-controls"></a></h2>
 
@@ -318,15 +342,21 @@ prolfquabenchmark.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">istar</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>n_proteins <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> creating sampleName from file_name column</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: added 34 rows with NA response for feature and sample combinations absent from the input.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: added 34 rows with NA response for feature and sample combinations absent from the input.</span>
 <span class="r-in"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va"><a href="LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">istar</span><span class="op">$</span><span class="va">data</span>, <span class="va">istar</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">rename_response</span><span class="op">(</span><span class="st">"transformedIntensity"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> LFQData: 12 samples</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Response: transformedIntensity (transformed) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Hierarchy: protein_Id 20 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Samples per group_: A 4, B 4, Ctrl 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Response range: 14.8 to 30; missing 34 of 240 (14.2%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Record: 2 steps; 0 failures and 0 other events; see settings() and provenance() </span>
 <span class="r-in"><span><span class="va">contrasts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A_vs_Ctrl"</span> <span class="op">=</span> <span class="st">"group_A - group_Ctrl"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fa_lm</span>    <span class="op">&lt;-</span> <span class="fu">build_contrast_analysis</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_lm</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   model_name estimate_type protein_Id  contrast  estimate avg_abundance</span>
@@ -342,8 +372,8 @@ prolfquabenchmark.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fa_limma</span> <span class="op">&lt;-</span> <span class="fu">build_contrast_analysis</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"limma"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (limma): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_limma</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   model_name estimate_type protein_Id  contrast  estimate    FDR</span>
@@ -359,8 +389,8 @@ prolfquabenchmark.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, avg_abundance &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fa_deqms</span> <span class="op">&lt;-</span> <span class="fu">build_contrast_analysis</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"deqms"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_deqms</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   model_name estimate_type contrast  protein_Id  estimate avg_abundance</span>
@@ -378,8 +408,8 @@ prolfquabenchmark.</p>
 <span class="r-in"><span><span class="va">istar_pep</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>level <span class="op">=</span> <span class="st">"peptide"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> creating sampleName from file_name column</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.</span>
 <span class="r-in"><span><span class="va">lfqdata_pep</span> <span class="op">&lt;-</span> <span class="va"><a href="LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">istar_pep</span><span class="op">$</span><span class="va">data</span>, <span class="va">istar_pep</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fa_lmer</span> <span class="op">&lt;-</span> <span class="fu">build_contrast_analysis</span><span class="op">(</span></span></span>
@@ -393,11 +423,11 @@ prolfquabenchmark.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> boundary (singular) fit: see help('isSingular')</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> boundary (singular) fit: see help('isSingular')</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> boundary (singular) fit: see help('isSingular')</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>fit (Model): 4 fits failed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): Error: grouping factors must have &gt; 1 sampled level</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> See $provenance().</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 5 singular fits (e.g. 0EfVhX~0087, Fl4JiV~8625, HvIpHG~9079, JcKVfU~9653, SGIVBl~5782): coefficients not estimable or fewer than 2 residual df</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 32 missing responses dropped (e.g. 0EfVhX~0087, BEJI92~5282, Fl4JiV~8625, HvIpHG~9079, SGIVBl~5782): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>build_model: 4 fit failed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): Error: grouping factors must have &gt; 1 sampled level</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> See provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 5 fit singular (e.g. 0EfVhX~0087, Fl4JiV~8625, HvIpHG~9079, JcKVfU~9653, SGIVBl~5782): coefficients not estimable or fewer than 2 residual df</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 32 responses dropped (e.g. 0EfVhX~0087, BEJI92~5282, Fl4JiV~8625, HvIpHG~9079, SGIVBl~5782): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_lmer</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   model_name  estimate_type protein_Id  contrast  estimate avg_abundance</span>
@@ -413,8 +443,8 @@ prolfquabenchmark.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fa_ropeca</span> <span class="op">&lt;-</span> <span class="fu">build_contrast_analysis</span><span class="op">(</span><span class="va">lfqdata_pep</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"ropeca_nested"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 36 missing responses dropped (e.g. 0EfVhX~0087~ITLb4x1q, 0EfVhX~0087~ahQLlQY7, 0EfVhX~0087~dJkdz7so, 7cbcrd~5725~D5dQ4nKk, 9VUkAq~4703~eIC06D7g, ...): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 36 responses dropped (e.g. 0EfVhX~0087~ITLb4x1q, 0EfVhX~0087~ahQLlQY7, 0EfVhX~0087~dJkdz7so, 7cbcrd~5725~D5dQ4nKk, 9VUkAq~4703~eIC06D7g, ...): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_ropeca</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 14</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   model_name    estimate_type protein_Id contrast avg_abundance estimate     FDR</span>

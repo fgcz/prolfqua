@@ -34,7 +34,7 @@ cfg$file_name <- "raw.file"
 cfg$hierarchy <- list(protein_Id = "protein_Id")
 cfg$factors <- list(condition = "condition")
 cfg$set_response("intensity")
-lfq <- LFQData$new(quant, cfg, setup = TRUE)
+lfq <- build_lfqdata(quant, cfg)
 
 logged <- transform_lfqdata(lfq, "log2")
 logged$response()
@@ -199,7 +199,7 @@ set.seed(2)
 shift <- setNames(rnorm(length(sample_ids), sd = 1), sample_ids)
 shifted$abundance <- 2^(shifted$abundance + unname(shift[shifted$sampleName]))
 raw <- LFQData$new(shifted, sim$config)
-raw$is_transformed(FALSE) # back on the intensity scale
+raw <- raw$with_config("is_response_transformed", FALSE) # back on the intensity scale
 
 normalized <- list(
   log2 = transform_lfqdata(raw, "log2"),
@@ -287,7 +287,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.11.2  BiocStyle_2.40.0
+#> [1] prolfqua_1.17.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          utf8_1.2.6          generics_0.1.4     

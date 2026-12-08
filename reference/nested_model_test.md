@@ -42,12 +42,15 @@ nested_model_test(
 
 a tibble with one row per feature: the feature columns, `test` (`"F"`,
 `"LRT"` or `"LRT_boundary"`), `statistic`, `df1`, `df2` (`NA` for the
-LRT), `p.value` and `FDR`. The attribute `settings` lists the model
-names, formulas and methods, the test and its reference distribution,
-whether models were refitted by ML, the moderation prior (`df.prior`,
+LRT), `p.value` and `FDR`, of class `prolfqua_nested_test`. Its last
+step in
+[`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+lists the model names, the test and its reference distribution, whether
+models were refitted by ML, the moderation prior (`df.prior`,
 `var.prior`), the adjustment and the numbers of features tested and not
-tested. The attribute `provenance` holds the record of features not
-tested.
+tested; the steps before it are those of both models.
+[`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+lists the features not tested.
 
 ## Details
 
@@ -88,7 +91,8 @@ models.
 
 Features present in one model only, without a fit in either model, or
 with the same design in both models (for example when missing values
-remove a factor level) are not tested; they are listed in the provenance
+remove a factor level) are not tested; they are listed in
+[`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
 and reported in one message. Comparisons that fail keep their row with
 `NA` and are reported in a warning.
 
@@ -122,13 +126,15 @@ Other modelling:
 d2 <- sim_lfq_data(design = "two_factor", n_proteins = 50, with_missing = FALSE)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.
 lfq2 <- LFQData$new(d2$data, d2$config)
 mod_both <- build_model(lfq2, "~ Treatment + Background", method = "lm")
 mod_treatment <- build_model(lfq2, "~ Treatment", method = "lm")
 res <- nested_model_test(mod_both, mod_treatment)
 head(res)
 #> # A tibble: 6 × 7
+#> # Record:   4 steps; 0 failures and 0 other events; see settings() and
+#> #   provenance()
 #>   protein_Id  test  statistic   df1   df2 p.value   FDR
 #>   <chr>       <chr>     <dbl> <dbl> <dbl>   <dbl> <dbl>
 #> 1 0EfVhX~7161 F        0.123      1  27.7   0.729 0.911
@@ -137,7 +143,7 @@ head(res)
 #> 4 7QuTub~5556 F        0.0320     1  27.7   0.859 0.915
 #> 5 7cbcrd~0495 F        0.409      1  27.7   0.528 0.764
 #> 6 7soopj~3451 F        0.978      1  27.7   0.331 0.614
-attr(res, "settings")$reference
+utils::tail(settings(res), 1)$args[[1]]$reference
 #> [1] "F(df1, df2), df2 = residual df + df.prior (moderated)"
 hist(res$p.value, breaks = 20)
 
@@ -145,16 +151,18 @@ hist(res$p.value, breaks = 20)
 pep <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
 lfq_pep <- LFQData$new(pep$data, pep$config)
 mod_lmer <- build_model(lfq_pep, "~ group_ + (1 | peptide_Id)", method = "lmer")
-#> Warning: fit (Model): 4 fits failed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): Error: grouping factors must have > 1 sampled level
-#> See $provenance().
+#> Warning: build_model: 4 fit failed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): Error: grouping factors must have > 1 sampled level
+#> See provenance().
 mod_lm <- build_model(lfq_pep, "~ group_", method = "lm")
 head(nested_model_test(mod_lmer, mod_lm))
-#> nested_model_test(): 4 features without a fit (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): one of the models has no fit; not tested
-#> See $provenance().
+#> nested_model_test: 4 features not tested (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): one of the models has no fit
+#> See provenance().
 #> # A tibble: 6 × 7
+#> # Record:   4 steps; 1 failures and 1 other events; see settings() and
+#> #   provenance()
 #>   protein_Id  test         statistic   df1   df2     p.value         FDR
 #>   <chr>       <chr>            <dbl> <dbl> <dbl>       <dbl>       <dbl>
 #> 1 0EfVhX~0087 LRT_boundary      10.6     1    NA  0.000573    0.000859  

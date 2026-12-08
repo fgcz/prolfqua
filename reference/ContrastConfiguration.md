@@ -25,9 +25,9 @@ An R6 class generator.
 Other configuration:
 [`AnalysisConfiguration`](https://fgcz.github.io/prolfqua/reference/AnalysisConfiguration.md),
 [`INTERNAL_FUNCTIONS_BY_FAMILY`](https://fgcz.github.io/prolfqua/reference/INTERNAL_FUNCTIONS_BY_FAMILY.md),
+[`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md),
 [`list_to_contrast_configuration()`](https://fgcz.github.io/prolfqua/reference/list_to_contrast_configuration.md),
-[`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md),
-[`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
+[`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md)
 
 ## Public fields
 

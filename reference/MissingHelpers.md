@@ -21,7 +21,8 @@ An R6 class generator.
 
 - `prob`:
 
-  quantile of groups with one observed value to estimate LOD
+  quantile of the values of the groups at most half observed that is the
+  LOD
 
 - `stats`:
 
@@ -47,7 +48,7 @@ initialize
 
 #### Usage
 
-    MissingHelpers$new(lfqdata, prob = 0.5)
+    MissingHelpers$new(lfqdata, prob = 0.1)
 
 #### Arguments
 
@@ -57,7 +58,8 @@ initialize
 
 - `prob`:
 
-  default 0.5, median of groups with one observed value
+  default 0.1, the 10% quantile of the values of the groups at most half
+  observed
 
 ------------------------------------------------------------------------
 
@@ -77,10 +79,13 @@ data.frame
 
 ### `MissingHelpers$get_lod()`
 
-determine limit of detection computes quantile of abundances in groups
-with a single observation; without such groups, of the partly observed
-groups with the fewest observations, and when every group is complete or
-empty, the lowest group mean
+determine limit of detection A group is a feature in one combination of
+factor levels. The observed values of the groups at most half observed
+are collected, groups seen once first, then twice, and so on, until
+there are at least 100; the LOD is their `prob` quantile. If these
+groups hold fewer than 100 values, the partly observed groups are
+collected the same way and the LOD is the 5% quantile; if these too hold
+fewer, it is the 1% quantile of all observed values.
 
 #### Usage
 
@@ -112,8 +117,8 @@ The objects of this class are cloneable with this method.
 dd <- prolfqua::sim_lfq_data(n_proteins = 100,weight_missing = 1)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 406 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 406 rows with NA response for feature and sample combinations absent from the input.
 mh <- prolfqua::MissingHelpers$new(LFQData$new(dd$data, dd$config), prob = 0.8)
 xx <- mh$get_stats()
 xx <- mh$get_lod()
@@ -121,8 +126,8 @@ xx <- mh$get_lod()
 dd <- prolfqua::sim_lfq_data(design = "two_factor", n_proteins = 100,weight_missing = 0.1)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.
-#> setup_analysis: added 97 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.
+#> build_lfqdata: added 97 rows with NA response for feature and sample combinations absent from the input.
 mh <- prolfqua::MissingHelpers$new(LFQData$new(dd$data, dd$config), prob = 0.8)
 mh$get_stats()$interaction |> table()
 #> 
@@ -133,5 +138,5 @@ mh$get_stats()$interaction |> table()
 #>            BackgroundX            BackgroundZ 
 #>                    100                    100 
 mh$get_lod()
-#> [1] 15.24351
+#> [1] 14.21728
 ```

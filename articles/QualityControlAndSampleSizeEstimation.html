@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -73,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-07</h4>
+            <h4 data-toc-skip class="date">2026-12-08</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/QualityControlAndSampleSizeEstimation.Rmd" class="external-link"><code>vignettes/QualityControlAndSampleSizeEstimation.Rmd</code></a></small>
       <div class="d-none name"><code>QualityControlAndSampleSizeEstimation.Rmd</code></div>
@@ -103,7 +104,7 @@ objects see the vignette: creating configurations.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">simdata</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>level <span class="op">=</span> <span class="st">"peptide"</span><span class="op">)</span></span>
 <span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="va"><a href="../reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">simdata</span><span class="op">$</span><span class="va">data</span>,<span class="va">simdata</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span>
-<span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">remove_small_intensities</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">remove_small_intensities</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>You can convert the data into a data frame in a wide format, where
 the intensities of each sample occupy their columns.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -390,8 +391,7 @@ significance level of 0.05.</p>
 <p>First, we need to filter our data for <code>group_</code> <em>A</em>
 only.</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">transformedA</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">get_copy</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">transformedA</span><span class="op">$</span><span class="fu">set_data</span><span class="op">(</span><span class="va">transformedA</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">group_</span> <span class="op">==</span> <span class="st">"A"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">transformedA</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">with_data</span><span class="op">(</span><span class="va">transformed</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">group_</span> <span class="op">==</span> <span class="st">"A"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="va">transformedA</span><span class="op">$</span><span class="fu">get_stats</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span><span class="op">$</span><span class="fu">density</span><span class="op">(</span>ggstat <span class="op">=</span> <span class="st">"ecdf"</span><span class="op">)</span></span></code></pre></div>
@@ -973,7 +973,7 @@ not a guarantee for each realized experiment.</p>
 <span><span class="co">##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          </span></span>
 <span><span class="co">##  [4] farver_2.1.2          S7_1.0.1              fastmap_1.2.0        </span></span>
 <span><span class="co">##  [7] promises_1.5.0        digest_0.6.39         mime_0.13            </span></span>
-<span><span class="co">## [10] prolfqua_1.11.2       lifecycle_1.0.5       cluster_2.1.8.3      </span></span>
+<span><span class="co">## [10] prolfqua_1.17.0       lifecycle_1.0.5       cluster_2.1.8.3      </span></span>
 <span><span class="co">## [13] statmod_1.5.2         magrittr_2.0.5        compiler_4.6.2       </span></span>
 <span><span class="co">## [16] rlang_1.3.0           sass_0.5.0            tools_4.6.2          </span></span>
 <span><span class="co">## [19] utf8_1.2.6            yaml_2.3.12           data.table_1.18.6.1  </span></span>

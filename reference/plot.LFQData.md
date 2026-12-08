@@ -37,7 +37,6 @@ Other LFQData:
 [`LFQDataPlotter`](https://fgcz.github.io/prolfqua/reference/LFQDataPlotter.md),
 [`LFQDataStats`](https://fgcz.github.io/prolfqua/reference/LFQDataStats.md),
 [`LFQDataSummariser`](https://fgcz.github.io/prolfqua/reference/LFQDataSummariser.md),
-[`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
 [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md),
 [`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md),
 [`transform_response()`](https://fgcz.github.io/prolfqua/reference/transform_response.md)
@@ -48,8 +47,8 @@ Other LFQData:
 istar <- sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata
 #> LFQData: 12 samples
@@ -57,7 +56,7 @@ lfqdata
 #> Hierarchy: protein_Id 10, peptide_Id 28 
 #> Samples per group_: A 4, B 4, Ctrl 4
 #> Response range: 13.8 to 48.5; missing 36 of 336 (10.7%)
-#> Provenance: 0 failure and 0 other entries; see $provenance() 
+#> Record: 1 steps; 0 failures and 0 other events; see settings() and provenance() 
 plot(lfqdata)
 #> Warning: Removed 36 rows containing non-finite outside the scale range
 #> (`stat_ydensity()`).

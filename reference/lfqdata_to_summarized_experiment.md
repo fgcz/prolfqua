@@ -38,7 +38,6 @@ Other LFQData:
 [`LFQDataPlotter`](https://fgcz.github.io/prolfqua/reference/LFQDataPlotter.md),
 [`LFQDataStats`](https://fgcz.github.io/prolfqua/reference/LFQDataStats.md),
 [`LFQDataSummariser`](https://fgcz.github.io/prolfqua/reference/LFQDataSummariser.md),
-[`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
 [`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md),
 [`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md),
 [`transform_response()`](https://fgcz.github.io/prolfqua/reference/transform_response.md)
@@ -49,8 +48,8 @@ Other LFQData:
 istar <- prolfqua::sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
 data <- istar$data
 lfqdata <- LFQData$new(data, istar$config)
 lfqdata$data_wide()

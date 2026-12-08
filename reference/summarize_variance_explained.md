@@ -36,9 +36,11 @@ A tibble with one row per feature and ANOVA term, residuals included:
 the feature keys, `term`, `df`, `sumsq`, `sumsq_total` (the feature's
 total sum of squares), `eta2` (`sumsq / sumsq_total`) and `R2` (the
 feature's model R^2, `1 - SS_residual / sumsq_total`, repeated on each
-of its rows). The attribute `settings` holds the formula and the numbers
-of features fitted and used; the attribute `provenance` lists the
-features left out.
+of its rows). Of class `prolfqua_variance_explained`: its last step in
+[`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+holds the formula and the numbers of features fitted and used;
+[`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+lists the features left out.
 
 ## Details
 
@@ -79,16 +81,18 @@ Other stats:
 bb <- prolfqua::sim_lfq_data(n_proteins = 20)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 34 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 34 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(bb$data, bb$config)
 # the simulated intensities are already on the log2 scale
-lfqdata$is_transformed(TRUE)
+lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 ve <- summarize_variance_explained(lfqdata)
-#> fit (Model): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 head(ve)
 #> # A tibble: 6 × 7
+#> # Record:   4 steps; 0 failures and 1 other events; see settings() and
+#> #   provenance()
 #>   protein_Id  term         df  sumsq sumsq_total  eta2    R2
 #>   <chr>       <chr>     <int>  <dbl>       <dbl> <dbl> <dbl>
 #> 1 0EfVhX~5954 group_        2 53.0         76.3  0.694 0.694

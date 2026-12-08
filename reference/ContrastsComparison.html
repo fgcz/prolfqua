@@ -17,7 +17,7 @@ not significant, or up / down (FDR below fdr_threshold, by the sign of the effec
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,7 @@ not significant, or up / down (FDR below fdr_threshold, by the sign of the effec
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -110,6 +111,7 @@ estimates and where their inferences contradict each other. The columns of each 
 <div class="section">
 <h3 id="public-methods">Public methods<a class="anchor" aria-label="anchor" href="#public-methods"></a></h3>
 <p></p><ul><li><p><a href="#method-ContrastsComparison-initialize"><code>ContrastsComparison$new()</code></a></p></li>
+<li><p><a href="#method-ContrastsComparison-get_record"><code>ContrastsComparison$get_record()</code></a></p></li>
 <li><p><a href="#method-ContrastsComparison-aligned"><code>ContrastsComparison$aligned()</code></a></p></li>
 <li><p><a href="#method-ContrastsComparison-pairs"><code>ContrastsComparison$pairs()</code></a></p></li>
 <li><p><a href="#method-ContrastsComparison-coverage"><code>ContrastsComparison$coverage()</code></a></p></li>
@@ -136,14 +138,27 @@ names label the methods</p></dd>
 
 </div>
 
+<p></p><hr><a id="method-ContrastsComparison-get_record"></a><div class="section">
+<h3 id="contrastscomparison-get-record-"><code>ContrastsComparison$get_record()</code><a class="anchor" aria-label="anchor" href="#contrastscomparison-get-record-"></a></h3>
+<p>internal: the record of the comparison: the steps of every compared analysis plus one step; see
+<code><a href="settings.html">settings</a></code> and <code><a href="settings.html">provenance</a></code></p><div class="section">
+<h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsComparison</span><span class="op">$</span><span class="fu">get_record</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns">Returns<a class="anchor" aria-label="anchor" href="#returns"></a></h4>
+<p>Record object</p>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-ContrastsComparison-aligned"></a><div class="section">
 <h3 id="contrastscomparison-aligned-"><code>ContrastsComparison$aligned()</code><a class="anchor" aria-label="anchor" href="#contrastscomparison-aligned-"></a></h3>
 <p>one row per feature, contrast and method over all pairs any method reports: <code>effect</code>, <code>statistic</code>, <code>p.value</code>,
 <code>FDR</code>, <code>estimate_type</code> (NA for tables without it) and <code>status</code></p><div class="section">
-<h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
+<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsComparison</span><span class="op">$</span><span class="fu">aligned</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns">Returns<a class="anchor" aria-label="anchor" href="#returns"></a></h4>
+<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
 <p>data.frame</p>
 </div>
 
@@ -153,7 +168,7 @@ names label the methods</p></dd>
 <h3 id="contrastscomparison-pairs-"><code>ContrastsComparison$pairs()</code><a class="anchor" aria-label="anchor" href="#contrastscomparison-pairs-"></a></h3>
 <p>the pairs of one method with all the given columns defined, e.g. <code>c("effect", "p.value")</code> for the pairs with a
 fold change and a p-value</p><div class="section">
-<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
+<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsComparison</span><span class="op">$</span><span class="fu">pairs</span><span class="op">(</span><span class="va">method</span>, columns <span class="op">=</span> <span class="st">"effect"</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-1">Arguments<a class="anchor" aria-label="anchor" href="#arguments-1"></a></h4>
@@ -166,7 +181,7 @@ fold change and a p-value</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
+<h4 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a></h4>
 <p>data.frame with the feature columns and <code>contrast</code></p>
 </div>
 
@@ -175,10 +190,10 @@ fold change and a p-value</p><div class="section">
 <p></p><hr><a id="method-ContrastsComparison-coverage"></a><div class="section">
 <h3 id="contrastscomparison-coverage-"><code>ContrastsComparison$coverage()</code><a class="anchor" aria-label="anchor" href="#contrastscomparison-coverage-"></a></h3>
 <p>number of pairs per set of methods that estimate them (<code>none</code>: reported, but without an effect)</p><div class="section">
-<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
+<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsComparison</span><span class="op">$</span><span class="fu">coverage</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a></h4>
+<h4 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a></h4>
 <p>data.frame with columns <code>estimated_by</code> and <code>pairs</code></p>
 </div>
 
@@ -189,10 +204,10 @@ fold change and a p-value</p><div class="section">
 <p>per pair, the number of methods by status, and where the methods contradict each other:
 <code>sign_conflict</code> (up in one method, down in another), <code>significance_conflict</code> (significant in one, tested but
 not significant in another), <code>coverage_conflict</code> (significant in one, not estimated by another)</p><div class="section">
-<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
+<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsComparison</span><span class="op">$</span><span class="fu">conflicts</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a></h4>
+<h4 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a></h4>
 <p>data.frame, one row per pair</p>
 </div>
 
@@ -201,10 +216,10 @@ not significant in another), <code>coverage_conflict</code> (significant in one,
 <p></p><hr><a id="method-ContrastsComparison-upset"></a><div class="section">
 <h3 id="contrastscomparison-upset-"><code>ContrastsComparison$upset()</code><a class="anchor" aria-label="anchor" href="#contrastscomparison-upset-"></a></h3>
 <p>UpSet plot of the pairs each method estimates</p><div class="section">
-<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
+<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsComparison</span><span class="op">$</span><span class="fu">upset</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a></h4>
+<h4 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a></h4>
 <p>the plot of <code><a href="https://rdrr.io/pkg/UpSetR/man/upset.html" class="external-link">UpSetR::upset()</a></code></p>
 </div>
 
@@ -213,7 +228,7 @@ not significant in another), <code>coverage_conflict</code> (significant in one,
 <p></p><hr><a id="method-ContrastsComparison-clone"></a><div class="section">
 <h3 id="contrastscomparison-clone-"><code>ContrastsComparison$clone()</code><a class="anchor" aria-label="anchor" href="#contrastscomparison-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
+<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsComparison</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
@@ -234,22 +249,22 @@ not significant in another), <code>coverage_conflict</code> (significant in one,
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>n_proteins <span class="op">=</span> <span class="fl">20</span>, weight_missing <span class="op">=</span> <span class="fl">0.5</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> creating sampleName from file_name column</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: added 62 rows with NA response for feature and sample combinations absent from the input.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: added 62 rows with NA response for feature and sample combinations absent from the input.</span>
 <span class="r-in"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va"><a href="LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, <span class="va">sim</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">contrasts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A_vs_Ctrl <span class="op">=</span> <span class="st">"group_A - group_Ctrl"</span>, B_vs_Ctrl <span class="op">=</span> <span class="st">"group_B - group_Ctrl"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lm"</span>, <span class="st">"limma"</span>, <span class="st">"lm_impute"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">methods</span>, <span class="va">methods</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="va">method</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 62 missing responses dropped (e.g. 0GRprF~7339, 4JK499~3111, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, ...): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (limma): 3 singular fits (e.g. 4JK499~3111, CibL2O~2149, EnbuYk~7811): coefficients not estimable (Partial NA coefficients)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (limma): 62 missing responses dropped (e.g. 0GRprF~7339, 4JK499~3111, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, ...): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (ModelImputed): 3 refit at the limit of detection (e.g. 4JK499~3111, CibL2O~2149, EnbuYk~7811): fit failed, singular or missing a group; missing responses imputed at the LOD</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (ModelImputed): 39 missing responses dropped (e.g. 0GRprF~7339, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, JnEDsz~4232, ...): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 62 responses dropped (e.g. 0GRprF~7339, 4JK499~3111, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, ...): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 3 fit singular (e.g. 4JK499~3111, CibL2O~2149, EnbuYk~7811): coefficients not estimable (Partial NA coefficients)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 62 responses dropped (e.g. 0GRprF~7339, 4JK499~3111, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, ...): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 3 features imputed (e.g. 4JK499~3111, CibL2O~2149, EnbuYk~7811): refit at the limit of detection: fit failed, singular or missing a group; missing responses imputed at the LOD</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 39 responses dropped (e.g. 0GRprF~7339, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, JnEDsz~4232, ...): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="va">ContrastsComparison</span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">fits</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="fu">aligned</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 9</span></span>
@@ -257,7 +272,7 @@ not significant in another), <code>coverage_conflict</code> (significant in one,
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 0GRprF~7339 A_vs_Ctrl lm        -<span style="color: #BB0000;">0.220</span>    -<span style="color: #BB0000;">0.240</span> 8.18<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> 0.842   observed     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 0GRprF~7339 A_vs_Ctrl limma     -<span style="color: #BB0000;">0.220</span>    -<span style="color: #BB0000;">0.241</span> 8.17<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> 0.841   observed     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 0GRprF~7339 A_vs_Ctrl lm_impute -<span style="color: #BB0000;">0.220</span>    -<span style="color: #BB0000;">0.225</span> 8.28<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> 0.993   observed     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 0GRprF~7339 A_vs_Ctrl lm_impute -<span style="color: #BB0000;">0.220</span>    -<span style="color: #BB0000;">0.225</span> 8.28<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> 0.888   observed     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> 7IZdVV~6818 A_vs_Ctrl lm         2.74      5.18  3.69<span style="color: #949494;">e</span><span style="color: #BB0000;">-4</span> 0.006<span style="text-decoration: underline;">28</span> observed     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> 7IZdVV~6818 A_vs_Ctrl limma      2.74      5.20  3.44<span style="color: #949494;">e</span><span style="color: #BB0000;">-4</span> 0.005<span style="text-decoration: underline;">85</span> observed     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> 7IZdVV~6818 A_vs_Ctrl lm_impute  2.74      5.16  3.24<span style="color: #949494;">e</span><span style="color: #BB0000;">-4</span> 0.006<span style="text-decoration: underline;">48</span> observed     </span>
@@ -270,12 +285,10 @@ not significant in another), <code>coverage_conflict</code> (significant in one,
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> lm_impute                  5</span>
 <span class="r-in"><span><span class="va">conflicts</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="fu">conflicts</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">conflicts</span><span class="op">[</span><span class="va">conflicts</span><span class="op">$</span><span class="va">coverage_conflict</span> <span class="op">|</span> <span class="va">conflicts</span><span class="op">$</span><span class="va">significance_conflict</span>, <span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 10</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   protein_Id  contrast     up  down not_significant not_tested not_estimated</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> EnbuYk~7811 B_vs_Ctrl     2     0               1          0             0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 3 more variables: sign_conflict &lt;lgl&gt;, significance_conflict &lt;lgl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   coverage_conflict &lt;lgl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 variables: protein_Id &lt;chr&gt;, contrast &lt;chr&gt;, up &lt;int&gt;, down &lt;int&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   not_significant &lt;int&gt;, not_tested &lt;int&gt;, not_estimated &lt;int&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   sign_conflict &lt;lgl&gt;, significance_conflict &lt;lgl&gt;, coverage_conflict &lt;lgl&gt;</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="fu">pairs</span><span class="op">(</span><span class="st">"lm"</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"effect"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   protein_Id  contrast </span>

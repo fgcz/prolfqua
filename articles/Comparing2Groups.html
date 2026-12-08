@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -73,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-07</h4>
+            <h4 data-toc-skip class="date">2026-12-08</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/Comparing2Groups.Rmd" class="external-link"><code>vignettes/Comparing2Groups.Rmd</code></a></small>
       <div class="d-none name"><code>Comparing2Groups.Rmd</code></div>
@@ -163,7 +164,7 @@ very small intensities, which most quantification software reports for
 missing values.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="va"><a href="../reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">xx</span><span class="op">$</span><span class="va">data</span>, <span class="va">xx</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span>
-<span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">remove_small_intensities</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">remove_small_intensities</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">factors</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 12 × 3</span></span></span>
 <span><span class="co">##    sample  sampleName group_</span></span>
@@ -387,8 +388,7 @@ difference
 <p>The proteins with FDR &lt; 0.1 in at least one contrast:</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sig</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">contrdf</span>, <span class="va">FDR</span> <span class="op">&lt;</span> <span class="fl">0.1</span><span class="op">)</span></span>
-<span><span class="va">signif</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">get_copy</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">signif</span><span class="op">$</span><span class="fu">set_data</span><span class="op">(</span><span class="va">signif</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">protein_Id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">sig</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">signif</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">with_data</span><span class="op">(</span><span class="va">transformed</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">protein_Id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">sig</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">hmSig</span> <span class="op">&lt;-</span> <span class="va">signif</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hmSig</span></span></code></pre></div>
@@ -400,7 +400,7 @@ Heatmap of the proteins with FDR &lt; 0.1 in at least one contrast
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">myProteinIDS</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">contrdf</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">contrdf</span>, <span class="va">protein_Id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">myProteinIDS</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 16</span></span></span>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 17</span></span></span>
 <span><span class="co">##   model_name estimate_type protein_Id  contrast estimate avg_abundance</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span> lm_impute  observed      0EfVhX~3967 AvsC       1.35            21.7</span></span>
@@ -409,9 +409,9 @@ Heatmap of the proteins with FDR &lt; 0.1 in at least one contrast
 <span><span class="co">## <span style="color: #BCBCBC;">4</span> lm_impute  observed      0EfVhX~3967 BvsC      -<span style="color: #BB0000;">1.65</span>            20.2</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">5</span> lm_impute  observed      0m5WN4~6025 BvsC       2.37            21.4</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">6</span> lm_impute  observed      0YSKpy~2865 BvsC      -<span style="color: #BB0000;">0.790</span>           17.4</span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 10 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;dbl&gt;,</span></span></span>
-<span><span class="co">## <span style="color: #949494;">#   std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, df &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span></span>
-<span><span class="co">## <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span></span></code></pre>
+<span><span class="co">## <span style="color: #949494;"># ℹ 11 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;dbl&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   lod_weight_sum &lt;dbl&gt;, std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, df &lt;dbl&gt;,</span></span></span>
+<span><span class="co">## <span style="color: #949494;">#   p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span></span></code></pre>
 <p>Protein and contrast pairs that <code>lm_impute</code> could not
 estimate, if any:</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
@@ -478,7 +478,7 @@ Bioconductor page</a></li>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.11.2  dplyr_1.2.1      BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] prolfqua_1.17.0  dplyr_1.2.1      BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] tidyselect_1.2.1      viridisLite_0.4.3     farver_2.1.2         </span></span>

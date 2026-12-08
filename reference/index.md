@@ -44,8 +44,6 @@ LFQData and the objects returned by its get\_ methods.
 
 - [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md) :
   LFQData R6 class
-- [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md)
-  : Build LFQData from wide matrices
 - [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md)
   : Convert an LFQData object to a SummarizedExperiment
 - [`plot(`*`<LFQData>`*`)`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md)
@@ -61,21 +59,14 @@ LFQData and the objects returned by its get\_ methods.
 
 - [`AnalysisConfiguration`](https://fgcz.github.io/prolfqua/reference/AnalysisConfiguration.md)
   : Analysis Configuration
-
 - [`ContrastConfiguration`](https://fgcz.github.io/prolfqua/reference/ContrastConfiguration.md)
   : Contrast Configuration
-
+- [`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)
+  : Build LFQData from a long table and its configuration
 - [`list_to_contrast_configuration()`](https://fgcz.github.io/prolfqua/reference/list_to_contrast_configuration.md)
   : Rebuild a ContrastConfiguration from a list
-
 - [`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md)
   : Extract all value slots in an R6 object
-
-- [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-  :
-
-  Setup a tidy table compatible with a `AnalysisConfiguration`
-
 - [`list_to_analysis_configuration()`](https://fgcz.github.io/prolfqua/reference/list_to_analysis_configuration.md)
   : Reconstruct a configuration from minimal YAML
 
@@ -163,6 +154,26 @@ The steps behind the facades, for inspecting or changing one of them.
 
 - [`sim_lfq_data()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data.md)
   : Simulate LFQ data with its configuration
+
+## Analysis record
+
+The settings and provenance every result carries.
+
+- [`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+  [`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+  : How an analysis result was produced and what went wrong on the way
+- [`write_record()`](https://fgcz.github.io/prolfqua/reference/write_record.md)
+  : Write the record of an analysis result as JSON
+- [`summary(`*`<LFQData>`*`)`](https://fgcz.github.io/prolfqua/reference/record_summary.md)
+  [`summary(`*`<ModelInterface>`*`)`](https://fgcz.github.io/prolfqua/reference/record_summary.md)
+  [`summary(`*`<ContrastsComparison>`*`)`](https://fgcz.github.io/prolfqua/reference/record_summary.md)
+  [`summary(`*`<ContrastsInterface>`*`)`](https://fgcz.github.io/prolfqua/reference/record_summary.md)
+  [`summary(`*`<prolfqua_result>`*`)`](https://fgcz.github.io/prolfqua/reference/record_summary.md)
+  [`print(`*`<prolfqua_record_summary>`*`)`](https://fgcz.github.io/prolfqua/reference/record_summary.md)
+  [`print(`*`<ModelInterface>`*`)`](https://fgcz.github.io/prolfqua/reference/record_summary.md)
+  [`print(`*`<ContrastsComparison>`*`)`](https://fgcz.github.io/prolfqua/reference/record_summary.md)
+  [`print(`*`<ContrastsInterface>`*`)`](https://fgcz.github.io/prolfqua/reference/record_summary.md)
+  : Print and summarise an analysis result's record
 
 ## Utilities
 

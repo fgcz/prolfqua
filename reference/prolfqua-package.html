@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -79,7 +80,7 @@ reproduced by the vignettes of the companion package prolfquabenchmark
 
 
 <p>Approximate figures, measured on simulated data with 12 to 48 samples on one laptop; times scale with the machine.</p><ul><li><p>Memory: the long table takes about 75 bytes per row (one feature in one sample).
-<code><a href="setup_analysis.html">setup_analysis()</a></code> needs about 8 times that for a short time, because it completes the feature by
+<code><a href="build_lfqdata.html">build_lfqdata()</a></code> needs about 8 times that for a short time, because it completes the feature by
 sample grid, adding <code>NA</code> rows for absent combinations.</p></li>
 <li><p>Matrix backends (<code>limma</code>, <code>limma_impute</code>, <code>limma_voom</code>, <code>limma_voom_impute</code>, <code>deqms_voom</code>, <code>limpa</code>)
 analyse 5,000 to 10,000 proteins in about a second or less; <code>limpa_nested</code>, which also aggregates, takes
@@ -140,7 +141,7 @@ left out of the variance moderation prior.</p>
 <p><code><a href="LFQData.html">LFQData</a></code><code>$new()</code> accepts a long table as data.frame, tibble or
 data.table and stores it as a tibble. The response must be numeric; it is
 stored as a plain double, without extra classes or attributes such as <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>,
-units or labels (announced). In <code><a href="setup_analysis.html">setup_analysis</a></code>, factor columns
+units or labels (announced). In <code><a href="build_lfqdata.html">build_lfqdata</a></code>, factor columns
 stay factors, so their level order sets the reference level of the design;
 ordered factors become unordered and unused levels are dropped (announced).
 Numeric, logical or Date factor columns become character labels (announced),
@@ -152,31 +153,30 @@ probabilities) must have length one; counts must be whole numbers and are
 converted to integer.</p>
     </div>
     <div class="section level2">
-    <h2 id="provenance">Provenance<a class="anchor" aria-label="anchor" href="#provenance"></a></h2>
+    <h2 id="analysis-record">Analysis record<a class="anchor" aria-label="anchor" href="#analysis-record"></a></h2>
 
 
-<p>Each <code>LFQData</code>, model and analysis records the problems and dropped
-items that happen in it; <code>$provenance()</code> returns them as a table (step,
-event, count, IDs, reason). Recorded are values set to <code>NA</code>
-(<code>remove_small_intensities()</code>, zeros in log transforms), removed rows,
-features and proteins (<code>remove_decoys()</code>, <code>remove_contaminants()</code>,
-<code>filter_proteins_by_peptide_count()</code>), estimation warnings in
-aggregation (e.g. <code>rlm</code> not converging), failed, warned, singular and
-LOD-refit fits, missing responses dropped per fit and, for an analysis, the
-features absent from the contrasts with the reason. Each step reports its
-new entries once: failures as one warning of class <code>prolfqua_fit_failed</code>,
-everything else as one <code>prolfqua_message</code>, which <code>prolfqua.verbose = FALSE</code>
-silences. Derived data (transformed, subset, rows removed) continues the
-record of its input; aggregated data and models start their own.</p>
+<p>Each <code>LFQData</code>, model, analysis and tibble result keeps a record of how
+it was produced. <code><a href="settings.html">settings()</a></code> lists the steps (call, arguments,
+package versions, parent steps); <code><a href="settings.html">provenance()</a></code> lists the events,
+the problems and dropped items, each with the step that recorded it.
+Recorded are values set to <code>NA</code> (<code>remove_small_intensities()</code>, zeros in
+log transforms), removed features (<code>remove_decoys()</code>,
+<code>remove_contaminants()</code>, <code>filter_proteins_by_peptide_count()</code>),
+estimation warnings in aggregation (e.g. <code>rlm</code> not converging), failed,
+warned, singular and imputed fits, missing responses dropped per fit and,
+for an analysis, the features not tested with the reason. Each step reports
+its new events once: failures as one warning of class
+<code>prolfqua_fit_failed</code>, everything else as one <code>prolfqua_message</code>, which
+<code>prolfqua.verbose = FALSE</code> silences. A result continues the record of its
+inputs; <code><a href="write_record.html">write_record()</a></code> writes it as JSON.</p>
     </div>
     <div class="section level2">
     <h2 id="lifecycle">Lifecycle<a class="anchor" aria-label="anchor" href="#lifecycle"></a></h2>
 
 
-<p>prolfqua is stable. Its exported API follows the Bioconductor deprecation
-cycle: a renamed or removed interface calls <code><a href="https://rdrr.io/r/base/Deprecated.html" class="external-link">.Deprecated()</a></code> for one
-release before calling <code><a href="https://rdrr.io/r/base/Defunct.html" class="external-link">.Defunct()</a></code> in a subsequent release. Changes
-affecting analyses are recorded in NEWS.</p>
+<p>prolfqua is stable. Renamed or removed interfaces are changed without a
+deprecation period; NEWS lists every such change.</p>
     </div>
     <div class="section level2">
     <h2 id="glossary">Glossary<a class="anchor" aria-label="anchor" href="#glossary"></a></h2>
@@ -201,7 +201,7 @@ one protein or a protein-peptide pair.</p></dd>
 
 <dt>Factor</dt>
 <dd><p>An explanatory variable defining experimental groups.
-<code><a href="setup_analysis.html">setup_analysis()</a></code> converts configured predictors to character
+<code><a href="build_lfqdata.html">build_lfqdata()</a></code> converts configured predictors to character
 labels, including numeric and ordered-factor inputs; numeric covariates
 and ordered-factor contrasts are not preserved through this setup.</p></dd>
 

@@ -4,9 +4,12 @@ facade class that inherits from ContrastsFacadeBase; a package adds a method by 
 registering it with register_facade (usually from its .onLoad()). The base class provides
 the uniform API: get_contrasts() (stamped with the method name), get_missing(),
 get_plotter(), to_wide() and get_config().
-A subclass implements initialize(lfqdata, modelstr, contrasts, ...):
+A subclass implements initialize(lfqdata, modelstr, contrasts, &amp;lt;parameters&amp;gt;); the named parameters with
+defaults after the first three are the method's parameters, which build_contrast_analysis() takes in its
+method list and list_facades() lists:
 call the private .setup(lfqdata, contrasts, key, modelstr) first; it checks the input shape,
-the contrasts and the design, stores a copy of the input, and returns the full model formula string
+the contrasts and the design, stores a copy of the input, records the parameters' values in the analysis
+record (resolve match.arg() choices before calling it), and returns the full model formula string
 set self$model to the fitted model and self$contrast to the contrast object the facade
 delegates to (e.g. ContrastsModerated)
 set the private field .needs to &quot;nested&quot; if the facade takes child-level input
@@ -17,9 +20,12 @@ facade class that inherits from ContrastsFacadeBase; a package adds a method by 
 registering it with register_facade (usually from its .onLoad()). The base class provides
 the uniform API: get_contrasts() (stamped with the method name), get_missing(),
 get_plotter(), to_wide() and get_config().
-A subclass implements initialize(lfqdata, modelstr, contrasts, ...):
+A subclass implements initialize(lfqdata, modelstr, contrasts, &amp;lt;parameters&amp;gt;); the named parameters with
+defaults after the first three are the method's parameters, which build_contrast_analysis() takes in its
+method list and list_facades() lists:
 call the private .setup(lfqdata, contrasts, key, modelstr) first; it checks the input shape,
-the contrasts and the design, stores a copy of the input, and returns the full model formula string
+the contrasts and the design, stores a copy of the input, records the parameters' values in the analysis
+record (resolve match.arg() choices before calling it), and returns the full model formula string
 set self$model to the fitted model and self$contrast to the contrast object the facade
 delegates to (e.g. ContrastsModerated)
 set the private field .needs to &quot;nested&quot; if the facade takes child-level input
@@ -33,7 +39,7 @@ to drop rows whose fold change could not be estimated; get_missing() lists them.
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +59,7 @@ to drop rows whose fold change could not be estimated; get_missing() lists them.
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -83,8 +90,11 @@ facade class that inherits from <code>ContrastsFacadeBase</code>; a package adds
 registering it with <code><a href="register_facade.html">register_facade</a></code> (usually from its <code>.onLoad()</code>). The base class provides
 the uniform API: <code>get_contrasts()</code> (stamped with the method name), <code>get_missing()</code>,
 <code>get_plotter()</code>, <code>to_wide()</code> and <code>get_config()</code>.</p>
-<p>A subclass implements <code>initialize(lfqdata, modelstr, contrasts, ...)</code>:</p><ul><li><p>call the private <code>.setup(lfqdata, contrasts, key, modelstr)</code> first; it checks the input shape,
-the contrasts and the design, stores a copy of the input, and returns the full model formula string</p></li>
+<p>A subclass implements <code>initialize(lfqdata, modelstr, contrasts, &lt;parameters&gt;)</code>; the named parameters with
+defaults after the first three are the method's parameters, which <code><a href="build_contrast_analysis.html">build_contrast_analysis()</a></code> takes in its
+<code>method</code> list and <code><a href="list_facades.html">list_facades()</a></code> lists:</p><ul><li><p>call the private <code>.setup(lfqdata, contrasts, key, modelstr)</code> first; it checks the input shape,
+the contrasts and the design, stores a copy of the input, records the parameters' values in the analysis
+record (resolve <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code> choices before calling it), and returns the full model formula string</p></li>
 <li><p>set <code>self$model</code> to the fitted model and <code>self$contrast</code> to the contrast object the facade
 delegates to (e.g. <code>ContrastsModerated</code>)</p></li>
 <li><p>set the private field <code>.needs</code> to <code>"nested"</code> if the facade takes child-level input
@@ -158,8 +168,7 @@ to drop rows whose fold change could not be estimated; <code>get_missing()</code
 <li><p><a href="#method-ContrastsFacadeBase-get_missing"><code>ContrastsFacadeBase$get_missing()</code></a></p></li>
 <li><p><a href="#method-ContrastsFacadeBase-get_plotter"><code>ContrastsFacadeBase$get_plotter()</code></a></p></li>
 <li><p><a href="#method-ContrastsFacadeBase-to_wide"><code>ContrastsFacadeBase$to_wide()</code></a></p></li>
-<li><p><a href="#method-ContrastsFacadeBase-provenance"><code>ContrastsFacadeBase$provenance()</code></a></p></li>
-<li><p><a href="#method-ContrastsFacadeBase-.recorded_provenance"><code>ContrastsFacadeBase$.recorded_provenance()</code></a></p></li>
+<li><p><a href="#method-ContrastsFacadeBase-get_record"><code>ContrastsFacadeBase$get_record()</code></a></p></li>
 <li><p><a href="#method-ContrastsFacadeBase-clone"><code>ContrastsFacadeBase$clone()</code></a></p></li>
 </ul></div><p><details><summary>Inherited methods</summary><ul><li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="column_description"><a href="ContrastsInterface.html#method-column_description"><code>ContrastsInterface$column_description()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="contrast_summary_table"><a href="ContrastsInterface.html#method-contrast_summary_table"><code>ContrastsInterface$contrast_summary_table()</code></a></span></li>
@@ -236,29 +245,16 @@ the inner contrast object's configuration</p><div class="section">
 
 </div>
 
-<p></p><hr><a id="method-ContrastsFacadeBase-provenance"></a><div class="section">
-<h3 id="contrastsfacadebase-provenance-"><code>ContrastsFacadeBase$provenance()</code><a class="anchor" aria-label="anchor" href="#contrastsfacadebase-provenance-"></a></h3>
-<p>problems and dropped items of this analysis, read from the input data, the aggregated data
-(<code>hurdle_nested</code>, <code>limpa_nested</code>) and the model(s), plus the features absent from the contrasts
-with the reason</p><div class="section">
+<p></p><hr><a id="method-ContrastsFacadeBase-get_record"></a><div class="section">
+<h3 id="contrastsfacadebase-get-record-"><code>ContrastsFacadeBase$get_record()</code><a class="anchor" aria-label="anchor" href="#contrastsfacadebase-get-record-"></a></h3>
+<p>internal: the record of this analysis: the steps of its input data and model(s) plus one
+<code>build_contrast_analysis</code> step, and the problems recorded on the way; see <code><a href="settings.html">settings</a></code> and
+<code><a href="settings.html">provenance</a></code>, which adds the features absent from the contrasts</p><div class="section">
 <h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsFacadeBase</span><span class="op">$</span><span class="fu">provenance</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsFacadeBase</span><span class="op">$</span><span class="fu">get_record</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="returns">Returns<a class="anchor" aria-label="anchor" href="#returns"></a></h4>
-<p>tibble with columns source, step, event, n, ids (list), reason, failure, response</p>
-</div>
-
-</div>
-
-<p></p><hr><a id="method-ContrastsFacadeBase-.recorded_provenance"></a><div class="section">
-<h3 id="contrastsfacadebase-recorded-provenance-"><code>ContrastsFacadeBase$.recorded_provenance()</code><a class="anchor" aria-label="anchor" href="#contrastsfacadebase-recorded-provenance-"></a></h3>
-<p>internal: the entries recorded in the input data, the aggregated data and the model(s),
-without evaluating contrasts (used by <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>)</p><div class="section">
-<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsFacadeBase</span><span class="op">$</span><span class="fu">.recorded_provenance</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
-</div><p></p><div class="section">
-<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
-<p>tibble as <code>provenance()</code>, without the absent features</p>
+<p>Record object</p>
 </div>
 
 </div>
@@ -266,7 +262,7 @@ without evaluating contrasts (used by <code><a href="https://rdrr.io/r/base/prin
 <p></p><hr><a id="method-ContrastsFacadeBase-clone"></a><div class="section">
 <h3 id="contrastsfacadebase-clone-"><code>ContrastsFacadeBase$clone()</code><a class="anchor" aria-label="anchor" href="#contrastsfacadebase-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
+<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsFacadeBase</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-3">Arguments<a class="anchor" aria-label="anchor" href="#arguments-3"></a></h4>
@@ -291,7 +287,7 @@ without evaluating contrasts (used by <code><a href="https://rdrr.io/r/base/prin
 <span class="r-in"><span>  public <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>    initialize <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="va">modelstr</span>, <span class="va">contrasts</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>      <span class="va">private</span><span class="op">$</span><span class="fu">.setup</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="va">contrasts</span>, <span class="st">"lm_unweighted"</span>, <span class="va">modelstr</span><span class="op">)</span></span></span>
-<span class="r-in"><span>      <span class="va">lm_fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="va">modelstr</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"lm"</span>, weights <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
+<span class="r-in"><span>      <span class="va">lm_fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="va">modelstr</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"lm"</span>, weights <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>      <span class="va">self</span><span class="op">$</span><span class="va">model</span> <span class="op">&lt;-</span> <span class="va">lm_fa</span><span class="op">$</span><span class="va">model</span></span></span>
 <span class="r-in"><span>      <span class="va">self</span><span class="op">$</span><span class="va">contrast</span> <span class="op">&lt;-</span> <span class="va">lm_fa</span><span class="op">$</span><span class="va">contrast</span></span></span>
 <span class="r-in"><span>    <span class="op">}</span></span></span>
@@ -300,12 +296,12 @@ without evaluating contrasts (used by <code><a href="https://rdrr.io/r/base/prin
 <span class="r-in"><span><span class="va">istar</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>n_proteins <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> creating sampleName from file_name column</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: added 16 rows with NA response for feature and sample combinations absent from the input.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: added 16 rows with NA response for feature and sample combinations absent from the input.</span>
 <span class="r-in"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va"><a href="LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">istar</span><span class="op">$</span><span class="va">data</span>, <span class="va">istar</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">facade</span> <span class="op">&lt;-</span> <span class="va">ContrastsUnweightedLMFacade</span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AvsCtrl <span class="op">=</span> <span class="st">"group_A - group_Ctrl"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> fit (Model): 16 missing responses dropped (e.g. 0EfVhX~0087, 7cbcrd~5725, 9VUkAq~4703, BEJI92~5282, DoWup2~5896, ...): NA response (missing observation) left out of the fit</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> See $provenance().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 16 responses dropped (e.g. 0EfVhX~0087, 7cbcrd~5725, 9VUkAq~4703, BEJI92~5282, DoWup2~5896, ...): NA response (missing observation) left out of the fit</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">facade</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   model_name    estimate_type protein_Id  contrast estimate avg_abundance</span>

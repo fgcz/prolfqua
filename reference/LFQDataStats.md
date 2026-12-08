@@ -17,7 +17,6 @@ Other LFQData:
 [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md),
 [`LFQDataPlotter`](https://fgcz.github.io/prolfqua/reference/LFQDataPlotter.md),
 [`LFQDataSummariser`](https://fgcz.github.io/prolfqua/reference/LFQDataSummariser.md),
-[`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
 [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md),
 [`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md),
 [`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md),
@@ -379,14 +378,14 @@ runallfuncs <- function(x, power = TRUE){
 bb <- prolfqua::sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
 
 
 
 lfqdata <- LFQData$new(bb$data, bb$config)
 # treated as raw intensities, the statistics include the CV
-lfqdata$is_transformed(FALSE)
+lfqdata <- lfqdata$with_config("is_response_transformed", FALSE)
 lfqstats <- lfqdata$get_stats()
 stopifnot(ncol(lfqstats$stats_wide()) == 30)
 lfqstats$violin()
@@ -398,7 +397,7 @@ x <- lfqstats
 
 
 lfqdata <- LFQData$new(bb$data, bb$config)
-lfqdata$is_transformed(TRUE)
+lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 lfqstats <- lfqdata$get_stats()
 stopifnot(ncol(lfqstats$stats_wide()) == 26)
 runallfuncs(lfqstats)
@@ -418,8 +417,8 @@ runallfuncs(lfqstats)
 bb <- prolfqua::sim_lfq_data(level = "peptide", n_per_group = 1)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> setup_analysis: added 8 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: added 8 rows with NA response for feature and sample combinations absent from the input.
 lfq1 <- LFQData$new(bb$data, bb$config)
 lfq1$factors()
 #> # A tibble: 3 × 3

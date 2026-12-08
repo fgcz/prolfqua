@@ -7,7 +7,7 @@ from another model, e.g. the LOD-imputed refits of
 ## Usage
 
 ``` r
-merge_contrasts_results(prefer, add, model_name)
+merge_contrasts_results(prefer, add)
 ```
 
 ## Arguments
@@ -20,17 +20,13 @@ merge_contrasts_results(prefer, add, model_name)
 
   contrasts to add from if missing in prefer
 
-- model_name:
-
-  deprecated and ignored; the merged model is named `<prefer>_<add>`
-  after the model names of `prefer` and `add`
-
 ## Value
 
-A list of three `ContrastsTable` objects: `merged`, all contrasts of
-`prefer` plus those of `add` for features missing from `prefer`; `more`,
-only the added contrasts; `same`, the contrasts of `add` for features
-that `prefer` already has.
+A `ContrastsTable` with all contrasts of `prefer` plus those of `add`
+for features missing from `prefer`; its `model_name` column says which
+input each row comes from, and its
+[`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+holds the steps of both inputs plus a `merge_contrasts_results` step.
 
 ## See also
 
@@ -73,7 +69,7 @@ add_df <- data.frame(
 prefer <- contrasts_table(prefer_df, feature_id = "protein_Id", model_name = "prefer")
 add <- contrasts_table(add_df, feature_id = "protein_Id", model_name = "add")
 merged <- merge_contrasts_results(prefer, add)
-merged$merged$get_contrasts()
+merged$get_contrasts()
 #>   protein_Id contrast model_name estimate p.value  FDR statistic
 #> 1         P1   A_vs_B     prefer      1.0    0.01 0.02       3.0
 #> 2         P2   A_vs_B        add      2.1    0.03 0.04       2.5

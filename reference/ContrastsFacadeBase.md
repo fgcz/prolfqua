@@ -9,11 +9,20 @@ adds a method by writing such a class and registering it with
 `get_contrasts()` (stamped with the method name), `get_missing()`,
 `get_plotter()`, `to_wide()` and `get_config()`.
 
-A subclass implements `initialize(lfqdata, modelstr, contrasts, ...)`:
+A subclass implements
+`initialize(lfqdata, modelstr, contrasts, <parameters>)`; the named
+parameters with defaults after the first three are the method's
+parameters, which
+[`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+takes in its `method` list and
+[`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md)
+lists:
 
 - call the private `.setup(lfqdata, contrasts, key, modelstr)` first; it
   checks the input shape, the contrasts and the design, stores a copy of
-  the input, and returns the full model formula string
+  the input, records the parameters' values in the analysis record
+  (resolve [`match.arg()`](https://rdrr.io/r/base/match.arg.html)
+  choices before calling it), and returns the full model formula string
 
 - set `self$model` to the fitted model and `self$contrast` to the
   contrast object the facade delegates to (e.g. `ContrastsModerated`)
@@ -95,9 +104,7 @@ Other modelling:
 
 - [`ContrastsFacadeBase$to_wide()`](#method-ContrastsFacadeBase-to_wide)
 
-- [`ContrastsFacadeBase$provenance()`](#method-ContrastsFacadeBase-provenance)
-
-- [`ContrastsFacadeBase$.recorded_provenance()`](#method-ContrastsFacadeBase-.recorded_provenance)
+- [`ContrastsFacadeBase$get_record()`](#method-ContrastsFacadeBase-get_record)
 
 - [`ContrastsFacadeBase$clone()`](#method-ContrastsFacadeBase-clone)
 
@@ -185,36 +192,22 @@ convert results to wide format
 
 ------------------------------------------------------------------------
 
-### `ContrastsFacadeBase$provenance()`
+### `ContrastsFacadeBase$get_record()`
 
-problems and dropped items of this analysis, read from the input data,
-the aggregated data (`hurdle_nested`, `limpa_nested`) and the model(s),
-plus the features absent from the contrasts with the reason
-
-#### Usage
-
-    ContrastsFacadeBase$provenance()
-
-#### Returns
-
-tibble with columns source, step, event, n, ids (list), reason, failure,
-response
-
-------------------------------------------------------------------------
-
-### `ContrastsFacadeBase$.recorded_provenance()`
-
-internal: the entries recorded in the input data, the aggregated data
-and the model(s), without evaluating contrasts (used by
-[`print()`](https://rdrr.io/r/base/print.html))
+internal: the record of this analysis: the steps of its input data and
+model(s) plus one `build_contrast_analysis` step, and the problems
+recorded on the way; see
+[`settings`](https://fgcz.github.io/prolfqua/reference/settings.md) and
+[`provenance`](https://fgcz.github.io/prolfqua/reference/settings.md),
+which adds the features absent from the contrasts
 
 #### Usage
 
-    ContrastsFacadeBase$.recorded_provenance()
+    ContrastsFacadeBase$get_record()
 
 #### Returns
 
-tibble as `provenance()`, without the absent features
+Record object
 
 ------------------------------------------------------------------------
 
@@ -242,7 +235,7 @@ ContrastsUnweightedLMFacade <- R6::R6Class(
   public = list(
     initialize = function(lfqdata, modelstr, contrasts) {
       private$.setup(lfqdata, contrasts, "lm_unweighted", modelstr)
-      lm_fa <- build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", weights = NULL)
+      lm_fa <- build_contrast_analysis(lfqdata, modelstr, contrasts, method = list(name = "lm", weights = NULL))
       self$model <- lm_fa$model
       self$contrast <- lm_fa$contrast
     }
@@ -251,12 +244,12 @@ ContrastsUnweightedLMFacade <- R6::R6Class(
 istar <- sim_lfq_data(n_proteins = 10)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 16 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 16 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 facade <- ContrastsUnweightedLMFacade$new(lfqdata, "~ group_", c(AvsCtrl = "group_A - group_Ctrl"))
-#> fit (Model): 16 missing responses dropped (e.g. 0EfVhX~0087, 7cbcrd~5725, 9VUkAq~4703, BEJI92~5282, DoWup2~5896, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 16 responses dropped (e.g. 0EfVhX~0087, 7cbcrd~5725, 9VUkAq~4703, BEJI92~5282, DoWup2~5896, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 head(facade$get_contrasts())
 #> # A tibble: 6 × 16
 #>   model_name    estimate_type protein_Id  contrast estimate avg_abundance

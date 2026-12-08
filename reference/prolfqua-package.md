@@ -41,7 +41,7 @@ one laptop; times scale with the machine.
 
 - Memory: the long table takes about 75 bytes per row (one feature in
   one sample).
-  [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
+  [`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)
   needs about 8 times that for a short time, because it completes the
   feature by sample grid, adding `NA` rows for absent combinations.
 
@@ -115,7 +115,7 @@ as a tibble. The response must be numeric; it is stored as a plain
 double, without extra classes or attributes such as
 [`I()`](https://rdrr.io/r/base/AsIs.html), units or labels (announced).
 In
-[`setup_analysis`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md),
+[`build_lfqdata`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md),
 factor columns stay factors, so their level order sets the reference
 level of the design; ordered factors become unordered and unused levels
 are dropped (announced). Numeric, logical or Date factor columns become
@@ -126,31 +126,32 @@ the response or a hierarchy, factor or sample column are refused with a
 Single-valued arguments (flags, counts, seeds, probabilities) must have
 length one; counts must be whole numbers and are converted to integer.
 
-## Provenance
+## Analysis record
 
-Each `LFQData`, model and analysis records the problems and dropped
-items that happen in it; `$provenance()` returns them as a table (step,
-event, count, IDs, reason). Recorded are values set to `NA`
-(`remove_small_intensities()`, zeros in log transforms), removed rows,
-features and proteins (`remove_decoys()`, `remove_contaminants()`,
+Each `LFQData`, model, analysis and tibble result keeps a record of how
+it was produced.
+[`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+lists the steps (call, arguments, package versions, parent steps);
+[`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+lists the events, the problems and dropped items, each with the step
+that recorded it. Recorded are values set to `NA`
+(`remove_small_intensities()`, zeros in log transforms), removed
+features (`remove_decoys()`, `remove_contaminants()`,
 `filter_proteins_by_peptide_count()`), estimation warnings in
 aggregation (e.g. `rlm` not converging), failed, warned, singular and
-LOD-refit fits, missing responses dropped per fit and, for an analysis,
-the features absent from the contrasts with the reason. Each step
-reports its new entries once: failures as one warning of class
-`prolfqua_fit_failed`, everything else as one `prolfqua_message`, which
-`prolfqua.verbose = FALSE` silences. Derived data (transformed, subset,
-rows removed) continues the record of its input; aggregated data and
-models start their own.
+imputed fits, missing responses dropped per fit and, for an analysis,
+the features not tested with the reason. Each step reports its new
+events once: failures as one warning of class `prolfqua_fit_failed`,
+everything else as one `prolfqua_message`, which
+`prolfqua.verbose = FALSE` silences. A result continues the record of
+its inputs;
+[`write_record()`](https://fgcz.github.io/prolfqua/reference/write_record.md)
+writes it as JSON.
 
 ## Lifecycle
 
-prolfqua is stable. Its exported API follows the Bioconductor
-deprecation cycle: a renamed or removed interface calls
-[`.Deprecated()`](https://rdrr.io/r/base/Deprecated.html) for one
-release before calling
-[`.Defunct()`](https://rdrr.io/r/base/Defunct.html) in a subsequent
-release. Changes affecting analyses are recorded in NEWS.
+prolfqua is stable. Renamed or removed interfaces are changed without a
+deprecation period; NEWS lists every such change.
 
 ## Glossary
 
@@ -178,7 +179,7 @@ release. Changes affecting analyses are recorded in NEWS.
 - Factor:
 
   An explanatory variable defining experimental groups.
-  [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
+  [`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)
   converts configured predictors to character labels, including numeric
   and ordered-factor inputs; numeric covariates and ordered-factor
   contrasts are not preserved through this setup.

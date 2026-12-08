@@ -29,12 +29,12 @@ impute_from_model(model, lfqdata)
 
 ## Value
 
-list with `lfqdata`, a new
-[`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md)
+a new [`LFQData`](https://fgcz.github.io/prolfqua/reference/LFQData.md)
 holding every feature x sample row with missing responses filled, and
-`summary`, a tibble with the feature_id columns and `n_observed`,
-`n_imputed` and `route` per feature; the provenance of `lfqdata` lists
-the features of each imputation route
+two added columns: `imputed`, TRUE for a filled cell, and
+`imputation_route`, the route of the row's feature. Its
+[`provenance`](https://fgcz.github.io/prolfqua/reference/settings.md)
+lists the features imputed per route.
 
 ## Details
 
@@ -81,18 +81,27 @@ Other modelling:
 istar <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 89 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 89 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 mod <- build_model(lfqdata, "~ group_")
-#> fit (Model): 2 singular fits (e.g. LlQY7I~3486, kuzwUH~9404): coefficients not estimable or fewer than 2 residual df
-#> fit (Model): 89 missing responses dropped (e.g. 0m5WN4~6730, 7QuTub~6175, 7cbcrd~2687, 9VUkAq~3402, BEJI92~2727, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
-res <- impute_from_model(mod, lfqdata)
-table(res$summary$route)
+#> build_model: 2 fit singular (e.g. LlQY7I~3486, kuzwUH~9404): coefficients not estimable or fewer than 2 residual df
+#> build_model: 89 responses dropped (e.g. 0m5WN4~6730, 7QuTub~6175, 7cbcrd~2687, 9VUkAq~3402, BEJI92~2727, ...): NA response (missing observation) left out of the fit
+#> See provenance().
+filled <- impute_from_model(mod, lfqdata)
+#> impute_from_model: 18 features imputed (e.g. 0m5WN4~6730, 7QuTub~6175, 7cbcrd~2687, 9VUkAq~3402, BEJI92~2727, ...): missing responses predicted by the observed-data fit
+#> See provenance().
+table(filled$data_long()$imputation_route)
 #> 
 #> complete   fitted     none 
-#>        8       18        4 
+#>       96      216       48 
 n_missing <- function(x) sum(is.na(x$data_long()$abundance))
-stopifnot(n_missing(res$lfqdata) <= n_missing(lfqdata))
+stopifnot(n_missing(filled) <= n_missing(lfqdata))
+provenance(filled)
+#> # A tibble: 3 × 8
+#>   step_id          call              event       n ids   reason failure response
+#>   <chr>            <chr>             <chr>   <int> <lis> <chr>  <lgl>   <chr>   
+#> 1 014885774719bdfd build_model       fit si…     2 <chr> coeff… FALSE   NA      
+#> 2 014885774719bdfd build_model       respon…    89 <chr> NA re… FALSE   NA      
+#> 3 b6c44373696d6bfb impute_from_model featur…    18 <chr> missi… FALSE   abundan…
 ```

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -73,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-07</h4>
+            <h4 data-toc-skip class="date">2026-12-08</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/LowLevelAPI.Rmd" class="external-link"><code>vignettes/articles/LowLevelAPI.Rmd</code></a></small>
       <div class="d-none name"><code>LowLevelAPI.Rmd</code></div>
@@ -169,8 +170,8 @@ FDR of the per-protein analysis of variance.
 <code>method</code> argument, e.g. a robust linear model:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_rlm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_model.html">build_model</a></span><span class="op">(</span><span class="va">lfq</span>, <span class="st">"~ group_"</span>, method <span class="op">=</span> <span class="st">"rlm"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning: fit (Model): 7 fits with a warning (e.g. bzNYQZ~9486, cnCfON~9769, LMQBev~8107, McjZyZ~3638, oXGLMQ~9289, ...): 'rlm' failed to converge in 20 steps</span></span>
-<span><span class="co">## See $provenance().</span></span></code></pre>
+<pre><code><span><span class="co">## Warning: build_model: 7 fit warning (e.g. bzNYQZ~9486, cnCfON~9769, LMQBev~8107, McjZyZ~3638, oXGLMQ~9289, ...): 'rlm' failed to converge in 20 steps</span></span>
+<span><span class="co">## See provenance().</span></span></code></pre>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mod_rlm</span><span class="op">$</span><span class="fu">get_coefficients</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 9</span></span></span>
@@ -188,7 +189,7 @@ FDR of the per-protein analysis of variance.
 <div class="section level2">
 <h2 id="from-a-formula-to-coefficient-weights">From a formula to coefficient weights<a class="anchor" aria-label="anchor" href="#from-a-formula-to-coefficient-weights"></a>
 </h2>
-<p><code><a href="../reference/setup_analysis.html">setup_analysis()</a></code> treats configured predictors as
+<p><code><a href="../reference/build_lfqdata.html">build_lfqdata()</a></code> treats configured predictors as
 categorical labels. It converts numeric predictors and ordered factors
 to character too, so ordered levels and numeric slopes are not retained
 by that route. It builds the configured identifiers and retains the
@@ -345,7 +346,7 @@ example of <code>ContrastsFacadeBase</code> shows one.
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.11.2</span></span>
+<span><span class="co">## [1] prolfqua_1.17.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       </span></span>

@@ -24,6 +24,8 @@ An R6 class generator.
 
 ### Public methods
 
+- [`ContrastsInterface$get_record()`](#method-ContrastsInterface-get_record)
+
 - [`ContrastsInterface$get_config()`](#method-ContrastsInterface-get_config)
 
 - [`ContrastsInterface$get_contrast_sides()`](#method-ContrastsInterface-get_contrast_sides)
@@ -51,6 +53,24 @@ An R6 class generator.
 - [`ContrastsInterface$column_description()`](#method-ContrastsInterface-column_description)
 
 - [`ContrastsInterface$clone()`](#method-ContrastsInterface-clone)
+
+------------------------------------------------------------------------
+
+### `ContrastsInterface$get_record()`
+
+internal: the record of these contrasts, see
+[`settings`](https://fgcz.github.io/prolfqua/reference/settings.md) and
+[`provenance`](https://fgcz.github.io/prolfqua/reference/settings.md);
+contrasts not produced by a prolfqua factory start with one step named
+by their class
+
+#### Usage
+
+    ContrastsInterface$get_record()
+
+#### Returns
+
+Record object
 
 ------------------------------------------------------------------------
 

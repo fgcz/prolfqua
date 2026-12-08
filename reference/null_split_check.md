@@ -18,8 +18,7 @@ null_split_check(
   n_splits = 20,
   strata = lfqdata$relevant_factor_keys(),
   n_features = NULL,
-  seed = NULL,
-  ...
+  seed = NULL
 )
 ```
 
@@ -33,8 +32,10 @@ null_split_check(
 
 - method:
 
-  facade name passed to
-  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md).
+  the method of
+  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md):
+  one facade name or a named list of the name and the method's
+  parameters, e.g. `list(name = "limma", weights = NULL)`.
 
 - n_splits:
 
@@ -57,11 +58,6 @@ null_split_check(
   whole number runs the draws under
   [`withr::with_seed()`](https://withr.r-lib.org/reference/with_seed.html).
 
-- ...:
-
-  further arguments to
-  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md).
-
 ## Value
 
 A tibble with one row per split: `split`, `n` (tests with a p-value),
@@ -69,9 +65,10 @@ A tibble with one row per split: `split`, `n` (tests with a p-value),
 `ks_D` (Kolmogorov-Smirnov distance of the p-values from the uniform
 distribution), and the list-columns `assignment` (sample name and
 `pseudo_group_` per sample) and `contrasts` (feature keys, `estimate`,
-`p.value` and `FDR`). The attribute `settings` holds the method, model
-formula, contrast, strata, number of splits drawn, `n_features` and
-`seed`.
+`p.value` and `FDR`). Of class `prolfqua_null_split`: its last step in
+[`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+holds the method, model formula, contrast, strata, number of splits
+drawn, `n_features` and `seed`.
 
 ## Details
 
@@ -105,12 +102,14 @@ Other stats:
 bb <- sim_lfq_data(n_proteins = 50, with_missing = FALSE)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
 lfqdata <- LFQData$new(bb$data, bb$config)
-lfqdata$is_transformed(TRUE)
+lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 res <- null_split_check(lfqdata, method = "limma", n_splits = 5, seed = 1)
 res[, c("split", "n", "p_below_0.05", "n_FDR_below_0.05", "ks_D")]
 #> # A tibble: 5 × 5
+#> # Record:   3 steps; 0 failures and 0 other events; see settings() and
+#> #   provenance()
 #>   split     n p_below_0.05 n_FDR_below_0.05   ks_D
 #>   <int> <int>        <dbl>            <int>  <dbl>
 #> 1     1    50         0.08                0 0.154 

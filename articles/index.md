@@ -16,6 +16,8 @@
   factors](https://fgcz.github.io/prolfqua/articles/ContrastsFromFactors.md):
 - [Filling the gaps: model-based imputation for heatmaps and
   PCA](https://fgcz.github.io/prolfqua/articles/ModelBasedImputation.md):
+- [lm_impute: the models for missing
+  values](https://fgcz.github.io/prolfqua/articles/LMImputeModels.md):
 - [QC and Sample Size
   Estimation](https://fgcz.github.io/prolfqua/articles/QualityControlAndSampleSizeEstimation.md):
 - [Transforming and calibrating LFQ

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -139,14 +140,14 @@ The method models the peptides and reports protein-level contrasts.</li>
 <span><span class="va">analyses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">facades</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="fu">input_for</span><span class="op">(</span><span class="va">method</span><span class="op">)</span>, <span class="fu">model_for</span><span class="op">(</span><span class="va">method</span><span class="op">)</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="va">method</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: fit (Model): 8 fits failed (e.g. 2kfAGV~3196, f0Cvvj~0425, fylZqB~9801, GpgE28~7718, KVkccD~9390, ...): Error: grouping factors must have &gt; 1 sampled level</span></span>
-<span><span class="co">#&gt; See $provenance().</span></span>
-<span><span class="co">#&gt; Warning: fit (Model): 1 fits with a warning (e.g. joOg0p~8820): 'rlm' failed to converge in 20 steps</span></span>
-<span><span class="co">#&gt; See $provenance().</span></span>
-<span><span class="co">#&gt; Warning: fit (Model): 1 fits failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts&lt;-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels</span></span>
-<span><span class="co">#&gt; See $provenance().</span></span>
-<span><span class="co">#&gt; fit (Model): 1 fits failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts&lt;-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels</span></span>
-<span><span class="co">#&gt; See $provenance().</span></span>
+<span><span class="co">#&gt; Warning: build_model: 8 fit failed (e.g. 2kfAGV~3196, f0Cvvj~0425, fylZqB~9801, GpgE28~7718, KVkccD~9390, ...): Error: grouping factors must have &gt; 1 sampled level</span></span>
+<span><span class="co">#&gt; See provenance().</span></span>
+<span><span class="co">#&gt; Warning: build_model: 1 fit warning (e.g. joOg0p~8820): 'rlm' failed to converge in 20 steps</span></span>
+<span><span class="co">#&gt; See provenance().</span></span>
+<span><span class="co">#&gt; Warning: build_model: 1 fit failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts&lt;-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels</span></span>
+<span><span class="co">#&gt; See provenance().</span></span>
+<span><span class="co">#&gt; build_model: 1 fit failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts&lt;-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels</span></span>
+<span><span class="co">#&gt; See provenance().</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">analyses</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">facades</span><span class="op">)</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">analyses</span>, <span class="kw">function</span><span class="op">(</span><span class="va">fa</span><span class="op">)</span> <span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: moderated_p_deqms_long: condition messages in 1/1 groups.</span></span>
@@ -161,16 +162,16 @@ needs at least two; <code>rlm</code> stops at its iteration limit for
 one protein; <code>ropeca_nested</code> cannot fit a peptide observed in
 one group only; and the DEqMS moderation reports its note on the
 variance fit. Each analysis keeps the other proteins and records the
-failures, which <code>$provenance()</code> lists:</p>
+failures, which <code><a href="../reference/settings.html">provenance()</a></code> lists:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">analyses</span><span class="op">$</span><span class="va">lmer_nested</span><span class="op">$</span><span class="fu">provenance</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 8</span></span></span>
-<span><span class="co">#&gt;   source    step        event                    n ids   reason failure response</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lis&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> model     fit (Model) fits failed              8 <span style="color: #949494;">&lt;chr&gt;</span> Error… TRUE    <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> model     fit (Model) singular fits           12 <span style="color: #949494;">&lt;chr&gt;</span> coeff… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> model     fit (Model) missing responses d…    84 <span style="color: #949494;">&lt;chr&gt;</span> NA re… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> contrasts get_missing features absent fro…     8 <span style="color: #949494;">&lt;chr&gt;</span> fit f… FALSE   <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/settings.html">provenance</a></span><span class="op">(</span><span class="va">analyses</span><span class="op">$</span><span class="va">lmer_nested</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"call"</span>, <span class="st">"event"</span>, <span class="st">"n"</span>, <span class="st">"reason"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 4</span></span></span>
+<span><span class="co">#&gt;   call                    event                   n reason                      </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                       </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> build_model             fit failed              8 Error: grouping factors mus…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> build_model             fit singular           12 coefficients not estimable …</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> build_model             responses dropped      84 NA response (missing observ…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> build_contrast_analysis features not tested     8 absent from contrast A_vs_C…</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="one-line-per-method">One line per method<a class="anchor" aria-label="anchor" href="#one-line-per-method"></a>
@@ -398,7 +399,7 @@ the <code>_impute</code> methods</li>
 <code>-Inf</code> and <code>NaN</code> intensities, and <code>NA</code>
 in protein, peptide, group or sample columns, stop the analysis with a
 classed error.</p>
-<p>What happened on the way is recorded: <code>$provenance()</code> of
+<p>What happened on the way is recorded: <code><a href="../reference/settings.html">provenance()</a></code> of
 the analysis lists the values set to <code>NA</code>, removed rows,
 failed or singular fits, missing responses dropped per fit, and the
 proteins absent from a contrast with the reason.</p>
@@ -565,8 +566,7 @@ with a <code>ContrastConfiguration</code> that names their columns.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">protein_data</span> <span class="op">&lt;-</span> <span class="va">lfq_protein</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">gap</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">protein_data</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span><span class="va">lfq_gap</span> <span class="op">&lt;-</span> <span class="va">lfq_protein</span><span class="op">$</span><span class="fu">get_copy</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">lfq_gap</span><span class="op">$</span><span class="fu">set_data</span><span class="op">(</span><span class="va">protein_data</span><span class="op">[</span><span class="op">!</span><span class="op">(</span><span class="va">protein_data</span><span class="op">$</span><span class="va">protein_Id</span> <span class="op">==</span> <span class="va">gap</span> <span class="op">&amp;</span> <span class="va">protein_data</span><span class="op">$</span><span class="va">group_</span> <span class="op">==</span> <span class="st">"A"</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">lfq_gap</span> <span class="op">&lt;-</span> <span class="va">lfq_protein</span><span class="op">$</span><span class="fu">with_data</span><span class="op">(</span><span class="va">protein_data</span><span class="op">[</span><span class="op">!</span><span class="op">(</span><span class="va">protein_data</span><span class="op">$</span><span class="va">protein_Id</span> <span class="op">==</span> <span class="va">gap</span> <span class="op">&amp;</span> <span class="va">protein_data</span><span class="op">$</span><span class="va">group_</span> <span class="op">==</span> <span class="st">"A"</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lm"</span>, <span class="st">"limma"</span>, <span class="st">"lm_impute"</span>, <span class="st">"limma_impute"</span><span class="op">)</span></span>
 <span><span class="va">gap_analyses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">methods</span>, <span class="va">methods</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">method</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfq_gap</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="va">method</span><span class="op">)</span></span>
@@ -636,8 +636,8 @@ with a <code>ContrastConfiguration</code> that names their columns.</p>
 <h2 id="inspecting-a-fitted-analysis">Inspecting a fitted analysis<a class="anchor" aria-label="anchor" href="#inspecting-a-fitted-analysis"></a>
 </h2>
 <p>The fitted analysis supports standard R methods. <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>
-gives the model specification, fit counts, a one-line provenance summary
-and a coefficient preview without calculating contrasts.
+gives the model specification, fit counts, a one-line record summary and
+a coefficient preview without calculating contrasts.
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> evaluates the contrasts and counts estimated,
 missing and significant results; the significance defaults are FDR &lt;
 0.05 and absolute effect &gt; 1.</p>
@@ -652,7 +652,7 @@ missing and significant results; the significance defaults are FDR &lt;
 <span><span class="co">#&gt;   features fitted failed singular imputed not_converged</span></span>
 <span><span class="co">#&gt;      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>       20     20      0        0       0             0</span></span>
-<span><span class="co">#&gt; Provenance: 0 failure and 1 other entries; see $provenance() </span></span>
+<span><span class="co">#&gt; Record: 4 steps; 0 failures and 1 other events; see settings() and provenance() </span></span>
 <span><span class="co">#&gt; Coefficient preview:</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
 <span><span class="co">#&gt;   protein_Id  term        estimate std.error    df</span></span>
@@ -674,12 +674,7 @@ missing and significant results; the significance defaults are FDR &lt;
 <span><span class="co">#&gt;   contrast  estimated missing significant    up  down median_sigma median_df</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> A_vs_Ctrl        20       0          13     8     5         1.04      12.6</span></span>
-<span><span class="co">#&gt; Provenance: 0 failure and 1 other entries; see $provenance()</span></span>
-<span><span class="va">analysis</span><span class="op">$</span><span class="fu">provenance</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 8</span></span></span>
-<span><span class="co">#&gt;   source step        event                       n ids   reason failure response</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lis&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> model  fit (Model) missing responses drop…    22 <span style="color: #949494;">&lt;chr&gt;</span> NA re… FALSE   <span style="color: #BB0000;">NA</span></span></span>
+<span><span class="co">#&gt; Record: 4 steps; 0 failures and 1 other events; see settings() and provenance()</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
 <span><span class="co">#&gt;   protein_Id  term        estimate std.error    df</span></span>
@@ -712,7 +707,7 @@ missing and significant results; the significance defaults are FDR &lt;
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> 2kfAGV~3196 group_Ctrl     -<span style="color: #BB0000;">3.52</span>     0.772     8    -<span style="color: #BB0000;">5.30</span>    -<span style="color: #BB0000;">1.74</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span></span>
 <span><span class="co">#&gt; medpolish ~ group_</span></span>
-<span><span class="co">#&gt; &lt;environment: 0x64e9392e0bb0&gt;</span></span>
+<span><span class="co">#&gt; &lt;environment: 0x63dd62a26f40&gt;</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 2</span></span></span>
 <span><span class="co">#&gt;   protein_Id   nobs</span></span>
@@ -748,6 +743,34 @@ missing and significant results; the significance defaults are FDR &lt;
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">analysis</span>, type <span class="op">=</span> <span class="st">"volcano"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ModellingMethods_files/figure-html/inspect-analysis-2.png" class="r-plt" alt="" width="700"></p>
+</div>
+<div class="section level2">
+<h2 id="the-record-of-an-analysis">The record of an analysis<a class="anchor" aria-label="anchor" href="#the-record-of-an-analysis"></a>
+</h2>
+<p>Every result keeps a record of how it was produced.
+<code><a href="../reference/settings.html">settings()</a></code> lists the steps, one row per call from the data
+object on, with the arguments and package versions;
+<code><a href="../reference/settings.html">provenance()</a></code> lists the problems and dropped items, each
+with the step that recorded it. <code><a href="../reference/write_record.html">write_record()</a></code> writes both
+as JSON, in the format described by the schema in
+<code>inst/schema/</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/settings.html">settings</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"call"</span>, <span class="st">"args"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 2</span></span></span>
+<span><span class="co">#&gt;   call                    args            </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> LFQData$new             <span style="color: #949494;">&lt;named list [2]&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> aggregate               <span style="color: #949494;">&lt;named list [2]&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> build_model             <span style="color: #949494;">&lt;named list [5]&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> build_contrast_analysis <span style="color: #949494;">&lt;named list [4]&gt;</span></span></span>
+<span><span class="fu"><a href="../reference/settings.html">provenance</a></span><span class="op">(</span><span class="va">analysis</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"call"</span>, <span class="st">"event"</span>, <span class="st">"n"</span>, <span class="st">"reason"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
+<span><span class="co">#&gt;   call        event                 n reason                                    </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> build_model responses dropped    22 NA response (missing observation) left ou…</span></span>
+<span><span class="va">record_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/write_record.html">write_record</a></span><span class="op">(</span><span class="va">analysis</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".json"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/read_json.html" class="external-link">read_json</a></span><span class="op">(</span><span class="va">record_file</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "schema_version" "steps"          "events"</span></span></code></pre></div>
 <p>Coefficient tables describe the fitted model; requested comparisons
 remain available through <code>analysis$get_contrasts()</code>.
 Confidence intervals are Wald t intervals, with moderated standard
@@ -794,7 +817,7 @@ observation counts, fitted values and residuals.</p>
 <div class="section level2">
 <h2 id="session-info">Session info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
@@ -817,7 +840,7 @@ observation counts, fitted values and residuals.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] prolfqua_1.11.2  BiocStyle_2.40.0</span></span>
+<span><span class="co">#&gt; [1] prolfqua_1.17.0  BiocStyle_2.40.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

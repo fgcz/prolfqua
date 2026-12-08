@@ -33,8 +33,8 @@ Other configuration:
 [`AnalysisConfiguration`](https://fgcz.github.io/prolfqua/reference/AnalysisConfiguration.md),
 [`ContrastConfiguration`](https://fgcz.github.io/prolfqua/reference/ContrastConfiguration.md),
 [`INTERNAL_FUNCTIONS_BY_FAMILY`](https://fgcz.github.io/prolfqua/reference/INTERNAL_FUNCTIONS_BY_FAMILY.md),
-[`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md),
-[`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
+[`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md),
+[`r6_extract_values()`](https://fgcz.github.io/prolfqua/reference/r6_extract_values.md)
 
 ## Examples
 

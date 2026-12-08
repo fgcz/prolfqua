@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -147,13 +148,6 @@
 
         <dt>
 
-          <code><a href="lfqdata_from_wide.html">lfqdata_from_wide()</a></code>
-
-        </dt>
-        <dd>Build LFQData from wide matrices</dd>
-
-        <dt>
-
           <code><a href="lfqdata_to_summarized_experiment.html">lfqdata_to_summarized_experiment()</a></code>
 
         </dt>
@@ -212,6 +206,13 @@
 
         <dt>
 
+          <code><a href="build_lfqdata.html">build_lfqdata()</a></code>
+
+        </dt>
+        <dd>Build LFQData from a long table and its configuration</dd>
+
+        <dt>
+
           <code><a href="list_to_contrast_configuration.html">list_to_contrast_configuration()</a></code>
 
         </dt>
@@ -223,13 +224,6 @@
 
         </dt>
         <dd>Extract all value slots in an R6 object</dd>
-
-        <dt>
-
-          <code><a href="setup_analysis.html">setup_analysis()</a></code>
-
-        </dt>
-        <dd>Setup a tidy table compatible with a <code>AnalysisConfiguration</code></dd>
 
         <dt>
 
@@ -471,6 +465,36 @@
 
         </dt>
         <dd>Simulate LFQ data with its configuration</dd>
+      </dl></div><div class="section level2">
+      <h2 id="analysis-record">Analysis record<a class="anchor" aria-label="anchor" href="#analysis-record"></a></h2>
+
+      <div class="section-desc"><p>The settings and provenance every result carries.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="settings.html">settings()</a></code> <code><a href="settings.html">provenance()</a></code>
+
+        </dt>
+        <dd>How an analysis result was produced and what went wrong on the way</dd>
+
+        <dt>
+
+          <code><a href="write_record.html">write_record()</a></code>
+
+        </dt>
+        <dd>Write the record of an analysis result as JSON</dd>
+
+        <dt>
+
+          <code><a href="record_summary.html">summary(<i>&lt;LFQData&gt;</i>)</a></code> <code><a href="record_summary.html">summary(<i>&lt;ModelInterface&gt;</i>)</a></code> <code><a href="record_summary.html">summary(<i>&lt;ContrastsComparison&gt;</i>)</a></code> <code><a href="record_summary.html">summary(<i>&lt;ContrastsInterface&gt;</i>)</a></code> <code><a href="record_summary.html">summary(<i>&lt;prolfqua_result&gt;</i>)</a></code> <code><a href="record_summary.html">print(<i>&lt;prolfqua_record_summary&gt;</i>)</a></code> <code><a href="record_summary.html">print(<i>&lt;ModelInterface&gt;</i>)</a></code> <code><a href="record_summary.html">print(<i>&lt;ContrastsComparison&gt;</i>)</a></code> <code><a href="record_summary.html">print(<i>&lt;ContrastsInterface&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Print and summarise an analysis result's record</dd>
       </dl></div><div class="section level2">
       <h2 id="utilities">Utilities<a class="anchor" aria-label="anchor" href="#utilities"></a></h2>
 

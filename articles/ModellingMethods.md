@@ -56,14 +56,14 @@ model_for <- function(method) {
 analyses <- lapply(names(facades), function(method) {
   build_contrast_analysis(input_for(method), model_for(method), contrasts, method = method)
 })
-#> Warning: fit (Model): 8 fits failed (e.g. 2kfAGV~3196, f0Cvvj~0425, fylZqB~9801, GpgE28~7718, KVkccD~9390, ...): Error: grouping factors must have > 1 sampled level
-#> See $provenance().
-#> Warning: fit (Model): 1 fits with a warning (e.g. joOg0p~8820): 'rlm' failed to converge in 20 steps
-#> See $provenance().
-#> Warning: fit (Model): 1 fits failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts<-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels
-#> See $provenance().
-#> fit (Model): 1 fits failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts<-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels
-#> See $provenance().
+#> Warning: build_model: 8 fit failed (e.g. 2kfAGV~3196, f0Cvvj~0425, fylZqB~9801, GpgE28~7718, KVkccD~9390, ...): Error: grouping factors must have > 1 sampled level
+#> See provenance().
+#> Warning: build_model: 1 fit warning (e.g. joOg0p~8820): 'rlm' failed to converge in 20 steps
+#> See provenance().
+#> Warning: build_model: 1 fit failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts<-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels
+#> See provenance().
+#> build_model: 1 fit failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts<-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels
+#> See provenance().
 names(analyses) <- names(facades)
 results <- lapply(analyses, function(fa) fa$get_contrasts())
 #> Warning: moderated_p_deqms_long: condition messages in 1/1 groups.
@@ -79,18 +79,19 @@ protein with one peptide, because its random peptide effect needs at
 least two; `rlm` stops at its iteration limit for one protein;
 `ropeca_nested` cannot fit a peptide observed in one group only; and the
 DEqMS moderation reports its note on the variance fit. Each analysis
-keeps the other proteins and records the failures, which `$provenance()`
+keeps the other proteins and records the failures, which
+[`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
 lists:
 
 ``` r
-analyses$lmer_nested$provenance()
-#> # A tibble: 4 × 8
-#>   source    step        event                    n ids   reason failure response
-#>   <chr>     <chr>       <chr>                <int> <lis> <chr>  <lgl>   <chr>   
-#> 1 model     fit (Model) fits failed              8 <chr> Error… TRUE    NA      
-#> 2 model     fit (Model) singular fits           12 <chr> coeff… FALSE   NA      
-#> 3 model     fit (Model) missing responses d…    84 <chr> NA re… FALSE   NA      
-#> 4 contrasts get_missing features absent fro…     8 <chr> fit f… FALSE   NA
+provenance(analyses$lmer_nested)[, c("call", "event", "n", "reason")]
+#> # A tibble: 4 × 4
+#>   call                    event                   n reason                      
+#>   <chr>                   <chr>               <int> <chr>                       
+#> 1 build_model             fit failed              8 Error: grouping factors mus…
+#> 2 build_model             fit singular           12 coefficients not estimable …
+#> 3 build_model             responses dropped      84 NA response (missing observ…
+#> 4 build_contrast_analysis features not tested     8 absent from contrast A_vs_C…
 ```
 
 ## One line per method
@@ -176,10 +177,11 @@ intensities, which mean “not detected”, into `NA`. `Inf`, `-Inf` and
 `NaN` intensities, and `NA` in protein, peptide, group or sample
 columns, stop the analysis with a classed error.
 
-What happened on the way is recorded: `$provenance()` of the analysis
-lists the values set to `NA`, removed rows, failed or singular fits,
-missing responses dropped per fit, and the proteins absent from a
-contrast with the reason.
+What happened on the way is recorded:
+[`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+of the analysis lists the values set to `NA`, removed rows, failed or
+singular fits, missing responses dropped per fit, and the proteins
+absent from a contrast with the reason.
 
 ## One protein, all methods
 
@@ -237,8 +239,7 @@ limit of detection.
 ``` r
 protein_data <- lfq_protein$data_long()
 gap <- sort(unique(protein_data$protein_Id))[1]
-lfq_gap <- lfq_protein$get_copy()
-lfq_gap$set_data(protein_data[!(protein_data$protein_Id == gap & protein_data$group_ == "A"), ])
+lfq_gap <- lfq_protein$with_data(protein_data[!(protein_data$protein_Id == gap & protein_data$group_ == "A"), ])
 methods <- c("lm", "limma", "lm_impute", "limma_impute")
 gap_analyses <- lapply(stats::setNames(methods, methods), function(method) {
   build_contrast_analysis(lfq_gap, "~ group_", contrasts, method = method)
@@ -266,8 +267,8 @@ knitr::kable(conflicts[flagged, ])
 
 The fitted analysis supports standard R methods.
 [`print()`](https://rdrr.io/r/base/print.html) gives the model
-specification, fit counts, a one-line provenance summary and a
-coefficient preview without calculating contrasts.
+specification, fit counts, a one-line record summary and a coefficient
+preview without calculating contrasts.
 [`summary()`](https://rdrr.io/r/base/summary.html) evaluates the
 contrasts and counts estimated, missing and significant results; the
 significance defaults are FDR \< 0.05 and absolute effect \> 1.
@@ -283,7 +284,7 @@ print(analysis)
 #>   features fitted failed singular imputed not_converged
 #>      <int>  <int>  <int>    <int>   <int>         <int>
 #> 1       20     20      0        0       0             0
-#> Provenance: 0 failure and 1 other entries; see $provenance() 
+#> Record: 4 steps; 0 failures and 1 other events; see settings() and provenance() 
 #> Coefficient preview:
 #> # A tibble: 6 × 5
 #>   protein_Id  term        estimate std.error    df
@@ -305,12 +306,7 @@ summary(analysis)
 #>   contrast  estimated missing significant    up  down median_sigma median_df
 #>   <chr>         <int>   <int>       <int> <int> <int>        <dbl>     <dbl>
 #> 1 A_vs_Ctrl        20       0          13     8     5         1.04      12.6
-#> Provenance: 0 failure and 1 other entries; see $provenance()
-analysis$provenance()
-#> # A tibble: 1 × 8
-#>   source step        event                       n ids   reason failure response
-#>   <chr>  <chr>       <chr>                   <int> <lis> <chr>  <lgl>   <chr>   
-#> 1 model  fit (Model) missing responses drop…    22 <chr> NA re… FALSE   NA
+#> Record: 4 steps; 0 failures and 1 other events; see settings() and provenance()
 head(coef(analysis))
 #> # A tibble: 6 × 5
 #>   protein_Id  term        estimate std.error    df
@@ -343,7 +339,7 @@ head(confint(analysis))
 #> 6 2kfAGV~3196 group_Ctrl     -3.52     0.772     8    -5.30    -1.74
 formula(analysis)
 #> medpolish ~ group_
-#> <environment: 0x64e9392e0bb0>
+#> <environment: 0x63dd62a26f40>
 head(nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs
@@ -384,6 +380,38 @@ plot(analysis, type = "volcano")
 ```
 
 ![](ModellingMethods_files/figure-html/inspect-analysis-2.png)
+
+## The record of an analysis
+
+Every result keeps a record of how it was produced.
+[`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+lists the steps, one row per call from the data object on, with the
+arguments and package versions;
+[`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+lists the problems and dropped items, each with the step that recorded
+it.
+[`write_record()`](https://fgcz.github.io/prolfqua/reference/write_record.md)
+writes both as JSON, in the format described by the schema in
+`inst/schema/`.
+
+``` r
+settings(analysis)[, c("call", "args")]
+#> # A tibble: 4 × 2
+#>   call                    args            
+#>   <chr>                   <list>          
+#> 1 LFQData$new             <named list [2]>
+#> 2 aggregate               <named list [2]>
+#> 3 build_model             <named list [5]>
+#> 4 build_contrast_analysis <named list [4]>
+provenance(analysis)[, c("call", "event", "n", "reason")]
+#> # A tibble: 1 × 4
+#>   call        event                 n reason                                    
+#>   <chr>       <chr>             <int> <chr>                                     
+#> 1 build_model responses dropped    22 NA response (missing observation) left ou…
+record_file <- write_record(analysis, tempfile(fileext = ".json"))
+names(jsonlite::read_json(record_file))
+#> [1] "schema_version" "steps"          "events"
+```
 
 Coefficient tables describe the fitted model; requested comparisons
 remain available through `analysis$get_contrasts()`. Confidence
@@ -456,7 +484,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.11.2  BiocStyle_2.40.0
+#> [1] prolfqua_1.17.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

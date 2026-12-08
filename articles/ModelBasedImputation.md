@@ -64,8 +64,9 @@ Here we reuse the models of that fit to fill the data matrix.
 
 [`impute_from_model()`](https://fgcz.github.io/prolfqua/reference/impute_from_model.md)
 fills every missing cell with the prediction of its protein model and
-keeps the observed values. The summary tells which route each protein
-took:
+keeps the observed values. It returns a new data object with two more
+columns: `imputed` marks the filled cells, and `imputation_route` tells
+which route each protein took:
 
 - `complete`: no missing values, nothing to fill
 - `fitted`: the model fitted on the observed values predicts the missing
@@ -79,7 +80,8 @@ took:
 contrasts <- c(AvsC = "group_A - group_Ctrl", BvsC = "group_B - group_Ctrl")
 fa <- build_contrast_analysis(lfq, "~ group_", contrasts, method = "lm_impute")
 filled <- impute_from_model(fa$model, lfq)
-table(filled$summary$route)
+routes <- dplyr::distinct(filled$data_long(), protein_Id, imputation_route)
+table(routes$imputation_route)
 ```
 
     ## 
@@ -89,21 +91,21 @@ table(filled$summary$route)
 `MissingHelpers` estimates the LOD from the data. Groups in which a
 protein is observed in only one sample, or in the fewest samples, are
 the closest the data comes to the detection limit; the LOD is the median
-of their mean intensities. Pass `lod` to
-[`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
-to use a LOD of your own.
+of their mean intensities. To use a LOD of your own, pass it with the
+method:
+`build_contrast_analysis(..., method = list(name = "lm_impute", lod = 20))`.
 
 ``` r
 MissingHelpers$new(lfq)$get_lod()
 ```
 
-    ## [1] 15.97769
+    ## [1] 14.77155
 
 The proteins with an empty group after imputation; compare with the
 table above:
 
 ``` r
-filled$lfqdata$data_long() |>
+filled$data_long() |>
   dplyr::filter(protein_Id %in% empty_group$protein_Id) |>
   dplyr::select(protein_Id, sampleName, abundance) |>
   tidyr::pivot_wider(names_from = sampleName, values_from = abundance) |>
@@ -112,11 +114,11 @@ filled$lfqdata$data_long() |>
 
 | protein_Id  | A_V1 | A_V2 | A_V3 | A_V4 | B_V1 | B_V2 | B_V3 | B_V4 | Ctrl_V1 | Ctrl_V2 | Ctrl_V3 | Ctrl_V4 |
 |:------------|-----:|-----:|-----:|-----:|-----:|-----:|-----:|-----:|--------:|--------:|--------:|--------:|
-| cnCfON~9769 | 16.0 | 15.9 | 14.3 | 14.4 | 16.0 | 16.0 | 16.0 | 16.0 |    16.5 |    15.8 |    17.5 |    16.5 |
-| DoWup2~8058 | 17.9 | 17.6 | 18.9 | 17.6 | 16.0 | 16.0 | 16.0 | 16.0 |    16.4 |    16.4 |    16.4 |    17.0 |
-| LMQBev~8107 | 16.0 | 16.0 | 16.0 | 16.0 | 16.0 | 15.8 | 16.0 | 15.8 |    16.0 |    16.0 |    16.0 |    16.0 |
-| umjHSH~2090 | 16.0 | 16.0 | 16.0 | 16.0 | 16.2 | 16.2 | 15.8 | 16.5 |    16.9 |    16.9 |    17.4 |    16.9 |
-| ZHBkZv~0394 | 16.0 | 16.0 | 16.0 | 16.0 | 16.0 | 16.0 | 16.0 | 13.3 |    16.0 |    16.0 |    12.6 |    16.0 |
+| cnCfON~9769 | 15.1 | 15.9 | 14.3 | 14.4 | 14.8 | 14.8 | 14.8 | 14.8 |    16.0 |    15.8 |    17.5 |    16.0 |
+| DoWup2~8058 | 17.9 | 17.2 | 18.9 | 17.2 | 14.8 | 14.8 | 14.8 | 14.8 |    15.7 |    15.7 |    15.7 |    17.0 |
+| LMQBev~8107 | 15.7 | 16.0 | 15.7 | 15.7 | 15.8 | 15.8 | 16.0 | 15.8 |    14.8 |    14.8 |    14.8 |    14.8 |
+| umjHSH~2090 | 14.8 | 14.8 | 14.8 | 14.8 | 15.9 | 15.9 | 15.8 | 16.5 |    16.4 |    16.4 |    17.4 |    16.4 |
+| ZHBkZv~0394 | 14.8 | 14.8 | 14.8 | 14.8 | 14.8 | 14.8 | 14.8 | 13.3 |    14.8 |    14.8 |    12.6 |    14.8 |
 
 ## Heatmap before and after
 
@@ -125,7 +127,7 @@ heatmaps with that row order, so each row shows the same protein before
 and after.
 
 ``` r
-after <- filled$lfqdata$data_wide(as.matrix = TRUE)
+after <- filled$data_wide(as.matrix = TRUE)
 row_order <- rownames(after$data)[hclust(dist(t(scale(t(after$data)))))$order]
 ```
 
@@ -140,7 +142,7 @@ grey.](ModelBasedImputation_files/figure-html/heatmapBefore-1.png)
 Before imputation: missing cells are grey.
 
 ``` r
-ht_after <- filled$lfqdata$get_plotter()$heatmap(row_order = row_order)
+ht_after <- filled$get_plotter()$heatmap(row_order = row_order)
 ht_after
 ```
 
@@ -155,12 +157,12 @@ Before imputation PCA can only use the proteins without missing values;
 after imputation it uses all proteins.
 
 ``` r
-n_complete <- sum(filled$summary$route == "complete")
+n_complete <- sum(routes$imputation_route == "complete")
 gridExtra::grid.arrange(
   lfq$get_plotter()$pca() +
     ggtitle(paste0("Before imputation: ", n_complete, " complete proteins")),
-  filled$lfqdata$get_plotter()$pca() +
-    ggtitle(paste0("After imputation: ", nrow(filled$summary), " proteins")),
+  filled$get_plotter()$pca() +
+    ggtitle(paste0("After imputation: ", nrow(routes), " proteins")),
   ncol = 1
 )
 ```
@@ -206,7 +208,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    prolfqua_1.11.2  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    prolfqua_1.17.0  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         

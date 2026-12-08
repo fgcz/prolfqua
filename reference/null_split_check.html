@@ -17,7 +17,7 @@ without favouring any of them by construction."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,7 @@ without favouring any of them by construction."></head><body>
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -78,8 +79,7 @@ without favouring any of them by construction.</p>
 <span>  n_splits <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  strata <span class="op">=</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">relevant_factor_keys</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  n_features <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -93,7 +93,8 @@ not as <code>method</code> requires.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p>facade name passed to <code><a href="build_contrast_analysis.html">build_contrast_analysis()</a></code>.</p></dd>
+<dd><p>the method of <code><a href="build_contrast_analysis.html">build_contrast_analysis()</a></code>: one facade name or a named list of the name and the
+method's parameters, e.g. <code>list(name = "limma", weights = NULL)</code>.</p></dd>
 
 
 <dt id="arg-n-splits">n_splits<a class="anchor" aria-label="anchor" href="#arg-n-splits"></a></dt>
@@ -116,10 +117,6 @@ chosen at random.</p></dd>
 <dd><p><code>NULL</code> (default) uses the current random number generator state;
 one whole number runs the draws under <code><a href="https://withr.r-lib.org/reference/with_seed.html" class="external-link">withr::with_seed()</a></code>.</p></dd>
 
-
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>further arguments to <code><a href="build_contrast_analysis.html">build_contrast_analysis()</a></code>.</p></dd>
-
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -128,8 +125,8 @@ p-value), <code>p_below_0.05</code>, <code>p_below_0.01</code> (shares of p-valu
 <code>n_FDR_below_0.05</code>, <code>ks_D</code> (Kolmogorov-Smirnov distance of the p-values
 from the uniform distribution), and the list-columns <code>assignment</code> (sample
 name and <code>pseudo_group_</code> per sample) and <code>contrasts</code> (feature keys,
-<code>estimate</code>, <code>p.value</code> and <code>FDR</code>). The attribute <code>settings</code> holds the method, model formula, contrast, strata,
-number of splits drawn, <code>n_features</code> and <code>seed</code>.</p>
+<code>estimate</code>, <code>p.value</code> and <code>FDR</code>). Of class <code>prolfqua_null_split</code>: its last step in <code><a href="settings.html">settings()</a></code> holds the
+method, model formula, contrast, strata, number of splits drawn, <code>n_features</code> and <code>seed</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -161,12 +158,14 @@ calibration carries over, power does not.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">bb</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>n_proteins <span class="op">=</span> <span class="fl">50</span>, with_missing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> creating sampleName from file_name column</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.</span>
 <span class="r-in"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va"><a href="LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">bb</span><span class="op">$</span><span class="va">data</span>, <span class="va">bb</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">is_transformed</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">with_config</span><span class="op">(</span><span class="st">"is_response_transformed"</span>, <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">null_split_check</span><span class="op">(</span><span class="va">lfqdata</span>, method <span class="op">=</span> <span class="st">"limma"</span>, n_splits <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"split"</span>, <span class="st">"n"</span>, <span class="st">"p_below_0.05"</span>, <span class="st">"n_FDR_below_0.05"</span>, <span class="st">"ks_D"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Record:   3 steps; 0 failures and 0 other events; see settings() and</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   provenance()</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   split     n p_below_0.05 n_FDR_below_0.05   ks_D</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     1    50         0.08                0 0.154 </span>

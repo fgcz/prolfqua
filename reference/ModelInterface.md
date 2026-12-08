@@ -1,8 +1,8 @@
 # R6 interface class representing modelling result
 
 Defines the methods every model class provides: coefficients, ANOVA
-tables, their plots and the provenance log of the fit. `Model`,
-`ModelFirth` and the limma-based models implement it.
+tables, their plots and the record of the fit. `Model`, `ModelFirth` and
+the limma-based models implement it.
 
 ## Value
 
@@ -12,9 +12,7 @@ An R6 class generator.
 
 ### Public methods
 
-- [`ModelInterface$provenance()`](#method-ModelInterface-provenance)
-
-- [`ModelInterface$get_provenance_log()`](#method-ModelInterface-get_provenance_log)
+- [`ModelInterface$get_record()`](#method-ModelInterface-get_record)
 
 - [`ModelInterface$get_coefficients()`](#method-ModelInterface-get_coefficients)
 
@@ -32,34 +30,20 @@ An R6 class generator.
 
 ------------------------------------------------------------------------
 
-### `ModelInterface$provenance()`
+### `ModelInterface$get_record()`
 
-problems recorded while fitting: failed fits, fit warnings (e.g.
-non-convergence), singular fits, fits refit at the limit of detection,
-missing responses dropped
-
-#### Usage
-
-    ModelInterface$provenance()
-
-#### Returns
-
-tibble with columns step, event, n, ids (list), reason, failure,
-response
-
-------------------------------------------------------------------------
-
-### `ModelInterface$get_provenance_log()`
-
-internal: the model's provenance record
+internal: the model's record (the steps of its input data, the fit, and
+the problems recorded while fitting), see
+[`settings`](https://fgcz.github.io/prolfqua/reference/settings.md) and
+[`provenance`](https://fgcz.github.io/prolfqua/reference/settings.md)
 
 #### Usage
 
-    ModelInterface$get_provenance_log()
+    ModelInterface$get_record()
 
 #### Returns
 
-Provenance object
+Record object
 
 ------------------------------------------------------------------------
 
@@ -174,12 +158,12 @@ The objects of this class are cloneable with this method.
 istar <- sim_lfq_data(n_proteins = 10)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 16 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 16 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 mod <- build_model(lfqdata, "~ group_")
-#> fit (Model): 16 missing responses dropped (e.g. 0EfVhX~0087, 7cbcrd~5725, 9VUkAq~4703, BEJI92~5282, DoWup2~5896, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 16 responses dropped (e.g. 0EfVhX~0087, 7cbcrd~5725, 9VUkAq~4703, BEJI92~5282, DoWup2~5896, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 stopifnot(inherits(mod, "ModelInterface"))
 head(mod$get_coefficients())
 #> # A tibble: 6 × 9

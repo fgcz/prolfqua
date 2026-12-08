@@ -9,7 +9,7 @@ estimates from another model, e.g. the LOD-imputed refits of build_contrast_anal
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,6 +29,7 @@ estimates from another model, e.g. the LOD-imputed refits of build_contrast_anal
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -60,7 +61,7 @@ estimates from another model, e.g. the LOD-imputed refits of <code>build_contras
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">merge_contrasts_results</span><span class="op">(</span><span class="va">prefer</span>, <span class="va">add</span>, <span class="va">model_name</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">merge_contrasts_results</span><span class="op">(</span><span class="va">prefer</span>, <span class="va">add</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -74,17 +75,12 @@ estimates from another model, e.g. the LOD-imputed refits of <code>build_contras
 <dt id="arg-add">add<a class="anchor" aria-label="anchor" href="#arg-add"></a></dt>
 <dd><p>contrasts to add from if missing in prefer</p></dd>
 
-
-<dt id="arg-model-name">model_name<a class="anchor" aria-label="anchor" href="#arg-model-name"></a></dt>
-<dd><p>deprecated and ignored; the merged model is named <code>&lt;prefer&gt;_&lt;add&gt;</code> after the model names of
-<code>prefer</code> and <code>add</code></p></dd>
-
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list of three <code>ContrastsTable</code> objects: <code>merged</code>, all contrasts of <code>prefer</code> plus those of <code>add</code> for
-features missing from <code>prefer</code>; <code>more</code>, only the added contrasts; <code>same</code>, the contrasts of <code>add</code> for features
-that <code>prefer</code> already has.</p>
+    <p>A <code>ContrastsTable</code> with all contrasts of <code>prefer</code> plus those of <code>add</code> for features missing from
+<code>prefer</code>; its <code>model_name</code> column says which input each row comes from, and its <code><a href="settings.html">settings()</a></code> holds the steps
+of both inputs plus a <code>merge_contrasts_results</code> step.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -127,7 +123,7 @@ that <code>prefer</code> already has.</p>
 <span class="r-in"><span><span class="va">prefer</span> <span class="op">&lt;-</span> <span class="fu"><a href="contrasts_table.html">contrasts_table</a></span><span class="op">(</span><span class="va">prefer_df</span>, feature_id <span class="op">=</span> <span class="st">"protein_Id"</span>, model_name <span class="op">=</span> <span class="st">"prefer"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">add</span> <span class="op">&lt;-</span> <span class="fu"><a href="contrasts_table.html">contrasts_table</a></span><span class="op">(</span><span class="va">add_df</span>, feature_id <span class="op">=</span> <span class="st">"protein_Id"</span>, model_name <span class="op">=</span> <span class="st">"add"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">merged</span> <span class="op">&lt;-</span> <span class="fu">merge_contrasts_results</span><span class="op">(</span><span class="va">prefer</span>, <span class="va">add</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">merged</span><span class="op">$</span><span class="va">merged</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">merged</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   protein_Id contrast model_name estimate p.value  FDR statistic</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1         P1   A_vs_B     prefer      1.0    0.01 0.02       3.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2         P2   A_vs_B        add      2.1    0.03 0.04       2.5</span>

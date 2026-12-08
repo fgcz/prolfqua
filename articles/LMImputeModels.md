@@ -1,0 +1,437 @@
+# lm_impute: the models for missing values
+
+## Purpose
+
+`lm_impute` fits one linear model per protein. Its parameter
+`lod_weight` sets which proteins get missing values entered into that
+model, with which weight and at which value. This vignette states the
+models. The simulation that compares them is in the prolfquabenchmark
+article [Simulated
+missingness](https://prolfqua.github.io/prolfquabenchmark/vignettes/Missingness_simulation.html).
+
+The figures compute the formulas of this vignette on one simulated
+dataset: 2000 proteins, two groups of four samples (Ctrl: S1-S4, Trt:
+S5-S8), 20% of the proteins differ by a log2 fold change of 1. Every
+sample censors values at low intensity, half of them at 20.5, and loses
+5% of its values at random. S1 is censored deeper, half at 21.5; S5
+loses 25% at random.
+
+| `lod_weight` | proteins refitted | weight $`P_{ij}`$ of a missing value | value $`v_{ij}`$ of a missing value |
+|----|----|----|----|
+| `"rescue"` (default) | those whose observed-data fit fails | 1 | LOD |
+| `"detection"` | every protein with missing values | curve `missing ~ x`, one $`p_0`$ | LOD |
+| `"detection_p0_sample"` | every protein with missing values | curve `missing ~ x`, $`p_0`$ per sample | LOD |
+| `"tobit"` | every protein with missing values | curve `missing ~ x + sample`, $`p_0`$ per sample | mean below the sample’s detection threshold |
+| `"posterior"` | every protein with missing values | 1 in the estimate, its information $`f_{ij}`$ in the standard errors | mean given that it is missing |
+
+The mode is set in the method list:
+
+``` r
+build_contrast_analysis(lfqdata, "~ group_", contrasts, method = list(name = "lm_impute", lod_weight = "tobit"))
+```
+
+## Notation
+
+- $`i`$: protein; $`j`$: sample; $`y_{ij}`$: response (log2 intensity)
+- $`O_i`$, $`M_i`$: samples in which protein $`i`$ is observed or
+  missing; $`n_i = |O_i|`$
+- $`\mathbf d_j`$: row of sample $`j`$ in the design matrix of the model
+  formula (e.g. `~ group_`); $`p`$: number of coefficients
+- $`w_{ij}`$: observation weight, by default the number of peptides
+  (`nr_children`); an observation of weight $`w_{ij}`$ has variance
+  $`\sigma_i^2 / w_{ij}`$
+- $`\bar w_i = n_i / \sum_{j \in O_i} w_{ij}^{-1}`$: weight of a typical
+  observation of protein $`i`$, the harmonic mean of its observed
+  weights; $`\bar w_i = 1`$ without weights
+- $`\phi`$, $`\Phi`$: density and distribution function of the standard
+  normal
+
+## The observed-data fit
+
+Every mode starts from the weighted least-squares fit to the observed
+values:
+
+``` math
+\hat{\boldsymbol\beta}_i = \arg\min_{\boldsymbol\beta} \sum_{j \in O_i} w_{ij} \left(y_{ij} - \mathbf d_j^\top \boldsymbol\beta\right)^2,
+\qquad
+\hat\sigma_i^2 = \frac{1}{n_i - p} \sum_{j \in O_i} w_{ij} \left(y_{ij} - \mathbf d_j^\top \hat{\boldsymbol\beta}_i\right)^2 .
+```
+
+A typical observation has standard deviation
+$`\hat\sigma_{ci} = \hat\sigma_i / \sqrt{\bar w_i}`$. Its value at a
+cell is $`x_{ij} = \mathbf d_j^\top \hat{\boldsymbol\beta}_i`$; in
+`~ group_` that is the observed mean of the cell’s group. A cell is
+*predictable* when the fit has no NA coefficient and every factor level
+of $`\mathbf d_j`$ is observed for protein $`i`$. A cell of a group
+without observations is not.
+
+The fit *fails* for a protein when it has no fit, is singular, or has
+fewer coefficients than the other proteins, usually because a group has
+no observations.
+
+## The limit of detection (LOD)
+
+One value for the whole dataset:
+
+1.  A group is a protein in one combination of factor levels.
+2.  Collect the observed values of the groups observed in at most half
+    of their samples: groups seen once first, then twice, and so on,
+    until there are at least 100 values.
+3.  The LOD is the 10% quantile of these values.
+4.  With fewer than 100 values, collect from all partly observed groups
+    the same way and take the 5% quantile; with fewer still, the 1%
+    quantile of all observed values.
+
+## The refit
+
+A protein that is refitted gets one row per missing cell, with value
+$`v_{ij}`$ and weight $`P_{ij} \bar w_i`$, $`P_{ij}`$ times the weight
+of a typical observation:
+
+``` math
+\tilde{\boldsymbol\beta}_i = \arg\min_{\boldsymbol\beta} \left[ \sum_{j \in O_i} w_{ij} \left(y_{ij} - \mathbf d_j^\top \boldsymbol\beta\right)^2 + \sum_{j \in M_i} P_{ij} \bar w_i \left(v_{ij} - \mathbf d_j^\top \boldsymbol\beta\right)^2 \right].
+```
+
+Multiplying every weight $`w_{ij}`$ by a constant changes neither the
+refit nor its tests. In `~ group_` with $`w_{ij} = 1`$, the mean of
+group $`g`$ becomes
+
+``` math
+\tilde\mu_{ig} = \frac{\sum_{j \in O_{ig}} y_{ij} + \sum_{j \in M_{ig}} P_{ij}\, v_{ij}}{n_{ig} + \sum_{j \in M_{ig}} P_{ij}} ,
+```
+
+so $`P_{ij}`$ is how much a missing value counts relative to a typical
+observation. With $`P_{ij} = 0`$ for all missing cells, the refit is the
+observed-data fit.
+
+The residual variance counts the entered rows with their weights, but
+not in the degrees of freedom:
+
+``` math
+\tilde\sigma_i^2 = \frac{1}{n_i - p} \left[ \sum_{j \in O_i} w_{ij}\, \tilde r_{ij}^2 + \sum_{j \in M_i} P_{ij} \bar w_i\, \tilde r_{ij}^2 \right],
+\qquad
+\widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 \left(\mathbf D_i^\top \mathbf W_i \mathbf D_i\right)^{-1},
+```
+
+with $`\tilde r_{ij}`$ the residuals of the refit, and $`\mathbf D_i`$,
+$`\mathbf W_i`$ the design and weights of all its rows. With
+$`n_i - p < 2`$, $`\tilde\sigma_i`$ is borrowed: the median
+$`\hat\sigma`$ of the proteins with an observed-data fit
+(`borrow_method = "sigma"`), or their element-wise median covariance
+matrix (`"vcov"`). The degrees of freedom are then $`\max(n_i - p, 1)`$
+(`df_method = "observed"`) or the median of those proteins
+(`"borrowed"`).
+
+Contrasts $`\mathbf c^\top \tilde{\boldsymbol\beta}_i`$ are tested as
+for `lm`: limma’s empirical Bayes moderation squeezes the variances
+$`\tilde\sigma_i^2`$ towards a common prior before the $`t`$-test.
+
+## rescue
+
+Only proteins whose observed-data fit fails are refitted, with
+
+``` math
+P_{ij} = 1, \qquad v_{ij} = \text{LOD},
+```
+
+and every observed value below the LOD raised to the LOD. The variance
+is always borrowed as above. All other proteins keep their observed-data
+fit, so their missing values are left out.
+
+## The detection curve
+
+The modes `"detection"`, `"detection_p0_sample"` and `"tobit"` refit
+every protein with missing values. The weight comes from a logistic
+regression of missingness $`m_{ij}`$ over all cells. `"detection"` and
+`"detection_p0_sample"` fit
+
+``` math
+\operatorname{logit} \pi(x_{ij}) = a + b\, x_{ij} ,
+```
+
+`"tobit"` fits a curve per sample,
+
+``` math
+\operatorname{logit} \pi_j(x_{ij}) = a + b\, x_{ij} + s_j .
+```
+
+The sample term $`s_j`$ shifts the curve of each sample: a sample
+measured less deeply loses values at higher intensity. A cell that is
+not predictable enters the curve with $`x_{ij} = \text{LOD}`$ and gets
+$`P_{ij} = 1`$ and $`v_{ij} = \text{LOD}`$.
+
+### Random loss
+
+A value can be lost at random, with probability $`p_0`$ independent of
+intensity, or censored because its intensity is low, with probability
+$`\pi^c(x)`$. With the two independent, the missing rate is
+
+``` math
+\pi(x) = p_0 + (1 - p_0)\, \pi^c(x)
+\quad \Longrightarrow \quad
+\pi^c(x) = \frac{\pi(x) - p_0}{1 - p_0} .
+```
+
+At high intensity nothing is censored, so $`p_0`$ is estimated as the
+observed missing rate of the predictable cells whose $`x_{ij}`$ lies in
+the top quarter of all $`x`$. `"detection"` estimates one $`\hat p_0`$;
+`"detection_p0_sample"` and `"tobit"` estimate $`\hat p_{0j}`$ per
+sample, from the top quarter of that sample’s $`x`$. The weight is the
+censoring probability:
+
+``` math
+P_{ij} = \max\left(0,\ \frac{\hat\pi(x_{ij}) - \hat p_0}{1 - \hat p_0}\right).
+```
+
+With random loss only, $`\hat\pi \approx \hat p_0`$ and
+$`P_{ij} \approx 0`$: the refit is the observed-data fit. With censoring
+only, $`\hat p_0 \approx 0`$ and $`P_{ij} = \hat\pi(x_{ij})`$.
+
+Figure @ref(fig:detection-curve) shows the curve of `"detection"` on the
+simulated data. Above $`x \approx`$ 23.2, the top quarter, the missing
+rate is the random loss $`\hat p_0 =`$ 0.08; the weight $`P`$ removes it
+and reaches 0 where the curve meets $`\hat p_0`$.
+
+![The detection curve of \`"detection"\`, \`missing ~ x\`. Points:
+missing rate of the predictable cells in bins of x (bins of at least 30
+cells); a group with an observation loses at most 3 of its 4 values,
+hence the ceiling at 0.75. The cells of groups without observations
+enter the curve at x = LOD, all missing (cross); they lift the curve
+above the points at low x. Black: the fitted missing rate; dashed: p0;
+blue: the weight P; t: where P reaches
+1/2.](LMImputeModels_files/figure-html/detection-curve-1.png)
+
+The detection curve of `"detection"`, `missing ~ x`. Points: missing
+rate of the predictable cells in bins of x (bins of at least 30 cells);
+a group with an observation loses at most 3 of its 4 values, hence the
+ceiling at 0.75. The cells of groups without observations enter the
+curve at x = LOD, all missing (cross); they lift the curve above the
+points at low x. Black: the fitted missing rate; dashed: p0; blue: the
+weight P; t: where P reaches 1/2.
+
+`"tobit"` fits one curve per sample and removes each sample’s
+$`\hat p_{0j}`$ (Figure @ref(fig:sample-curves)). The curve of S1,
+censored deeper, and its threshold lie higher. S5 loses only more at
+random, but its curve moves as well: a logistic curve has no floor, so
+the sample term $`s_j`$ takes up part of the random loss, and removing
+$`\hat p_{0j}`$ does not undo all of it. `"posterior"` fits the floor
+together with the curve (right panel, section [The posterior of a
+missing cell](#the-posterior-of-a-missing-cell)): S5’s random loss goes
+into its $`p_{0j}`$, and its threshold falls back in line.
+
+![Per-sample detection curves; points: the thresholds t_j, where the
+censoring probability is 1/2. Left and middle: \`"tobit"\`, \`missing ~
+x + sample\`, its missing rate and its weight P after removing each
+sample's p0 (S5: 0.27, the others 0.04 to 0.08). Right: \`"posterior"\`,
+the probit curve without its random-loss floor, which it fits along (S5:
+p0 = 0.28, the others 0.05 to 0.07). Above the median threshold of the
+other samples, \`"tobit"\` puts S1 1.0 and S5 0.6 higher,
+\`"posterior"\` S1 0.9 and S5
+-0.1.](LMImputeModels_files/figure-html/sample-curves-1.png)
+
+Per-sample detection curves; points: the thresholds t_j, where the
+censoring probability is 1/2. Left and middle: `"tobit"`,
+`missing ~ x + sample`, its missing rate and its weight P after removing
+each sample’s p0 (S5: 0.27, the others 0.04 to 0.08). Right:
+`"posterior"`, the probit curve without its random-loss floor, which it
+fits along (S5: p0 = 0.28, the others 0.05 to 0.07). Above the median
+threshold of the other samples, `"tobit"` puts S1 1.0 and S5 0.6 higher,
+`"posterior"` S1 0.9 and S5 -0.1.
+
+## The Tobit value
+
+`"detection"` and `"detection_p0_sample"` enter every missing value at
+the LOD, one value for all proteins and samples. `"tobit"` enters the
+expected value of a censored observation instead. The response is taken
+as normal around the observed-data fit with the standard deviation of a
+typical observation, $`y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)`$, and
+censored below the threshold $`t_j`$ of its sample:
+
+``` math
+v_{ij} = \operatorname{E}\left[y_{ij} \mid y_{ij} < t_j\right] = x_{ij} - \hat\sigma_{ci}\, \frac{\phi(\alpha_{ij})}{\Phi(\alpha_{ij})},
+\qquad
+\alpha_{ij} = \frac{t_j - x_{ij}}{\hat\sigma_{ci}} .
+```
+
+- $`t_j \gg x_{ij}`$: the threshold cuts off almost nothing,
+  $`v_{ij} \to x_{ij}`$
+- $`t_j \ll x_{ij}`$: only the lower tail is cut off, $`v_{ij} \to t_j`$
+  from below
+- $`\hat\sigma_{ci}`$ not finite ($`n_i \le p`$): the median
+  $`\hat\sigma_c`$ of all proteins
+
+The threshold $`t_j`$ is where the censoring probability of sample $`j`$
+reaches one half:
+
+``` math
+\frac{\hat\pi_j(t_j) - \hat p_{0j}}{1 - \hat p_{0j}} = \frac12
+\quad \Longleftrightarrow \quad
+t_j = \frac{\operatorname{logit}\left(\hat p_{0j} + (1 - \hat p_{0j})/2\right) - \hat a - \hat s_j}{\hat b} ,
+```
+
+kept within $`[\min x, \max x]`$ over the predictable cells. Without
+censoring, $`\hat b \approx 0`$ and $`t_j`$ runs far out of the data.
+With $`\hat b`$ slightly negative it runs to $`-\infty`$, and $`v_{ij}`$
+with it. The small $`P_{ij}`$ that the noise in $`\hat p_{0j}`$ leaves
+would then still pull the fit far off.
+
+A deeper-censored sample has a higher $`t_j`$, so its missing values
+enter higher than those of the other samples. With one LOD for all
+samples, they would enter below their true values and pull their group’s
+mean down.
+
+Figure @ref(fig:tobit-density) shows the value of one cell; Figure
+@ref(fig:tobit-value) shows $`v_{ij}`$ against $`x_{ij}`$. For most
+missing cells $`x_{ij}`$ lies well above $`t_j`$, and $`v_{ij}`$ is
+close to $`t_j`$: the Tobit value then acts as a per-sample LOD at the
+intensity where half the values are censored.
+
+![The Tobit value of one cell of S2. The response is normal around x =
+20.75 with \$\sigma\$ = 0.3; censored below the sample's threshold t =
+20.45 (shaded), its mean is v = 20.29. The LOD (19.65) is the value of
+\`"detection"\`.](LMImputeModels_files/figure-html/tobit-density-1.png)
+
+The Tobit value of one cell of S2. The response is normal around x =
+20.75 with $`\sigma`$ = 0.3; censored below the sample’s threshold t =
+20.45 (shaded), its mean is v = 20.29. The LOD (19.65) is the value of
+`"detection"`.
+
+![The Tobit value v against x, at the threshold t of S2, for two
+residual standard deviations. Below t, v follows x; above t, v
+approaches t from below, the closer the smaller \$\sigma\$. The LOD is
+one value for all
+cells.](LMImputeModels_files/figure-html/tobit-value-1.png)
+
+The Tobit value v against x, at the threshold t of S2, for two residual
+standard deviations. Below t, v follows x; above t, v approaches t from
+below, the closer the smaller $`\sigma`$. The LOD is one value for all
+cells.
+
+`"tobit"` takes one step towards a censored-normal (Tobit) regression.
+The full model would maximise, per protein,
+
+``` math
+\ell_i(\boldsymbol\beta, \sigma) = \sum_{j \in O_i} \log \frac{1}{\sigma} \phi\!\left(\frac{y_{ij} - \mathbf d_j^\top \boldsymbol\beta}{\sigma}\right) + \sum_{j \in M_i} \log \Phi\!\left(\frac{t_j - \mathbf d_j^\top \boldsymbol\beta}{\sigma}\right).
+```
+
+The one step takes $`x_{ij}`$ and $`\hat\sigma_{ci}`$ from the observed
+values instead. Censoring biases the observed mean up and the observed
+spread down, so the entered values stay somewhat high, and some of the
+bias of the group means remains.
+
+## The posterior of a missing cell
+
+`"posterior"` replaces the weight read off a curve and the hard cut at
+$`t_j`$ by the distribution of the missing response itself. Detection is
+a probit curve with a random-loss floor per sample,
+
+``` math
+\pi_j(x_{ij}) = p_{0j} + (1 - p_{0j})\, \Phi(\eta_{ij}), \qquad \eta_{ij} = a + s_j + b\, x_{ij},
+```
+
+fitted by maximum likelihood over all cells, $`p_{0j}`$ included. The
+floor is part of the model, so the sample term $`s_j`$ no longer takes
+up random loss (Figure @ref(fig:sample-curves)).
+
+Let the response be normal around the observed-data fit,
+$`y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)`$, and let it be censored
+with probability $`\Phi(c_j + d\, y_{ij})`$. Integrated over the
+response, that is a probit curve on $`x_{ij}`$ with slope
+$`b = d / \sqrt{1 + d^2 \hat\sigma_{ci}^2}`$. So
+$`k_i = \hat\sigma_{ci} b`$, kept within $`[-1, 1]`$, says how sharp the
+curve is on the scale of the protein’s noise: $`|k_i| \to 1`$ is a hard
+threshold, $`k_i \to 0`$ a curve much wider than the noise. With
+$`\lambda_{ij} = \phi(\eta_{ij}) / \Phi(\eta_{ij})`$, a missing cell
+
+- was censored, not lost at random, with probability
+  $`w_{ij} = \dfrac{(1 - p_{0j})\, \Phi(\eta_{ij})}{p_{0j} + (1 - p_{0j})\, \Phi(\eta_{ij})}`$
+  (reported as P)
+- has the mean
+  $`v_{ij} = \operatorname{E}[y_{ij} \mid \text{missing}] = x_{ij} + w_{ij}\, \hat\sigma_{ci}\, k_i\, \lambda_{ij}`$
+- has the variance
+  $`\operatorname{Var}[y_{ij} \mid \text{missing}] = \hat\sigma_{ci}^2 \left[1 - f_{ij}\right]`$,
+  with the information fraction
+  $`f_{ij} = w_{ij}\, k_i^2\, \lambda_{ij} \left(\eta_{ij} + w_{ij} \lambda_{ij}\right)`$
+
+$`f_{ij}`$ is the share of a typical observation’s information that the
+missing cell carries about the protein’s mean:
+$`\partial v_{ij} / \partial x_{ij} = 1 - f_{ij}`$. The mixture can make
+it negative; the cell then adds none.
+
+The refit enters each missing cell at $`v_{ij}`$, as one typical
+observation in the estimate (weight $`\bar w_i`$, a one-step EM update).
+Its standard errors count the cell by its information,
+$`\widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 (\mathbf D_i^\top \mathbf W^f_i \mathbf D_i)^{-1}`$,
+with weight $`f_{ij} \bar w_i`$ for missing rows. $`\tilde\sigma_i^2`$
+is the residual sum of squares of the observed values over $`n_i - p`$:
+the entered values add neither residual nor degrees of freedom. Cells
+that are not predictable keep the LOD with weight 1: a group without
+observations has no finite mean under this model, because losing all of
+its values is most likely at $`\mu \to -\infty`$.
+
+- Random loss ($`w_{ij} \to 0`$): $`v_{ij} = x_{ij}`$, $`f_{ij} = 0`$,
+  the refit is the observed-data fit
+- Soft curve ($`k_i \to 0`$): $`v_{ij} \approx x_{ij}`$ and
+  $`f_{ij} \approx 0`$ even for censored cells: losing a value at high
+  intensity says little about it
+- Hard curve ($`|k_i| \to 1`$): just above $`t_j`$ the cell was most
+  likely censored; it enters below $`x_{ij}`$, towards $`t_j`$, and
+  carries up to half the information of an observation
+- Far above $`t_j`$: a missing value was much more likely lost at random
+  ($`w_{ij} \to 0`$); it stays at $`x_{ij}`$ without information,
+  whatever the curve (Figure @ref(fig:posterior-moments))
+
+![The posterior of a missing cell against the distance of its
+observed-data value x to the sample's threshold t, for a protein with
+\$\hat\sigma_c\$ = 0.3, random loss p0 = 0.05 and three slopes k of the
+detection curve. Left: how far the cell enters below x; right: its
+information fraction f. A soft curve leaves the cell near x with almost
+no information. A hard curve moves a cell just above t towards t; far
+above t the random loss explains the missing value and the cell stays at
+x.](LMImputeModels_files/figure-html/posterior-moments-1.png)
+
+The posterior of a missing cell against the distance of its
+observed-data value x to the sample’s threshold t, for a protein with
+$`\hat\sigma_c`$ = 0.3, random loss p0 = 0.05 and three slopes k of the
+detection curve. Left: how far the cell enters below x; right: its
+information fraction f. A soft curve leaves the cell near x with almost
+no information. A hard curve moves a cell just above t towards t; far
+above t the random loss explains the missing value and the cell stays at
+x.
+
+## The refit of one protein
+
+Figure @ref(fig:refit-example) shows the refit of one simulated protein
+with one missing value, under `"detection"`, `"tobit"` and
+`"posterior"`. The entered value moves its group’s mean by $`P_{ij}`$
+times its distance to the mean, divided by $`n_{ig} + P_{ij}`$. In the
+residual variance $`\tilde\sigma_i^2`$ it adds
+$`P_{ij} \tilde r_{ij}^2`$ to the residual sum of squares but no degree
+of freedom. The entered value lies below the group’s observed values by
+construction, at the LOD or near $`t_j`$, so its residual is a shift
+rather than noise, and $`\tilde\sigma_i`$ comes out larger than
+$`\hat\sigma_i`$. `"posterior"` enters the value with weight 1 at its
+posterior mean, which lies near $`x_{ij}`$ when the cell was more likely
+lost at random, and leaves it out of $`\tilde\sigma_i`$.
+
+![Refit of protein P0088, missing in S3. Black: observed values and the
+observed-data fit. The missing value enters at the LOD with P = 0.26
+(\`"detection"\`, orange), at the Tobit value with P = 0.20
+(\`"tobit"\`, blue), or at its posterior mean with weight 1 and
+information f = 0.00 (\`"posterior"\`, green); the lines are the group
+means of each fit. The residual r of the Tobit value adds \$P r^2\$ =
+0.209 to the residual sum of squares of the observed values (0.430, 5
+degrees of freedom): \$\tilde\sigma\$ = 0.36 against \$\hat\sigma\$ =
+0.29. \`"posterior"\` counts the observed residuals only:
+\$\tilde\sigma\$ =
+0.29.](LMImputeModels_files/figure-html/refit-example-1.png)
+
+Refit of protein P0088, missing in S3. Black: observed values and the
+observed-data fit. The missing value enters at the LOD with P = 0.26
+(`"detection"`, orange), at the Tobit value with P = 0.20 (`"tobit"`,
+blue), or at its posterior mean with weight 1 and information f = 0.00
+(`"posterior"`, green); the lines are the group means of each fit. The
+residual r of the Tobit value adds $`P r^2`$ = 0.209 to the residual sum
+of squares of the observed values (0.430, 5 degrees of freedom):
+$`\tilde\sigma`$ = 0.36 against $`\hat\sigma`$ = 0.29. `"posterior"`
+counts the observed residuals only: $`\tilde\sigma`$ = 0.29.

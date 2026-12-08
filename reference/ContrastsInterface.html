@@ -13,7 +13,7 @@ build_contrast_analysis()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,7 @@ build_contrast_analysis()."></head><body>
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -85,7 +86,8 @@ can resolve column names without hard-coding them.</p></dd>
 
 <div class="section">
 <h3 id="public-methods">Public methods<a class="anchor" aria-label="anchor" href="#public-methods"></a></h3>
-<p></p><ul><li><p><a href="#method-ContrastsInterface-get_config"><code>ContrastsInterface$get_config()</code></a></p></li>
+<p></p><ul><li><p><a href="#method-ContrastsInterface-get_record"><code>ContrastsInterface$get_record()</code></a></p></li>
+<li><p><a href="#method-ContrastsInterface-get_config"><code>ContrastsInterface$get_config()</code></a></p></li>
 <li><p><a href="#method-ContrastsInterface-get_contrast_sides"><code>ContrastsInterface$get_contrast_sides()</code></a></p></li>
 <li><p><a href="#method-ContrastsInterface-get_contrasts"><code>ContrastsInterface$get_contrasts()</code></a></p></li>
 <li><p><a href="#method-ContrastsInterface-get_plotter"><code>ContrastsInterface$get_plotter()</code></a></p></li>
@@ -99,11 +101,24 @@ can resolve column names without hard-coding them.</p></dd>
 <li><p><a href="#method-ContrastsInterface-extra_artifacts"><code>ContrastsInterface$extra_artifacts()</code></a></p></li>
 <li><p><a href="#method-ContrastsInterface-column_description"><code>ContrastsInterface$column_description()</code></a></p></li>
 <li><p><a href="#method-ContrastsInterface-clone"><code>ContrastsInterface$clone()</code></a></p></li>
-</ul></div><p></p><hr><a id="method-ContrastsInterface-get_config"></a><div class="section">
+</ul></div><p></p><hr><a id="method-ContrastsInterface-get_record"></a><div class="section">
+<h3 id="contrastsinterface-get-record-"><code>ContrastsInterface$get_record()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-get-record-"></a></h3>
+<p>internal: the record of these contrasts, see <code><a href="settings.html">settings</a></code> and <code><a href="settings.html">provenance</a></code>; contrasts
+not produced by a prolfqua factory start with one step named by their class</p><div class="section">
+<h4 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">get_record</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns">Returns<a class="anchor" aria-label="anchor" href="#returns"></a></h4>
+<p>Record object</p>
+</div>
+
+</div>
+
+<p></p><hr><a id="method-ContrastsInterface-get_config"></a><div class="section">
 <h3 id="contrastsinterface-get-config-"><code>ContrastsInterface$get_config()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-get-config-"></a></h3>
 <p>Return the <code><a href="ContrastConfiguration.html">ContrastConfiguration</a></code>, constructing an
 LM-flavoured default on demand if a subclass has not set one.</p><div class="section">
-<h4 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a></h4>
+<h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">get_config</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
@@ -112,7 +127,7 @@ LM-flavoured default on demand if a subclass has not set one.</p><div class="sec
 <p></p><hr><a id="method-ContrastsInterface-get_contrast_sides"></a><div class="section">
 <h3 id="contrastsinterface-get-contrast-sides-"><code>ContrastsInterface$get_contrast_sides()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-get-contrast-sides-"></a></h3>
 <p>get table with sides of the contrast</p><div class="section">
-<h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
+<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">get_contrast_sides</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
@@ -121,7 +136,7 @@ LM-flavoured default on demand if a subclass has not set one.</p><div class="sec
 <p></p><hr><a id="method-ContrastsInterface-get_contrasts"></a><div class="section">
 <h3 id="contrastsinterface-get-contrasts-"><code>ContrastsInterface$get_contrasts()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-get-contrasts-"></a></h3>
 <p>get table with contrast results (similar to limma topTable function)</p><div class="section">
-<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
+<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span>all <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h4>
@@ -137,7 +152,7 @@ LM-flavoured default on demand if a subclass has not set one.</p><div class="sec
 <p></p><hr><a id="method-ContrastsInterface-get_plotter"></a><div class="section">
 <h3 id="contrastsinterface-get-plotter-"><code>ContrastsInterface$get_plotter()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-get-plotter-"></a></h3>
 <p>return <code><a href="ContrastsPlotter.html">ContrastsPlotter</a></code> for the contrast results</p><div class="section">
-<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
+<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span>fc_threshold <span class="op">=</span> <span class="fl">1</span>, fdr_threshold <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-1">Arguments<a class="anchor" aria-label="anchor" href="#arguments-1"></a></h4>
@@ -150,7 +165,7 @@ LM-flavoured default on demand if a subclass has not set one.</p><div class="sec
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns">Returns<a class="anchor" aria-label="anchor" href="#returns"></a></h4>
+<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
 <p><code><a href="ContrastsPlotter.html">ContrastsPlotter</a></code></p>
 </div>
 
@@ -159,7 +174,7 @@ LM-flavoured default on demand if a subclass has not set one.</p><div class="sec
 <p></p><hr><a id="method-ContrastsInterface-get_Plotter"></a><div class="section">
 <h3 id="contrastsinterface-get-plotter--1"><code>ContrastsInterface$get_Plotter()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-get-plotter--1"></a></h3>
 <p>deprecated, use <code>get_plotter()</code></p><div class="section">
-<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
+<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">get_Plotter</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
@@ -175,7 +190,7 @@ LM-flavoured default on demand if a subclass has not set one.</p><div class="sec
 <p></p><hr><a id="method-ContrastsInterface-to_wide"></a><div class="section">
 <h3 id="contrastsinterface-to-wide-"><code>ContrastsInterface$to_wide()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-to-wide-"></a></h3>
 <p>convert contrast results to wide format</p><div class="section">
-<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
+<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">to_wide</span><span class="op">(</span>columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"p.value"</span>, <span class="st">"FDR"</span>, <span class="st">"statistic"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-3">Arguments<a class="anchor" aria-label="anchor" href="#arguments-3"></a></h4>
@@ -185,7 +200,7 @@ LM-flavoured default on demand if a subclass has not set one.</p><div class="sec
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
+<h4 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a></h4>
 <p>data.frame</p>
 </div>
 
@@ -195,7 +210,7 @@ LM-flavoured default on demand if a subclass has not set one.</p><div class="sec
 <h3 id="contrastsinterface-get-missing-"><code>ContrastsInterface$get_missing()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-get-missing-"></a></h3>
 <p>get protein x contrast pairs that could not be estimated.
 Returns a data.frame with hierarchy columns and contrast, or 0 rows.</p><div class="section">
-<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
+<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">get_missing</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
@@ -208,7 +223,7 @@ Returns a data.frame with hierarchy columns and contrast, or 0 rows.</p><div cla
 column the default rank score is signed
 <code>sign(effect) * -log10(p.value)</code>. Otherwise the default is the
 effect column itself.</p><div class="section">
-<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
+<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">get_rank</span><span class="op">(</span>score <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-4">Arguments<a class="anchor" aria-label="anchor" href="#arguments-4"></a></h4>
@@ -219,7 +234,7 @@ pick from the config</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a></h4>
+<h4 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a></h4>
 <p>data.frame with feature id, contrast, and score columns.</p>
 </div>
 
@@ -229,7 +244,7 @@ pick from the config</p></dd>
 <h3 id="contrastsinterface-get-ora-"><code>ContrastsInterface$get_ora()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-get-ora-"></a></h3>
 <p>get ORA input table - features passing the FDR and absolute
 effect-size threshold in the requested direction.</p><div class="section">
-<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
+<h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">get_ora</span><span class="op">(</span>up <span class="op">=</span> <span class="cn">TRUE</span>, FDR_threshold <span class="op">=</span> <span class="fl">0.05</span>, diff_threshold <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
@@ -245,7 +260,7 @@ effect-size threshold in the requested direction.</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a></h4>
+<h4 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a></h4>
 <p>filtered contrast data.frame for ORA input.</p>
 </div>
 
@@ -260,7 +275,7 @@ effect-size threshold in the requested direction.</p><div class="section">
 <code>significance_directional = TRUE</code> (e.g. SAINTexpress, where
 only positive enrichment is biologically meaningful), the filter
 is one-sided (<code>effect &gt; diff_threshold</code>).</p><div class="section">
-<h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
+<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">filter_significant</span><span class="op">(</span>FDR_threshold <span class="op">=</span> <span class="fl">0.05</span>, diff_threshold <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-6">Arguments<a class="anchor" aria-label="anchor" href="#arguments-6"></a></h4>
@@ -273,7 +288,7 @@ is one-sided (<code>effect &gt; diff_threshold</code>).</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a></h4>
+<h4 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a></h4>
 <p>filtered contrast data.frame.</p>
 </div>
 
@@ -285,7 +300,7 @@ is one-sided (<code>effect &gt; diff_threshold</code>).</p><div class="section">
 small data.frame with canonical column names
 <code>contrast</code>, <code>effect</code>, <code>score</code>, <code>fdr</code>
 regardless of backend.</p><div class="section">
-<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
+<h4 id="usage-11">Usage<a class="anchor" aria-label="anchor" href="#usage-11"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">contrast_summary_table</span><span class="op">(</span>rounded <span class="op">=</span> <span class="cn">TRUE</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-7">Arguments<a class="anchor" aria-label="anchor" href="#arguments-7"></a></h4>
@@ -306,7 +321,7 @@ regardless of backend.</p><div class="section">
 <p>Backend-specific extra artifacts that a report should carry
 along with the contrast results (e.g. SAINT input tables).
 Default returns an empty named list.</p><div class="section">
-<h4 id="usage-11">Usage<a class="anchor" aria-label="anchor" href="#usage-11"></a></h4>
+<h4 id="usage-12">Usage<a class="anchor" aria-label="anchor" href="#usage-12"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">extra_artifacts</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
@@ -315,7 +330,7 @@ Default returns an empty named list.</p><div class="section">
 <p></p><hr><a id="method-ContrastsInterface-column_description"></a><div class="section">
 <h3 id="contrastsinterface-column-description-"><code>ContrastsInterface$column_description()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-column-description-"></a></h3>
 <p>column description</p><div class="section">
-<h4 id="usage-12">Usage<a class="anchor" aria-label="anchor" href="#usage-12"></a></h4>
+<h4 id="usage-13">Usage<a class="anchor" aria-label="anchor" href="#usage-13"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">column_description</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div>
 
@@ -324,7 +339,7 @@ Default returns an empty named list.</p><div class="section">
 <p></p><hr><a id="method-ContrastsInterface-clone"></a><div class="section">
 <h3 id="contrastsinterface-clone-"><code>ContrastsInterface$clone()</code><a class="anchor" aria-label="anchor" href="#contrastsinterface-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-13">Usage<a class="anchor" aria-label="anchor" href="#usage-13"></a></h4>
+<h4 id="usage-14">Usage<a class="anchor" aria-label="anchor" href="#usage-14"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ContrastsInterface</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-8">Arguments<a class="anchor" aria-label="anchor" href="#arguments-8"></a></h4>

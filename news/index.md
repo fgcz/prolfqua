@@ -1,5 +1,277 @@
 # Changelog
 
+## prolfqua 1.17.0
+
+`lm_impute` has a posterior mode, which enters each missing value at its
+mean given that it is missing, and the weighted modes no longer depend
+on the scale of the observation weights.
+
+### New
+
+- `lm_impute` takes `lod_weight = "posterior"`. A probit detection curve
+  with a random-loss floor per sample,
+  `p0_j + (1 - p0_j) * pnorm(a + s_j + b * x)`, is fitted by maximum
+  likelihood. Each missing value enters at its mean given that it is
+  missing: near the sample’s threshold below the observed mean, far
+  above it (lost at random) at the observed mean. It counts as one
+  observation in the estimate and by its information in the standard
+  errors, and adds nothing to the residual variance; P
+  (`lod_weight_sum`) is the probability that it was censored rather than
+  lost at random. Groups without observations keep the LOD. On simulated
+  data (3000 proteins, 2 x 4 samples, 5 runs) its mean pAUC at 10% FPR
+  over the 8 scenarios is 86.9 (`"tobit"` 86.5, rescue 85.6), above
+  rescue in every scenario, including random loss only (93.3 against
+  91.2; `"tobit"` 89.3). On the six prolfquabenchmark datasets the mean
+  is 79.3 (rescue 80.5, `"tobit"` 78.8): above rescue on CPTAC_MaxQuant
+  and SingleCell_DIANN, 1.3-3.3 below it on the four IonStar datasets.
+- Vignette “lm_impute: the models for missing values”: section on the
+  posterior of a missing cell, with a figure of the entered value and
+  its information against the distance to the threshold; the per-sample
+  curves add the posterior’s censoring curve, whose floor takes up the
+  random loss that moves the threshold of `"tobit"`; the refit of one
+  protein adds the posterior mean and its residual standard deviation;
+  the notation gives the variance of an observation of weight w as
+  sigma^2 / w.
+
+### Bug fixes
+
+- `lm_impute` with `lod_weight = "detection"`, `"detection_p0_sample"`
+  or `"tobit"` and observation weights (by default the number of
+  peptides): a missing value now counts P typical observations of its
+  protein, P times the harmonic mean of its observed weights; before it
+  counted P observations of weight 1, so its influence shrank with the
+  peptide count. `"tobit"` takes the standard deviation of a typical
+  observation, the residual standard deviation over the square root of
+  that weight; before it took the residual standard deviation per unit
+  weight, which grows with the peptide count, and entered the values of
+  proteins with many peptides far below the LOD (down to 5.7 log2 in
+  IonStar FragPipe). Multiplying every weight by a constant no longer
+  changes the results. Unweighted fits, as in the simulation, do not
+  change. On the six prolfquabenchmark datasets the mean pAUC at 10% FPR
+  falls from 79.0 to 78.2 (`"detection"`) and from 79.1 to 78.8
+  (`"tobit"`), on the two peptide-weighted protein tables by up to 2.7:
+  a missing value now carries its full weight, and its residual inflates
+  the variance more.
+
+## prolfqua 1.16.0
+
+`lm_impute` has a Tobit mode, which enters each missing value below the
+detection threshold of its own sample instead of at the one limit of
+detection (LOD), and a new vignette states the models of `lm_impute` in
+formulas.
+
+### New
+
+- `lm_impute` takes `lod_weight = "tobit"`: the detection curve has a
+  sample term and p0 is taken per sample; each missing value enters at
+  the mean of the protein’s normal (its observed-data fit and residual
+  standard deviation) cut at the sample’s threshold, where the sample’s
+  curve less p0 crosses 1/2, kept within the range of the observed-data
+  values. On simulated data (3000 proteins, 2 x 4 samples, 5 runs) pAUC
+  at 10% FPR is above the default rescue under intensity-dependent loss
+  (88.1 against 86.8) and with one to three samples censored deeper
+  (86.3, 86.4, 83.9 against 84.7, 84.2, 81.6), below it under random
+  loss only (89.3 against 91.2). On the six prolfquabenchmark datasets
+  the mean is 79.1 (rescue 80.5, `"detection"` 79.0).
+- `lod_weight = "detection_p0_sample"`: as `"detection"`, with p0 per
+  sample.
+- New vignette “lm_impute: the models for missing values”: the
+  observed-data fit, the LOD, the weighted refit, the rescue, the
+  detection curve with its random-loss rate p0, and the Tobit value, in
+  formulas. Figures on one simulated dataset show the detection curve
+  with p0 and the threshold, the per-sample curves of `"tobit"` (a
+  sample with more random loss gets a higher threshold too), the Tobit
+  value against the LOD, and the refit of one protein, whose entered
+  value raises the residual standard deviation.
+
+### Breaking changes
+
+- `lod_weight = "detection_sample"` is removed. Its curve per sample
+  gave the missing values of a sample censored deeper more weight, at
+  the one LOD below their true values; in the simulation it ranked below
+  `"detection"` in every scenario (72.7 against 77.3 with three samples
+  censored deeper). `"tobit"` takes the curve per sample with a value
+  per sample.
+
+## prolfqua 1.15.0
+
+The detection modes of `lm_impute` give values missing at random no
+weight at the LOD.
+
+### Behaviour changes
+
+- `lm_impute` with `lod_weight = "detection"` or `"detection_sample"`: P
+  counts only the missingness that depends on intensity,
+  `max(0, (P - p0) / (1 - p0))`, with p0 the missing rate of the cells
+  in the top quarter of the observed-data values (per sample with
+  `"detection_sample"`). Before, values lost at random entered the LOD
+  with about the overall missing rate as weight. On simulated data (3000
+  proteins, 2 x 4 samples) pAUC at 10% FPR of `"detection"` rises from
+  60.9 to 92.3 with 20% random loss and from 72.8 to 84.0 with half
+  random, half intensity-dependent loss; with intensity-dependent loss
+  only it stays at 82.5, and on the six prolfquabenchmark datasets it
+  changes by at most 0.2.
+
+## prolfqua 1.14.0
+
+The limit of detection (LOD) that the imputing methods enter for missing
+values is estimated anew, lower and closer to where values go missing.
+
+### Behaviour changes
+
+- `MissingHelpers$get_lod()`, and with it the LOD of `lm_impute`,
+  `limma_impute`, `limma_voom_impute`, `rfit_impute` and `hurdle_nested`
+  when no `lod` is given: the observed values of the groups (a protein
+  in one combination of factor levels) at most half observed are
+  collected, groups seen once first, then twice, until there are at
+  least 100; the LOD is their 10% quantile (`prob`, default 0.1, was
+  0.5). If these groups hold fewer than 100 values, the partly observed
+  groups are collected the same way and the LOD is their 5% quantile; if
+  these too hold fewer, the 1% quantile of all observed values. Before,
+  the LOD was the median of the groups seen once, which lies above most
+  values that go missing. In the six prolfquabenchmark datasets the LOD
+  now sits at 0.4-0.8% of the observed values (was 4.5-25.6%), and the
+  spiked-in proteins rank better: pAUC at 10% FPR of `lm_impute` +0.1 to
+  +13.7 (mean 75.1 to 80.5), of `hurdle_nested` +1.3 to +9.2 (mean 79.3
+  to 84.3).
+
+## prolfqua 1.13.0
+
+[`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+takes the method and its parameters as one named list, and `lm_impute`
+can weight the values it enters at the limit of detection (LOD) by their
+detection probability.
+
+### New
+
+- `lm_impute` takes `lod_weight`. `"rescue"` (default) gives the results
+  of earlier versions: missing values enter at the LOD only for proteins
+  whose fit on the observed values fails, usually because a group has
+  none. `"detection"` enters them for every protein with missing values,
+  each with weight P from a logistic curve of missingness on the value
+  of the protein’s observed-data fit at the missing cell (in a
+  one-factor design, the observed mean of the cell’s group); cells of
+  groups without observations get P = 1. `"detection_sample"` adds the
+  sample to that curve. Refitted proteins keep the residual degrees of
+  freedom of their observed values. On simulated intensity-dependent
+  dropout the detection modes reduce the upward bias of partly observed
+  group means from 0.17-0.32 to at most 0.11 (log2).
+- `lm_impute` and `rfit_impute` results have the column
+  `lod_weight_sum`: the summed weight of a protein’s values at the LOD,
+  their number in the rescue.
+- [`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md)
+  gives each method’s parameters and their defaults in `params`.
+- The `build_contrast_analysis` step of
+  [`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+  holds the method as a list of its name and every parameter as the
+  method resolved it.
+
+### Breaking changes
+
+- [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+  has no `...`: method parameters go into `method` as a named list,
+  e.g. `method = list(name = "limma", weights = NULL)`; a string is
+  shorthand for `list(name = <string>)`. A parameter the method does not
+  take is an error before fitting.
+- [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md)
+  has no `...`; pass method parameters in its `method` list.
+
+## prolfqua 1.12.0
+
+Every analysis result keeps a record of how it was produced and what
+went wrong on the way, and `LFQData` is functional: methods that change
+data return a new object and leave the original unchanged. Removed and
+renamed functions are gone without a deprecation period.
+
+### New
+
+- `settings(x)` lists the steps that produced a result, one row per call
+  from the data object on, with arguments, package versions and the
+  steps each was computed from; `provenance(x)` lists the problems and
+  dropped items, each with the step that recorded it. Both work on
+  `LFQData`, models from
+  [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md),
+  analyses from
+  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md),
+  `ContrastsComparison`, contrast tables and the results of
+  [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
+  [`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md)
+  and
+  [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md).
+- `write_record(x, path)` writes both as JSON; the format is described
+  by the JSON Schema in `inst/schema/analysis_record.schema.json`
+  (`schema_version` 1.0.0).
+- `build_lfqdata(data, config)` builds an `LFQData` from a long table
+  and its configuration; it replaces `setup_analysis()` followed by
+  `LFQData$new()`.
+- `LFQData$with_data(new_data)` and `LFQData$with_config(field, value)`
+  return a new `LFQData` with other data or one configuration field
+  changed.
+- [`summary()`](https://rdrr.io/r/base/summary.html) of an `LFQData`, a
+  model, a `ContrastsComparison`, a contrast table or a tibble result
+  lists its steps and counts its events; models, comparisons and
+  contrast tables print their last step and a one-line record summary;
+  tibble results show the record line in their header.
+
+### Breaking changes
+
+- `LFQData$remove_small_intensities()`,
+  `$filter_proteins_by_peptide_count()`, `$complete_cases()` and
+  `$rename_response()` return a new `LFQData` and leave the original
+  unchanged: assign the result, `lfq <- lfq$remove_small_intensities()`.
+  A call without assignment no longer changes anything.
+- Removed: `LFQData$set_data()` (use `with_data()`),
+  `LFQData$set_config_value()` and the setter form of `is_transformed()`
+  (use `with_config()`,
+  e.g. `with_config("is_response_transformed", TRUE)`), the `setup`
+  argument of `LFQData$new()` (use
+  [`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)),
+  `LFQData$provenance()`, `$provenance()` of models and analyses (use
+  [`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)),
+  and the `settings` and `provenance` attributes of tibble results (use
+  [`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+  and
+  [`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)).
+- `LFQData$get_config()` returns a copy; changing it no longer changes
+  the data object.
+- `setup_analysis()` is no longer exported;
+  [`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)
+  runs it. `lfqdata_from_wide()` is removed: convert wide matrices to a
+  long table, e.g. with
+  [`tidyr::pivot_longer()`](https://tidyr.tidyverse.org/reference/pivot_longer.html),
+  and pass it to
+  [`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md).
+- Provenance events have one fixed vocabulary: “fit failed”, “fit not
+  converged”, “fit warning”, “comparison failed” (failures, reported as
+  one warning) and “fit singular”, “responses dropped”, “values set to
+  NA”, “features removed”, “features not tested”, “features imputed”
+  (reported as one message). The specific cause is in `reason`. The
+  `step` and `source` columns are replaced by `step_id` and `call`.
+- [`impute_from_model()`](https://fgcz.github.io/prolfqua/reference/impute_from_model.md)
+  returns the imputed `LFQData`, with the columns `imputed` (filled
+  cell) and `imputation_route` (route of the row’s feature); it returned
+  `list(lfqdata, summary)`.
+- [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md)
+  returns the merged `ContrastsTable`; it returned a list of three
+  tables (`merged`, `more`, `same`). Its ignored argument `model_name`
+  is removed.
+- [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
+  [`summarize_variance_explained()`](https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.md)
+  and
+  [`null_split_check()`](https://fgcz.github.io/prolfqua/reference/null_split_check.md)
+  return tibbles of class `prolfqua_nested_test`,
+  `prolfqua_variance_explained` and `prolfqua_null_split`.
+- Aggregated data continue the record of their input, so
+  [`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+  of a protein-level analysis also lists what happened to the peptides.
+
+### Fixes
+
+- [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md):
+  rows taken from `add` no longer get NA as `model_name` when the `add`
+  analysis’s name differs from its `model_name` column (e.g. the
+  `lm_impute` facade).
+
 ## prolfqua 1.11.2
 
 - [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
@@ -430,16 +702,15 @@ deprecation warning; renamed result columns change without warning.
 ### Behaviour changes
 
 - prolfqua is label-free only: the isotope label is gone.
-  [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-  no longer adds an `isotopeLabel` column, so `data_long()`, the wide
-  rowdata and annotation, `hierarchy_counts()`, `summarize_stats()`, the
-  missingness tables and every result table come without it, and
-  `data_wide(as.matrix = TRUE)` row names are the united hierarchy keys
-  (`P1`, not `P1~lfq~light`). An `isotopeLabel` column in the input is
-  an unconfigured column and is dropped; input with two labels per
-  feature and sample fails as duplicate observations.
-  `hierarchy_counts()` returns one row, also for empty input (counts of
-  0).
+  `setup_analysis()` no longer adds an `isotopeLabel` column, so
+  `data_long()`, the wide rowdata and annotation, `hierarchy_counts()`,
+  `summarize_stats()`, the missingness tables and every result table
+  come without it, and `data_wide(as.matrix = TRUE)` row names are the
+  united hierarchy keys (`P1`, not `P1~lfq~light`). An `isotopeLabel`
+  column in the input is an unconfigured column and is dropped; input
+  with two labels per feature and sample fails as duplicate
+  observations. `hierarchy_counts()` returns one row, also for empty
+  input (counts of 0).
 - Removed without deprecation, because no package used them: the
   `AnalysisConfiguration$isotope_label` field,
   `LFQData$isotope_label()`, and the `isotope_label` argument of
@@ -544,18 +815,16 @@ deprecation warning; renamed result columns change without warning.
     (`model_name`, `trend`, `robust`). Counts must be whole numbers.
   - List columns holding the response or a hierarchy, factor or sample
     column are refused.
-  - [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md)
-    stops when `rowdata` repeats a hierarchy key or the value matrices
-    have different row names; before, repeated keys failed later in
-    `LFQData$new()` with a message about samples, and differing row
-    names went unnoticed.
-- [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-  keeps factor columns as factors, so their level order sets the
-  reference level of the design and the order of the groups; an ordered
-  factor becomes unordered and unused levels are dropped, both with a
-  message. Before, factor columns became character labels in sorted
-  order. Contrasts do not change; the coefficients of factor input are
-  relative to its first level.
+  - `lfqdata_from_wide()` stops when `rowdata` repeats a hierarchy key
+    or the value matrices have different row names; before, repeated
+    keys failed later in `LFQData$new()` with a message about samples,
+    and differing row names went unnoticed.
+- `setup_analysis()` keeps factor columns as factors, so their level
+  order sets the reference level of the design and the order of the
+  groups; an ordered factor becomes unordered and unused levels are
+  dropped, both with a message. Before, factor columns became character
+  labels in sorted order. Contrasts do not change; the coefficients of
+  factor input are relative to its first level.
 - `LFQData$new()` stores its data as a tibble, also for data.frame and
   data.table input, and stores the response as double, also when it is
   an integer.
@@ -820,10 +1089,8 @@ deprecation warning; renamed result columns change without warning.
   statement of need, a list of related packages and the same install
   command as the vignettes. The vignette “Importing your data” points to
   the prolfquapp readers for DIA-NN, MaxQuant, Spectronaut and FragPipe
-  output, shows
-  [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
-  and its text matches its code. The reading lists include “Transforming
-  and calibrating LFQ data”.
+  output, shows `lfqdata_from_wide()`, and its text matches its code.
+  The reading lists include “Transforming and calibrating LFQ data”.
 - Vignettes no longer hide warnings. The remaining ones are fits that
   fail for single proteins (for example `lmer_nested` on proteins with
   one peptide); the vignettes explain them and show the record in
@@ -1012,12 +1279,11 @@ deprecation warning; renamed result columns change without warning.
   [`theme_prolfqua()`](https://fgcz.github.io/prolfqua/reference/theme_prolfqua.md)
   to your own ggplots to match.
 
-- [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-  announces each transformation it applies with a `prolfqua_message`:
-  source columns united into one key, non-character factor columns
-  converted to character labels, unconfigured columns dropped, and rows
-  with NA response added for absent feature and sample combinations. Its
-  help lists every step and how to avoid it.
+- `setup_analysis()` announces each transformation it applies with a
+  `prolfqua_message`: source columns united into one key, non-character
+  factor columns converted to character labels, unconfigured columns
+  dropped, and rows with NA response added for absent feature and sample
+  combinations. Its help lists every step and how to avoid it.
 
 - [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
   checks before fitting that the fixed-effect design is of full rank
@@ -1027,8 +1293,7 @@ deprecation warning; renamed result columns change without warning.
 
 - Fitting and aggregation reject data with more than one row per sample
   and hierarchy key (`prolfqua_error_duplicate_keys`), also when the
-  `LFQData` was created without
-  [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md).
+  `LFQData` was created without `setup_analysis()`.
 
 - `LFQData$new()` drops extra classes and attributes
   (e.g. [`I()`](https://rdrr.io/r/base/AsIs.html), units, labels) from
@@ -1179,9 +1444,7 @@ deprecation warning; renamed result columns change without warning.
   columns when a sample or peptide column was a factor with an unused
   level, and then silently used per-sample means for that protein. It
   now drops unused levels and removes only aliased columns. Data set up
-  with
-  [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-  (character columns) is not affected.
+  with `setup_analysis()` (character columns) is not affected.
 
 - `LFQDataPlotter$write_pdf()` and `$write_boxplots()` no longer append
   `.pdf` to a file name that already ends in `.pdf`.
@@ -1282,12 +1545,11 @@ deprecation warning; renamed result columns change without warning.
 
 ### New features
 
-- New
-  [`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
-  the inverse of `tidy_to_wide_config()`: one or more feature x sample
-  matrices, their row annotation and their sample annotation back to an
-  `LFQData`. It replaces the matrix-to-long conversions that downstream
-  packages write by hand for AnnData and SummarizedExperiment input.
+- New `lfqdata_from_wide()`, the inverse of `tidy_to_wide_config()`: one
+  or more feature x sample matrices, their row annotation and their
+  sample annotation back to an `LFQData`. It replaces the matrix-to-long
+  conversions that downstream packages write by hand for AnnData and
+  SummarizedExperiment input.
 - `LFQDataTransformer$intensity_array()` takes `transformed`;
   `intensity_array(exp, force = TRUE, transformed = FALSE)` marks a
   back-transformation as untransformed, so callers no longer reset
@@ -1322,11 +1584,11 @@ deprecation warning; renamed result columns change without warning.
   `ModelFirth` the elements `models1`, `models2` and `hkey`,
   `ContrastsFirth` a `ModelFirth` and named contrasts. Before, a
   malformed argument failed later with an unrelated error.
-- [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-  reports a missing `isotopeLabel` or `qValue` column with a message
-  instead of a warning; both are optional and get the defaults `"light"`
-  and `0`. A missing `nr_children` column still warns, because the
-  default of 1 changes the fitting weights of aggregated data.
+- `setup_analysis()` reports a missing `isotopeLabel` or `qValue` column
+  with a message instead of a warning; both are optional and get the
+  defaults `"light"` and `0`. A missing `nr_children` column still
+  warns, because the default of 1 changes the fitting weights of
+  aggregated data.
 
 ### Bug fixes
 
@@ -1600,9 +1862,8 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
 - [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md):
   when both inputs share a model name, `modelName` is now
   `<name>_prefer` / `<name>_add` instead of NA for every row.
-- [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-  no longer fails when `sample_name` and `file_name` are the same
-  column.
+- `setup_analysis()` no longer fails when `sample_name` and `file_name`
+  are the same column.
 
 ### Behaviour changes
 
@@ -1806,8 +2067,7 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
 - User-facing errors at prolfqua’s public entry points now carry typed
   condition classes (all inheriting from `prolfqua_error`), so callers
   and tests can catch failures by class instead of matching message
-  text. Covered:
-  [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md),
+  text. Covered: `setup_analysis()`,
   [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md),
   the `LFQData$set_data()` / `set_config_value()` mutators,
   `LFQData$get_Aggregator()`, the aggregators’ “must aggregate a
@@ -1890,12 +2150,11 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
   (e.g. `Interaction = "AvsB_gv_X - AvsB_gv_Z"`) remain supported in the
   `ContrastsMissing` / `lm_missing` path.
 
-- [`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-  now stops with an informative error (listing the offending keys) when
-  a hierarchy-key/sample combination has more than one observation,
-  instead of silently returning a different-schema count table that
-  crashed downstream. Pass `debug = TRUE` to recover the old behaviour
-  and return the count table for inspection.
+- `setup_analysis()` now stops with an informative error (listing the
+  offending keys) when a hierarchy-key/sample combination has more than
+  one observation, instead of silently returning a different-schema
+  count table that crashed downstream. Pass `debug = TRUE` to recover
+  the old behaviour and return the count table for inspection.
 
 - Removed the unused `impute_with_zcomp()`, `estimate_lod_global()`, and
   `function_lod_quantile()` exports (and the `zCompositions`

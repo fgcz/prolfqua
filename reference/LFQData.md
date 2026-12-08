@@ -39,7 +39,6 @@ Other LFQData:
 [`LFQDataPlotter`](https://fgcz.github.io/prolfqua/reference/LFQDataPlotter.md),
 [`LFQDataStats`](https://fgcz.github.io/prolfqua/reference/LFQDataStats.md),
 [`LFQDataSummariser`](https://fgcz.github.io/prolfqua/reference/LFQDataSummariser.md),
-[`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md),
 [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md),
 [`plot.LFQData()`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md),
 [`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md),
@@ -57,17 +56,15 @@ Other LFQData:
 
 - [`LFQData$new()`](#method-LFQData-initialize)
 
-- [`LFQData$provenance()`](#method-LFQData-provenance)
-
-- [`LFQData$get_provenance_log()`](#method-LFQData-get_provenance_log)
+- [`LFQData$get_record()`](#method-LFQData-get_record)
 
 - [`LFQData$print()`](#method-LFQData-print)
 
-- [`LFQData$set_data()`](#method-LFQData-set_data)
+- [`LFQData$with_data()`](#method-LFQData-with_data)
 
 - [`LFQData$get_config()`](#method-LFQData-get_config)
 
-- [`LFQData$set_config_value()`](#method-LFQData-set_config_value)
+- [`LFQData$with_config()`](#method-LFQData-with_config)
 
 - [`LFQData$get_copy()`](#method-LFQData-get_copy)
 
@@ -151,13 +148,16 @@ initialize
 
 #### Usage
 
-    LFQData$new(data, config, prefix = "ms_", setup = FALSE, provenance = NULL)
+    LFQData$new(data, config, prefix = "ms_", record = NULL)
 
 #### Arguments
 
 - `data`:
 
-  long-format data.frame, tibble or data.table; stored as a tibble
+  prepared long-format data.frame, tibble or data.table (one row per
+  sample and hierarchy key; see
+  [`build_lfqdata`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)
+  for raw input); stored as a tibble
 
 - `config`:
 
@@ -167,47 +167,27 @@ initialize
 
   one character string, used as output prefix
 
-- `setup`:
+- `record`:
 
-  one TRUE/FALSE, default FALSE; TRUE calls
-  [`setup_analysis`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-  on data first
-
-- `provenance`:
-
-  internal: record of an LFQData this one continues (the same data
-  transformed or subset); a copy is kept. NULL starts a new record.
+  internal: record of the object this one continues; a copy is kept.
+  NULL starts a new record with an `LFQData$new` step holding the
+  configuration.
 
 ------------------------------------------------------------------------
 
-### `LFQData$provenance()`
+### `LFQData$get_record()`
 
-problems and dropped items recorded for this data: values set to NA,
-rows, features or proteins removed
-
-#### Usage
-
-    LFQData$provenance()
-
-#### Returns
-
-tibble with columns step, event, n, ids (list), reason, failure,
-response
-
-------------------------------------------------------------------------
-
-### `LFQData$get_provenance_log()`
-
-internal: the record this data continues, passed to `LFQData$new()` for
-derived data
+internal: the record of this data, see
+[`settings`](https://fgcz.github.io/prolfqua/reference/settings.md) and
+[`provenance`](https://fgcz.github.io/prolfqua/reference/settings.md)
 
 #### Usage
 
-    LFQData$get_provenance_log()
+    LFQData$get_record()
 
 #### Returns
 
-Provenance object
+Record object
 
 ------------------------------------------------------------------------
 
@@ -236,29 +216,31 @@ self (invisible)
 
 ------------------------------------------------------------------------
 
-### `LFQData$set_data()`
+### `LFQData$with_data()`
 
-set data (replaces the internal data frame)
+the same configuration with other data, e.g. rows filtered or annotation
+columns joined
 
 #### Usage
 
-    LFQData$set_data(new_data)
+    LFQData$with_data(new_data)
 
 #### Arguments
 
 - `new_data`:
 
-  data.frame
+  data frame with the columns the configuration names
 
 #### Returns
 
-self (invisible)
+new LFQData; this one is unchanged
 
 ------------------------------------------------------------------------
 
 ### `LFQData$get_config()`
 
-return the AnalysisConfiguration object
+a copy of the AnalysisConfiguration; changing it does not change this
+`LFQData`, use `with_config()` for that
 
 #### Usage
 
@@ -266,30 +248,32 @@ return the AnalysisConfiguration object
 
 #### Returns
 
-the AnalysisConfiguration of this object itself, not a copy: changing a
-field of it changes this `LFQData`. Use
-`get_config()$clone(deep = TRUE)` to modify a configuration for another
-object.
+AnalysisConfiguration
 
 ------------------------------------------------------------------------
 
-### `LFQData$set_config_value()`
+### `LFQData$with_config()`
 
-set a config field value
+the same data with one configuration field changed, e.g.
+`hierarchy_depth` or `is_response_transformed`
 
 #### Usage
 
-    LFQData$set_config_value(field, value)
+    LFQData$with_config(field, value)
 
 #### Arguments
 
 - `field`:
 
-  character - field name
+  configuration field name
 
 - `value`:
 
-  the value to set
+  new value
+
+#### Returns
+
+new LFQData; this one is unchanged
 
 ------------------------------------------------------------------------
 
@@ -376,27 +360,23 @@ deprecated, use `feature_id()`
 
 ### `LFQData$is_transformed()`
 
-is data transformed
+is the response transformed (e.g. log2); change it with
+`with_config("is_response_transformed", TRUE)`
 
 #### Usage
 
-    LFQData$is_transformed(is_transformed)
-
-#### Arguments
-
-- `is_transformed`:
-
-  logical
+    LFQData$is_transformed()
 
 #### Returns
 
-logical when called without argument, otherwise self (invisible)
+logical
 
 ------------------------------------------------------------------------
 
 ### `LFQData$remove_small_intensities()`
 
-some software is reporting NA's as 0, you must remove it from your data
+set intensities below `threshold` to NA (some software reports missing
+values as 0) and drop features left without any intensity
 
 #### Usage
 
@@ -410,7 +390,7 @@ some software is reporting NA's as 0, you must remove it from your data
 
 #### Returns
 
-self
+new LFQData; this one is unchanged
 
 ------------------------------------------------------------------------
 
@@ -445,7 +425,7 @@ second hierarchy level is counted within the first, independent of
 
 #### Returns
 
-self (invisible)
+new LFQData; this one is unchanged
 
 ------------------------------------------------------------------------
 
@@ -505,7 +485,8 @@ numeric in \[0, 1\]
 
 ### `LFQData$complete_cases()`
 
-some software is reporting NA's as 0, you must remove it from your data
+add rows with NA response for every sample and hierarchy combination
+absent from the data
 
 #### Usage
 
@@ -513,7 +494,7 @@ some software is reporting NA's as 0, you must remove it from your data
 
 #### Returns
 
-self
+new LFQData; this one is unchanged
 
 ------------------------------------------------------------------------
 
@@ -682,7 +663,7 @@ changes nothing; renaming to another existing column is an error.
 
 #### Returns
 
-self (invisible)
+new LFQData; this one is unchanged
 
 ------------------------------------------------------------------------
 
@@ -860,13 +841,13 @@ The objects of this class are cloneable with this method.
 istar <- sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
-lfqdata$filter_proteins_by_peptide_count()
+lfqdata <- lfqdata$filter_proteins_by_peptide_count()
 #> filter_proteins_by_peptide_count: column added: nr_peptide_Id_IN_protein_Id
-#> filter_proteins_by_peptide_count: 4 protein_Id removed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): fewer than 2 peptide_Id
-#> See $provenance().
+#> filter_proteins_by_peptide_count: 4 features removed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): protein_Id with fewer than 2 peptide_Id
+#> See provenance().
 tmp <- lfqdata$data_wide()
 stopifnot(nrow(tmp$data) == nrow(tmp$rowdata))
 stopifnot(ncol(tmp$data) == nrow(tmp$annotation) + ncol(tmp$rowdata))
@@ -889,9 +870,11 @@ lfqdata$summarize_hierarchy()
 
 lfqdata$response()
 #> [1] "abundance"
-lfqdata$rename_response("peptide.intensity")
-lfqdata$response()
+renamed <- lfqdata$rename_response("peptide.intensity")
+renamed$response()
 #> [1] "peptide.intensity"
+lfqdata$response()
+#> [1] "abundance"
 stopifnot("LFQData" %in% class(lfqdata$get_copy()))
 stopifnot("LFQDataStats" %in% class(lfqdata$get_stats()))
 stopifnot("LFQDataSummariser" %in% class(lfqdata$get_summariser()))

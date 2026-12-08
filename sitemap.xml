@@ -10,6 +10,7 @@
 <url><loc>https://fgcz.github.io/prolfqua/articles/ComparingMethods.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/articles/ContrastsFromFactors.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/articles/CreatingConfigurations.html</loc></url>
+<url><loc>https://fgcz.github.io/prolfqua/articles/LMImputeModels.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/articles/LowLevelAPI.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/articles/ModelBasedImputation.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/articles/ModellingMethods.html</loc></url>
@@ -46,6 +47,7 @@
 <url><loc>https://fgcz.github.io/prolfqua/reference/adjust_p_values.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/annotation_add_contrasts.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.html</loc></url>
+<url><loc>https://fgcz.github.io/prolfqua/reference/build_lfqdata.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/build_model.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/contrasts_table.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/data_checksummarizationrobust87.html</loc></url>
@@ -59,7 +61,6 @@
 <url><loc>https://fgcz.github.io/prolfqua/reference/index.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/is_contaminant.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/is_decoy.html</loc></url>
-<url><loc>https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/list_facades.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/list_to_analysis_configuration.html</loc></url>
@@ -78,8 +79,9 @@
 <url><loc>https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/prolfqua_data.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/r6_extract_values.html</loc></url>
+<url><loc>https://fgcz.github.io/prolfqua/reference/record_summary.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/register_facade.html</loc></url>
-<url><loc>https://fgcz.github.io/prolfqua/reference/setup_analysis.html</loc></url>
+<url><loc>https://fgcz.github.io/prolfqua/reference/settings.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/sigma.rlm.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/sim_lfq_data.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/summarize_variance_explained.html</loc></url>
@@ -89,5 +91,6 @@
 <url><loc>https://fgcz.github.io/prolfqua/reference/transform_response.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/upset_interaction_missing_stats.html</loc></url>
 <url><loc>https://fgcz.github.io/prolfqua/reference/volcano_plotly.html</loc></url>
+<url><loc>https://fgcz.github.io/prolfqua/reference/write_record.html</loc></url>
 </urlset>
 

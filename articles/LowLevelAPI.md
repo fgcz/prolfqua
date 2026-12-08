@@ -112,8 +112,8 @@ linear model:
 mod_rlm <- build_model(lfq, "~ group_", method = "rlm")
 ```
 
-    ## Warning: fit (Model): 7 fits with a warning (e.g. bzNYQZ~9486, cnCfON~9769, LMQBev~8107, McjZyZ~3638, oXGLMQ~9289, ...): 'rlm' failed to converge in 20 steps
-    ## See $provenance().
+    ## Warning: build_model: 7 fit warning (e.g. bzNYQZ~9486, cnCfON~9769, LMQBev~8107, McjZyZ~3638, oXGLMQ~9289, ...): 'rlm' failed to converge in 20 steps
+    ## See provenance().
 
 ``` r
 head(mod_rlm$get_coefficients())
@@ -133,7 +133,7 @@ head(mod_rlm$get_coefficients())
 
 ## From a formula to coefficient weights
 
-[`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
+[`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)
 treats configured predictors as categorical labels. It converts numeric
 predictors and ordered factors to character too, so ordered levels and
 numeric slopes are not retained by that route. It builds the configured
@@ -325,7 +325,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.11.2
+    ## [1] prolfqua_1.17.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       

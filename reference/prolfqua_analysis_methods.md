@@ -188,7 +188,7 @@ Other modelling:
 sim <- sim_lfq_data(n_proteins = 10, weight_missing = 0, seed = 42)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
 lfq <- LFQData$new(sim$data, sim$config)
 analysis <- build_contrast_analysis(lfq, "~ group_", c(A_vs_Ctrl = "group_A - group_Ctrl"))
 print(analysis)
@@ -200,7 +200,7 @@ print(analysis)
 #>   features fitted failed singular imputed not_converged
 #>      <int>  <int>  <int>    <int>   <int>         <int>
 #> 1       10     10      0        0       0             0
-#> Provenance: 0 failure and 0 other entries; see $provenance() 
+#> Record: 3 steps; 0 failures and 0 other events; see settings() and provenance() 
 #> Coefficient preview:
 #> # A tibble: 6 × 5
 #>   protein_Id  term        estimate std.error    df
@@ -222,7 +222,7 @@ summary(analysis)
 #>   contrast  estimated missing significant    up  down median_sigma median_df
 #>   <chr>         <int>   <int>       <int> <int> <int>        <dbl>     <dbl>
 #> 1 A_vs_Ctrl        10       0           0     0     0         1.65      13.4
-#> Provenance: 0 failure and 0 other entries; see $provenance() 
+#> Record: 3 steps; 0 failures and 0 other events; see settings() and provenance() 
 head(stats::coef(analysis))
 #> # A tibble: 6 × 5
 #>   protein_Id  term        estimate std.error    df
@@ -255,7 +255,7 @@ head(stats::confint(analysis))
 #> 6 2kfAGV~7674 group_Ctrl     0.123     0.863     9    -1.83      2.07
 stats::formula(analysis)
 #> abundance ~ group_
-#> <environment: 0x5efb2cae3018>
+#> <environment: 0x62bb109bc6a8>
 head(stats::nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs

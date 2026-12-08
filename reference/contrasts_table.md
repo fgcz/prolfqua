@@ -73,14 +73,20 @@ Other modelling:
 istar <- sim_lfq_data(n_proteins = 30)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 39 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 39 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata$rename_response("transformedIntensity")
+#> LFQData: 12 samples
+#> Response: transformedIntensity (transformed) 
+#> Hierarchy: protein_Id 30 
+#> Samples per group_: A 4, B 4, Ctrl 4
+#> Response range: 13.4 to 32.5; missing 39 of 360 (10.8%)
+#> Record: 2 steps; 0 failures and 0 other events; see settings() and provenance() 
 contrasts <- c(aC = "group_A - group_Ctrl", bC = "group_B - group_Ctrl")
 fa <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "lm")
-#> fit (Model): 39 missing responses dropped (e.g. 0m5WN4~6730, 7QuTub~6175, 9VUkAq~3402, DuwH7n~2082, FVUJxd~9571, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 39 responses dropped (e.g. 0m5WN4~6730, 7QuTub~6175, 9VUkAq~3402, DuwH7n~2082, FVUJxd~9571, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 xcx <- contrasts_table(fa$get_contrasts(), feature_id = fa$contrast$feature_id,
   model_name = "TableTest")
 xcx$get_contrasts()

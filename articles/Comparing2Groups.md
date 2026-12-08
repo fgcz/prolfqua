@@ -88,7 +88,7 @@ values.
 
 ``` r
 lfqdata <- prolfqua::LFQData$new(xx$data, xx$config)
-lfqdata$remove_small_intensities()
+lfqdata <- lfqdata$remove_small_intensities()
 lfqdata$factors()
 ```
 
@@ -314,8 +314,7 @@ The proteins with FDR \< 0.1 in at least one contrast:
 
 ``` r
 sig <- dplyr::filter(contrdf, FDR < 0.1)
-signif <- transformed$get_copy()
-signif$set_data(signif$data_long() |> dplyr::filter(protein_Id %in% sig$protein_Id))
+signif <- transformed$with_data(transformed$data_long() |> dplyr::filter(protein_Id %in% sig$protein_Id))
 hmSig <- signif$get_plotter()$heatmap()
 ```
 
@@ -333,7 +332,7 @@ myProteinIDS <- head(unique(contrdf$protein_Id), 3)
 dplyr::filter(contrdf, protein_Id %in% myProteinIDS)
 ```
 
-    ## # A tibble: 6 × 16
+    ## # A tibble: 6 × 17
     ##   model_name estimate_type protein_Id  contrast estimate avg_abundance
     ##   <chr>      <chr>         <chr>       <chr>       <dbl>         <dbl>
     ## 1 lm_impute  observed      0EfVhX~3967 AvsC       1.35            21.7
@@ -342,9 +341,9 @@ dplyr::filter(contrdf, protein_Id %in% myProteinIDS)
     ## 4 lm_impute  observed      0EfVhX~3967 BvsC      -1.65            20.2
     ## 5 lm_impute  observed      0m5WN4~6025 BvsC       2.37            21.4
     ## 6 lm_impute  observed      0YSKpy~2865 BvsC      -0.790           17.4
-    ## # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <dbl>,
-    ## #   std.error <dbl>, statistic <dbl>, df <dbl>, p.value <dbl>, conf.low <dbl>,
-    ## #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
+    ## # ℹ 11 more variables: std.error.unmoderated <dbl>, df.unmoderated <dbl>,
+    ## #   lod_weight_sum <dbl>, std.error <dbl>, statistic <dbl>, df <dbl>,
+    ## #   p.value <dbl>, conf.low <dbl>, conf.high <dbl>, sigma <dbl>, FDR <dbl>
 
 Protein and contrast pairs that `lm_impute` could not estimate, if any:
 
@@ -409,7 +408,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.11.2  dplyr_1.2.1      BiocStyle_2.40.0
+    ## [1] prolfqua_1.17.0  dplyr_1.2.1      BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     farver_2.1.2         

@@ -92,12 +92,12 @@ Other modelling:
 istar <- sim_lfq_data(n_proteins = 20)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 34 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 34 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 mod <- build_model(lfqdata, "~ group_")
-#> fit (Model): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 head(mod$get_coefficients())
 #> # A tibble: 6 × 9
 #> # Groups:   protein_Id [2]
@@ -122,7 +122,7 @@ head(mod$get_anova())
 #> 6 BEJI92~9143 group_     2 90.2   45.1      60.6   0.0000147 FALSE             3
 #> # ℹ 1 more variable: FDR <dbl>
 mod_rlm <- build_model(lfqdata, "~ group_", method = "rlm", model_name = "robust")
-#> fit (robust): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 stopifnot(identical(mod_rlm$model_name, "robust"))
 ```

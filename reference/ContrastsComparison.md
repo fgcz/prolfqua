@@ -50,6 +50,8 @@ Other modelling:
 
 - [`ContrastsComparison$new()`](#method-ContrastsComparison-initialize)
 
+- [`ContrastsComparison$get_record()`](#method-ContrastsComparison-get_record)
+
 - [`ContrastsComparison$aligned()`](#method-ContrastsComparison-aligned)
 
 - [`ContrastsComparison$pairs()`](#method-ContrastsComparison-pairs)
@@ -83,6 +85,23 @@ align the contrast results of the methods
 - `fdr_threshold`:
 
   FDR below which a contrast is significant
+
+------------------------------------------------------------------------
+
+### `ContrastsComparison$get_record()`
+
+internal: the record of the comparison: the steps of every compared
+analysis plus one step; see
+[`settings`](https://fgcz.github.io/prolfqua/reference/settings.md) and
+[`provenance`](https://fgcz.github.io/prolfqua/reference/settings.md)
+
+#### Usage
+
+    ContrastsComparison$get_record()
+
+#### Returns
+
+Record object
 
 ------------------------------------------------------------------------
 
@@ -195,22 +214,22 @@ The objects of this class are cloneable with this method.
 sim <- sim_lfq_data(n_proteins = 20, weight_missing = 0.5, seed = 3)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 62 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 62 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(sim$data, sim$config)
 contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl")
 methods <- c("lm", "limma", "lm_impute")
 fits <- lapply(stats::setNames(methods, methods), function(method) {
   build_contrast_analysis(lfqdata, "~ group_", contrasts, method = method)
 })
-#> fit (Model): 62 missing responses dropped (e.g. 0GRprF~7339, 4JK499~3111, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
-#> fit (limma): 3 singular fits (e.g. 4JK499~3111, CibL2O~2149, EnbuYk~7811): coefficients not estimable (Partial NA coefficients)
-#> fit (limma): 62 missing responses dropped (e.g. 0GRprF~7339, 4JK499~3111, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
-#> fit (ModelImputed): 3 refit at the limit of detection (e.g. 4JK499~3111, CibL2O~2149, EnbuYk~7811): fit failed, singular or missing a group; missing responses imputed at the LOD
-#> fit (ModelImputed): 39 missing responses dropped (e.g. 0GRprF~7339, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, JnEDsz~4232, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 62 responses dropped (e.g. 0GRprF~7339, 4JK499~3111, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, ...): NA response (missing observation) left out of the fit
+#> See provenance().
+#> build_model: 3 fit singular (e.g. 4JK499~3111, CibL2O~2149, EnbuYk~7811): coefficients not estimable (Partial NA coefficients)
+#> build_model: 62 responses dropped (e.g. 0GRprF~7339, 4JK499~3111, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, ...): NA response (missing observation) left out of the fit
+#> See provenance().
+#> build_model: 3 features imputed (e.g. 4JK499~3111, CibL2O~2149, EnbuYk~7811): refit at the limit of detection: fit failed, singular or missing a group; missing responses imputed at the LOD
+#> build_model: 39 responses dropped (e.g. 0GRprF~7339, 7IZdVV~6818, AZPG26~9461, AoNKbb~3497, JnEDsz~4232, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 comparison <- ContrastsComparison$new(fits)
 head(comparison$aligned())
 #> # A tibble: 6 × 9
@@ -218,7 +237,7 @@ head(comparison$aligned())
 #>   <chr>       <chr>     <chr>      <dbl>     <dbl>   <dbl>   <dbl> <chr>        
 #> 1 0GRprF~7339 A_vs_Ctrl lm        -0.220    -0.240 8.18e-1 0.842   observed     
 #> 2 0GRprF~7339 A_vs_Ctrl limma     -0.220    -0.241 8.17e-1 0.841   observed     
-#> 3 0GRprF~7339 A_vs_Ctrl lm_impute -0.220    -0.225 8.28e-1 0.993   observed     
+#> 3 0GRprF~7339 A_vs_Ctrl lm_impute -0.220    -0.225 8.28e-1 0.888   observed     
 #> 4 7IZdVV~6818 A_vs_Ctrl lm         2.74      5.18  3.69e-4 0.00628 observed     
 #> 5 7IZdVV~6818 A_vs_Ctrl limma      2.74      5.20  3.44e-4 0.00585 observed     
 #> 6 7IZdVV~6818 A_vs_Ctrl lm_impute  2.74      5.16  3.24e-4 0.00648 observed     
@@ -231,12 +250,10 @@ comparison$coverage()
 #> 2 lm_impute                  5
 conflicts <- comparison$conflicts()
 conflicts[conflicts$coverage_conflict | conflicts$significance_conflict, ]
-#> # A tibble: 1 × 10
-#>   protein_Id  contrast     up  down not_significant not_tested not_estimated
-#>   <chr>       <chr>     <int> <int>           <int>      <int>         <int>
-#> 1 EnbuYk~7811 B_vs_Ctrl     2     0               1          0             0
-#> # ℹ 3 more variables: sign_conflict <lgl>, significance_conflict <lgl>,
-#> #   coverage_conflict <lgl>
+#> # A tibble: 0 × 10
+#> # ℹ 10 variables: protein_Id <chr>, contrast <chr>, up <int>, down <int>,
+#> #   not_significant <int>, not_tested <int>, not_estimated <int>,
+#> #   sign_conflict <lgl>, significance_conflict <lgl>, coverage_conflict <lgl>
 head(comparison$pairs("lm", columns = c("effect", "p.value")))
 #> # A tibble: 6 × 2
 #>   protein_Id  contrast 

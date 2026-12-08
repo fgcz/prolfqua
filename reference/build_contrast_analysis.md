@@ -11,7 +11,7 @@ compared or combined.
 ## Usage
 
 ``` r
-build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", ...)
+build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm")
 ```
 
 ## Arguments
@@ -34,8 +34,11 @@ build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", ...)
 
 - method:
 
-  a registered facade key. The built-in keys are: linear models `"lm"`,
-  `"rlm"`, `"rfit"`; limma `"limma"`, `"limma_voom"`, `"deqms"`,
+  the method and its parameters as one named list: element `name` is a
+  registered facade key, every other element a parameter of that method,
+  e.g. `list(name = "limma", weights = NULL)`. One string is shorthand
+  for `list(name = <string>)`. The built-in keys are: linear models
+  `"lm"`, `"rlm"`, `"rfit"`; limma `"limma"`, `"limma_voom"`, `"deqms"`,
   `"deqms_voom"`, `"limpa"`, `"limpa_nested"`; limit-of-detection
   imputation `"lm_impute"`, `"limma_impute"`, `"limma_voom_impute"`,
   `"rfit_impute"`; peptide-level models `"lmer_nested"`,
@@ -47,71 +50,13 @@ build_contrast_analysis(lfqdata, modelstr, contrasts, method = "lm", ...)
   Method names are case sensitive and must match exactly, as must the
   factor and column names in `modelstr` and `contrasts`. The
   authoritative list is
-  `names(`[`list_facades`](https://fgcz.github.io/prolfqua/reference/list_facades.md)`())`.
+  `names(`[`list_facades`](https://fgcz.github.io/prolfqua/reference/list_facades.md)`())`;
+  its element `params` gives each method's parameters and defaults. A
+  parameter the method does not take is an error before fitting. The
+  analysis record
+  ([`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md))
+  holds the method with every parameter as the method resolved it.
   Defaults to `"lm"`.
-
-- ...:
-
-  arguments of the method; an argument the method does not take is an
-  error:
-
-  `weights`
-
-  :   `lm`, `lm_impute`, `limma`, `limma_impute`, `limma_voom`,
-      `limma_voom_impute`, `deqms`: column with per-observation weights,
-      default `lfqdata$nr_children_col()`; `NULL` for unweighted fits
-
-  `trend`, `robust`
-
-  :   limma and limpa methods: passed to the empirical Bayes moderation,
-      [`eBayes`](https://rdrr.io/pkg/limma/man/ebayes.html); default
-      `FALSE`
-
-  `span`, `plot`
-
-  :   voom, `deqms_voom` and limpa methods: lowess span of the
-      mean-variance trend (default 0.5; limpa `NULL`, chosen
-      automatically) and whether to plot the trend (default `FALSE`)
-
-  `lod`
-
-  :   `_impute` methods: limit of detection on the response scale;
-      `NULL` (default) estimates it from the data
-
-  `df_method`
-
-  :   `_impute` methods: residual degrees of freedom of imputed
-      proteins, `"observed"` (default, `max(n_observed - p, 1)`) or
-      `"borrowed"` (median of the complete fits)
-
-  `borrow_method`
-
-  :   `lm_impute`: `"sigma"` (default) borrows the residual standard
-      deviation and keeps each protein's inverse cross-product of the
-      design matrix; `"vcov"` borrows the element-wise median covariance
-      matrix
-
-  `prefix`, `dpc_slope`
-
-  :   `limpa_nested`: name of the protein level (default `"protein"`)
-      and the slope of limpa's detection probability curve (default 0.8)
-
-  `prior_count`
-
-  :   `binomial_nested`: symmetric pseudo-count of detections (default
-      0.1)
-
-  `binomial_bound`
-
-  :   `binomial_nested`, `binomial_firth_nested`: bound the posterior
-      dispersion below by one (default `TRUE`)
-
-  `control`
-
-  :   `rlm`, `rfit`, `rfit_impute`, `lmer_nested`, `firth`,
-      `binomial_nested`, `binomial_firth_nested`: named list of
-      convergence controls merged over the defaults; see the section
-      Convergence controls
 
 ## Value
 
@@ -168,6 +113,89 @@ sample count, design width, missingness and mixed-model convergence
 affect cost. Some mixed fits in this run emitted convergence warnings.
 Reproduction code and environment details are in
 `srr/benchmark-runtime.R` in the source repository.
+
+## Method parameters
+
+- `weights`:
+
+  `lm`, `lm_impute`, `limma`, `limma_impute`, `limma_voom`,
+  `limma_voom_impute`, `deqms`: column with per-observation weights,
+  default `lfqdata$nr_children_col()`; `NULL` for unweighted fits
+
+- `trend`, `robust`:
+
+  limma and limpa methods: passed to the empirical Bayes moderation,
+  [`eBayes`](https://rdrr.io/pkg/limma/man/ebayes.html); default `FALSE`
+
+- `span`, `plot`:
+
+  voom, `deqms_voom` and limpa methods: lowess span of the mean-variance
+  trend (default 0.5; limpa `NULL`, chosen automatically) and whether to
+  plot the trend (default `FALSE`)
+
+- `lod`:
+
+  `_impute` methods: limit of detection on the response scale; `NULL`
+  (default) estimates it from the data
+
+- `df_method`:
+
+  `_impute` methods: residual degrees of freedom of imputed proteins,
+  `"observed"` (default, `max(n_observed - p, 1)`) or `"borrowed"`
+  (median of the complete fits)
+
+- `borrow_method`:
+
+  `lm_impute`: `"sigma"` (default) borrows the residual standard
+  deviation and keeps each protein's inverse cross-product of the design
+  matrix; `"vcov"` borrows the element-wise median covariance matrix
+
+- `lod_weight`:
+
+  `lm_impute`: weight P and value of each missing value. `"rescue"`
+  (default) enters them at the LOD only for proteins whose fit on the
+  observed values fails, usually because a group has none, with P = 1.
+  `"detection"` enters them at the LOD for every protein with missing
+  values, P from a logistic curve of missingness on the value of the
+  protein's fit to its observed values at the missing cell (in
+  `~ group_` the observed mean of the cell's group); a cell in a group
+  without observations gets P = 1. P counts only missingness that
+  depends on intensity: p0, the missing rate of the cells in the top
+  quarter of these values, is taken as random loss and P becomes
+  `max(0, (P - p0) / (1 - p0))`. `"detection_p0_sample"` takes p0 per
+  sample. `"tobit"` adds the sample to the curve, takes p0 per sample
+  and enters a missing value at the mean of the protein's normal below
+  the sample's detection threshold instead of the LOD (vignette
+  "lm_impute: the models"). `"posterior"` fits a probit curve with a
+  random-loss floor per sample and enters a missing value at its mean
+  given that it is missing; it counts as one observation in the estimate
+  and by its information in the standard errors, and P is the
+  probability that it was censored rather than lost at random. Refitted
+  proteins keep `n_observed - p` residual degrees of freedom, the
+  entered values add none. The column `lod_weight_sum` of the results
+  sums P per protein; in the curve modes a missing value counts P
+  typical observations of its protein
+
+- `prefix`, `dpc_slope`:
+
+  `limpa_nested`: name of the protein level (default `"protein"`) and
+  the slope of limpa's detection probability curve (default 0.8)
+
+- `prior_count`:
+
+  `binomial_nested`: symmetric pseudo-count of detections (default 0.1)
+
+- `binomial_bound`:
+
+  `binomial_nested`, `binomial_firth_nested`: bound the posterior
+  dispersion below by one (default `TRUE`)
+
+- `control`:
+
+  `rlm`, `rfit`, `rfit_impute`, `lmer_nested`, `firth`,
+  `binomial_nested`, `binomial_firth_nested`: named list of convergence
+  controls merged over the defaults; see the section Convergence
+  controls
 
 ## Convergence controls
 
@@ -307,15 +335,21 @@ Other modelling:
 istar <- sim_lfq_data(n_proteins = 20)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 34 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 34 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata$rename_response("transformedIntensity")
+#> LFQData: 12 samples
+#> Response: transformedIntensity (transformed) 
+#> Hierarchy: protein_Id 20 
+#> Samples per group_: A 4, B 4, Ctrl 4
+#> Response range: 14.8 to 30; missing 34 of 240 (14.2%)
+#> Record: 2 steps; 0 failures and 0 other events; see settings() and provenance() 
 contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
 fa_lm    <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "lm")
-#> fit (Model): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 head(fa_lm$get_contrasts())
 #> # A tibble: 6 × 16
 #>   model_name estimate_type protein_Id  contrast  estimate avg_abundance
@@ -331,8 +365,8 @@ head(fa_lm$get_contrasts())
 #> #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
 
 fa_limma <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "limma")
-#> fit (limma): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 head(fa_limma$get_contrasts())
 #> # A tibble: 6 × 16
 #>   model_name estimate_type protein_Id  contrast  estimate    FDR
@@ -348,8 +382,8 @@ head(fa_limma$get_contrasts())
 #> #   conf.low <dbl>, conf.high <dbl>, avg_abundance <dbl>
 
 fa_deqms <- build_contrast_analysis(lfqdata, "~ group_", contrasts, method = "deqms")
-#> fit (Model): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 head(fa_deqms$get_contrasts())
 #> # A tibble: 6 × 16
 #>   model_name estimate_type contrast  protein_Id  estimate avg_abundance
@@ -367,8 +401,8 @@ head(fa_deqms$get_contrasts())
 istar_pep <- sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> setup_analysis: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
 lfqdata_pep <- LFQData$new(istar_pep$data, istar_pep$config)
 
 fa_lmer <- build_contrast_analysis(
@@ -382,11 +416,11 @@ fa_lmer <- build_contrast_analysis(
 #> boundary (singular) fit: see help('isSingular')
 #> boundary (singular) fit: see help('isSingular')
 #> boundary (singular) fit: see help('isSingular')
-#> Warning: fit (Model): 4 fits failed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): Error: grouping factors must have > 1 sampled level
-#> See $provenance().
-#> fit (Model): 5 singular fits (e.g. 0EfVhX~0087, Fl4JiV~8625, HvIpHG~9079, JcKVfU~9653, SGIVBl~5782): coefficients not estimable or fewer than 2 residual df
-#> fit (Model): 32 missing responses dropped (e.g. 0EfVhX~0087, BEJI92~5282, Fl4JiV~8625, HvIpHG~9079, SGIVBl~5782): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> Warning: build_model: 4 fit failed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): Error: grouping factors must have > 1 sampled level
+#> See provenance().
+#> build_model: 5 fit singular (e.g. 0EfVhX~0087, Fl4JiV~8625, HvIpHG~9079, JcKVfU~9653, SGIVBl~5782): coefficients not estimable or fewer than 2 residual df
+#> build_model: 32 responses dropped (e.g. 0EfVhX~0087, BEJI92~5282, Fl4JiV~8625, HvIpHG~9079, SGIVBl~5782): NA response (missing observation) left out of the fit
+#> See provenance().
 head(fa_lmer$get_contrasts())
 #> # A tibble: 6 × 16
 #>   model_name  estimate_type protein_Id  contrast  estimate avg_abundance
@@ -402,8 +436,8 @@ head(fa_lmer$get_contrasts())
 #> #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
 
 fa_ropeca <- build_contrast_analysis(lfqdata_pep, "~ group_", contrasts, method = "ropeca_nested")
-#> fit (Model): 36 missing responses dropped (e.g. 0EfVhX~0087~ITLb4x1q, 0EfVhX~0087~ahQLlQY7, 0EfVhX~0087~dJkdz7so, 7cbcrd~5725~D5dQ4nKk, 9VUkAq~4703~eIC06D7g, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 36 responses dropped (e.g. 0EfVhX~0087~ITLb4x1q, 0EfVhX~0087~ahQLlQY7, 0EfVhX~0087~dJkdz7so, 7cbcrd~5725~D5dQ4nKk, 9VUkAq~4703~eIC06D7g, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 head(fa_ropeca$get_contrasts())
 #> # A tibble: 6 × 14
 #>   model_name    estimate_type protein_Id contrast avg_abundance estimate     FDR

@@ -41,13 +41,11 @@ config$hierarchy[["protein_Id"]] = "protein_Id"
 config$hierarchy[["peptide_Id"]] = "peptide_Id"
 config$set_response("abundance")
 
-adata <- setup_analysis(peptideAbundances, config)
+lfqdata <- build_lfqdata(peptideAbundances, config)
+lfqdata <- lfqdata$with_config("is_response_transformed", TRUE)
 
-lfqdata <- prolfqua::LFQData$new(adata, config)
-lfqdata$is_transformed(TRUE)
-
-lfqdata$remove_small_intensities(threshold = 1)
-lfqdata$filter_proteins_by_peptide_count()
+lfqdata <- lfqdata$remove_small_intensities(threshold = 1)
+lfqdata <- lfqdata$filter_proteins_by_peptide_count()
 
 lfqdata$factors()
 ```
@@ -101,7 +99,7 @@ pl$intensity_distribution_density()
 With `hierarchy_depth` 2, every peptide is modelled on its own.
 
 ``` r
-lfqdata$set_config_value("hierarchy_depth", 2)
+lfqdata <- lfqdata$with_config("hierarchy_depth", 2)
 contr_spec <- c(
   "B_over_Ctrl" = "group_B - group_Ctrl",
   "A_over_Ctrl" = "group_A - group_Ctrl"
@@ -117,8 +115,7 @@ Proteins with at least one peptide with FDR \< 0.05:
 
 ``` r
 xx <- dplyr::filter(res_pep, FDR < 0.05)
-signif <- lfqdata$get_copy()
-signif$set_data(signif$data_long() |> dplyr::filter(protein_Id %in% xx$protein_Id))
+signif <- lfqdata$with_data(lfqdata$data_long() |> dplyr::filter(protein_Id %in% xx$protein_Id))
 signif$get_plotter()$heatmap()
 ```
 
@@ -127,7 +124,7 @@ signif$get_plotter()$heatmap()
 ## Aggregate data
 
 ``` r
-lfqdata$set_config_value("hierarchy_depth", 1)
+lfqdata <- lfqdata$with_config("hierarchy_depth", 1)
 protData <- lfqdata$get_aggregator()$aggregate()
 ```
 
@@ -169,7 +166,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.11.2
+    ## [1] prolfqua_1.17.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          

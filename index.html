@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,7 @@
     <li><a class="dropdown-item" href="articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -134,10 +135,9 @@
 <span><span class="va">config</span><span class="op">$</span><span class="va">factors</span><span class="op">[[</span><span class="st">"Group"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"Group"</span></span>
 <span></span>
 <span><span class="co"># Build LFQData object</span></span>
-<span><span class="va">analysis_data</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="reference/setup_analysis.html">setup_analysis</a></span><span class="op">(</span><span class="va">table_long</span>, <span class="va">config</span><span class="op">)</span></span>
+<span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="reference/build_lfqdata.html">build_lfqdata</a></span><span class="op">(</span><span class="va">table_long</span>, <span class="va">config</span><span class="op">)</span></span>
 <span><span class="co">#&gt; creating sampleName from file_name column</span></span>
 <span><span class="co">#&gt; no qValue column specified in the data. Creating column qValue and setting qValues to 0.</span></span>
-<span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="va"><a href="reference/LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">analysis_data</span>, <span class="va">config</span><span class="op">)</span></span>
 <span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_summariser</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">hierarchy_counts</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 1</span></span>
 <span><span class="co">#&gt;   protein_Id</span></span>
@@ -153,10 +153,10 @@
 <span></span>
 <span><span class="co">## normalize intensities and aggregate peptides to proteins</span></span>
 <span><span class="va">lfqpep</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">lfqpep</span>, <span class="st">"robscale"</span><span class="op">)</span></span>
-<span><span class="va">lfqpep</span><span class="op">$</span><span class="fu">rename_response</span><span class="op">(</span><span class="st">"log_peptide_abundance"</span><span class="op">)</span></span>
+<span><span class="va">lfqpep</span> <span class="op">&lt;-</span> <span class="va">lfqpep</span><span class="op">$</span><span class="fu">rename_response</span><span class="op">(</span><span class="st">"log_peptide_abundance"</span><span class="op">)</span></span>
 <span><span class="va">agr</span> <span class="op">&lt;-</span> <span class="va">lfqpep</span><span class="op">$</span><span class="fu">get_aggregator</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">lfqpro</span> <span class="op">&lt;-</span> <span class="va">agr</span><span class="op">$</span><span class="fu">aggregate</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">lfqpro</span><span class="op">$</span><span class="fu">rename_response</span><span class="op">(</span><span class="st">"log_protein_abundance"</span><span class="op">)</span></span>
+<span><span class="va">lfqpro</span> <span class="op">&lt;-</span> <span class="va">lfqpro</span><span class="op">$</span><span class="fu">rename_response</span><span class="op">(</span><span class="st">"log_protein_abundance"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## plot Figure 3 panels A-D</span></span>
 <span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="va">lfqpep</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span></span>
@@ -178,8 +178,8 @@
 <span></span>
 <span><span class="co">## fit a model per protein and compute the contrasts, here with limma</span></span>
 <span><span class="va">fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfqpro</span>, <span class="st">"~ group_"</span>, <span class="va">Contr</span>, method <span class="op">=</span> <span class="st">"limma"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; fit (limma): 4 missing responses dropped (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147): NA response (missing observation) left out of the fit</span></span>
-<span><span class="co">#&gt; See $provenance().</span></span>
+<span><span class="co">#&gt; build_model: 4 responses dropped (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147): NA response (missing observation) left out of the fit</span></span>
+<span><span class="co">#&gt; See provenance().</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 6 × 16</span></span>
 <span><span class="co">#&gt;   model_name estimate_type protein_Id  contrast estimate        FDR</span></span>
@@ -227,7 +227,7 @@
 <h1 id="design">Design<a class="anchor" aria-label="anchor" href="#design"></a>
 </h1>
 <p>The package for <strong>pro</strong>teomics <strong>l</strong>abel <strong>f</strong>ree <strong>qua</strong>ntification <code>prolfqua</code> (read: prolevka) evolved from scripts written at the FGCZ to visualise and analyse mass spectrometry data; some of them are still in the R packages quantable, protViz and imsbInfer.</p>
-<p>prolfqua stores the data in one table in long format, with an <code>AnalysisConfiguration</code> naming the column roles: the hierarchy (for example protein and peptide), the explanatory factors, the sample and the response. Data in long format, as written by Spectronaut, Skyline or DIA-NN, needs only this configuration; wide matrices, as written by MaxQuant, are converted with <code><a href="reference/lfqdata_from_wide.html">lfqdata_from_wide()</a></code>, and the <a href="https://github.com/prolfqua/prolfquapp" class="external-link">prolfquapp</a> package reads the output of common quantification software. Results are data frames, so dplyr and ggplot2 work on every step.</p>
+<p>prolfqua stores the data in one table in long format, with an <code>AnalysisConfiguration</code> naming the column roles: the hierarchy (for example protein and peptide), the explanatory factors, the sample and the response. Data in long format, as written by Spectronaut, Skyline or DIA-NN, needs only this configuration; wide matrices, as written by MaxQuant, are converted to long format with <code><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">tidyr::pivot_longer()</a></code> first, and the <a href="https://github.com/prolfqua/prolfquapp" class="external-link">prolfquapp</a> package reads the output of common quantification software. Results are data frames, so dplyr and ggplot2 work on every step, and every result keeps a record of the steps that produced it (<code><a href="reference/settings.html">settings()</a></code>) and of what went wrong or was dropped (<code><a href="reference/settings.html">provenance()</a></code>), which <code><a href="reference/write_record.html">write_record()</a></code> writes as JSON.</p>
 <p>Models are specified with R’s formula interface, including lme4 formulas for mixed models, so parallel, factorial and repeated-measurement designs need no special code. On top of the model fits, prolfqua implements p-value moderation as in limma, the peptide-median aggregation of PECA and ROPECA, and refits at the limit of detection for groups without observations, which makes these methods comparable within one framework. Besides differential expression, prolfqua computes coefficients of variation, estimates sample sizes, summarises missing values and intensity distributions, aggregates peptides to proteins (top N, Tukey’s median polish, robust regression) and compares models with likelihood ratio tests.</p>
 <p>To use <code>prolfqua</code>, knowledge of R’s regression model infrastructure is an advantage.</p>
 <div class="section level2">

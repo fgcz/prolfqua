@@ -116,13 +116,12 @@ config$hierarchy[["protein_Id"]] <- "protein_Id"
 config$factors[["Group"]] <- "Group"
 ```
 
-[`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-checks the table against the configuration and completes it, and
-`LFQData$new()` creates the data object.
+[`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)
+checks the table against the configuration, completes it and creates the
+data object.
 
 ``` r
-analysis_data <- prolfqua::setup_analysis(table_long, config)
-lfqdata <- prolfqua::LFQData$new(analysis_data, config)
+lfqdata <- prolfqua::build_lfqdata(table_long, config)
 ```
 
 ``` r
@@ -140,39 +139,6 @@ smrz$plot_hierarchy_counts_sample()
 ```
 
 ![](CreatingConfigurations_files/figure-html/basicPlotting-1.png)
-
-## A matrix with row and sample annotation
-
-When the intensities are already a matrix, with features in rows and
-samples in columns, plus a table describing the rows and one describing
-the samples,
-[`lfqdata_from_wide()`](https://fgcz.github.io/prolfqua/reference/lfqdata_from_wide.md)
-builds the `LFQData` object directly. It is the inverse of
-`LFQData$data_wide(as.matrix = TRUE)`; row `i` of the matrix belongs to
-row `i` of the row table.
-
-``` r
-intensities <- as.matrix(df[, -1])
-rowdata <- data.frame(protein_Id = df$protein_Id)
-samples <- data.frame(
-  sampleName = annot$Sample,
-  Sample = annot$Sample,
-  Group = annot$Group
-)
-children <- matrix(1L, nrow = nrow(intensities), ncol = ncol(intensities), dimnames = dimnames(intensities))
-from_wide <- prolfqua::lfqdata_from_wide(
-  list(Intensity = intensities, nr_children = children),
-  rowdata,
-  samples,
-  config
-)
-from_wide$get_summariser()$hierarchy_counts()
-```
-
-    ## # A tibble: 1 × 1
-    ##   protein_Id
-    ##        <int>
-    ## 1          4
 
 ## A table in long format
 
@@ -218,14 +184,18 @@ config$hierarchy[["peptide_Id"]] <- "peptide_Id"
 config$factors[["group"]] <- "group_"
 ```
 
-[`setup_analysis()`](https://fgcz.github.io/prolfqua/reference/setup_analysis.md)
-creates from the long table a table that matches the configuration, and
-`LFQData$new()` the data object, which is the start of every further
-analysis.
+[`build_lfqdata()`](https://fgcz.github.io/prolfqua/reference/build_lfqdata.md)
+creates from the long table the data object, which is the start of every
+further analysis. Its record starts with the configuration:
 
 ``` r
-analysis_data <- prolfqua::setup_analysis(dataLongFormat, config)
-lfqdata <- prolfqua::LFQData$new(analysis_data, config)
+lfqdata <- prolfqua::build_lfqdata(dataLongFormat, config)
+prolfqua::settings(lfqdata)$call
+```
+
+    ## [1] "build_lfqdata"
+
+``` r
 lfqdata$get_summariser()$summarize_hierarchy()
 ```
 
@@ -303,7 +273,7 @@ sessionInfo()
     ##  [7] magrittr_2.0.5      evaluate_1.0.5      grid_4.6.2         
     ## [10] RColorBrewer_1.1-3  bookdown_0.48       fastmap_1.2.0      
     ## [13] jsonlite_2.0.0      ggrepel_0.9.8       limma_3.68.5       
-    ## [16] prolfqua_1.11.2     BiocManager_1.30.27 purrr_1.2.2        
+    ## [16] prolfqua_1.17.0     BiocManager_1.30.27 purrr_1.2.2        
     ## [19] scales_1.4.0        textshaping_1.1.0   jquerylib_0.1.4    
     ## [22] cli_3.6.6           rlang_1.3.0         withr_3.0.3        
     ## [25] cachem_1.1.0        yaml_2.3.12         otel_0.3.0         

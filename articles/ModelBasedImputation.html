@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -73,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-07</h4>
+            <h4 data-toc-skip class="date">2026-12-08</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/ModelBasedImputation.Rmd" class="external-link"><code>vignettes/ModelBasedImputation.Rmd</code></a></small>
       <div class="d-none name"><code>ModelBasedImputation.Rmd</code></div>
@@ -241,8 +242,10 @@ fit to fill the data matrix.</p>
 <h2 id="model-based-imputation">Model-based imputation<a class="anchor" aria-label="anchor" href="#model-based-imputation"></a>
 </h2>
 <p><code><a href="../reference/impute_from_model.html">impute_from_model()</a></code> fills every missing cell with the
-prediction of its protein model and keeps the observed values. The
-summary tells which route each protein took:</p>
+prediction of its protein model and keeps the observed values. It
+returns a new data object with two more columns: <code>imputed</code>
+marks the filled cells, and <code>imputation_route</code> tells which
+route each protein took:</p>
 <ul>
 <li>
 <code>complete</code>: no missing values, nothing to fill</li>
@@ -259,22 +262,24 @@ a value at the LOD</li>
 <code class="sourceCode R"><span><span class="va">contrasts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AvsC <span class="op">=</span> <span class="st">"group_A - group_Ctrl"</span>, BvsC <span class="op">=</span> <span class="st">"group_B - group_Ctrl"</span><span class="op">)</span></span>
 <span><span class="va">fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfq</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"lm_impute"</span><span class="op">)</span></span>
 <span><span class="va">filled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/impute_from_model.html">impute_from_model</a></span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="va">model</span>, <span class="va">lfq</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">filled</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">route</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">routes</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="va">filled</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span>, <span class="va">protein_Id</span>, <span class="va">imputation_route</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">routes</span><span class="op">$</span><span class="va">imputation_route</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">##  complete    fitted lod_refit </span></span>
 <span><span class="co">##        23        70         7</span></span></code></pre>
 <p><code>MissingHelpers</code> estimates the LOD from the data. Groups
 in which a protein is observed in only one sample, or in the fewest
 samples, are the closest the data comes to the detection limit; the LOD
-is the median of their mean intensities. Pass <code>lod</code> to
-<code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code> to use a LOD of your own.</p>
+is the median of their mean intensities. To use a LOD of your own, pass
+it with the method:
+<code>build_contrast_analysis(..., method = list(name = "lm_impute", lod = 20))</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va"><a href="../reference/MissingHelpers.html">MissingHelpers</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">lfq</span><span class="op">)</span><span class="op">$</span><span class="fu">get_lod</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 15.97769</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 14.77155</span></span></code></pre>
 <p>The proteins with an empty group after imputation; compare with the
 table above:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">filled</span><span class="op">$</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">filled</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">protein_Id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">empty_group</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">protein_Id</span>, <span class="va">sampleName</span>, <span class="va">abundance</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">sampleName</span>, values_from <span class="op">=</span> <span class="va">abundance</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -313,78 +318,78 @@ table above:</p>
 <tbody>
 <tr class="odd">
 <td align="left">cnCfON~9769</td>
-<td align="right">16.0</td>
+<td align="right">15.1</td>
 <td align="right">15.9</td>
 <td align="right">14.3</td>
 <td align="right">14.4</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
 <td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.5</td>
 <td align="right">15.8</td>
 <td align="right">17.5</td>
-<td align="right">16.5</td>
+<td align="right">16.0</td>
 </tr>
 <tr class="even">
 <td align="left">DoWup2~8058</td>
 <td align="right">17.9</td>
-<td align="right">17.6</td>
+<td align="right">17.2</td>
 <td align="right">18.9</td>
-<td align="right">17.6</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.4</td>
-<td align="right">16.4</td>
-<td align="right">16.4</td>
+<td align="right">17.2</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">15.7</td>
+<td align="right">15.7</td>
+<td align="right">15.7</td>
 <td align="right">17.0</td>
 </tr>
 <tr class="odd">
 <td align="left">LMQBev~8107</td>
+<td align="right">15.7</td>
 <td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
+<td align="right">15.7</td>
+<td align="right">15.7</td>
+<td align="right">15.8</td>
 <td align="right">15.8</td>
 <td align="right">16.0</td>
 <td align="right">15.8</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
 </tr>
 <tr class="even">
 <td align="left">umjHSH~2090</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.2</td>
-<td align="right">16.2</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">15.9</td>
+<td align="right">15.9</td>
 <td align="right">15.8</td>
 <td align="right">16.5</td>
-<td align="right">16.9</td>
-<td align="right">16.9</td>
+<td align="right">16.4</td>
+<td align="right">16.4</td>
 <td align="right">17.4</td>
-<td align="right">16.9</td>
+<td align="right">16.4</td>
 </tr>
 <tr class="odd">
 <td align="left">ZHBkZv~0394</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
 <td align="right">13.3</td>
-<td align="right">16.0</td>
-<td align="right">16.0</td>
+<td align="right">14.8</td>
+<td align="right">14.8</td>
 <td align="right">12.6</td>
-<td align="right">16.0</td>
+<td align="right">14.8</td>
 </tr>
 </tbody>
 </table>
@@ -396,7 +401,7 @@ table above:</p>
 heatmaps with that row order, so each row shows the same protein before
 and after.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">after</span> <span class="op">&lt;-</span> <span class="va">filled</span><span class="op">$</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">data_wide</span><span class="op">(</span>as.matrix <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">after</span> <span class="op">&lt;-</span> <span class="va">filled</span><span class="op">$</span><span class="fu">data_wide</span><span class="op">(</span>as.matrix <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">row_order</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">after</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">hclust</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">after</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">order</span><span class="op">]</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ht_before</span> <span class="op">&lt;-</span> <span class="va">lfq</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span>row_order <span class="op">=</span> <span class="va">row_order</span><span class="op">)</span></span>
@@ -407,7 +412,7 @@ Before imputation: missing cells are grey.
 </p>
 </div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ht_after</span> <span class="op">&lt;-</span> <span class="va">filled</span><span class="op">$</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span>row_order <span class="op">=</span> <span class="va">row_order</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ht_after</span> <span class="op">&lt;-</span> <span class="va">filled</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span>row_order <span class="op">=</span> <span class="va">row_order</span><span class="op">)</span></span>
 <span><span class="va">ht_after</span></span></code></pre></div>
 <div class="figure">
 <img src="ModelBasedImputation_files/figure-html/heatmapAfter-1.png" class="r-plt" alt="After imputation: every cell holds a value." width="700"><p class="caption">
@@ -421,12 +426,12 @@ After imputation: every cell holds a value.
 <p>Before imputation PCA can only use the proteins without missing
 values; after imputation it uses all proteins.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">n_complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">filled</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">route</span> <span class="op">==</span> <span class="st">"complete"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">n_complete</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">routes</span><span class="op">$</span><span class="va">imputation_route</span> <span class="op">==</span> <span class="st">"complete"</span><span class="op">)</span></span>
 <span><span class="fu">gridExtra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gridExtra/man/arrangeGrob.html" class="external-link">grid.arrange</a></span><span class="op">(</span></span>
 <span>  <span class="va">lfq</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">pca</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Before imputation: "</span>, <span class="va">n_complete</span>, <span class="st">" complete proteins"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="va">filled</span><span class="op">$</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">pca</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"After imputation: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">filled</span><span class="op">$</span><span class="va">summary</span><span class="op">)</span>, <span class="st">" proteins"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="va">filled</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">pca</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">ggtitle</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"After imputation: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">routes</span><span class="op">)</span>, <span class="st">" proteins"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  ncol <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -471,7 +476,7 @@ matrix to look at the data; for tests use the contrasts of
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5    prolfqua_1.11.2  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5    prolfqua_1.17.0  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         </span></span>

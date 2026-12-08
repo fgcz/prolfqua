@@ -1,44 +1,51 @@
-# Setup a tidy table compatible with a [`AnalysisConfiguration`](https://fgcz.github.io/prolfqua/reference/AnalysisConfiguration.md)
+# Build LFQData from a long table and its configuration
 
-Extracts columns relevant for a configuration from a data frame and
-create new columns e.g. sampleName column etc.
+The entry point for quantification data in long format, one row per
+feature (e.g. peptide) and sample: keeps the columns the
+[`AnalysisConfiguration`](https://fgcz.github.io/prolfqua/reference/AnalysisConfiguration.md)
+names, prepares them as described below and returns an
+[LFQData](https://fgcz.github.io/prolfqua/reference/LFQData.md) whose
+record
+([`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md))
+starts with a `build_lfqdata` step holding the configuration. Wide
+matrices are converted to long format first, e.g. with
+[`tidyr::pivot_longer()`](https://tidyr.tidyverse.org/reference/pivot_longer.html);
+data already prepared, such as the output of
+[`sim_lfq_data()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data.md),
+go to `LFQData$new()` directly.
 
 ## Usage
 
 ``` r
-setup_analysis(data, configuration, debug = FALSE)
+build_lfqdata(data, config, prefix = "ms_")
 ```
 
 ## Arguments
 
 - data:
 
-  a data.frame with the configured source hierarchy, factor, file-name
-  and numeric response columns
+  a data.frame, tibble or data.table with the configured source
+  hierarchy, factor, file-name and numeric response columns
 
-- configuration:
+- config:
 
   AnalysisConfiguration
 
-- debug:
+- prefix:
 
-  if FALSE (default) and any hierarchy-key/sample combination has more
-  than one observation, stop with an informative error. If TRUE, warn
-  and return the diagnostic count table (inspect rows where n \> 1)
-  instead.
+  output prefix of the LFQData, e.g. `"peptide"`
 
 ## Value
 
-A tibble with the columns relevant for `configuration` (sample,
-hierarchy, factor and response columns). Stops if any
-hierarchy-key/sample combination is observed more than once (unless
-`debug = TRUE`).
+[LFQData](https://fgcz.github.io/prolfqua/reference/LFQData.md) with the
+configured analysis columns (sample, hierarchy, factor and response).
+Stops if any hierarchy-key/sample combination is observed more than
+once.
 
 ## Details
 
-`setup_analysis()` is optional: `LFQData$new(setup = FALSE)`, the
-default, applies none of the steps below. Each step that changes the
-data says so with a message (class `prolfqua_message`) or warning:
+Each step that changes the data says so with a message (class
+`prolfqua_message`) or warning:
 
 - several configured hierarchy or factor source columns are united into
   one key column (separator `configuration$sep`); avoid by configuring
@@ -81,7 +88,7 @@ Other configuration:
 data <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)$data
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
 data$sampleName <- NULL
 set.seed(1234)
 
@@ -98,6 +105,8 @@ config$hierarchy[["peptide_Id"]] = "peptide_Id"
 config$set_response("abundance")
 config$norm_value = "creatinine"
 
-adata <- setup_analysis(data, config)
+lfqdata <- build_lfqdata(data, config)
 #> creating sampleName from file_name column
+settings(lfqdata)$call
+#> [1] "build_lfqdata"
 ```

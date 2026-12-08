@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@
     <li><a class="dropdown-item" href="../articles/TwoFactorDesigns.html">Two-factor designs</a></li>
     <li><a class="dropdown-item" href="../articles/ContrastsFromFactors.html">Contrasts from factors</a></li>
     <li><a class="dropdown-item" href="../articles/ModelBasedImputation.html">Filling the gaps: model-based imputation for heatmaps and PCA</a></li>
+    <li><a class="dropdown-item" href="../articles/LMImputeModels.html">lm_impute: the models for missing values</a></li>
     <li><a class="dropdown-item" href="../articles/QualityControlAndSampleSizeEstimation.html">QC and Sample Size Estimation</a></li>
     <li><a class="dropdown-item" href="../articles/TransformingLFQData.html">Transforming and calibrating LFQ data</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -73,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-07</h4>
+            <h4 data-toc-skip class="date">2026-12-08</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/TwoFactorDesigns.Rmd" class="external-link"><code>vignettes/TwoFactorDesigns.Rmd</code></a></small>
       <div class="d-none name"><code>TwoFactorDesigns.Rmd</code></div>
@@ -639,15 +640,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">QQg7IC~3558</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">17.568</td>
-<td align="right">5.119</td>
-<td align="right">0.004</td>
-<td align="right">4.227</td>
+<td align="right">16.843</td>
+<td align="right">6.570</td>
+<td align="right">0.001</td>
+<td align="right">5.425</td>
 <td align="right">1.211</td>
 <td align="right">10.289</td>
-<td align="right">0.002</td>
-<td align="right">2.431</td>
-<td align="right">7.807</td>
+<td align="right">0.000</td>
+<td align="right">3.882</td>
+<td align="right">9.258</td>
 <td align="right">1.713</td>
 <td align="left">FALSE</td>
 <td align="left">TRUE</td>
@@ -657,15 +658,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">QQg7IC~3558</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">17.568</td>
-<td align="right">5.119</td>
-<td align="right">0.004</td>
-<td align="right">4.252</td>
+<td align="right">16.843</td>
+<td align="right">6.570</td>
+<td align="right">0.001</td>
+<td align="right">5.458</td>
 <td align="right">1.204</td>
 <td align="right">10.284</td>
-<td align="right">0.002</td>
-<td align="right">2.446</td>
-<td align="right">7.791</td>
+<td align="right">0.000</td>
+<td align="right">3.898</td>
+<td align="right">9.242</td>
 <td align="right">1.702</td>
 <td align="left">FALSE</td>
 <td align="left">TRUE</td>
@@ -675,15 +676,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">QQg7IC~3558</td>
 <td align="left">T_C_gv_WT</td>
-<td align="right">16.967</td>
-<td align="right">4.424</td>
-<td align="right">0.012</td>
-<td align="right">3.653</td>
+<td align="right">15.311</td>
+<td align="right">6.411</td>
+<td align="right">0.001</td>
+<td align="right">5.294</td>
 <td align="right">1.211</td>
 <td align="right">10.289</td>
-<td align="right">0.004</td>
-<td align="right">1.736</td>
-<td align="right">7.112</td>
+<td align="right">0.000</td>
+<td align="right">3.723</td>
+<td align="right">9.099</td>
 <td align="right">1.713</td>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
@@ -693,15 +694,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">QQg7IC~3558</td>
 <td align="left">T_C_gv_WT</td>
-<td align="right">16.967</td>
-<td align="right">4.424</td>
-<td align="right">0.011</td>
-<td align="right">3.675</td>
+<td align="right">15.311</td>
+<td align="right">6.411</td>
+<td align="right">0.001</td>
+<td align="right">5.326</td>
 <td align="right">1.204</td>
 <td align="right">10.284</td>
-<td align="right">0.004</td>
-<td align="right">1.751</td>
-<td align="right">7.096</td>
+<td align="right">0.000</td>
+<td align="right">3.739</td>
+<td align="right">9.083</td>
 <td align="right">1.702</td>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
@@ -711,15 +712,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">QQg7IC~3558</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">4.771</td>
-<td align="right">-0.695</td>
-<td align="right">0.725</td>
-<td align="right">-0.406</td>
+<td align="right">6.490</td>
+<td align="right">-0.159</td>
+<td align="right">0.952</td>
+<td align="right">-0.093</td>
 <td align="right">1.713</td>
 <td align="right">10.289</td>
-<td align="right">0.693</td>
-<td align="right">-4.496</td>
-<td align="right">3.106</td>
+<td align="right">0.928</td>
+<td align="right">-3.960</td>
+<td align="right">3.642</td>
 <td align="right">1.713</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
@@ -729,15 +730,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">QQg7IC~3558</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">4.771</td>
-<td align="right">-0.695</td>
-<td align="right">0.725</td>
-<td align="right">-0.408</td>
+<td align="right">6.490</td>
+<td align="right">-0.159</td>
+<td align="right">0.951</td>
+<td align="right">-0.093</td>
 <td align="right">1.702</td>
 <td align="right">10.284</td>
-<td align="right">0.691</td>
-<td align="right">-4.474</td>
-<td align="right">3.084</td>
+<td align="right">0.927</td>
+<td align="right">-3.938</td>
+<td align="right">3.620</td>
 <td align="right">1.702</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
@@ -747,87 +748,87 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">hjVK4f~9433</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">17.481</td>
-<td align="right">5.451</td>
+<td align="right">16.487</td>
+<td align="right">7.438</td>
+<td align="right">0.001</td>
+<td align="right">6.126</td>
+<td align="right">1.214</td>
+<td align="right">8.289</td>
+<td align="right">0.000</td>
+<td align="right">4.655</td>
+<td align="right">10.221</td>
+<td align="right">1.717</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">lm_impute</td>
+<td align="left">lod_imputed</td>
+<td align="left">hjVK4f~9433</td>
+<td align="left">T_C_gv_KO</td>
+<td align="right">16.487</td>
+<td align="right">7.438</td>
+<td align="right">0.001</td>
+<td align="right">6.153</td>
+<td align="right">1.209</td>
+<td align="right">8.284</td>
+<td align="right">0.000</td>
+<td align="right">4.667</td>
+<td align="right">10.209</td>
+<td align="right">1.709</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">limma_impute</td>
+<td align="left">lod_imputed</td>
+<td align="left">hjVK4f~9433</td>
+<td align="left">T_C_gv_WT</td>
+<td align="right">12.501</td>
+<td align="right">-0.791</td>
+<td align="right">0.609</td>
+<td align="right">-0.651</td>
+<td align="right">1.214</td>
+<td align="right">8.289</td>
+<td align="right">0.533</td>
+<td align="right">-3.574</td>
+<td align="right">1.992</td>
+<td align="right">1.717</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="left">lm_impute</td>
+<td align="left">lod_imputed</td>
+<td align="left">hjVK4f~9433</td>
+<td align="left">T_C_gv_WT</td>
+<td align="right">12.501</td>
+<td align="right">-0.791</td>
+<td align="right">0.607</td>
+<td align="right">-0.654</td>
+<td align="right">1.209</td>
+<td align="right">8.284</td>
+<td align="right">0.531</td>
+<td align="right">-3.562</td>
+<td align="right">1.980</td>
+<td align="right">1.709</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="left">limma_impute</td>
+<td align="left">lod_imputed</td>
+<td align="left">hjVK4f~9433</td>
+<td align="left">WT_KO_comp</td>
+<td align="right">3.324</td>
+<td align="right">-8.229</td>
 <td align="right">0.005</td>
-<td align="right">4.489</td>
-<td align="right">1.214</td>
-<td align="right">8.289</td>
-<td align="right">0.002</td>
-<td align="right">2.668</td>
-<td align="right">8.234</td>
-<td align="right">1.717</td>
-<td align="left">FALSE</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="even">
-<td align="left">lm_impute</td>
-<td align="left">lod_imputed</td>
-<td align="left">hjVK4f~9433</td>
-<td align="left">T_C_gv_KO</td>
-<td align="right">17.481</td>
-<td align="right">5.451</td>
-<td align="right">0.004</td>
-<td align="right">4.509</td>
-<td align="right">1.209</td>
-<td align="right">8.284</td>
-<td align="right">0.002</td>
-<td align="right">2.680</td>
-<td align="right">8.222</td>
-<td align="right">1.709</td>
-<td align="left">FALSE</td>
-<td align="left">TRUE</td>
-</tr>
-<tr class="odd">
-<td align="left">limma_impute</td>
-<td align="left">lod_imputed</td>
-<td align="left">hjVK4f~9433</td>
-<td align="left">T_C_gv_WT</td>
-<td align="right">14.755</td>
-<td align="right">0.000</td>
-<td align="right">1.000</td>
-<td align="right">0.000</td>
-<td align="right">1.214</td>
-<td align="right">8.289</td>
-<td align="right">1.000</td>
-<td align="right">-2.783</td>
-<td align="right">2.783</td>
-<td align="right">1.717</td>
-<td align="left">TRUE</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="even">
-<td align="left">lm_impute</td>
-<td align="left">lod_imputed</td>
-<td align="left">hjVK4f~9433</td>
-<td align="left">T_C_gv_WT</td>
-<td align="right">14.755</td>
-<td align="right">0.000</td>
-<td align="right">1.000</td>
-<td align="right">0.000</td>
-<td align="right">1.209</td>
-<td align="right">8.284</td>
-<td align="right">1.000</td>
-<td align="right">-2.771</td>
-<td align="right">2.771</td>
-<td align="right">1.709</td>
-<td align="left">TRUE</td>
-<td align="left">FALSE</td>
-</tr>
-<tr class="odd">
-<td align="left">limma_impute</td>
-<td align="left">lod_imputed</td>
-<td align="left">hjVK4f~9433</td>
-<td align="left">WT_KO_comp</td>
-<td align="right">2.725</td>
-<td align="right">-5.451</td>
-<td align="right">0.030</td>
-<td align="right">-3.174</td>
+<td align="right">-4.792</td>
 <td align="right">1.717</td>
 <td align="right">8.289</td>
-<td align="right">0.013</td>
-<td align="right">-9.387</td>
-<td align="right">-1.515</td>
+<td align="right">0.001</td>
+<td align="right">-12.165</td>
+<td align="right">-4.293</td>
 <td align="right">1.717</td>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
@@ -837,15 +838,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">hjVK4f~9433</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">2.725</td>
-<td align="right">-5.451</td>
-<td align="right">0.030</td>
-<td align="right">-3.189</td>
+<td align="right">3.324</td>
+<td align="right">-8.229</td>
+<td align="right">0.005</td>
+<td align="right">-4.814</td>
 <td align="right">1.709</td>
 <td align="right">8.284</td>
-<td align="right">0.012</td>
-<td align="right">-9.370</td>
-<td align="right">-1.532</td>
+<td align="right">0.001</td>
+<td align="right">-12.148</td>
+<td align="right">-4.310</td>
 <td align="right">1.709</td>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
@@ -855,15 +856,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">23.192</td>
-<td align="right">4.196</td>
-<td align="right">0.002</td>
-<td align="right">4.592</td>
+<td align="right">23.003</td>
+<td align="right">4.574</td>
+<td align="right">0.001</td>
+<td align="right">5.006</td>
 <td align="right">0.914</td>
 <td align="right">12.289</td>
-<td align="right">0.001</td>
-<td align="right">2.210</td>
-<td align="right">6.182</td>
+<td align="right">0.000</td>
+<td align="right">2.589</td>
+<td align="right">6.560</td>
 <td align="right">1.709</td>
 <td align="left">FALSE</td>
 <td align="left">TRUE</td>
@@ -873,15 +874,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">23.192</td>
-<td align="right">4.196</td>
-<td align="right">0.002</td>
-<td align="right">4.624</td>
+<td align="right">23.003</td>
+<td align="right">4.574</td>
+<td align="right">0.001</td>
+<td align="right">5.041</td>
 <td align="right">0.907</td>
 <td align="right">12.284</td>
-<td align="right">0.001</td>
-<td align="right">2.224</td>
-<td align="right">6.168</td>
+<td align="right">0.000</td>
+<td align="right">2.602</td>
+<td align="right">6.546</td>
 <td align="right">1.698</td>
 <td align="left">FALSE</td>
 <td align="left">TRUE</td>
@@ -891,15 +892,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">T_C_gv_WT</td>
-<td align="right">19.872</td>
-<td align="right">10.233</td>
+<td align="right">18.547</td>
+<td align="right">12.883</td>
 <td align="right">0.000</td>
-<td align="right">9.550</td>
+<td align="right">12.023</td>
 <td align="right">1.071</td>
 <td align="right">12.289</td>
 <td align="right">0.000</td>
-<td align="right">7.904</td>
-<td align="right">12.561</td>
+<td align="right">10.554</td>
+<td align="right">15.211</td>
 <td align="right">1.709</td>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
@@ -909,15 +910,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">T_C_gv_WT</td>
-<td align="right">19.872</td>
-<td align="right">10.233</td>
+<td align="right">18.547</td>
+<td align="right">12.883</td>
 <td align="right">0.000</td>
-<td align="right">9.617</td>
+<td align="right">12.107</td>
 <td align="right">1.064</td>
 <td align="right">12.284</td>
 <td align="right">0.000</td>
-<td align="right">7.920</td>
-<td align="right">12.545</td>
+<td align="right">10.570</td>
+<td align="right">15.195</td>
 <td align="right">1.698</td>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
@@ -927,15 +928,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">7.214</td>
-<td align="right">6.037</td>
-<td align="right">0.004</td>
-<td align="right">4.287</td>
+<td align="right">8.729</td>
+<td align="right">8.308</td>
+<td align="right">0.000</td>
+<td align="right">5.900</td>
 <td align="right">1.408</td>
 <td align="right">12.289</td>
-<td align="right">0.001</td>
-<td align="right">2.977</td>
-<td align="right">9.097</td>
+<td align="right">0.000</td>
+<td align="right">5.248</td>
+<td align="right">11.369</td>
 <td align="right">1.709</td>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
@@ -945,15 +946,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">7.214</td>
-<td align="right">6.037</td>
-<td align="right">0.004</td>
-<td align="right">4.317</td>
+<td align="right">8.729</td>
+<td align="right">8.308</td>
+<td align="right">0.000</td>
+<td align="right">5.941</td>
 <td align="right">1.398</td>
 <td align="right">12.284</td>
-<td align="right">0.001</td>
-<td align="right">2.998</td>
-<td align="right">9.076</td>
+<td align="right">0.000</td>
+<td align="right">5.269</td>
+<td align="right">11.348</td>
 <td align="right">1.698</td>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
@@ -963,15 +964,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">14.796</td>
-<td align="right">-0.081</td>
-<td align="right">0.970</td>
-<td align="right">-0.070</td>
+<td align="right">12.765</td>
+<td align="right">-1.320</td>
+<td align="right">0.367</td>
+<td align="right">-1.143</td>
 <td align="right">1.154</td>
 <td align="right">7.289</td>
-<td align="right">0.946</td>
-<td align="right">-2.788</td>
-<td align="right">2.626</td>
+<td align="right">0.289</td>
+<td align="right">-4.027</td>
+<td align="right">1.388</td>
 <td align="right">1.720</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
@@ -981,15 +982,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">14.796</td>
-<td align="right">-0.081</td>
-<td align="right">0.970</td>
-<td align="right">-0.070</td>
+<td align="right">12.765</td>
+<td align="right">-1.320</td>
+<td align="right">0.365</td>
+<td align="right">-1.147</td>
 <td align="right">1.150</td>
 <td align="right">7.284</td>
-<td align="right">0.946</td>
-<td align="right">-2.779</td>
-<td align="right">2.617</td>
+<td align="right">0.288</td>
+<td align="right">-4.018</td>
+<td align="right">1.379</td>
 <td align="right">1.714</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
@@ -999,15 +1000,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">T_C_gv_WT</td>
-<td align="right">15.586</td>
-<td align="right">-1.498</td>
-<td align="right">0.360</td>
-<td align="right">-1.298</td>
+<td align="right">14.354</td>
+<td align="right">-1.312</td>
+<td align="right">0.429</td>
+<td align="right">-1.137</td>
 <td align="right">1.154</td>
 <td align="right">7.289</td>
-<td align="right">0.234</td>
-<td align="right">-4.206</td>
-<td align="right">1.209</td>
+<td align="right">0.292</td>
+<td align="right">-4.019</td>
+<td align="right">1.395</td>
 <td align="right">1.720</td>
 <td align="left">FALSE</td>
 <td align="left">FALSE</td>
@@ -1017,15 +1018,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">T_C_gv_WT</td>
-<td align="right">15.586</td>
-<td align="right">-1.498</td>
-<td align="right">0.357</td>
-<td align="right">-1.303</td>
+<td align="right">14.354</td>
+<td align="right">-1.312</td>
+<td align="right">0.429</td>
+<td align="right">-1.141</td>
 <td align="right">1.150</td>
 <td align="right">7.284</td>
-<td align="right">0.232</td>
-<td align="right">-4.197</td>
-<td align="right">1.200</td>
+<td align="right">0.290</td>
+<td align="right">-4.010</td>
+<td align="right">1.386</td>
 <td align="right">1.714</td>
 <td align="left">FALSE</td>
 <td align="left">FALSE</td>
@@ -1035,15 +1036,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">-0.790</td>
-<td align="right">-1.417</td>
-<td align="right">0.516</td>
-<td align="right">-0.868</td>
+<td align="right">-1.316</td>
+<td align="right">0.008</td>
+<td align="right">0.996</td>
+<td align="right">0.005</td>
 <td align="right">1.632</td>
 <td align="right">7.289</td>
-<td align="right">0.413</td>
-<td align="right">-5.246</td>
-<td align="right">2.411</td>
+<td align="right">0.996</td>
+<td align="right">-3.821</td>
+<td align="right">3.836</td>
 <td align="right">1.720</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
@@ -1053,15 +1054,15 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">-0.790</td>
-<td align="right">-1.417</td>
-<td align="right">0.514</td>
-<td align="right">-0.871</td>
+<td align="right">-1.316</td>
+<td align="right">0.008</td>
+<td align="right">0.996</td>
+<td align="right">0.005</td>
 <td align="right">1.626</td>
 <td align="right">7.284</td>
-<td align="right">0.411</td>
-<td align="right">-5.233</td>
-<td align="right">2.399</td>
+<td align="right">0.996</td>
+<td align="right">-3.808</td>
+<td align="right">3.824</td>
 <td align="right">1.714</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
@@ -1086,8 +1087,8 @@ still return protein-level contrasts.</p>
 <span>  <span class="va">contrasts_2f</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"lmer_nested"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning: fit (Model): 19 fits failed (e.g. 3psotQ~9012, 5uBCHn~9941, bPqM4p~9458, Buwx6N~6011, gGBBNq~4169, ...): Error: grouping factors must have &gt; 1 sampled level</span></span>
-<span><span class="co">## See $provenance().</span></span></code></pre>
+<pre><code><span><span class="co">## Warning: build_model: 19 fit failed (e.g. 3psotQ~9012, 5uBCHn~9941, bPqM4p~9458, Buwx6N~6011, gGBBNq~4169, ...): Error: grouping factors must have &gt; 1 sampled level</span></span>
+<span><span class="co">## See provenance().</span></span></code></pre>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fa_ropeca_2f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span></span>
 <span>  <span class="va">lfq_peptide_2f</span>,</span>
@@ -1095,8 +1096,8 @@ still return protein-level contrasts.</p>
 <span>  <span class="va">contrasts_2f</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"ropeca_nested"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning: fit (Model): 2 fits failed (e.g. DhfOov~8080~v1mk9WDG, LyASAE~0073~UfpAAF3b): Error in `contrasts&lt;-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels</span></span>
-<span><span class="co">## See $provenance().</span></span></code></pre>
+<pre><code><span><span class="co">## Warning: build_model: 2 fit failed (e.g. DhfOov~8080~v1mk9WDG, LyASAE~0073~UfpAAF3b): Error in `contrasts&lt;-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels</span></span>
+<span><span class="co">## See provenance().</span></span></code></pre>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fa_binomial_firth_2f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span></span>
 <span>  <span class="va">lfq_peptide_2f</span>,</span>
@@ -1107,23 +1108,40 @@ still return protein-level contrasts.</p>
 <p>The warnings name the proteins that could not be fitted:
 <code>lmer_nested</code> needs at least two peptides per protein for its
 random peptide effect, and <code>ropeca_nested</code> skips peptides
-observed in one group only. The other proteins are analysed, and
-<code>$provenance()</code> records the failures:</p>
+observed in one group only. The other proteins are analysed.
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> counts the estimated, missing and significant
+contrasts, and <code><a href="../reference/settings.html">provenance()</a></code> lists the failures with the
+step that recorded them:</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fa_lmer_2f</span><span class="op">$</span><span class="fu">provenance</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 9 × 8</span></span></span>
-<span><span class="co">##   source    step        event                    n ids   reason failure response</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lis&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> model     fit (Model) fits failed             19 <span style="color: #949494;">&lt;chr&gt;</span> Error… TRUE    <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> model     fit (Model) singular fits           57 <span style="color: #949494;">&lt;chr&gt;</span> coeff… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> model     fit (Model) missing responses d…  <span style="text-decoration: underline;">1</span>338 <span style="color: #949494;">&lt;chr&gt;</span> NA re… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> contrasts get_missing features absent fro…    19 <span style="color: #949494;">&lt;chr&gt;</span> fit f… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> contrasts get_missing features absent fro…    19 <span style="color: #949494;">&lt;chr&gt;</span> fit f… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> contrasts get_missing features absent fro…    19 <span style="color: #949494;">&lt;chr&gt;</span> fit f… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">7</span> contrasts get_missing features absent fro…     1 <span style="color: #949494;">&lt;chr&gt;</span> contr… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">8</span> contrasts get_missing features absent fro…     2 <span style="color: #949494;">&lt;chr&gt;</span> contr… FALSE   <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">9</span> contrasts get_missing features absent fro…     1 <span style="color: #949494;">&lt;chr&gt;</span> contr… FALSE   <span style="color: #BB0000;">NA</span></span></span></code></pre>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fa_lmer_2f</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## prolfqua analysis summary: lmer_nested </span></span>
+<span><span class="co">## Formula: abundance ~ Subgroup + (1 | peptide_Id) + (1 | sampleName) </span></span>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 1 × 6</span></span></span>
+<span><span class="co">##   features fitted failed singular imputed not_converged</span></span>
+<span><span class="co">##      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span>       80     61     19       57       0             0</span></span>
+<span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 8</span></span></span>
+<span><span class="co">##   contrast   estimated missing significant    up  down median_sigma median_df</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> T_C_gv_WT         60      20          17    13     4         2.87      38.2</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> T_C_gv_KO         60      20          22    14     8         2.87      37.9</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> WT_KO_comp        59      21          13     7     6         2.89      38.7</span></span>
+<span><span class="co">## Record: 3 steps; 1 failures and 8 other events; see settings() and provenance()</span></span></code></pre>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/settings.html">provenance</a></span><span class="op">(</span><span class="va">fa_lmer_2f</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"call"</span>, <span class="st">"event"</span>, <span class="st">"n"</span>, <span class="st">"reason"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 9 × 4</span></span></span>
+<span><span class="co">##   call                    event                   n reason                      </span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                       </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> build_model             fit failed             19 Error: grouping factors mus…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> build_model             fit singular           57 coefficients not estimable …</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> build_model             responses dropped    <span style="text-decoration: underline;">1</span>338 NA response (missing observ…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> build_contrast_analysis features not tested    19 absent from contrast T_C_gv…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> build_contrast_analysis features not tested    19 absent from contrast T_C_gv…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> build_contrast_analysis features not tested    19 absent from contrast WT_KO_…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">7</span> build_contrast_analysis features not tested     1 absent from contrast T_C_gv…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">8</span> build_contrast_analysis features not tested     2 absent from contrast WT_KO_…</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">9</span> build_contrast_analysis features not tested     1 absent from contrast T_C_gv…</span></span></code></pre>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_peptide_2f</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">fa_lmer_2f</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="va">fa_ropeca_2f</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>,</span>
@@ -1146,7 +1164,7 @@ observed in one group only. The other proteins are analysed, and
 <span><span class="co">## <span style="color: #BCBCBC;">1</span> binomial_firth_nested       240</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">2</span> lmer_nested                 179</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">3</span> ropeca_nested               231</span></span></code></pre>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">results_peptide_2f</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">estimate</span>, y <span class="op">=</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log10</a></span><span class="op">(</span><span class="va">p.value</span><span class="op">)</span>, color <span class="op">=</span> <span class="va">significant</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.6</span>, size <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">contrast</span> <span class="op">~</span> <span class="va">model_name</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1186,7 +1204,7 @@ model as <code>~ Subgroup</code>. Two questions, asked in sequence:</p>
 <code>~ Condition * Genotype</code>
 </li>
 </ul>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cfg_nested</span> <span class="op">&lt;-</span> <span class="va">dd</span><span class="op">$</span><span class="va">config</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">cfg_nested</span><span class="op">$</span><span class="va">factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Condition <span class="op">=</span> <span class="st">"Condition"</span>, Genotype <span class="op">=</span> <span class="st">"Genotype"</span><span class="op">)</span></span>
 <span><span class="va">cfg_nested</span><span class="op">$</span><span class="va">factor_depth</span> <span class="op">&lt;-</span> <span class="fl">2</span></span>
@@ -1200,6 +1218,8 @@ model as <code>~ Subgroup</code>. Two questions, asked in sequence:</p>
 <span><span class="va">interaction_effect</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nested_model_test.html">nested_model_test</a></span><span class="op">(</span><span class="va">model_interaction</span>, <span class="va">model_additive</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">interaction_effect</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># Record:   5 steps; 0 failures and 4 other events; see settings() and</span></span></span>
+<span><span class="co"><span style="color: #949494;">## #   provenance()</span></span></span>
 <span><span class="co">##   protein_Id  test  statistic   df1   df2     p.value        FDR</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">1</span> 38wikS~6412 F       6.93        1 17.1  0.017<span style="text-decoration: underline;">4</span>      0.042<span style="text-decoration: underline;">7</span>    </span></span>
@@ -1208,10 +1228,10 @@ model as <code>~ Subgroup</code>. Two questions, asked in sequence:</p>
 <span><span class="co">## <span style="color: #BCBCBC;">4</span> 5uBCHn~9941 F      20.4         1 14.1  0.000<span style="text-decoration: underline;">480</span>    0.001<span style="text-decoration: underline;">92</span>   </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">5</span> a4nGHi~7840 F       0.302       1 17.1  0.590       0.669     </span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">6</span> bPqM4p~9458 F       0.006<span style="text-decoration: underline;">39</span>     1  8.06 0.938       0.938</span></span></code></pre>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">interaction_effect</span>, <span class="st">"settings"</span><span class="op">)</span><span class="op">$</span><span class="va">reference</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "F(df1, df2), df2 = residual df + df.prior (moderated)"</span></span></code></pre>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="../reference/settings.html">settings</a></span><span class="op">(</span><span class="va">interaction_effect</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">args</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">reference</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] "F(df1, df2), df2 = residual df + df.prior (moderated)"</span></span></code></pre>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  genotype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">genotype_effect</span><span class="op">$</span><span class="va">FDR</span> <span class="op">&lt;</span> <span class="fl">0.05</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>  interaction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">interaction_effect</span><span class="op">$</span><span class="va">FDR</span> <span class="op">&lt;</span> <span class="fl">0.05</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1225,7 +1245,7 @@ which adds the prior degrees of freedom to <code>df2</code>;
 <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>. Proteins that miss a whole subgroup have the same
 design in both interaction models and are not tested
 (<code>NA</code>).</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">genotype_effect</span><span class="op">$</span><span class="va">p.value</span>, breaks <span class="op">=</span> <span class="fl">20</span>, main <span class="op">=</span> <span class="st">"Genotype"</span>, xlab <span class="op">=</span> <span class="st">"p-value"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">interaction_effect</span><span class="op">$</span><span class="va">p.value</span>, breaks <span class="op">=</span> <span class="fl">20</span>, main <span class="op">=</span> <span class="st">"Interaction"</span>, xlab <span class="op">=</span> <span class="st">"p-value"</span><span class="op">)</span></span></code></pre></div>
@@ -1234,13 +1254,12 @@ design in both interaction models and are not tested
 moderated F-test is the squared moderated t-test of the
 difference-of-differences contrast <code>WT_KO_comp</code>. The limma
 facade without weights gives the same p-values:</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">limma_unweighted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span></span>
 <span>  <span class="va">lfq_protein_2f</span>,</span>
 <span>  <span class="st">"~ Subgroup"</span>,</span>
 <span>  <span class="va">contrasts_2f</span>,</span>
-<span>  method <span class="op">=</span> <span class="st">"limma"</span>,</span>
-<span>  weights <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"limma"</span>, weights <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">interaction_contrast</span> <span class="op">&lt;-</span> <span class="va">limma_unweighted</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">contrast</span> <span class="op">==</span> <span class="st">"WT_KO_comp"</span><span class="op">)</span></span>
@@ -1268,7 +1287,7 @@ together.</p>
 <div class="section level2">
 <h2 id="session-info">Session Info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>
@@ -1291,7 +1310,7 @@ together.</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.11.2  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.17.0  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

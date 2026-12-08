@@ -71,26 +71,26 @@ response as transformed.
 x <- sim_lfq_data()
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 16 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 16 rows with NA response for feature and sample combinations absent from the input.
 stopifnot("data.frame" %in% class(x$data))
 stopifnot("AnalysisConfiguration" %in% class(x$config))
 x <- sim_lfq_data(with_missing = FALSE)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
 stopifnot(sum(is.na(x$data$abundance)) == 0)
 xp <- sim_lfq_data(with_missing = FALSE, paired = TRUE)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
 stopifnot(length(xp$config$factors) == 2)
 stopifnot(nrow(xp$data) == nrow(x$data))
 pep <- sim_lfq_data(level = "peptide", n_proteins = 5)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> setup_analysis: added 39 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: added 39 rows with NA response for feature and sample combinations absent from the input.
 head(pep$data)
 #> # A tibble: 6 × 8
 #>   sample sampleName group_ protein_Id  peptide_Id abundance qValue nr_children
@@ -104,8 +104,8 @@ head(pep$data)
 two <- sim_lfq_data(design = "two_factor")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.
-#> setup_analysis: added 22 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, group, mean, N, Replicate.
+#> build_lfqdata: added 22 rows with NA response for feature and sample combinations absent from the input.
 table(two$data$Treatment, two$data$Background)
 #>    
 #>      X  Z

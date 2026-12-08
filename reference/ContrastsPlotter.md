@@ -435,14 +435,14 @@ The objects of this class are cloneable with this method.
 istar <- sim_lfq_data(n_proteins = 20)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> setup_analysis: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
-#> setup_analysis: added 34 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 5 unconfigured columns: average_prot_abundance, sd, mean, N, Replicate.
+#> build_lfqdata: added 34 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 Contr <- c("group_A_vs_Ctrl" = "group_A - group_Ctrl",
   "group_B_vs_Ctrl" = "group_B - group_Ctrl")
 fa <- build_contrast_analysis(lfqdata, "~ group_", Contr, method = "lm")
-#> fit (Model): 34 missing responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
-#> See $provenance().
+#> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
+#> See provenance().
 contr <- fa$get_contrasts()
 cp <- ContrastsPlotter$new(contr,
   fa$contrast$feature_id,

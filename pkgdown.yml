@@ -6,6 +6,7 @@ articles:
   articles/ComparingMethods: ComparingMethods.html
   ContrastsFromFactors: ContrastsFromFactors.html
   CreatingConfigurations: CreatingConfigurations.html
+  LMImputeModels: LMImputeModels.html
   articles/LowLevelAPI: LowLevelAPI.html
   ModelBasedImputation: ModelBasedImputation.html
   ModellingMethods: ModellingMethods.html
@@ -14,7 +15,7 @@ articles:
   articles/SimulateData: SimulateData.html
   TransformingLFQData: TransformingLFQData.html
   TwoFactorDesigns: TwoFactorDesigns.html
-last_built: 2026-12-07T08:59Z
+last_built: 2026-12-08T14:25Z
 urls:
   reference: https://fgcz.github.io/prolfqua/reference
   article: https://fgcz.github.io/prolfqua/articles
