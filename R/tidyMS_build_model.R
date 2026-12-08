@@ -135,9 +135,9 @@ build_model <- function(lfqdata, modelstr, method = "lm", ...) {
 #'   \code{impute_refit_singular}. "fallback" (default) preserves the lm
 #'   behaviour; "fail" skips the rescue when a full covariance matrix cannot be
 #'   borrowed (used by the rfit backend, which has no sigma-method fallback).
-#' @param lod_weight weight P of the LOD rows: "rescue" refits only the features without an observed-data fit, with
-#'   P = 1; "detection" and "detection_sample" refit every feature with missing responses, P from the detection curve
-#'   of `.detection_probability()` (without or with a sample term); lm strategies only
+#' @param lod_weight weight P and value of the missing responses: "rescue" refits only the features without an
+#'   observed-data fit, at the LOD with P = 1; "detection", "detection_p0_sample" and "tobit" refit every feature with
+#'   missing responses, P and value from `.detection_probability()`; lm strategies only
 #' @return a object of class \code{Model}; its \code{model_df} has the columns \code{imputed} (no observed-data fit,
 #'   refit at the LOD) and \code{lod_weight_sum} (sum of P over the feature's LOD rows)
 #' @seealso \code{\link{build_model}}, \code{impute_refit_singular}
@@ -161,7 +161,7 @@ build_model_impute <- function(
   borrow_method = c("sigma", "vcov"),
   df_method = c("observed", "borrowed"),
   on_misalign = c("fallback", "fail"),
-  lod_weight = c("rescue", "detection", "detection_sample")
+  lod_weight = c("rescue", "detection", "detection_p0_sample", "tobit")
 ) {
   if (!inherits(lfqdata, "LFQData")) {
     abort_bad_argument("lfqdata", "be an LFQData object")
@@ -207,9 +207,8 @@ build_model_impute <- function(
     model$model_df <- .refit_lod_weighted(
       model$model_df,
       model_strategy,
-      lod = lod,
       lfqdata = lfqdata,
-      p_missing = .detection_probability(lfqdata, model$model_df, lod, by_sample = lod_weight == "detection_sample"),
+      detection = .detection_probability(lfqdata, model$model_df, lod, lod_weight),
       borrow_method = borrow_method,
       df_method = df_method,
       on_misalign = on_misalign
@@ -218,32 +217,40 @@ build_model_impute <- function(
   .add_model_step(model, model_strategy, list(lfqdata$get_record()))
   .record_model_fits(model$get_record(), model$model_df, model$feature_id, model_strategy)
   weighted <- model$model_df$lod_weight_sum > 0 & !model$model_df$imputed
+  entered_at <- c(
+    rescue = "the LOD",
+    detection = "the LOD",
+    detection_p0_sample = "the LOD",
+    tobit = "their Tobit value"
+  )
   model$get_record()$record(
     "features imputed",
     .key_ids(model$model_df, model$feature_id)[weighted],
-    "missing responses entered at the LOD, weighted by their detection probability"
+    paste0("missing responses entered at ", entered_at[[lod_weight]], ", weighted by their detection probability")
   )
   model$get_record()$report()
   model
 }
 
-#' Probability that a response is missing, from a logistic detection curve
+#' Weight and value of each missing response, from a logistic detection curve
 #'
 #' One cell per feature and sample. The curve regresses missingness on `x`, the value of the feature's observed-data
 #' fit at the cell, so `x` follows the design: in `~ group_` it is the observed mean of the cell's group. A cell the
 #' fit cannot predict (its group or level has no observation, or the feature has no fit without NA coefficients) gets
-#' `x` = LOD and P = 1; it enters the curve as a missing value at the LOD. `by_sample = TRUE` adds the sample as a
-#' factor, for the detection depth of each sample. For the other cells the curve is fitted and read on the same
-#' observed-data value, so P is the missing rate of cells whose observed-data fit there has that value. Only the
-#' missingness above p0, the missing rate of the cells in the top quarter of `x` (of each sample with `by_sample`),
+#' `x` = LOD, P = 1 and the LOD as value; it enters the curve as a missing value at the LOD. For the other cells the
+#' curve is fitted and read on the same observed-data value, so P is the missing rate of cells whose observed-data fit
+#' there has that value. Only the missingness above p0, the missing rate of the cells in the top quarter of `x`,
 #' depends on intensity; P is that excess, `max(0, (P - p0) / (1 - p0))`, so values missing at random get no weight.
+#' - "detection": `missing ~ x`, one p0, value the LOD
+#' - "detection_p0_sample": `missing ~ x`, p0 per sample, value the LOD
+#' - "tobit": `missing ~ x + sample`, p0 per sample, value `.tobit_value()`
 #' @param lfqdata [LFQData] at the modelled level, one row per feature and sample
 #' @param model_df the observed-data fits, `model_df` of `.build_model_core()`
 #' @param lod limit of detection
-#' @param by_sample add a sample term: `missing ~ x + sample`, else `missing ~ x`
-#' @return tibble with the feature keys, the sample name column and `p_missing`
+#' @param lod_weight "detection", "detection_p0_sample" or "tobit"
+#' @return tibble with the feature keys, the sample name column, `p_missing` and `value`
 #' @noRd
-.detection_probability <- function(lfqdata, model_df, lod, by_sample) {
+.detection_probability <- function(lfqdata, model_df, lod, lod_weight) {
   feature_id <- lfqdata$feature_id()
   sample_name <- lfqdata$sample_name()
   response <- lfqdata$response()
@@ -269,45 +276,72 @@ build_model_impute <- function(
       !!sample_name := dat[[sample_name]],
       missing = is.na(dat[[response]]),
       predictable = predictable,
-      x = x
+      x = x,
+      sigma = model_df$sigma[i]
     )
   }))
+  cells$value <- lod
   if (!any(cells$missing)) {
     # nothing is missing, so the missing rate is 0; a curve fitted to it would not converge
     cells$p_missing <- 0
-    return(cells[c(feature_id, sample_name, "p_missing")])
+    return(cells[c(feature_id, sample_name, "p_missing", "value")])
   }
   cells$sample <- factor(cells[[sample_name]])
-  formula <- if (by_sample) missing ~ x + sample else missing ~ x
+  formula <- if (lod_weight == "tobit") missing ~ x + sample else missing ~ x
   fit <- stats::glm(formula, family = stats::binomial, data = cells)
   predicted <- dplyr::mutate(
     cells[cells$predictable, ],
     p0 = mean(.data$missing[.data$x >= stats::quantile(.data$x, 0.75)]),
-    .by = dplyr::all_of(if (by_sample) "sample" else character(0))
+    .by = dplyr::all_of(if (lod_weight == "detection") character(0) else "sample")
   )
   p <- stats::predict(fit, newdata = predicted, type = "response")
   cells$p_missing <- 1
   cells$p_missing[cells$predictable] <- pmax(0, (p - predicted$p0) / (1 - predicted$p0))
-  cells[c(feature_id, sample_name, "p_missing")]
+  if (lod_weight == "tobit") {
+    sigma <- predicted$sigma
+    sigma[!is.finite(sigma)] <- stats::median(model_df$sigma[is.finite(model_df$sigma)])
+    cells$value[cells$predictable] <- .tobit_value(fit, predicted, sigma)
+  }
+  cells[c(feature_id, sample_name, "p_missing", "value")]
 }
 
-#' Refit every feature with missing responses at the LOD, each LOD row weighted by its detection probability P
+#' Expected value of a response lost below its sample's detection threshold
+#'
+#' The response of a cell is normal with mean `x`, its observed-data value, and the residual standard deviation
+#' `sigma` of its feature; lost below the sample's threshold t it has the mean of that normal truncated at t,
+#' `x - sigma * dnorm(a) / pnorm(a)` with `a = (t - x) / sigma`. t is where the sample's curve, less its p0, crosses
+#' 1/2: the curve reaches `p0 + (1 - p0) / 2`. Kept within the range of `x`: without loss that depends on intensity
+#' the curve is flat and t would lie far outside the data.
+#' @param fit the detection curve, `missing ~ x + sample`
+#' @param predicted the predictable cells with `x`, `sample` and their sample's `p0`
+#' @param sigma residual standard deviation of each cell's feature
+#' @return the value of each predictable cell
+#' @noRd
+.tobit_value <- function(fit, predicted, sigma) {
+  link <- stats::predict(fit, newdata = predicted, type = "link")
+  threshold <- predicted$x +
+    (stats::qlogis(predicted$p0 + (1 - predicted$p0) / 2) - link) / stats::coefficients(fit)[["x"]]
+  threshold <- pmin(pmax(threshold, min(predicted$x)), max(predicted$x))
+  a <- (threshold - predicted$x) / sigma
+  predicted$x - sigma * exp(stats::dnorm(a, log = TRUE) - stats::pnorm(a, log.p = TRUE))
+}
+
+#' Refit every feature with missing responses, each missing response at its value with its detection probability P
 #'
 #' Features without missing responses keep their observed-data fit, unless that fit needs the rescue (failed,
 #' singular or missing a group). A refit feature's residual variance is its weighted residual sum of squares over
-#' `n_observed - p` degrees of freedom: the LOD rows add no degrees of freedom. Below 2 residual degrees of freedom
+#' `n_observed - p` degrees of freedom: the entered rows add no degrees of freedom. Below 2 residual degrees of freedom
 #' the variance is borrowed as `impute_refit_singular()` borrows it, with `borrow_method` and `df_method`.
 #' @inheritParams impute_refit_singular
 #' @param lfqdata [LFQData] the model was fitted on
-#' @param p_missing result of `.detection_probability()`
+#' @param detection result of `.detection_probability()`: `p_missing` and `value` per cell
 #' @return model_df with the refits, `imputed` (refit feature without an observed-data fit) and `lod_weight_sum`
 #' @noRd
 .refit_lod_weighted <- function(
   model_df,
   model_strategy,
-  lod,
   lfqdata,
-  p_missing,
+  detection,
   borrow_method,
   df_method,
   on_misalign
@@ -328,17 +362,17 @@ build_model_impute <- function(
   model_df$lod_weight_sum <- 0
 
   ids <- .key_ids(model_df, feature_id)
-  p_by_feature <- split(p_missing[c(sample_name, "p_missing")], .unite_keys(p_missing, feature_id))
+  by_feature <- split(detection[c(sample_name, "p_missing", "value")], .unite_keys(detection, feature_id))
   refits <- lapply(seq_len(nrow(model_df)), function(i) {
     dat <- dplyr::left_join(sample_template, model_df$data[[i]], by = colnames(sample_template))
     missing <- is.na(dat[[response]])
     if (!any(missing) && !needs_impute[i]) {
       return(NULL)
     }
-    p <- p_by_feature[[ids[i]]]$p_missing[match(dat[[sample_name]], p_by_feature[[ids[i]]][[sample_name]])]
+    cell <- by_feature[[ids[i]]][match(dat[[sample_name]], by_feature[[ids[i]]][[sample_name]]), ]
     observed_weight <- if (is.null(weights)) rep(1, nrow(dat)) else dat[[weights]]
-    dat$.lod_weight <- ifelse(missing, p, observed_weight)
-    dat[[response]][missing] <- lod
+    dat$.lod_weight <- ifelse(missing, cell$p_missing, observed_weight)
+    dat[[response]][missing] <- cell$value[missing]
     if (!is.null(weights)) {
       # the feature's own weight of a row without observation: 1, as in the rescue
       dat[[weights]][missing] <- 1

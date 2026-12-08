@@ -83,6 +83,7 @@ articles:
       - TwoFactorDesigns
       - ContrastsFromFactors
       - ModelBasedImputation
+      - LMImputeModels
       - QualityControlAndSampleSizeEstimation
       - TransformingLFQData
   - title: More articles

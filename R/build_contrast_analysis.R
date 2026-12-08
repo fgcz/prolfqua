@@ -59,16 +59,18 @@
 #'     \item{\code{borrow_method}}{\code{lm_impute}: \code{"sigma"} (default) borrows the residual standard deviation
 #'       and keeps each protein's inverse cross-product of the design matrix; \code{"vcov"} borrows the element-wise
 #'       median covariance matrix}
-#'     \item{\code{lod_weight}}{\code{lm_impute}: weight P of each missing value entered at the LOD.
-#'       \code{"rescue"} (default) enters them only for proteins whose fit on the observed values fails, usually
-#'       because a group has none, with P = 1. \code{"detection"} enters them for every protein with missing values,
-#'       P from a logistic curve of missingness on the value of the protein's fit to its observed values at the missing
-#'       cell (in \code{~ group_} the observed mean of the cell's group); a cell in a group without observations gets
-#'       P = 1. \code{"detection_sample"} adds the sample to that curve, so P also follows each sample's detection
-#'       depth. P counts only missingness that depends on intensity: p0, the missing rate of the cells in the top
-#'       quarter of these values (per sample with \code{"detection_sample"}), is taken as random loss and P becomes
-#'       \code{max(0, (P - p0) / (1 - p0))}. Refitted proteins keep \code{n_observed - p} residual degrees of
-#'       freedom, the LOD values add none. The column \code{lod_weight_sum} of the results sums P per protein}
+#'     \item{\code{lod_weight}}{\code{lm_impute}: weight P and value of each missing value.
+#'       \code{"rescue"} (default) enters them at the LOD only for proteins whose fit on the observed values fails,
+#'       usually because a group has none, with P = 1. \code{"detection"} enters them at the LOD for every protein with
+#'       missing values, P from a logistic curve of missingness on the value of the protein's fit to its observed
+#'       values at the missing cell (in \code{~ group_} the observed mean of the cell's group); a cell in a group
+#'       without observations gets P = 1. P counts only missingness that depends on intensity: p0, the missing rate of
+#'       the cells in the top quarter of these values, is taken as random loss and P becomes
+#'       \code{max(0, (P - p0) / (1 - p0))}. \code{"detection_p0_sample"} takes p0 per sample. \code{"tobit"} adds
+#'       the sample to the curve, takes p0 per sample and enters a missing value at the mean of the protein's normal
+#'       below the sample's detection threshold instead of the LOD (vignette "lm_impute: the models"). Refitted
+#'       proteins keep \code{n_observed - p} residual degrees of freedom, the entered values add none. The column
+#'       \code{lod_weight_sum} of the results sums P per protein}
 #'     \item{\code{prefix}, \code{dpc_slope}}{\code{limpa_nested}: name of the protein level (default
 #'       \code{"protein"}) and the slope of limpa's detection probability curve (default 0.8)}
 #'     \item{\code{prior_count}}{\code{binomial_nested}: symmetric pseudo-count of detections (default 0.1)}

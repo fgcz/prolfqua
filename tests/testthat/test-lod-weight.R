@@ -24,8 +24,8 @@ lw_partial_gaps <- function(n_proteins = 20, n_na = 2) {
 local_detection_probability <- function(p, env = parent.frame()) {
   real <- .detection_probability
   local_mocked_bindings(
-    .detection_probability = function(lfqdata, model_df, lod, by_sample) {
-      cells <- real(lfqdata, model_df, lod, by_sample)
+    .detection_probability = function(lfqdata, model_df, lod, lod_weight) {
+      cells <- real(lfqdata, model_df, lod, lod_weight)
       cells$p_missing <- p
       cells
     },
@@ -33,40 +33,75 @@ local_detection_probability <- function(p, env = parent.frame()) {
   )
 }
 
-# P of the cells in groups with observations; complete sim_lfq_data() proteins, cells of the first sample lost at
-# random with `rate_first`, of the others with `rate_rest`; `first_sample` flags the first sample's cells
-lw_random_loss_p <- function(rate_first, rate_rest, by_sample) {
+# P and value of the cells, with the observed response and `n_observed` of the cell's group; `lose` takes the complete
+# sim_lfq_data() proteins and returns which cells are lost
+lw_detection <- function(lose, lod_weight, lod = 14) {
   sim <- sim_lfq_data(n_proteins = 200, with_missing = FALSE, seed = 1)
-  first <- sim$data$sampleName == sim$data$sampleName[1]
-  withr::with_seed(1, sim$data$abundance[stats::runif(nrow(sim$data)) < ifelse(first, rate_first, rate_rest)] <- NA)
+  sim$data$abundance[lose(sim$data)] <- NA
   lfq <- LFQData$new(sim$data, sim$config)
   model <- .build_model_core(lfq, strategy_lm(paste(lfq$response(), "~ group_")), lfq$feature_id(), "lm")
   cells <- lfq$data_long() |>
-    dplyr::mutate(
-      n_observed = sum(!is.na(.data$abundance)),
-      .by = c("protein_Id", "group_")
-    ) |>
+    dplyr::mutate(n_observed = sum(!is.na(.data$abundance)), .by = c("protein_Id", "group_")) |>
     dplyr::mutate(first_sample = .data$sampleName == sim$data$sampleName[1])
-  p <- dplyr::inner_join(
-    .detection_probability(lfq, model$model_df, lod = 14, by_sample = by_sample),
+  dplyr::inner_join(
+    .detection_probability(lfq, model$model_df, lod = lod, lod_weight = lod_weight),
     cells,
     by = c("protein_Id", "sampleName")
   )
+}
+
+# P of the cells in groups with observations; cells of the first sample lost at random with `rate_first`, of the
+# others with `rate_rest`; `first_sample` flags the first sample's cells
+lw_random_loss_p <- function(rate_first, rate_rest, lod_weight) {
+  lose <- function(data) {
+    first <- data$sampleName == data$sampleName[1]
+    withr::with_seed(1, stats::runif(nrow(data)) < ifelse(first, rate_first, rate_rest))
+  }
+  p <- lw_detection(lose, lod_weight)
   p[p$n_observed > 0, ]
 }
 
 test_that("values missing at random get no weight: P counts only the missing rate above the top quarter's", {
-  for (by_sample in c(FALSE, TRUE)) {
-    p <- lw_random_loss_p(0.2, 0.2, by_sample)
+  for (mode in c("detection", "detection_p0_sample", "tobit")) {
+    p <- lw_random_loss_p(0.2, 0.2, mode)
     # the curve alone gives about 0.2 everywhere
-    expect_lt(mean(p$p_missing), 0.05, label = paste("by_sample", by_sample))
+    expect_lt(mean(p$p_missing), 0.05, label = mode)
   }
 })
 
-test_that("detection_sample takes p0 per sample, so a sample with more random loss gets no extra weight", {
-  p <- lw_random_loss_p(0.4, 0.1, by_sample = TRUE)
-  # with one p0 for all samples, P in the first sample would be about (0.4 - 0.125) / (1 - 0.125) = 0.31
-  expect_lt(mean(p$p_missing[p$first_sample]), 0.15)
+test_that("p0 per sample: a sample with more random loss gets no extra weight", {
+  for (mode in c("detection_p0_sample", "tobit")) {
+    p <- lw_random_loss_p(0.4, 0.1, mode)
+    # with one p0 for all samples, P in the first sample would be about (0.4 - 0.125) / (1 - 0.125) = 0.31
+    expect_lt(mean(p$p_missing[p$first_sample]), 0.15, label = mode)
+  }
+})
+
+test_that("tobit values stay in the data when the loss does not depend on intensity", {
+  p <- lw_random_loss_p(0.2, 0.2, "tobit")
+  # the curve is flat, so the threshold lies at the edge of the observed-data values, not far outside them
+  expect_true(all(is.finite(p$value)))
+  expect_gt(min(p$value), min(p$abundance, na.rm = TRUE) - 1)
+  expect_true(all(p$value <= max(p$abundance, na.rm = TRUE)))
+})
+
+test_that("tobit values follow each sample's detection threshold, the LOD is one value for all", {
+  # every sample loses its values below its 20% quantile, the first sample below its 40% quantile
+  lose <- function(data) {
+    prob <- ifelse(data$sampleName == data$sampleName[1], 0.4, 0.2)
+    threshold <- stats::ave(as.numeric(seq_along(prob)), data$sampleName, FUN = function(i) {
+      stats::quantile(data$abundance[i], prob[i][1])
+    })
+    data$abundance < threshold
+  }
+  tobit <- suppressWarnings(lw_detection(lose, "tobit", lod = 17))
+  missing <- tobit[is.na(tobit$abundance) & tobit$n_observed > 0, ]
+  first <- mean(missing$value[missing$first_sample])
+  others <- mean(missing$value[!missing$first_sample])
+  expect_gt(first, others + 0.5)
+  expect_gt(first, 17.5)
+  detection <- suppressWarnings(lw_detection(lose, "detection", lod = 17))
+  expect_true(all(detection$value == 17))
 })
 
 test_that("rescue is the default and its LOD weight sum counts the LOD rows of rescued proteins", {
@@ -84,7 +119,7 @@ test_that("on complete data every lod_weight mode gives the lm results", {
   lfq <- protein_lfqdata_fixture(with_missing = FALSE)
   columns <- c("protein_Id", "contrast", "estimate", "std.error", "df", "p.value", "FDR")
   lm <- suppressMessages(build_contrast_analysis(lfq, "~ group_", LW_CONTRASTS, "lm"))$get_contrasts()
-  for (mode in c("detection", "detection_sample")) {
+  for (mode in c("detection", "detection_p0_sample", "tobit")) {
     res <- lw_fit(lfq, lod_weight = mode)$get_contrasts()
     expect_equal(res[columns], lm[columns], label = mode)
     expect_true(all(res$lod_weight_sum == 0))
@@ -148,12 +183,12 @@ test_that("the detection curve reads P per cell from the observed-data fit, with
     ) |>
     dplyr::select("protein_Id", "sampleName", "group_", "group_mean", "n_observed")
   by_protein <- dplyr::inner_join(
-    .detection_probability(lfq, model$model_df, lod = 20, by_sample = FALSE),
+    .detection_probability(lfq, model$model_df, lod = 20, lod_weight = "detection"),
     cells,
     by = c("protein_Id", "sampleName")
   )
   by_sample <- dplyr::inner_join(
-    .detection_probability(lfq, model$model_df, lod = 20, by_sample = TRUE),
+    .detection_probability(lfq, model$model_df, lod = 20, lod_weight = "tobit"),
     cells,
     by = c("protein_Id", "sampleName")
   )
@@ -216,6 +251,10 @@ test_that("with intensity-dependent dropout the detection modes bias the group m
   }
   rescue <- group_mean_bias("rescue")
   expect_gt(rescue, 0.1)
-  expect_lt(abs(group_mean_bias("detection")), rescue / 2)
-  expect_lt(abs(group_mean_bias("detection_sample")), rescue / 2)
+  for (mode in c("detection", "detection_p0_sample")) {
+    expect_lt(abs(group_mean_bias(mode)), rescue / 2, label = mode)
+  }
+  # tobit does not use the LOD set near the dropped values; it takes the group mean and the residual standard deviation
+  # from the observed values, which the dropout biases up and down, so it removes less of the bias (0.22 to 0.14)
+  expect_lt(abs(group_mean_bias("tobit")), rescue * 0.75)
 })
