@@ -64,6 +64,12 @@ reference:
   - title: Simulated data
     contents:
       - starts_with("sim_lfq_data")
+  - title: Analysis record
+    desc: The settings and provenance every result carries.
+    contents:
+      - settings
+      - write_record
+      - record_summary
   - title: Utilities
     contents:
       - has_concept("utilities")

@@ -90,6 +90,31 @@ cells <- dplyr::mutate(cells,
   P_tobit = ifelse(predictable, censoring(predict(fit_sample, cells, type = "response"), p0_j[as.character(sample)]), 1),
   v_tobit = ifelse(predictable, tobit_value(x, sigma, t_j), lod)
 )
+
+# posterior: probit curve with a random-loss floor per sample, fitted by maximum likelihood
+design <- model.matrix(~ x + sample, data = cells)
+n_coef <- ncol(design)
+mixture_nll <- function(par) {
+  eta <- drop(design %*% par[seq_len(n_coef)])
+  p0 <- plogis(par[-seq_len(n_coef)])[as.integer(cells$sample)]
+  log_missing <- log(p0 + (1 - p0) * pnorm(eta))
+  log_detected <- log1p(-p0) + pnorm(-eta, log.p = TRUE)
+  -sum(ifelse(cells$missing, log_missing, log_detected))
+}
+start <- glm(missing ~ x, family = binomial(link = "probit"), data = cells)
+mixture <- optim(c(coef(start), rep(0, n_coef - 2), qlogis(pmax(p0_j, 1e-3))), mixture_nll,
+  method = "BFGS", control = list(maxit = 1000))
+coef_m <- mixture$par[seq_len(n_coef)]
+p0_m <- stats::setNames(plogis(mixture$par[-seq_len(n_coef)]), levels(cells$sample))
+s_m <- c(0, coef_m[-(1:2)])
+t_m <- stats::setNames(-(coef_m[[1]] + s_m) / coef_m[["x"]], levels(cells$sample))
+eta <- drop(design %*% coef_m)
+w <- (1 - p0_m[as.integer(cells$sample)]) * pnorm(eta)
+w <- w / (p0_m[as.integer(cells$sample)] + w)
+lambda <- exp(dnorm(eta, log = TRUE) - pnorm(eta, log.p = TRUE))
+k <- pmax(-1, pmin(1, cells$sigma * coef_m[["x"]]))
+cells$v_posterior <- ifelse(cells$predictable, cells$x + w * cells$sigma * k * lambda, lod)
+cells$f_posterior <- ifelse(cells$predictable, pmax(0, w * k^2 * lambda * (eta + w * lambda)), 1)
 ```
 
 | `lod_weight` | proteins refitted | weight $P_{ij}$ of a missing value | value $v_{ij}$ of a missing value |
@@ -253,31 +278,42 @@ ggplot() +
   theme(legend.position = "bottom")
 ```
 
-`"tobit"` fits one curve per sample and removes each sample's $\hat p_{0j}$ (Figure \@ref(fig:sample-curves)). The curve of S1, censored deeper, and its threshold lie higher. S5 loses only more at random, but its curve moves as well: a logistic curve has no floor, so the sample term $s_j$ takes up part of the random loss, and removing $\hat p_{0j}$ does not undo all of it.
+`"tobit"` fits one curve per sample and removes each sample's $\hat p_{0j}$ (Figure \@ref(fig:sample-curves)). The curve of S1, censored deeper, and its threshold lie higher. S5 loses only more at random, but its curve moves as well: a logistic curve has no floor, so the sample term $s_j$ takes up part of the random loss, and removing $\hat p_{0j}$ does not undo all of it. `"posterior"` fits the floor together with the curve (right panel, section [The posterior of a missing cell](#the-posterior-of-a-missing-cell)): S5's random loss goes into its $p_{0j}$, and its threshold falls back in line.
 
 ```{r sample-curves-data}
 grid_j <- merge(grid["x"], data.frame(sample = factor(levels(cells$sample), levels(cells$sample))))
 grid_j$pi <- predict(fit_sample, grid_j, type = "response")
 grid_j$P <- censoring(grid_j$pi, p0_j[as.character(grid_j$sample)])
+grid_j$censored <- pnorm(drop(model.matrix(~ x + sample, data = grid_j) %*% coef_m))
 kinds <- c(S1 = "S1, censored deeper", S5 = "S5, more random loss")
 kind_of <- function(s) ifelse(s %in% names(kinds), kinds[as.character(s)], "other samples")
 grid_j$kind <- kind_of(grid_j$sample)
-panels <- c("missing rate \u03c0_j(x)", "weight P_j(x)")
+panels <- c("tobit: missing rate", "tobit: weight P", "posterior: censoring curve")
 per_sample <- rbind(
   data.frame(grid_j[c("x", "sample", "kind")], panel = panels[1], value = grid_j$pi),
-  data.frame(grid_j[c("x", "sample", "kind")], panel = panels[2], value = grid_j$P)
+  data.frame(grid_j[c("x", "sample", "kind")], panel = panels[2], value = grid_j$P),
+  data.frame(grid_j[c("x", "sample", "kind")], panel = panels[3], value = grid_j$censored)
 )
-thresholds <- data.frame(x = t_j, value = 0.5, sample = names(t_j), panel = panels[2], kind = kind_of(names(t_j)))
+per_sample$panel <- factor(per_sample$panel, panels)
+thresholds <- rbind(
+  data.frame(x = t_j, value = 0.5, sample = names(t_j), panel = panels[2], kind = kind_of(names(t_j))),
+  data.frame(x = t_m, value = 0.5, sample = names(t_m), panel = panels[3], kind = kind_of(names(t_m)))
+)
+thresholds$panel <- factor(thresholds$panel, panels)
 others <- setdiff(names(t_j), names(kinds))
+above <- function(t, s) t[[s]] - stats::median(t[others])
 cap_sample <- sprintf(paste(
-  "The per-sample curves of `\"tobit\"`, `missing ~ x + sample`. Left: the missing rate; right: the weight P after",
-  "removing each sample's p0 (S5: %.2f, the others %.2f to %.2f); points: the thresholds t_j, where P = 1/2.",
-  "The threshold of S1 lies %.1f, that of S5 %.1f above the median of the other samples."
-), p0_j[["S5"]], min(p0_j[others]), max(p0_j[others]), t_j[["S1"]] - stats::median(t_j[others]),
-t_j[["S5"]] - stats::median(t_j[others]))
+  "Per-sample detection curves; points: the thresholds t_j, where the censoring probability is 1/2.",
+  "Left and middle: `\"tobit\"`, `missing ~ x + sample`, its missing rate and its weight P after removing each",
+  "sample's p0 (S5: %.2f, the others %.2f to %.2f). Right: `\"posterior\"`, the probit curve without its",
+  "random-loss floor, which it fits along (S5: p0 = %.2f, the others %.2f to %.2f).",
+  "Above the median threshold of the other samples, `\"tobit\"` puts S1 %.1f and S5 %.1f higher,",
+  "`\"posterior\"` S1 %.1f and S5 %.1f."
+), p0_j[["S5"]], min(p0_j[others]), max(p0_j[others]), p0_m[["S5"]], min(p0_m[others]), max(p0_m[others]),
+above(t_j, "S1"), above(t_j, "S5"), above(t_m, "S1"), above(t_m, "S5"))
 ```
 
-```{r sample-curves, fig.width = 8, fig.cap = cap_sample}
+```{r sample-curves, fig.width = 9, fig.cap = cap_sample}
 ggplot(per_sample, aes(x = x, y = value, group = sample, colour = kind)) +
   geom_line(linewidth = 0.8) +
   geom_point(data = thresholds, size = 2) +
@@ -449,7 +485,7 @@ ggplot(posterior_long, aes(x = x_minus_t, y = value, colour = curve)) +
 
 # The refit of one protein
 
-Figure \@ref(fig:refit-example) shows the refit of one simulated protein with one missing value, under `"detection"` and `"tobit"`. The entered value moves its group's mean by $P_{ij}$ times its distance to the mean, divided by $n_{ig} + P_{ij}$. In the residual variance $\tilde\sigma_i^2$ it adds $P_{ij} \tilde r_{ij}^2$ to the residual sum of squares but no degree of freedom. The entered value lies below the group's observed values by construction, at the LOD or near $t_j$, so its residual is a shift rather than noise, and $\tilde\sigma_i$ comes out larger than $\hat\sigma_i$. `"posterior"` leaves the entered values out of $\tilde\sigma_i$.
+Figure \@ref(fig:refit-example) shows the refit of one simulated protein with one missing value, under `"detection"`, `"tobit"` and `"posterior"`. The entered value moves its group's mean by $P_{ij}$ times its distance to the mean, divided by $n_{ig} + P_{ij}$. In the residual variance $\tilde\sigma_i^2$ it adds $P_{ij} \tilde r_{ij}^2$ to the residual sum of squares but no degree of freedom. The entered value lies below the group's observed values by construction, at the LOD or near $t_j$, so its residual is a shift rather than noise, and $\tilde\sigma_i$ comes out larger than $\hat\sigma_i$. `"posterior"` enters the value with weight 1 at its posterior mean, which lies near $x_{ij}$ when the cell was more likely lost at random, and leaves it out of $\tilde\sigma_i$.
 
 ```{r refit-data}
 candidates <- cells |>
@@ -468,45 +504,52 @@ trt <- example$y[example$group == "Trt"]
 mean_observed <- mean(ctrl)
 mean_detection <- (sum(ctrl) + entered$P_detection * lod) / (length(ctrl) + entered$P_detection)
 mean_tobit <- (sum(ctrl) + entered$P_tobit * entered$v_tobit) / (length(ctrl) + entered$P_tobit)
+mean_posterior <- (sum(ctrl) + entered$v_posterior) / (length(ctrl) + 1)
 r_tobit <- entered$v_tobit - mean_tobit
 df_example <- length(ctrl) + length(trt) - 2
 rss_observed <- sum((ctrl - mean_observed)^2) + sum((trt - mean(trt))^2)
 rss_tobit <- sum((ctrl - mean_tobit)^2) + sum((trt - mean(trt))^2)
-modes <- c("observed-data fit", "detection: LOD", "tobit: Tobit value")
+rss_posterior <- sum((ctrl - mean_posterior)^2) + sum((trt - mean(trt))^2)
+modes <- c("observed-data fit", "detection: LOD", "tobit: Tobit value", "posterior: posterior mean")
+mode_colours <- stats::setNames(c("black", "#D55E00", "#0072B2", "#009E73"), modes)
 means <- data.frame(
-  from = c(0.6, 0.6, 0.6, 4.6),
-  to = c(4.4, 4.4, 4.4, 8.4),
-  mean = c(mean_observed, mean_detection, mean_tobit, mean(trt)),
+  from = c(0.6, 0.6, 0.6, 0.6, 4.6),
+  to = c(4.4, 4.4, 4.4, 4.4, 8.4),
+  mean = c(mean_observed, mean_detection, mean_tobit, mean_posterior, mean(trt)),
   mode = factor(c(modes, modes[1]), modes)
 )
 entered_points <- data.frame(
-  sample = as.integer(entered$sample),
-  value = c(lod, entered$v_tobit),
-  P = c(entered$P_detection, entered$P_tobit),
-  mode = factor(modes[2:3], modes)
+  sample = as.integer(entered$sample) + c(-0.15, 0, 0.15),
+  value = c(lod, entered$v_tobit, entered$v_posterior),
+  weight = c(entered$P_detection, entered$P_tobit, 1),
+  mode = factor(modes[2:4], modes)
 )
 cap_refit <- sprintf(paste(
   "Refit of protein %s, missing in %s. Black: observed values and the observed-data fit.",
-  "The missing value enters at the LOD with P = %.2f (`\"detection\"`, orange) or at the Tobit value with",
-  "P = %.2f (`\"tobit\"`, blue); the lines are the group means of each fit. The residual r of the Tobit value",
+  "The missing value enters at the LOD with P = %.2f (`\"detection\"`, orange), at the Tobit value with",
+  "P = %.2f (`\"tobit\"`, blue), or at its posterior mean with weight 1 and information f = %.2f",
+  "(`\"posterior\"`, green); the lines are the group means of each fit. The residual r of the Tobit value",
   "adds $P r^2$ = %.3f to the residual sum of squares of the observed values (%.3f, %d degrees of freedom):",
-  "$\\tilde\\sigma$ = %.2f against $\\hat\\sigma$ = %.2f."
-), entered$protein, entered$sample, entered$P_detection, entered$P_tobit, entered$P_tobit * r_tobit^2, rss_tobit,
-df_example, sqrt((rss_tobit + entered$P_tobit * r_tobit^2) / df_example), sqrt(rss_observed / df_example))
+  "$\\tilde\\sigma$ = %.2f against $\\hat\\sigma$ = %.2f. `\"posterior\"` counts the observed residuals only:",
+  "$\\tilde\\sigma$ = %.2f."
+), entered$protein, entered$sample, entered$P_detection, entered$P_tobit, entered$f_posterior,
+entered$P_tobit * r_tobit^2, rss_tobit, df_example, sqrt((rss_tobit + entered$P_tobit * r_tobit^2) / df_example),
+sqrt(rss_observed / df_example), sqrt(rss_posterior / df_example))
 ```
 
 ```{r refit-example, fig.height = 4.5, fig.cap = cap_refit}
 ggplot() +
   geom_segment(data = means, aes(x = from, xend = to, y = mean, yend = mean, colour = mode), linewidth = 0.8) +
   geom_point(data = example[!example$missing, ], aes(x = as.integer(sample), y = y), size = 2.5) +
-  geom_point(data = entered_points, aes(x = sample, y = value, colour = mode, size = P), shape = 1, stroke = 1.2) +
-  annotate("segment", x = entered_points$sample[2] + 0.15, xend = entered_points$sample[2] + 0.15,
+  geom_point(data = entered_points, aes(x = sample, y = value, colour = mode, size = weight), shape = 1,
+    stroke = 1.2) +
+  annotate("segment", x = entered_points$sample[2] - 0.08, xend = entered_points$sample[2] - 0.08,
     y = entered$v_tobit, yend = mean_tobit, colour = "#0072B2", linetype = "dotted") +
-  annotate("text", x = entered_points$sample[2] + 0.25, y = (entered$v_tobit + mean_tobit) / 2, label = "r",
-    colour = "#0072B2", hjust = 0, size = 3.5) +
+  annotate("text", x = entered_points$sample[2] - 0.12, y = (entered$v_tobit + mean_tobit) / 2, label = "r",
+    colour = "#0072B2", hjust = 1, size = 3.5) +
   scale_x_continuous(breaks = 1:8, labels = levels(cells$sample)) +
-  scale_colour_manual(values = stats::setNames(c("black", "#D55E00", "#0072B2"), modes), name = NULL) +
-  scale_size_area(max_size = 6, limits = c(0, 1), breaks = c(0.25, 0.5, 1), name = "weight P") +
+  scale_colour_manual(values = mode_colours, name = NULL) +
+  scale_size_area(max_size = 6, limits = c(0, 1), breaks = c(0.25, 0.5, 1), name = "weight in the estimate") +
   labs(x = "Ctrl (S1-S4) | Trt (S5-S8)", y = "response (log2)") +
   theme_bw() +
   theme(legend.position = "bottom", legend.box = "vertical")
