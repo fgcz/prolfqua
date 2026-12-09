@@ -444,3 +444,54 @@ test_that("get_rank scores by signed -log10 p-value; filter_significant is one-s
   )
   expect_identical(directional$filter_significant(FDR_threshold = 0.05, diff_threshold = 1)$protein_Id, "P1")
 })
+
+test_that("paired-design contrasts equal the lm coefficient when a value or a whole sample is missing", {
+  sim <- sim_lfq_data(level = "protein", n_proteins = 10, paired = TRUE, with_missing = FALSE, seed = 3)
+  first <- sort(unique(sim$data$protein_Id))[1]
+  # the first protein's fit supplied the linear functions of every protein; one missing value biased all of them
+  one_missing <- sim$data[!(sim$data$protein_Id == first & sim$data$group_ == "A" & sim$data$subject_ == "P1"), ]
+  # a pair incomplete in the design: the levels are averaged over the same subjects, not the observed cells
+  pair_missing <- sim$data[!(sim$data$group_ == "Ctrl" & sim$data$subject_ == "P4"), ]
+  lm_coefficient <- function(data) {
+    vapply(
+      split(data, data$protein_Id),
+      function(x) {
+        x$group_ <- stats::relevel(factor(x$group_), "Ctrl")
+        unname(stats::coef(stats::lm(abundance ~ group_ + subject_, data = x, weights = nrPeptides))["group_A"])
+      },
+      numeric(1)
+    )
+  }
+  for (data in list(one_missing, pair_missing)) {
+    lfq <- LFQData$new(data, sim$config)
+    expected <- lm_coefficient(data)
+    for (method in c("lm", "lm_impute", "deqms", "limma")) {
+      facade <- suppressMessages(
+        build_contrast_analysis(lfq, "~ group_ + subject_", c(A_vs_Ctrl = "group_A - group_Ctrl"), method = method)
+      )
+      # DEqMS's loess over ten proteins
+      result <- muffle_warnings_matching(facade$get_contrasts(), "moderated_p_deqms_long")
+      result <- result[order(result$protein_Id), ]
+      expect_equal(result$estimate, unname(expected), tolerance = 1e-8, label = method)
+    }
+  }
+})
+
+test_that("an lmer fit with an empty interaction cell estimates the observed cells and no margin over the empty one", {
+  skip_if_not_installed("lmerTest")
+  cells <- expand.grid(dose = c("hi", "lo"), time = c("t1", "t2"), replicate = 1:3, peptide = c("p1", "p2", "p3"))
+  cells <- cells[!(cells$dose == "lo" & cells$time == "t2"), ]
+  withr::with_seed(1, cells$y <- 20 + (cells$dose == "lo") + 0.5 * (cells$time == "t2") + stats::rnorm(nrow(cells)))
+  fit <- suppressMessages(lmerTest::lmer(y ~ dose * time + (1 | peptide), data = cells))
+  expect_false("doselo:timet2" %in% names(lme4::fixef(fit)))
+
+  linfct <- .linfct_from_model(fit, as_list = FALSE)
+  result <- .compute_lmer_contrast(fit, linfct)
+  estimate <- stats::setNames(result$estimate, result$lhs)
+  fixef <- lme4::fixef(fit)
+  expect_equal(unname(estimate["dosehi:timet2"]), unname(fixef["(Intercept)"] + fixef["timet2"]))
+  expect_equal(unname(estimate["doselo:timet1"]), unname(fixef["(Intercept)"] + fixef["doselo"]))
+  # margins and cells that need the dropped coefficient are not estimable
+  expect_true(all(is.na(estimate[c("doselo:timet2", "doselo", "timet2")])))
+  expect_false(anyNA(estimate[c("dosehi", "timet1", "dosehi:timet1")]))
+})

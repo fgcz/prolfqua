@@ -534,7 +534,7 @@
 #' @noRd
 #' @export
 .fit_group_means.default <- function(fit, contrast_fun, level) {
-  # Cell means align with observed factor combinations; marginal means do not.
+  # One mean per cell of the reference grid, also for cells without observations; marginal means are not cells.
   linear <- .linfct_from_model(fit)$linfct_interactions
   estimates <- contrast_fun(fit, linear)
   margin <- stats::qt((1 + level) / 2, estimates$df) * estimates$std.error

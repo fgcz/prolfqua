@@ -82,18 +82,12 @@ test_that("failed contrasts report how many proteins were dropped", {
   )
 })
 
-test_that("mixed-model contrast dimension mismatches warn", {
-  skip_if_not_installed("lmerTest")
-  skip_if_not_installed("lme4")
-  model <- lmerTest::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
-  expect_warning(.compute_lmer_contrast(model, matrix(1, 1, 3)), "rank-deficient")
-})
-
 test_that("empty mixed-model contrasts warn", {
   skip_if_not_installed("lmerTest")
   skip_if_not_installed("lme4")
   model <- lmerTest::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
-  expect_warning(.compute_lmer_contrast(model, matrix(numeric(), 0, 2)), "No estimable contrast")
+  empty <- matrix(numeric(), 0, 2, dimnames = list(NULL, names(lme4::fixef(model))))
+  expect_warning(.compute_lmer_contrast(model, empty), "No estimable contrast")
 })
 
 test_that("heatmaps warn when every feature has zero variation", {

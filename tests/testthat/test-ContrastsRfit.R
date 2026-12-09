@@ -159,9 +159,8 @@ test_that("rfit restores names when it falls back to the null model", {
   # Two groups whose medians do not separate: Rfit's rank fit is no better
   # than the intercept-only model, so rfit() returns the UNNAMED fallback
   # `c(median(y), 0)` at full QR rank. The adapter must restore the
-  # coefficient names from the design matrix, otherwise .linfct_from_model()
-  # -> .model_coeff_matrix() propagates NULL column names and the contrast
-  # path crashes in tibble::as_tibble() ("Columns must be named").
+  # coefficient names from the design matrix, otherwise the contrast path
+  # cannot match the linear-function columns to the coefficients.
   d <- data.frame(
     y = c(13, 15, 17, 14, 15, 16),
     G_ = factor(rep(c("T", "CT"), each = 3))

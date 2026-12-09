@@ -506,14 +506,17 @@ test_that("borrowing a covariance from fits with different coefficients falls ba
   expect_identical(borrowed$method, "sigma")
 })
 
-test_that("an lmer contrast with more weights than fixed effects warns and gives NA", {
+test_that("an lmer contrast row weighting a column the fit lacks is NA, the other rows are estimated", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("lmerTest")
   mb <- muffle_warnings_matching(.sim_make_model_lmer("interaction"), single_peptide_warning)
   linfct <- .linfct_from_model(mb)$linfct_factors
-  wider <- cbind(linfct, extra = 0)
-  expect_warning(res <- .compute_lmer_contrast(mb, wider), "The model is rank-deficient")
-  expect_true(is.na(res))
+  wider <- cbind(linfct, extra = c(1, rep(0, nrow(linfct) - 1)))
+  res <- .compute_lmer_contrast(mb, wider)
+  expected <- .compute_lmer_contrast(mb, linfct)
+  expect_identical(res$lhs, rownames(linfct))
+  expect_true(all(is.na(res[1, c("estimate", "std.error", "p.value")])))
+  expect_equal(res[-1, ], expected[-1, ])
 })
 
 test_that("limpa in impute_only mode says that it draws no aggregation plots", {

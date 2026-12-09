@@ -33,29 +33,25 @@ parse_contrast_sides <- function(contrasts) {
   if (inherits(m, "lmerModLmerTest")) lme4::fixef(m) else stats::coef(m)
 }
 
-#' Represent observed factor-level combinations as coefficient weights
+#' Coefficient weights of every combination of the fit's factor levels (its reference grid)
+#'
+#' The grid holds every combination of the levels the fit saw, also combinations without an observation, so a level
+#' mean averages over the same levels of the other factors in every fit. The weights are the fixed-effect design
+#' rows of the grid; a column the fit dropped (lmer, aliased) stays, so a row weighting it is not estimable.
 #' @param m fitted regression model
 #' @noRd
 .model_coeff_matrix <- function(m) {
   # lm-like fits (lm, rlm, rfit, logistf, ...) keep their data in `model`
   data <- if (inherits(m, "lmerModLmerTest")) m@frame else m$model
-  coeffs <- .model_coefficients(m)
-  interaction_columns <- intersect(attributes(terms(m))$term.labels, colnames(data))
-  data <- .make_interaction_column(data, interaction_columns, sep = ":")
-
-  inter <- unique(data$interaction)
-  coeff_matrix <- matrix(0, nrow = length(inter), ncol = length(coeffs))
-  rownames(coeff_matrix) <- inter
-  colnames(coeff_matrix) <- names(coeffs)
-  coeff_matrix[, 1] <- 1
-  non_intercept_coeffs <- coeffs[-1]
-  for (i in seq_along(non_intercept_coeffs)) {
-    # the grep is needed to extract coefficients of interaction terms belonging to a factor
-    # I am using wor boundaries "\\b" to allow for factor levels that are substrings.
-    position_index <- grep(paste0("\\b", names(non_intercept_coeffs)[i], "\\b"), inter)
-    coeff_matrix[position_index, i + 1] <- 1
-  }
-  list(coeff_matrix = coeff_matrix, coeffs = coeffs)
+  fixed <- stats::delete.response(stats::terms(m))
+  factors <- intersect(attr(fixed, "term.labels"), colnames(data))
+  grid <- expand.grid(lapply(data[factors], function(x) levels(factor(x))), KEEP.OUT.ATTRS = FALSE)
+  design <- stats::model.matrix(fixed, grid)
+  matrix(
+    design,
+    nrow = nrow(design),
+    dimnames = list(as.character(.make_interaction_column(grid, factors, sep = ":")$interaction), colnames(design))
+  )
 }
 
 
@@ -75,10 +71,11 @@ parse_contrast_sides <- function(contrasts) {
 
 #' Get group-level linear functions from a fitted model
 #'
-#' @details The fitted model supplies its coefficient names and observed
-#'   categorical factor combinations. Each combination is expressed as weights
-#'   on the fitted coefficients; weights for an individual factor level are
-#'   averaged equally over the observed combinations containing that level.
+#' @details The fitted model supplies its fixed-effect terms and the levels of
+#'   its categorical factors. Every combination of these levels, observed or
+#'   not, is expressed as weights on the design columns; weights for an
+#'   individual factor level are averaged equally over the combinations
+#'   containing that level (the emmeans reference grid).
 #'   Thus \code{linfct_factors} describes marginal factor-level means and
 #'   \code{linfct_interactions} describes cell means. With treatment coding,
 #'   a reference-level mean includes the intercept; a non-reference mean also
@@ -89,14 +86,14 @@ parse_contrast_sides <- function(contrasts) {
 #' @param as_list if TRUE, return the factor and interaction matrices as a list; if FALSE, as one matrix
 #' @param m linear model
 #' @return if `as_list = TRUE`, a list with the matrices `linfct_factors` (one row per factor level) and
-#'   `linfct_interactions` (one row per observed factor combination), each with one column per model coefficient;
+#'   `linfct_interactions` (one row per factor combination), each with one column per design column;
 #'   otherwise the two matrices bound by rows into a single matrix
 #' @srrstats {RE1.1} The article and linfct details show treatment-coded designs, cell means and tested interaction
 #'   weights.
 #' @noRd
 .linfct_from_model <- function(m, as_list = TRUE) {
-  coeff_result <- .model_coeff_matrix(m)
-  sorted_coeff_matrix <- coeff_result$coeff_matrix[order(rownames(coeff_result$coeff_matrix)), ]
+  coeff_matrix <- .model_coeff_matrix(m)
+  sorted_coeff_matrix <- coeff_matrix[order(rownames(coeff_matrix)), ]
 
   l_factors <- .coeff_weights_factor_levels(sorted_coeff_matrix)
   linfct_factors <- l_factors |>
@@ -381,30 +378,30 @@ parse_contrast_sides <- function(contrasts) {
 #' @param model mixed effects model
 #' @param linfct linear function
 #' @param ddf method to determine denominator degrees of freedom
+#' @details Columns of `linfct` are matched to the fixed effects by name. A row with weight on a design column the fit
+#'   dropped (rank-deficient fixed effects) is not estimable and gets `NA`.
 #' @return a tibble with one row per row of `linfct` and columns `lhs`, `estimate`, `std.error`, `df`,
-#'   `statistic`, `conf.low`, `conf.high`, `p.value` and `sigma`; `NA` (with a warning) if `linfct` has no rows or
-#'   the model is rank-deficient
+#'   `statistic`, `conf.low`, `conf.high`, `p.value` and `sigma`; `NA` (with a warning) if no row is estimable
 #' @noRd
 .compute_lmer_contrast <- function(model, linfct, ddf = c("Satterthwaite", "Kenward-Roger")) {
   ddf <- match.arg(ddf)
-  if (nrow(linfct) == 0L) {
-    # `linfct_matrix_contrasts()` drops a contrast whose coefficients this
-    # model does not carry, and for some proteins that leaves nothing at all.
+  fixed <- names(lme4::fixef(model))
+  dropped <- linfct[, setdiff(colnames(linfct), fixed), drop = FALSE]
+  estimable <- rowSums(!.is_zero(dropped)) == 0
+  if (!any(estimable)) {
     # `lmerTest::contest()` indexes `1:nrow(L)`, so an empty matrix reaches
     # `L[1, ]` and aborts the whole run with "subscript out of bounds".
-    # Nothing is estimable here, so report it like a rank-deficient model.
     warning("No estimable contrast for this model.")
     return(NA)
   }
-  if (length(lme4::fixef(model)) != ncol(linfct)) {
-    warning("The model is rank-deficient.")
-    return(NA) # catch rank defficient
-  } else {
-    res <- lmerTest::contest(model, linfct, joint = FALSE, confint = TRUE, ddf = ddf)
-  }
-  res <- tibble::as_tibble(res, rownames = "lhs")
-  res$sigma <- sigma(model)
-  res <- res |>
+  res <- lmerTest::contest(
+    model,
+    linfct[estimable, fixed, drop = FALSE],
+    joint = FALSE,
+    confint = TRUE,
+    ddf = ddf
+  )
+  res <- tibble::as_tibble(res, rownames = "lhs") |>
     dplyr::rename(
       estimate = "Estimate",
       std.error = "Std. Error",
@@ -413,7 +410,9 @@ parse_contrast_sides <- function(contrasts) {
       conf.low = "lower",
       conf.high = "upper"
     )
-  res
+  res <- dplyr::bind_rows(res, tibble::tibble(lhs = rownames(linfct)[!estimable]))
+  res$sigma <- sigma(model)
+  res[match(rownames(linfct), res$lhs), ]
 }
 
 # computing contrast ----
