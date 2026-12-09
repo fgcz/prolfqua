@@ -45,8 +45,8 @@
 #'   mixed models at population level, without random effects) and `imputed` (the feature's fit is a
 #'   limit-of-detection refit). Hurdle results predict per component.
 #'   The fit status counts features that did not converge (`not_converged`). Per feature, `converged` and
-#'   `iterations` are columns of the model table: `analysis$model$model_df` for per-feature backends,
-#'   `analysis$model$models$model_df` for `firth`; hurdle results keep one table per component
+#'   `iterations` are columns of the model table `analysis$model$model_df` of per-feature backends; hurdle results
+#'   keep one table per component
 #'   (`analysis$contrast$intensity$model`, `analysis$contrast$detection$model`). Matrix backends (limma, deqms,
 #'   limpa) keep no per-feature status.
 #' @name prolfqua_analysis_methods

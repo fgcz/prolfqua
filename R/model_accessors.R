@@ -198,13 +198,6 @@
   dplyr::ungroup(model$model_df[model$model_df$has_model_fit, , drop = FALSE])
 }
 
-#' @rdname dot-model_fits
-#' @noRd
-#' @export
-.model_fits.ModelFirth <- function(model) {
-  dplyr::ungroup(model$models$model_df[model$models$model_df$has_model_fit, , drop = FALSE])
-}
-
 #' Explain why a combined hurdle result has no single fitted model
 #' @noRd
 .model_not_available <- function() {
@@ -245,11 +238,6 @@
   )
   result[seq_len(min(n, nrow(result))), , drop = FALSE]
 }
-
-#' @rdname dot-model_coef
-#' @noRd
-#' @export
-.model_coef.ModelFirth <- function(model, n = Inf) .model_coef.Model(model, n)
 
 #' @rdname dot-model_coef
 #' @noRd
@@ -318,11 +306,6 @@
 #' @rdname dot-model_vcov
 #' @noRd
 #' @export
-.model_vcov.ModelFirth <- function(model) .model_vcov.Model(model)
-
-#' @rdname dot-model_vcov
-#' @noRd
-#' @export
 .model_vcov.ModelLimma <- function(model) {
   fit <- limma::eBayes(model$fit, trend = model$trend, robust = model$robust)
   # the coefficients coef() reports: a protein with an empty group has aliased (NA) ones, the others are estimated
@@ -363,11 +346,6 @@
 #' @rdname dot-model_nobs
 #' @noRd
 #' @export
-.model_nobs.ModelFirth <- function(model) .model_nobs.Model(model)
-
-#' @rdname dot-model_nobs
-#' @noRd
-#' @export
 .model_nobs.ModelLimma <- function(model) dplyr::bind_cols(model$rowdata, nobs = unname(rowSums(model$observed)))
 
 #' @rdname dot-model_nobs
@@ -384,11 +362,6 @@
 #' @noRd
 #' @export
 .model_formula.Model <- function(model) model$model_strategy$formula
-
-#' @rdname dot-model_formula
-#' @noRd
-#' @export
-.model_formula.ModelFirth <- function(model) model$models$strategy$formula
 
 #' @rdname dot-model_formula
 #' @noRd
@@ -423,11 +396,6 @@
 #' @noRd
 #' @export
 .model_fit_status.Model <- function(model) .fit_status_table(model$model_df)
-
-#' @rdname dot-model_fit_status
-#' @noRd
-#' @export
-.model_fit_status.ModelFirth <- function(model) .fit_status_table(model$models$model_df)
 
 #' Identify matrix-model features with imputed responses
 #' @param model a ModelLimma adapter
@@ -500,11 +468,6 @@
   )
   .bind_fit_results(fits, model$feature_id, results, prototype)
 }
-
-#' @rdname dot-model_values
-#' @noRd
-#' @export
-.model_values.ModelFirth <- function(model, lfqdata) .model_values.Model(model, lfqdata)
 
 #' @rdname dot-model_values
 #' @noRd
@@ -587,23 +550,6 @@
   )
 }
 
-#' Bind selected features' group means using the appropriate contrast strategy
-#' @param model a per-feature model adapter
-#' @param features identifiers in the first feature column
-#' @param level confidence level
-#' @param contrast_fun the model strategy's contrast evaluator
-#' @noRd
-.group_means_from_fits <- function(model, features, level, contrast_fun) {
-  fits <- .model_fits(model)
-  fits <- fits[fits[[model$feature_id[1]]] %in% features, , drop = FALSE]
-  .bind_fit_results(
-    fits,
-    model$feature_id,
-    lapply(fits$linear_model, .fit_group_means, contrast_fun = contrast_fun, level = level),
-    tibble::tibble(group = character(), estimate = double(), conf.low = double(), conf.high = double())
-  )
-}
-
 #' Group means and confidence limits for selected model features
 #' @param model a model adapter
 #' @param features identifiers in the first feature column
@@ -615,14 +561,14 @@
 #' @noRd
 #' @export
 .model_group_means.Model <- function(model, features, level = 0.95) {
-  .group_means_from_fits(model, features, level, model$model_strategy$contrast_fun)
-}
-
-#' @rdname dot-model_group_means
-#' @noRd
-#' @export
-.model_group_means.ModelFirth <- function(model, features, level = 0.95) {
-  .group_means_from_fits(model, features, level, model$models$strategy$contrast_fun)
+  fits <- .model_fits(model)
+  fits <- fits[fits[[model$feature_id[1]]] %in% features, , drop = FALSE]
+  .bind_fit_results(
+    fits,
+    model$feature_id,
+    lapply(fits$linear_model, .fit_group_means, contrast_fun = model$model_strategy$contrast_fun, level = level),
+    tibble::tibble(group = character(), estimate = double(), conf.low = double(), conf.high = double())
+  )
 }
 
 #' @rdname dot-model_group_means
@@ -733,7 +679,6 @@
 #' @noRd
 .model_predict <- function(model, newdata) UseMethod(".model_predict")
 
-
 #' @rdname dot-model_predict
 #' @noRd
 #' @export
@@ -753,11 +698,6 @@
   }
   dplyr::mutate(newdata, prediction = prediction, imputed = imputed)
 }
-
-#' @rdname dot-model_predict
-#' @noRd
-#' @export
-.model_predict.ModelFirth <- function(model, newdata) .model_predict.Model(model, newdata)
 
 #' @rdname dot-model_predict
 #' @noRd

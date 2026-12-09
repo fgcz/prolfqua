@@ -43,9 +43,9 @@ test_that("Firth coefficient tables skip failed fits", {
   sim <- sim_lfq_data(n_proteins = 5, weight_missing = 0.5, seed = 3)
   model <- build_model_glm_protein(LFQData$new(sim$data, sim$config), "~ group_")
   before <- model$get_coefficients()
-  failed <- model$models$model_df$protein_Id[1]
-  model$models$model_df$has_model_fit[1] <- FALSE
-  model$models$model_df$linear_model[[1]] <- "failed"
+  failed <- model$model_df$protein_Id[1]
+  model$model_df$has_model_fit[1] <- FALSE
+  model$model_df$linear_model[[1]] <- "failed"
   expect_equal(model$get_coefficients(), before[before$protein_Id != failed, ])
 })
 

@@ -1,3 +1,9 @@
+# prolfqua 1.26.0
+
+## Breaking changes
+
+- `firth` models are `Model` objects like the other per-feature models: the model table is `analysis$model$model_df` (was `analysis$model$models$model_df`) and the strategy `analysis$model$model_strategy` (was `$models$strategy`). Their contrasts use the same Wald test code as `lm`; `get_linfct()` of Firth contrasts returns one matrix per fit, as `Contrasts$get_linfct(global = FALSE)` does. Results are unchanged. No package of the ecosystem read `$models`.
+
 # prolfqua 1.25.1
 
 ## Performance

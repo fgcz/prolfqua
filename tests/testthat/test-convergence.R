@@ -179,14 +179,14 @@ test_that("a logistf iteration limit reaches logistf through build_contrast_anal
   contrasts <- c(AvsC = "group_A - group_Ctrl")
 
   default <- suppressWarnings(build_contrast_analysis(protein, "~ group_", contrasts, "firth"))
-  expect_true(all(default$model$models$model_df$converged))
+  expect_true(all(default$model$model_df$converged))
 
   expect_warning(
     limited <- build_contrast_analysis(protein, "~ group_", contrasts, list(name = "firth", control = list(maxit = 1))),
     "Maximum number of iterations",
     class = "prolfqua_fit_failed"
   )
-  model_df <- limited$model$models$model_df
+  model_df <- limited$model$model_df
   expect_false(any(model_df$converged))
   expect_true(all(model_df$iterations <= 1L))
 })

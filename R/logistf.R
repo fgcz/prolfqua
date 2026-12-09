@@ -51,17 +51,16 @@ build_model_glm_protein <- function(lfqdata, modelstr, control = list()) {
   }
   .assert_aggregated_facade_input(data, "build_model_logistf")
   strategy <- strategy_logistf(formula, control = control)
-  models <- .model_analyse(
+  model_df <- .model_analyse(
     data$data_long(),
     strategy,
     model_name = "logistf",
     label = "firth",
     feature_id = data$feature_id()
-  )
-  models$strategy <- strategy
-  model <- ModelFirth$new(models, feature_id = data$feature_id())
+  )$model_df
+  model <- ModelFirth$new(model_df, strategy, "modelFirth", feature_id = data$feature_id())
   .add_model_step(model, strategy, list(data$get_record()))
-  .record_model_fits(model$get_record(), models$model_df, data$feature_id(), strategy)
+  .record_model_fits(model$get_record(), model_df, data$feature_id(), strategy)
   model$get_record()$report()
   model
 }

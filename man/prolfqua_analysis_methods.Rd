@@ -109,8 +109,8 @@ crossproduct. Failed matrix fits are omitted.
 mixed models at population level, without random effects) and \code{imputed} (the feature's fit is a
 limit-of-detection refit). Hurdle results predict per component.
 The fit status counts features that did not converge (\code{not_converged}). Per feature, \code{converged} and
-\code{iterations} are columns of the model table: \code{analysis$model$model_df} for per-feature backends,
-\code{analysis$model$models$model_df} for \code{firth}; hurdle results keep one table per component
+\code{iterations} are columns of the model table \code{analysis$model$model_df} of per-feature backends; hurdle results
+keep one table per component
 (\code{analysis$contrast$intensity$model}, \code{analysis$contrast$detection$model}). Matrix backends (limma, deqms,
 limpa) keep no per-feature status.
 }
