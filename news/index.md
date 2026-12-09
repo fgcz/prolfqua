@@ -1,5 +1,31 @@
 # Changelog
 
+## prolfqua 1.26.0
+
+### Breaking changes
+
+- `firth` models are `Model` objects like the other per-feature models:
+  the model table is `analysis$model$model_df` (was
+  `analysis$model$models$model_df`) and the strategy
+  `analysis$model$model_strategy` (was `$models$strategy`). Their
+  contrasts use the same Wald test code as `lm`; `get_linfct()` of Firth
+  contrasts returns one matrix per fit, as
+  `Contrasts$get_linfct(global = FALSE)` does. Results are unchanged. No
+  package of the ecosystem read `$models`.
+
+## prolfqua 1.25.1
+
+### Performance
+
+- Per-feature fits, contrasts and aggregation fits no longer capture
+  output and warnings of every fit; only a fit that warns runs a second
+  time with capture, so its warnings are recorded as before. At 2000
+  proteins: `lm_impute` build 1.24 to 0.93 s and `get_contrasts()` 0.69
+  to 0.49 s, `lm` 0.95 to 0.74 s and 0.69 to 0.42 s, `rlm` (54 fits
+  warn) 2.18 to 1.99 s and 0.65 to 0.44 s. Results and recorded warnings
+  are unchanged. The strategies’ `model_fun()` no longer takes a
+  progress bar; the fit loop advances it.
+
 ## prolfqua 1.25.0
 
 ### Breaking changes

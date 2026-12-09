@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.25.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.26.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,21 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.26.0" id="prolfqua-1260">prolfqua 1.26.0<a class="anchor" aria-label="anchor" href="#prolfqua-1260"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-1-26-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-26-0"></a></h3>
+<ul><li>
+<code>firth</code> models are <code>Model</code> objects like the other per-feature models: the model table is <code>analysis$model$model_df</code> (was <code>analysis$model$models$model_df</code>) and the strategy <code>analysis$model$model_strategy</code> (was <code>$models$strategy</code>). Their contrasts use the same Wald test code as <code>lm</code>; <code>get_linfct()</code> of Firth contrasts returns one matrix per fit, as <code>Contrasts$get_linfct(global = FALSE)</code> does. Results are unchanged. No package of the ecosystem read <code>$models</code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.25.1" id="prolfqua-1251">prolfqua 1.25.1<a class="anchor" aria-label="anchor" href="#prolfqua-1251"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-25-1">Performance<a class="anchor" aria-label="anchor" href="#performance-1-25-1"></a></h3>
+<ul><li>Per-feature fits, contrasts and aggregation fits no longer capture output and warnings of every fit; only a fit that warns runs a second time with capture, so its warnings are recorded as before. At 2000 proteins: <code>lm_impute</code> build 1.24 to 0.93 s and <code>get_contrasts()</code> 0.69 to 0.49 s, <code>lm</code> 0.95 to 0.74 s and 0.69 to 0.42 s, <code>rlm</code> (54 fits warn) 2.18 to 1.99 s and 0.65 to 0.44 s. Results and recorded warnings are unchanged. The strategies’ <code>model_fun()</code> no longer takes a progress bar; the fit loop advances it.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.25.0" id="prolfqua-1250">prolfqua 1.25.0<a class="anchor" aria-label="anchor" href="#prolfqua-1250"></a></h2>
 <div class="section level3">

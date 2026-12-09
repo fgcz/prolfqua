@@ -83,17 +83,13 @@ message.
 
 #### Usage
 
-    StrategyBase$model_fun(x, pb)
+    StrategyBase$model_fun(x)
 
 #### Arguments
 
 - `x`:
 
   data.frame for one feature
-
-- `pb`:
-
-  optional progress bar
 
 ------------------------------------------------------------------------
 

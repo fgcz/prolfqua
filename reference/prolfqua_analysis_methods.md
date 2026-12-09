@@ -158,9 +158,8 @@ models; mixed models at population level, without random effects) and
 `imputed` (the feature's fit is a limit-of-detection refit). Hurdle
 results predict per component. The fit status counts features that did
 not converge (`not_converged`). Per feature, `converged` and
-`iterations` are columns of the model table: `analysis$model$model_df`
-for per-feature backends, `analysis$model$models$model_df` for `firth`;
-hurdle results keep one table per component
+`iterations` are columns of the model table `analysis$model$model_df` of
+per-feature backends; hurdle results keep one table per component
 (`analysis$contrast$intensity$model`,
 `analysis$contrast$detection$model`). Matrix backends (limma, deqms,
 limpa) keep no per-feature status.
@@ -255,7 +254,7 @@ head(stats::confint(analysis))
 #> 6 2kfAGV~7674 group_Ctrl     0.123     0.863     9    -1.83      2.07
 stats::formula(analysis)
 #> abundance ~ group_
-#> <environment: 0x5fea59f05800>
+#> <environment: 0x5f4d2ab53040>
 head(stats::nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs
