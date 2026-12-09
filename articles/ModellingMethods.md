@@ -258,7 +258,8 @@ knitr::kable(conflicts[flagged, ])
 ```
 
 | protein_Id | contrast | up | down | not_significant | not_tested | not_estimated | sign_conflict | significance_conflict | coverage_conflict |
-|----|----|----|----|----|----|----|----|----|----|
+|:---|:---|---:|---:|---:|---:|---:|:---|:---|:---|
+| 0CubNR~5740 | A_vs_Ctrl | 0 | 1 | 1 | 0 | 2 | FALSE | TRUE | TRUE |
 
 ## Inspecting a fitted analysis
 
@@ -336,7 +337,7 @@ head(confint(analysis))
 #> 6 2kfAGV~3196 group_Ctrl     1.75      0.988     7   -0.589     4.08
 formula(analysis)
 #> medpolish ~ group_
-#> <environment: 0x62bedff054b0>
+#> <environment: 0x5d21f2fdc860>
 head(nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs
@@ -483,7 +484,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.30.0  BiocStyle_2.40.0
+#> [1] prolfqua_1.31.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

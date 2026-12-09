@@ -391,23 +391,23 @@ if (length(lm_missing_proteins_2f) > 0) {
 | model_name | estimate_type | protein_Id | contrast | avg_abundance | estimate | FDR | statistic | std.error | df | p.value | conf.low | conf.high | sigma | rescued | significant |
 |:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|:---|
 | limma_impute | lod_imputed | OL8MSr~2761 | T_C_gv_KO | 13.637 | 0.090 | 0.984 | 0.057 | 1.573 | 72.726 | 0.955 | -3.046 | 3.225 | 1.032 | FALSE | FALSE |
-| lm_impute | lod_imputed | OL8MSr~2761 | T_C_gv_KO | 13.637 | 0.090 | 0.984 | 0.057 | 1.573 | 72.726 | 0.955 | -3.046 | 3.225 | 1.032 | FALSE | FALSE |
+| lm_impute | lod_imputed | OL8MSr~2761 | T_C_gv_KO | 13.637 | 0.090 | 0.969 | 0.100 | 0.896 | 72.726 | 0.920 | -1.696 | 1.876 | 1.032 | FALSE | FALSE |
 | limma_impute | lod_imputed | OL8MSr~2761 | T_C_gv_WT | 14.107 | -0.837 | 0.870 | -0.290 | 2.881 | 72.726 | 0.772 | -6.580 | 4.906 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | OL8MSr~2761 | T_C_gv_WT | 14.107 | -0.837 | 0.870 | -0.290 | 2.881 | 72.726 | 0.772 | -6.580 | 4.906 | 1.032 | TRUE | FALSE |
+| lm_impute | lod_imputed | OL8MSr~2761 | T_C_gv_WT | 14.107 | -0.837 | 0.713 | -0.659 | 1.270 | 72.726 | 0.512 | -3.368 | 1.694 | 1.032 | TRUE | FALSE |
 | limma_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | 13.872 | -0.927 | 0.793 | -0.534 | 1.734 | 72.726 | 0.595 | -4.383 | 2.530 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | 13.872 | -0.927 | 0.793 | -0.534 | 1.734 | 72.726 | 0.595 | -4.383 | 2.530 | 1.032 | TRUE | FALSE |
+| lm_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | 13.872 | -0.927 | 0.667 | -0.802 | 1.156 | 72.726 | 0.425 | -3.230 | 1.377 | 1.032 | TRUE | FALSE |
 | limma_impute | lod_imputed | jgbMl3~3222 | T_C_gv_KO | 14.087 | 0.795 | 0.806 | 0.506 | 1.573 | 72.726 | 0.615 | -2.340 | 3.931 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | jgbMl3~3222 | T_C_gv_KO | 14.087 | 0.795 | 0.806 | 0.506 | 1.573 | 72.726 | 0.615 | -2.340 | 3.931 | 1.032 | TRUE | FALSE |
+| lm_impute | lod_imputed | jgbMl3~3222 | T_C_gv_KO | 14.087 | 0.795 | 0.623 | 0.818 | 0.972 | 72.726 | 0.416 | -1.142 | 2.733 | 1.032 | TRUE | FALSE |
 | limma_impute | lod_imputed | jgbMl3~3222 | T_C_gv_WT | 15.631 | -0.057 | 0.981 | -0.037 | 1.573 | 72.726 | 0.971 | -3.193 | 3.078 | 1.032 | FALSE | FALSE |
-| lm_impute | lod_imputed | jgbMl3~3222 | T_C_gv_WT | 15.631 | -0.057 | 0.981 | -0.037 | 1.573 | 72.726 | 0.971 | -3.193 | 3.078 | 1.032 | FALSE | FALSE |
+| lm_impute | lod_imputed | jgbMl3~3222 | T_C_gv_WT | 15.631 | -0.057 | 0.968 | -0.059 | 0.972 | 72.726 | 0.953 | -1.995 | 1.880 | 1.032 | FALSE | FALSE |
 | limma_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 14.859 | -0.853 | 0.686 | -0.826 | 1.032 | 72.726 | 0.411 | -2.910 | 1.204 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 14.859 | -0.853 | 0.686 | -0.826 | 1.032 | 72.726 | 0.411 | -2.910 | 1.204 | 1.032 | TRUE | FALSE |
+| lm_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 14.859 | -0.853 | 0.667 | -0.826 | 1.032 | 72.726 | 0.411 | -2.910 | 1.204 | 1.032 | TRUE | FALSE |
 | limma_impute | lod_imputed | wn4DUY~0174 | T_C_gv_KO | 16.240 | -2.835 | 0.723 | -0.668 | 4.244 | 72.726 | 0.506 | -11.294 | 5.624 | 1.032 | FALSE | FALSE |
-| lm_impute | lod_imputed | wn4DUY~0174 | T_C_gv_KO | 16.240 | -2.835 | 0.723 | -0.668 | 4.244 | 72.726 | 0.506 | -11.294 | 5.624 | 1.032 | FALSE | FALSE |
+| lm_impute | lod_imputed | wn4DUY~0174 | T_C_gv_KO | 16.240 | -2.835 | 0.452 | -1.421 | 1.996 | 72.726 | 0.160 | -6.813 | 1.142 | 1.032 | FALSE | FALSE |
 | limma_impute | lod_imputed | wn4DUY~0174 | T_C_gv_WT | 14.862 | 2.345 | 0.656 | 0.814 | 2.881 | 72.726 | 0.418 | -3.397 | 8.088 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | wn4DUY~0174 | T_C_gv_WT | 14.862 | 2.345 | 0.656 | 0.814 | 2.881 | 72.726 | 0.418 | -3.397 | 8.088 | 1.032 | TRUE | FALSE |
+| lm_impute | lod_imputed | wn4DUY~0174 | T_C_gv_WT | 14.862 | 2.345 | 0.266 | 1.632 | 1.437 | 72.726 | 0.107 | -0.519 | 5.210 | 1.032 | TRUE | FALSE |
 | limma_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | 15.551 | 5.181 | 0.729 | 0.735 | 7.044 | 72.726 | 0.464 | -8.860 | 19.221 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | 15.551 | 5.181 | 0.729 | 0.735 | 7.044 | 72.726 | 0.464 | -8.860 | 19.221 | 1.032 | TRUE | FALSE |
+| lm_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | 15.551 | 5.181 | 0.333 | 1.588 | 3.263 | 72.726 | 0.117 | -1.323 | 11.684 | 1.032 | TRUE | FALSE |
 
 Contrast estimates from lm_impute and limma_impute for proteins that
 plain lm could not estimate
@@ -697,7 +697,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.30.0  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.31.0  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

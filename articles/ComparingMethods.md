@@ -498,10 +498,10 @@ intensity_aligned |>
 |:---|:---|:---|:---|---:|---:|---:|:---|
 | K5kb92~4717 | A_vs_Ctrl | limpa | observed | 0.725 | 0.355 | 0.811 | not significant |
 | K5kb92~4717 | A_vs_Ctrl | limpa_nested | observed | 0.725 | 0.355 | 0.811 | not significant |
-| K5kb92~4717 | A_vs_Ctrl | lm_impute | lod_imputed | -0.429 | 0.864 | 0.986 | not significant |
+| K5kb92~4717 | A_vs_Ctrl | lm_impute | lod_imputed | -0.429 | 0.694 | 0.872 | not significant |
 | K5kb92~4717 | A_vs_Ctrl | limma_impute | lod_imputed | -0.429 | 0.864 | 0.987 | not significant |
 | K5kb92~4717 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -0.429 | 0.862 | 0.987 | not significant |
-| K5kb92~4717 | A_vs_Ctrl | hurdle_nested | lod_imputed | -0.429 | 0.755 | 0.950 | not significant |
+| K5kb92~4717 | A_vs_Ctrl | hurdle_nested | lod_imputed | -0.429 | 0.675 | 0.950 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | limpa | observed | 0.000 | 1.000 | 1.000 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | limpa_nested | observed | 0.000 | 1.000 | 1.000 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | lm_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
@@ -646,7 +646,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.30.0
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.31.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

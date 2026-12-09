@@ -237,7 +237,7 @@ head(comparison$aligned())
 #>   <chr>       <chr>     <chr>      <dbl>     <dbl>   <dbl>   <dbl> <chr>        
 #> 1 0GRprF~7339 A_vs_Ctrl lm        -0.220    -0.240 8.18e-1 0.842   observed     
 #> 2 0GRprF~7339 A_vs_Ctrl limma     -0.220    -0.241 8.17e-1 0.841   observed     
-#> 3 0GRprF~7339 A_vs_Ctrl lm_impute -0.220    -0.240 8.18e-1 0.990   observed     
+#> 3 0GRprF~7339 A_vs_Ctrl lm_impute -0.220    -0.240 8.18e-1 0.901   observed     
 #> 4 7IZdVV~6818 A_vs_Ctrl lm         2.74      5.18  3.69e-4 0.00628 observed     
 #> 5 7IZdVV~6818 A_vs_Ctrl limma      2.74      5.20  3.44e-4 0.00585 observed     
 #> 6 7IZdVV~6818 A_vs_Ctrl lm_impute  2.74      5.18  3.69e-4 0.00738 observed     
