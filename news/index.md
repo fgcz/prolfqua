@@ -1,5 +1,37 @@
 # Changelog
 
+## prolfqua 1.18.0
+
+The per-protein ANOVA tables are gone;
+[`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
+without a reduced model gives the F-test of a model against its
+intercept-only model.
+
+### New
+
+- `nested_model_test(complete)` without `reduced` compares each
+  feature’s model with its intercept-only model, refitted to the same
+  data with the same method, weights, controls and random effects: the
+  test whether any fixed effect besides the intercept differs from zero.
+  For a one-factor model it gives the p-values of the former
+  `get_anova()`.
+
+### Breaking changes
+
+- `get_anova()` and `anova_histogram()` are removed from the models of
+  [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
+  and the limma, Firth and binomial models, together with the
+  `AnovaExtractor` behind them and the `p.adjust` field and argument of
+  these models, which only `get_anova()` used. Their p-values were wrong
+  for `lm_impute` (they ignored the borrowed variance and the
+  information weights), for `rlm` (weighted and unweighted sums mixed)
+  and for limma with missing values or weights (one coefficient
+  correlation for all proteins); `rfit` failed and Firth returned
+  `NULL`. Use
+  [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md),
+  which reproduces the `lm` F-test exactly and adds variance moderation
+  and the likelihood ratio test for `lmer`.
+
 ## prolfqua 1.17.1
 
 ### Bug fixes

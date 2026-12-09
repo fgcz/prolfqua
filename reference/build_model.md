@@ -66,8 +66,9 @@ build_model(lfqdata, modelstr, method = "lm", ...)
 
 a model object with the methods of
 [ModelInterface](https://fgcz.github.io/prolfqua/reference/ModelInterface.md)
-(`$get_coefficients()`, `$get_anova()`, their plots) and the table of
-fits `$model_df`
+(`$get_coefficients()` and its plots) and the table of fits `$model_df`;
+compare models with
+[`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
 
 ## See also
 
@@ -110,17 +111,20 @@ head(mod$get_coefficients())
 #> 5 0m5WN4~1448 group_B      -0.924     0.848     5    -1.09  3.25e- 1 FALSE      
 #> 6 0m5WN4~1448 group_Ctrl   -0.600     0.734     5    -0.817 4.51e- 1 FALSE      
 #> # ℹ 1 more variable: nr_coef <int>
-head(mod$get_anova())
-#> # A tibble: 6 × 10
-#>   protein_Id  term      df  sumsq meansq statistic   p.value is_singular nr_coef
-#>   <chr>       <chr>  <int>  <dbl>  <dbl>     <dbl>     <dbl> <lgl>         <int>
-#> 1 0EfVhX~5954 group_     2 53.0   26.5      10.2   0.00484   FALSE             3
-#> 2 0m5WN4~1448 group_     2  0.892  0.446     0.621 0.574     FALSE             3
-#> 3 7cbcrd~8305 group_     2 19.1    9.56     14.6   0.00149   FALSE             3
-#> 4 9VUkAq~4562 group_     2  2.01   1.01      1.02  0.410     FALSE             3
-#> 5 At886V~3296 group_     2  4.23   2.12      1.50  0.296     FALSE             3
-#> 6 BEJI92~9143 group_     2 90.2   45.1      60.6   0.0000147 FALSE             3
-#> # ℹ 1 more variable: FDR <dbl>
+head(nested_model_test(mod))
+#> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
+#> See provenance().
+#> # A tibble: 6 × 7
+#> # Record:   4 steps; 0 failures and 2 other events; see settings() and
+#> #   provenance()
+#>   protein_Id  test  statistic   df1   df2  p.value      FDR
+#>   <chr>       <chr>     <dbl> <dbl> <dbl>    <dbl>    <dbl>
+#> 1 0EfVhX~5954 F        23.0       2  262. 6.06e-10 4.04e- 9
+#> 2 0m5WN4~1448 F         0.409     2  258. 6.65e- 1 8.18e- 1
+#> 3 7cbcrd~8305 F         8.83      2  262. 1.94e- 4 7.78e- 4
+#> 4 9VUkAq~4562 F         0.918     2  260. 4.01e- 1 6.16e- 1
+#> 5 At886V~3296 F         1.92      2  259. 1.49e- 1 4.31e- 1
+#> 6 BEJI92~9143 F        41.5       2  261. 2.26e-16 2.26e-15
 mod_rlm <- build_model(lfqdata, "~ group_", method = "rlm", model_name = "robust")
 #> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
 #> See provenance().

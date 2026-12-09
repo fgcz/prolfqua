@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-08</h4>
+            <h4 data-toc-skip class="date">2026-12-09</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/ComparingMethods.Rmd" class="external-link"><code>vignettes/articles/ComparingMethods.Rmd</code></a></small>
       <div class="d-none name"><code>ComparingMethods.Rmd</code></div>
@@ -582,7 +582,7 @@ pairs that all of them estimate.
 <span><span class="va">fewest</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_min</a></span><span class="op">(</span><span class="va">calls</span>, <span class="va">significant</span>, n <span class="op">=</span> <span class="fl">1</span>, with_ties <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">most</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">calls</span>, <span class="va">significant</span>, n <span class="op">=</span> <span class="fl">1</span>, with_ties <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>At FDR 0.1 the intensity methods call between 49 (lmer_nested) and
-127 (ropecaV2_nested) of the 160 pairs significant; the detection models
+128 (ropecaV2_nested) of the 160 pairs significant; the detection models
 call 0.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">aligned</span> <span class="op">|&gt;</span></span>
@@ -633,7 +633,7 @@ intensity methods.</caption>
 <th align="right">pairs</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td align="right">2</td>
+<td align="right">3</td>
 <td align="right">75</td>
 <td align="right">47</td>
 <td align="right">160</td>
@@ -661,6 +661,22 @@ down in another.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td align="left">2yQxtd~5083</td>
+<td align="left">A_vs_Ctrl</td>
+<td align="left">rlm</td>
+<td align="right">1.137</td>
+<td align="right">0.098</td>
+<td align="left">up</td>
+</tr>
+<tr class="even">
+<td align="left">2yQxtd~5083</td>
+<td align="left">A_vs_Ctrl</td>
+<td align="left">ropecaV2_nested</td>
+<td align="right">-0.733</td>
+<td align="right">0.057</td>
+<td align="left">down</td>
+</tr>
+<tr class="odd">
 <td align="left">l6ixC6~8472</td>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limpa</td>
@@ -681,7 +697,7 @@ down in another.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">ropecaV2_nested</td>
 <td align="right">-0.614</td>
-<td align="right">0.091</td>
+<td align="right">0.053</td>
 <td align="left">down</td>
 </tr>
 <tr class="even">
@@ -845,8 +861,8 @@ others.</caption>
 </tr>
 <tr class="even">
 <td align="left">ropecaV2_nested</td>
-<td align="right">39</td>
-<td align="right">9</td>
+<td align="right">40</td>
+<td align="right">8</td>
 <td align="right">27</td>
 <td align="right">0</td>
 </tr>
@@ -1254,8 +1270,8 @@ with the other.</p>
 <h2 id="notes-on-single-methods">Notes on single methods<a class="anchor" aria-label="anchor" href="#notes-on-single-methods"></a>
 </h2>
 <p><code>ropecaV2_nested</code> estimates the correlation of the
-peptides of a protein from the residuals, here 0.05, so that proteins
-with many peptides are not reported as more significant.</p>
+peptides of a protein from the residuals, here 0, so that proteins with
+many peptides are not reported as more significant.</p>
 <p><code>hurdle_nested</code> joins an intensity model
 (<code>lm_impute</code>) and a detection model
 (<code>binomial_firth_nested</code>) by protein and contrast and
@@ -1300,7 +1316,7 @@ per contrast, by the components that estimated them:</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.17.1</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.18.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

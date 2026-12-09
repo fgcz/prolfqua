@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,20 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.18.0" id="prolfqua-1180">prolfqua 1.18.0<a class="anchor" aria-label="anchor" href="#prolfqua-1180"></a></h2>
+<p>The per-protein ANOVA tables are gone; <code><a href="../reference/nested_model_test.html">nested_model_test()</a></code> without a reduced model gives the F-test of a model against its intercept-only model.</p>
+<div class="section level3">
+<h3 id="new-1-18-0">New<a class="anchor" aria-label="anchor" href="#new-1-18-0"></a></h3>
+<ul><li>
+<code>nested_model_test(complete)</code> without <code>reduced</code> compares each feature’s model with its intercept-only model, refitted to the same data with the same method, weights, controls and random effects: the test whether any fixed effect besides the intercept differs from zero. For a one-factor model it gives the p-values of the former <code>get_anova()</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="breaking-changes-1-18-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-18-0"></a></h3>
+<ul><li>
+<code>get_anova()</code> and <code>anova_histogram()</code> are removed from the models of <code><a href="../reference/build_model.html">build_model()</a></code> and the limma, Firth and binomial models, together with the <code>AnovaExtractor</code> behind them and the <code>p.adjust</code> field and argument of these models, which only <code>get_anova()</code> used. Their p-values were wrong for <code>lm_impute</code> (they ignored the borrowed variance and the information weights), for <code>rlm</code> (weighted and unweighted sums mixed) and for limma with missing values or weights (one coefficient correlation for all proteins); <code>rfit</code> failed and Firth returned <code>NULL</code>. Use <code><a href="../reference/nested_model_test.html">nested_model_test()</a></code>, which reproduces the <code>lm</code> F-test exactly and adds variance moderation and the likelihood ratio test for <code>lmer</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.17.1" id="prolfqua-1171">prolfqua 1.17.1<a class="anchor" aria-label="anchor" href="#prolfqua-1171"></a></h2>
 <div class="section level3">

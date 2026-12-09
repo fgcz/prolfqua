@@ -6,9 +6,9 @@
 fits one model per protein and computes the contrasts from it.
 [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
 fits the same per-protein models without contrasts, for their
-coefficients and analysis of variance. This article shows both, and how
-a contrast string becomes weights on the model coefficients. For
-analyses, use
+coefficients and model comparisons. This article shows both, and how a
+contrast string becomes weights on the model coefficients. For analyses,
+use
 [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md).
 
 ``` r
@@ -60,31 +60,34 @@ mod$model_df |>
     ## 5 3QYop0~7543 TRUE          FALSE                    3 2.38            9
     ## 6 76k03k~7094 TRUE          FALSE                    3 2.28            9
 
-The analysis of variance per protein, and the distribution of its FDR:
+The F-test per protein of whether the groups differ at all, against the
+intercept-only model, and the distribution of its FDR:
 
 ``` r
-head(mod$get_anova())
+group_test <- nested_model_test(mod)
+head(group_test)
 ```
 
-    ## # A tibble: 6 × 10
-    ##   protein_Id  term      df   sumsq  meansq statistic p.value is_singular nr_coef
-    ##   <chr>       <chr>  <int>   <dbl>   <dbl>     <dbl>   <dbl> <lgl>         <int>
-    ## 1 0EfVhX~3967 group_     2  20.1    10.1       5.15  4.21e-2 FALSE             3
-    ## 2 0m5WN4~6025 group_     2 529.    264.       35.1   1.09e-4 FALSE             3
-    ## 3 0YSKpy~2865 group_     2   0.764   0.382     0.217 8.09e-1 FALSE             3
-    ## 4 3QLHfm~8938 group_     2   5.83    2.92      3.54  7.33e-2 FALSE             3
-    ## 5 3QYop0~7543 group_     2  24.9    12.5       2.20  1.67e-1 FALSE             3
-    ## 6 76k03k~7094 group_     2   9.87    4.93      0.948 4.23e-1 FALSE             3
-    ## # ℹ 1 more variable: FDR <dbl>
+    ## # A tibble: 6 × 7
+    ## # Record:   4 steps; 0 failures and 4 other events; see settings() and
+    ## #   provenance()
+    ##   protein_Id  test  statistic   df1   df2     p.value       FDR
+    ##   <chr>       <chr>     <dbl> <dbl> <dbl>       <dbl>     <dbl>
+    ## 1 0EfVhX~3967 F         4.87      2  12.6 0.0270      0.106    
+    ## 2 0m5WN4~6025 F        49.7       2  13.6 0.000000550 0.0000118
+    ## 3 0YSKpy~2865 F         0.197     2  13.6 0.824       0.868    
+    ## 4 3QLHfm~8938 F         2.15      2  14.6 0.151       0.386    
+    ## 5 3QYop0~7543 F         2.88      2  14.6 0.0884      0.289    
+    ## 6 76k03k~7094 F         1.22      2  14.6 0.324       0.621
 
 ``` r
-mod$anova_histogram("FDR")$plot
+hist(group_test$FDR, breaks = 20, main = NULL, xlab = "FDR")
 ```
 
-![FDR of the per-protein analysis of
-variance.](LowLevelAPI_files/figure-html/anova-1.png)
+![FDR of the per-protein F-test against the intercept-only
+model.](LowLevelAPI_files/figure-html/anova-1.png)
 
-FDR of the per-protein analysis of variance.
+FDR of the per-protein F-test against the intercept-only model.
 
 The model coefficients:
 
@@ -325,7 +328,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.17.1
+    ## [1] prolfqua_1.18.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       
@@ -341,5 +344,5 @@ sessionInfo()
     ## [41] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      
     ## [45] glue_1.8.1         Rcpp_1.1.2         statmod_1.5.2      systemfonts_1.3.5 
     ## [49] xfun_0.63          tibble_3.3.1       tidyselect_1.2.1   knitr_1.52        
-    ## [53] farver_2.1.2       htmltools_0.5.9    labeling_0.4.3     rmarkdown_2.32    
-    ## [57] compiler_4.6.2     prettyunits_1.2.0  S7_1.0.1
+    ## [53] farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32     compiler_4.6.2    
+    ## [57] prettyunits_1.2.0  S7_1.0.1

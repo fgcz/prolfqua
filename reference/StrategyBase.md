@@ -24,10 +24,6 @@ An R6 class generator.
 
   name of model
 
-- `anova_df`:
-
-  ANOVA extractor, see `AnovaExtractor`
-
 - `control`:
 
   convergence controls passed to the fitting backend (empty for

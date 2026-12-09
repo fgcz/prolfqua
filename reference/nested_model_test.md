@@ -6,14 +6,15 @@ fitted on the same data, one nested in the other, for each feature (by
 default each protein). This tests several coefficients at once, for
 example whether a factor with several levels has any effect. The
 argument order does not matter: the model whose fixed-effect design lies
-in the column space of the other is the reduced model.
+in the column space of the other is the reduced model. Without a reduced
+model, the complete model is compared with its intercept-only model.
 
 ## Usage
 
 ``` r
 nested_model_test(
   complete,
-  reduced,
+  reduced = NULL,
   moderate = TRUE,
   p.adjust = adjust_p_values
 )
@@ -25,7 +26,12 @@ nested_model_test(
 
   models from
   [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
-  with `method = "lm"` or `"lmer"`, fitted on the same data
+  with `method = "lm"` or `"lmer"`, fitted on the same data. Without
+  `reduced`, `complete` is compared with its intercept-only model,
+  refitted to the same data with the same method, weights, controls and
+  random effects: the test whether any fixed effect besides the
+  intercept differs from zero. For a one-factor model this is the F-test
+  of the factor.
 
 - moderate:
 
@@ -145,6 +151,19 @@ head(res)
 #> 6 7soopj~3451 F        0.978      1  27.7   0.331 0.614
 utils::tail(settings(res), 1)$args[[1]]$reference
 #> [1] "F(df1, df2), df2 = residual df + df.prior (moderated)"
+# without `reduced`: does any fixed effect differ from zero?
+head(nested_model_test(mod_both))
+#> # A tibble: 6 × 7
+#> # Record:   4 steps; 0 failures and 0 other events; see settings() and
+#> #   provenance()
+#>   protein_Id  test  statistic   df1   df2   p.value      FDR
+#>   <chr>       <chr>     <dbl> <dbl> <dbl>     <dbl>    <dbl>
+#> 1 0EfVhX~7161 F        0.501      2  27.7 0.611     0.711   
+#> 2 0m5WN4~3543 F       17.2        2  27.7 0.0000142 0.000142
+#> 3 76k03k~9735 F        0.0938     2  27.7 0.911     0.949   
+#> 4 7QuTub~5556 F        1.38       2  27.7 0.268     0.429   
+#> 5 7cbcrd~0495 F        1.39       2  27.7 0.267     0.429   
+#> 6 7soopj~3451 F        0.527      2  27.7 0.596     0.710   
 hist(res$p.value, breaks = 20)
 
 # Does a random peptide effect improve the fit?

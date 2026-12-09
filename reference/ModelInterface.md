@@ -1,8 +1,8 @@
 # R6 interface class representing modelling result
 
-Defines the methods every model class provides: coefficients, ANOVA
-tables, their plots and the record of the fit. `Model`, `ModelFirth` and
-the limma-based models implement it.
+Defines the methods every model class provides: coefficients, their
+plots and the record of the fit. `Model`, `ModelFirth` and the
+limma-based models implement it.
 
 ## Value
 
@@ -16,15 +16,11 @@ An R6 class generator.
 
 - [`ModelInterface$get_coefficients()`](#method-ModelInterface-get_coefficients)
 
-- [`ModelInterface$get_anova()`](#method-ModelInterface-get_anova)
-
 - [`ModelInterface$coef_histogram()`](#method-ModelInterface-coef_histogram)
 
 - [`ModelInterface$coef_volcano()`](#method-ModelInterface-coef_volcano)
 
 - [`ModelInterface$coef_pairs()`](#method-ModelInterface-coef_pairs)
-
-- [`ModelInterface$anova_histogram()`](#method-ModelInterface-anova_histogram)
 
 - [`ModelInterface$clone()`](#method-ModelInterface-clone)
 
@@ -54,20 +50,6 @@ return model coefficients
 #### Usage
 
     ModelInterface$get_coefficients()
-
-#### Returns
-
-data.frame
-
-------------------------------------------------------------------------
-
-### `ModelInterface$get_anova()`
-
-perform ANOVA analysis
-
-#### Usage
-
-    ModelInterface$get_anova()
 
 #### Returns
 
@@ -115,26 +97,6 @@ pairs plot
 #### Returns
 
 list with `plot` (data.frame) and file `name`
-
-------------------------------------------------------------------------
-
-### `ModelInterface$anova_histogram()`
-
-histogram of ANOVA p-values or FDR
-
-#### Usage
-
-    ModelInterface$anova_histogram(what = c("p.value", "FDR"))
-
-#### Arguments
-
-- `what`:
-
-  show either "p.value" or "FDR"
-
-#### Returns
-
-list with `plot` (ggplot) and file `name`
 
 ------------------------------------------------------------------------
 

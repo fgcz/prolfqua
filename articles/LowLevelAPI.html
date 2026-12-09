@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.17.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-08</h4>
+            <h4 data-toc-skip class="date">2026-12-09</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/LowLevelAPI.Rmd" class="external-link"><code>vignettes/articles/LowLevelAPI.Rmd</code></a></small>
       <div class="d-none name"><code>LowLevelAPI.Rmd</code></div>
@@ -87,9 +87,9 @@ Wolski</h4>
 </h2>
 <p><code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code> fits one model per protein and
 computes the contrasts from it. <code><a href="../reference/build_model.html">build_model()</a></code> fits the same
-per-protein models without contrasts, for their coefficients and
-analysis of variance. This article shows both, and how a contrast string
-becomes weights on the model coefficients. For analyses, use
+per-protein models without contrasts, for their coefficients and model
+comparisons. This article shows both, and how a contrast string becomes
+weights on the model coefficients. For analyses, use
 <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/fgcz/prolfqua" class="external-link">prolfqua</a></span><span class="op">)</span></span>
@@ -131,25 +131,27 @@ model and fit diagnostics.</p>
 <span><span class="co">## <span style="color: #BCBCBC;">4</span> 3QLHfm~8938 TRUE          FALSE                    3 0.907           9</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">5</span> 3QYop0~7543 TRUE          FALSE                    3 2.38            9</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">6</span> 76k03k~7094 TRUE          FALSE                    3 2.28            9</span></span></code></pre>
-<p>The analysis of variance per protein, and the distribution of its
-FDR:</p>
+<p>The F-test per protein of whether the groups differ at all, against
+the intercept-only model, and the distribution of its FDR:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="fu">get_anova</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 10</span></span></span>
-<span><span class="co">##   protein_Id  term      df   sumsq  meansq statistic p.value is_singular nr_coef</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 group_     2  20.1    10.1       5.15  4.21<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span> FALSE             3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0m5WN4~6025 group_     2 529.    264.       35.1   1.09<span style="color: #949494;">e</span><span style="color: #BB0000;">-4</span> FALSE             3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0YSKpy~2865 group_     2   0.764   0.382     0.217 8.09<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> FALSE             3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> 3QLHfm~8938 group_     2   5.83    2.92      3.54  7.33<span style="color: #949494;">e</span><span style="color: #BB0000;">-2</span> FALSE             3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> 3QYop0~7543 group_     2  24.9    12.5       2.20  1.67<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> FALSE             3</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> 76k03k~7094 group_     2   9.87    4.93      0.948 4.23<span style="color: #949494;">e</span><span style="color: #BB0000;">-1</span> FALSE             3</span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 1 more variable: FDR &lt;dbl&gt;</span></span></span></code></pre>
+<code class="sourceCode R"><span><span class="va">group_test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nested_model_test.html">nested_model_test</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">group_test</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># Record:   4 steps; 0 failures and 4 other events; see settings() and</span></span></span>
+<span><span class="co"><span style="color: #949494;">## #   provenance()</span></span></span>
+<span><span class="co">##   protein_Id  test  statistic   df1   df2     p.value       FDR</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~3967 F         4.87      2  12.6 0.027<span style="text-decoration: underline;">0</span>      0.106    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0m5WN4~6025 F        49.7       2  13.6 0.000<span style="text-decoration: underline;">000</span>550 0.000<span style="text-decoration: underline;">011</span>8</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0YSKpy~2865 F         0.197     2  13.6 0.824       0.868    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 3QLHfm~8938 F         2.15      2  14.6 0.151       0.386    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> 3QYop0~7543 F         2.88      2  14.6 0.088<span style="text-decoration: underline;">4</span>      0.289    </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> 76k03k~7094 F         1.22      2  14.6 0.324       0.621</span></span></code></pre>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod</span><span class="op">$</span><span class="fu">anova_histogram</span><span class="op">(</span><span class="st">"FDR"</span><span class="op">)</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">group_test</span><span class="op">$</span><span class="va">FDR</span>, breaks <span class="op">=</span> <span class="fl">20</span>, main <span class="op">=</span> <span class="cn">NULL</span>, xlab <span class="op">=</span> <span class="st">"FDR"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="LowLevelAPI_files/figure-html/anova-1.png" class="r-plt" alt="FDR of the per-protein analysis of variance." width="700"><p class="caption">
-FDR of the per-protein analysis of variance.
+<img src="LowLevelAPI_files/figure-html/anova-1.png" class="r-plt" alt="FDR of the per-protein F-test against the intercept-only model." width="700"><p class="caption">
+FDR of the per-protein F-test against the intercept-only model.
 </p>
 </div>
 <p>The model coefficients:</p>
@@ -346,7 +348,7 @@ example of <code>ContrastsFacadeBase</code> shows one.
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.17.1</span></span>
+<span><span class="co">## [1] prolfqua_1.18.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       </span></span>
@@ -362,8 +364,8 @@ example of <code>ContrastsFacadeBase</code> shows one.
 <span><span class="co">## [41] pkgdown_2.2.1      pillar_1.11.1      bslib_0.12.0       gtable_0.3.6      </span></span>
 <span><span class="co">## [45] glue_1.8.1         Rcpp_1.1.2         statmod_1.5.2      systemfonts_1.3.5 </span></span>
 <span><span class="co">## [49] xfun_0.63          tibble_3.3.1       tidyselect_1.2.1   knitr_1.52        </span></span>
-<span><span class="co">## [53] farver_2.1.2       htmltools_0.5.9    labeling_0.4.3     rmarkdown_2.32    </span></span>
-<span><span class="co">## [57] compiler_4.6.2     prettyunits_1.2.0  S7_1.0.1</span></span></code></pre>
+<span><span class="co">## [53] farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32     compiler_4.6.2    </span></span>
+<span><span class="co">## [57] prettyunits_1.2.0  S7_1.0.1</span></span></code></pre>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
