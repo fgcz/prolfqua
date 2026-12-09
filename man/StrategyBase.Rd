@@ -68,14 +68,13 @@ backend does not accept raise a classed error}
   Fit the model to one feature's data. A failed fit returns the error message.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{StrategyBase$model_fun(x, pb)}
+    \preformatted{StrategyBase$model_fun(x)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{x}}{data.frame for one feature}
-      \item{\code{pb}}{optional progress bar}
     }
     \if{html}{\out{</div>}}
   }

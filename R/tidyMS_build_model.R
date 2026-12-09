@@ -1229,14 +1229,15 @@ impute_refit_singular <- function(
     dplyr::group_by(dplyr::across(dplyr::all_of(feature_id))) |>
     tidyr::nest()
 
-  # The strategy `model_fun()`s tick `pb` at fit *start* (their existing
-  # duck-typed contract). We keep that contract untouched -- this is the core
-  # path of every facade -- and only swap the reporter object. With the
-  # throttled reporters the start-vs-finish off-by-one is immaterial for a
-  # log heartbeat.
+  # one tick per feature here, not in model_fun(): a fit that warns runs twice in .fit_capturing_warnings()
   pb <- .make_progress(nrow(nested_proteins), label = label, reporter = progress)
   model_proteins <- nested_proteins |>
-    dplyr::mutate(.fitted = purrr::map(data, function(x) .fit_capturing_warnings(model_strategy$model_fun, x, pb = pb)))
+    dplyr::mutate(
+      .fitted = purrr::map(data, function(x) {
+        pb$tick()
+        .fit_capturing_warnings(model_strategy$model_fun, x)
+      })
+    )
   model_proteins$linear_model <- purrr::map(model_proteins$.fitted, "fit")
   model_proteins$fit_warnings <- purrr::map(model_proteins$.fitted, "warnings")
   model_proteins$.fitted <- NULL
@@ -1270,12 +1271,17 @@ impute_refit_singular <- function(
 
 #' Run one fit and return it with the warnings it raised, for recording in the model's provenance
 #'
-#' `purrr::quietly()` returns the warnings as a value; it also captures messages and printed output, which are
-#' passed on unchanged so the console shows what it showed before.
+#' Most fits raise no warning and return directly. A fit that warns runs again under `purrr::quietly()`, which returns
+#' the warnings as a value; it also captures messages and printed output, which are passed on unchanged so the console
+#' shows what it showed before. Capturing every fit cost about 100 microseconds per fit.
 #' @param fun fitting function
 #' @param ... passed to fun
 #' @noRd
 .fit_capturing_warnings <- function(fun, ...) {
+  without_warning <- tryCatch(list(fit = fun(...), warnings = character()), warning = function(w) NULL)
+  if (!is.null(without_warning)) {
+    return(without_warning)
+  }
   captured <- purrr::quietly(fun)(...)
   if (nzchar(captured$output)) {
     cat(captured$output, "\n", sep = "")

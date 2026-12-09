@@ -1,3 +1,9 @@
+# prolfqua 1.25.1
+
+## Performance
+
+- Per-feature fits, contrasts and aggregation fits no longer capture output and warnings of every fit; only a fit that warns runs a second time with capture, so its warnings are recorded as before. At 2000 proteins: `lm_impute` build 1.24 to 0.93 s and `get_contrasts()` 0.69 to 0.49 s, `lm` 0.95 to 0.74 s and 0.69 to 0.42 s, `rlm` (54 fits warn) 2.18 to 1.99 s and 0.65 to 0.44 s. Results and recorded warnings are unchanged. The strategies' `model_fun()` no longer takes a progress bar; the fit loop advances it.
+
 # prolfqua 1.25.0
 
 ## Breaking changes

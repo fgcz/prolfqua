@@ -67,11 +67,7 @@ StrategyBase <- R6::R6Class(
 
     #' @description Fit the model to one feature's data. A failed fit returns the error message.
     #' @param x data.frame for one feature
-    #' @param pb optional progress bar
-    model_fun = function(x, pb) {
-      if (!missing(pb)) {
-        pb$tick()
-      }
+    model_fun = function(x) {
       x <- private$prepare(x)
       tryCatch(private$fit(x), error = .error_handler)
     },
