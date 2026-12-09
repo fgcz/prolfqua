@@ -147,11 +147,9 @@ ContrastsROPECANestedFacade <- R6::R6Class(
     #' @param fc_threshold fold change threshold
     #' @param fdr_threshold FDR threshold
     get_plotter = function(fc_threshold = 2, fdr_threshold = 0.1) {
-      contrast_result <- self$get_contrasts()
-      protein_Id <- self$contrast$feature_id[1]
       ContrastsPlotter$new(
-        contrast_result,
-        feature_id = protein_Id,
+        self$get_contrasts(),
+        feature_id = self$contrast$feature_id[1],
         fc_threshold = fc_threshold,
         volcano = list(list(score = "FDR", thresh = fdr_threshold))
       )
@@ -159,11 +157,9 @@ ContrastsROPECANestedFacade <- R6::R6Class(
     #' @description convert results to wide format
     #' @param columns value columns to pivot, default \code{c("p.value", "FDR", "statistic")}
     to_wide = function(columns = c("p.value", "FDR", "statistic")) {
-      contrast_result <- self$get_contrasts()
-      protein_Id <- self$contrast$feature_id[1]
       .pivot_contrasts_to_wide(
-        contrast_result,
-        feature_id = protein_Id,
+        self$get_contrasts(),
+        feature_id = self$contrast$feature_id[1],
         columns = c("estimate", columns),
         contrast = "contrast"
       )
@@ -197,7 +193,7 @@ ContrastsROPECANestedFacade <- R6::R6Class(
 #' @noRd
 ContrastsROPECAV2NestedFacade <- R6::R6Class(
   "ContrastsROPECAV2NestedFacade",
-  inherit = ContrastsFacadeBase,
+  inherit = ContrastsROPECANestedFacade,
   public = list(
     #' @description
     #' initialize
@@ -221,27 +217,6 @@ ContrastsROPECAV2NestedFacade <- R6::R6Class(
     #'   \code{TRUE} appends \code{n_peptides}, \code{median_z} and \code{rho}
     get_contrasts = function(all = FALSE) {
       .stamp_facade_identity(self$contrast$get_contrasts(all = all), self$facade_name)
-    },
-    #' @description get ContrastsPlotter (uses standardized column names)
-    #' @param fc_threshold fold change threshold
-    #' @param fdr_threshold FDR threshold
-    get_plotter = function(fc_threshold = 2, fdr_threshold = 0.1) {
-      ContrastsPlotter$new(
-        self$get_contrasts(),
-        feature_id = self$contrast$feature_id[1],
-        fc_threshold = fc_threshold,
-        volcano = list(list(score = "FDR", thresh = fdr_threshold))
-      )
-    },
-    #' @description convert results to wide format
-    #' @param columns value columns to pivot, default \code{c("p.value", "FDR", "statistic")}
-    to_wide = function(columns = c("p.value", "FDR", "statistic")) {
-      .pivot_contrasts_to_wide(
-        self$get_contrasts(),
-        feature_id = self$contrast$feature_id[1],
-        columns = c("estimate", columns),
-        contrast = "contrast"
-      )
     }
   )
 )
