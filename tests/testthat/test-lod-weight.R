@@ -85,7 +85,7 @@ test_that("tobit values stay in the data when the loss does not depend on intens
   expect_true(all(p$value <= max(p$abundance, na.rm = TRUE)))
 })
 
-test_that("tobit values follow each sample's detection threshold, the LOD is one value for all", {
+test_that("tobit values follow each sample's detection threshold, the detection value its group", {
   # every sample loses its values below its 20% quantile, the first sample below its 40% quantile
   lose <- function(data) {
     prob <- ifelse(data$sampleName == data$sampleName[1], 0.4, 0.2)
@@ -100,8 +100,12 @@ test_that("tobit values follow each sample's detection threshold, the LOD is one
   others <- mean(missing$value[!missing$first_sample])
   expect_gt(first, others + 0.5)
   expect_gt(first, 17.5)
+  # the detection value is (LOD + N * mean) / (N + 1) of the cell's group, the same in every sample
   detection <- suppressWarnings(lw_detection(lose, "detection", lod = 17))
-  expect_true(all(detection$value == 17))
+  groups <- detection |>
+    dplyr::mutate(total = sum(.data$abundance, na.rm = TRUE), .by = c("protein_Id", "group_"))
+  expect_equal(groups$value, (17 + groups$total) / (groups$n_observed + 1))
+  expect_equal(groups$lod_share, 1 / (groups$n_observed + 1))
 })
 
 test_that("the weighted modes do not change when every observation weight is multiplied by a constant", {
@@ -177,12 +181,20 @@ test_that("P = 0 gives the estimates and standard errors of the observed-data lm
   expect_true(all(res$lod_weight_sum == 0))
 })
 
-test_that("P = 1 gives group means with every missing value at the LOD", {
+test_that("P = 1 gives group means with every missing value at the detection value", {
   lfq <- protein_lfqdata_fixture(weight_missing = 0.5)
   local_detection_probability(1)
   res <- lw_fit(lfq, lod_weight = "detection", lod = 20, weights = NULL)$get_contrasts()
+  # each missing value at (LOD + N * mean) / (N + 1), N the observed values of its group
   group_means <- lfq$data_long() |>
-    dplyr::mutate(value = dplyr::coalesce(.data$transformedIntensity, 20)) |>
+    dplyr::mutate(
+      n_observed = sum(!is.na(.data$transformedIntensity)),
+      total = sum(.data$transformedIntensity, na.rm = TRUE),
+      .by = c("protein_Id", "group_")
+    ) |>
+    dplyr::mutate(
+      value = dplyr::coalesce(.data$transformedIntensity, (20 + .data$total) / (.data$n_observed + 1))
+    ) |>
     dplyr::summarise(mean = mean(.data$value), .by = c("protein_Id", "group_")) |>
     tidyr::pivot_wider(names_from = "group_", values_from = "mean")
   expected <- dplyr::bind_rows(
@@ -263,7 +275,7 @@ test_that("the detection modes record the proteins that received LOD rows", {
   expect_equal(utils::tail(settings(fa), 1)$args[[1]]$method$lod_weight, "detection")
 })
 
-test_that("with intensity-dependent dropout the detection modes bias the group means less than the rescue", {
+test_that("with intensity-dependent dropout the curve modes bias the group means less than the rescue", {
   full <- sim_lfq_data(n_proteins = 200, with_missing = FALSE, seed = 1)
   truth <- dplyr::summarise(full$data, true = mean(.data$abundance), .by = c("protein_Id", "group_"))
   sim <- sim_lfq_data(n_proteins = 200, weight_missing = 0.5, seed = 1)
@@ -291,8 +303,10 @@ test_that("with intensity-dependent dropout the detection modes bias the group m
   }
   rescue <- group_mean_bias("rescue")
   expect_gt(rescue, 0.1)
+  # the detection value lies between the LOD and the observed group mean, which the dropout biases up: 0.12 against
+  # the rescue's 0.18
   for (mode in c("detection", "detection_p0_sample")) {
-    expect_lt(abs(group_mean_bias(mode)), rescue / 2, label = mode)
+    expect_lt(abs(group_mean_bias(mode)), rescue * 0.8, label = mode)
   }
   # tobit does not use the LOD set near the dropped values; it takes the group mean and the residual standard deviation
   # from the observed values, which the dropout biases up and down, so it removes less of the bias (0.18 to 0.14)

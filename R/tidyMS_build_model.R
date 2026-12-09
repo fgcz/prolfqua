@@ -253,8 +253,10 @@ build_model_impute <- function(
 #' curve is fitted and read on the same observed-data value, so P is the missing rate of cells whose observed-data fit
 #' there has that value. Only the missingness above p0, the missing rate of the cells in the top quarter of `x`,
 #' depends on intensity; P is that excess, `max(0, (P - p0) / (1 - p0))`, so values missing at random get no weight.
-#' - "detection": `missing ~ x`, one p0, value the LOD
-#' - "detection_p0_sample": `missing ~ x`, p0 per sample, value the LOD
+#' - "detection": `missing ~ x`, one p0, value `(LOD + N * m) / (N + 1)` with N and m the number and mean of the
+#'   observed values of the cell's group (the feature in one combination of factor levels, as for the LOD): the LOD in
+#'   a group without observations
+#' - "detection_p0_sample": `missing ~ x`, p0 per sample, value as "detection"
 #' - "tobit": `missing ~ x + sample`, p0 per sample, value `.tobit_value()` with the standard deviation of a typical
 #'   observation of the feature, its residual standard deviation over the square root of `.typical_weight()`
 #' - "posterior": `.posterior_cells()`, a probit curve with a random-loss floor per sample, the posterior of each cell
@@ -266,8 +268,9 @@ build_model_impute <- function(
 #' @param lod limit of detection
 #' @param lod_weight "detection", "detection_p0_sample", "tobit" or "posterior"
 #' @param weights name of the observation weight column of the fits, or NULL
-#' @return tibble with the feature keys, the sample name column, `p_missing`, `value`, `at_lod` (the value is the LOD),
-#'   `fit_weight`, `information` and `residual_weight`
+#' @return tibble with the feature keys, the sample name column, `p_missing`, `value`, `lod_share` (the share of the
+#'   value that is the LOD: 1 at the LOD, 0 for a value from the feature's fit), `fit_weight`, `information` and
+#'   `residual_weight`
 #' @noRd
 .detection_probability <- function(lfqdata, model_df, lod, lod_weight, weights) {
   feature_id <- lfqdata$feature_id()
@@ -305,8 +308,17 @@ build_model_impute <- function(
     sigma = rep(observation_sd, each = n_samples)
   )
   cells$value <- lod
-  cells$at_lod <- TRUE
-  columns <- c(feature_id, sample_name, "p_missing", "value", "at_lod", "fit_weight", "information", "residual_weight")
+  cells$lod_share <- 1
+  columns <- c(
+    feature_id,
+    sample_name,
+    "p_missing",
+    "value",
+    "lod_share",
+    "fit_weight",
+    "information",
+    "residual_weight"
+  )
   if (!any(cells$missing)) {
     # nothing is missing, so the missing rate is 0; a curve fitted to it would not converge
     cells$p_missing <- 0
@@ -330,9 +342,32 @@ build_model_impute <- function(
     sigma <- predicted$sigma
     sigma[!is.finite(sigma)] <- stats::median(observation_sd[is.finite(observation_sd)])
     cells$value[cells$predictable] <- .tobit_value(fit, predicted, sigma)
-    cells$at_lod[cells$predictable] <- FALSE
+    cells$lod_share[cells$predictable] <- 0
+  } else {
+    group_keys <- c(feature_id, lfqdata$relevant_factor_keys())
+    toward_group <- .lod_toward_group(completed, group_keys, response, lod)
+    cells$value <- toward_group$value
+    cells$lod_share <- toward_group$lod_share
   }
   .curve_weights(cells)[columns]
+}
+
+#' Value of a missing cell between the LOD and the observed mean of its group
+#'
+#' `(LOD + N * m) / (N + 1)`, N and m the number and mean of the observed values of the cell's group: the LOD counts
+#' as one more value of the group. In a group without observations the LOD.
+#' @param completed one row per feature and sample, the response missing where not observed
+#' @param group_keys columns of a group: the feature keys and the factors
+#' @param response response column
+#' @param lod limit of detection
+#' @return list with `value` and `lod_share`, `1 / (N + 1)`, one per row of `completed`
+#' @noRd
+.lod_toward_group <- function(completed, group_keys, response, lod) {
+  values <- completed[group_keys]
+  values$.observed <- !is.na(completed[[response]])
+  values$.value <- ifelse(values$.observed, completed[[response]], 0)
+  groups <- dplyr::mutate(values, n = sum(.data$.observed), total = sum(.data$.value), .by = dplyr::all_of(group_keys))
+  list(value = (lod + groups$total) / (groups$n + 1), lod_share = 1 / (groups$n + 1))
 }
 
 #' The curve modes weight a missing cell by P in the estimate, the covariance and the residual sum of squares
@@ -395,7 +430,7 @@ build_model_impute <- function(
 #' 1 everywhere.
 #' @param cells one row per feature and sample: `missing`, `predictable`, `x`, `sigma`, the factor `sample` and `value`
 #'   (the LOD)
-#' @return `cells` with `p_missing` (w), `value`, `at_lod`, `fit_weight`, `information` and `residual_weight`
+#' @return `cells` with `p_missing` (w), `value`, `lod_share`, `fit_weight`, `information` and `residual_weight`
 #' @noRd
 .posterior_cells <- function(cells) {
   curve <- .detection_mixture(cells)
@@ -411,7 +446,7 @@ build_model_impute <- function(
   predictable <- cells$predictable
   cells$p_missing <- ifelse(predictable, w, 1)
   cells$value[predictable] <- (cells$x + w * sigma * k * lambda)[predictable]
-  cells$at_lod[predictable] <- FALSE
+  cells$lod_share[predictable] <- 0
   cells$fit_weight <- 1
   cells$information <- ifelse(predictable, pmax(0, w * k^2 * lambda * (eta + w * lambda)), 1)
   cells$residual_weight <- ifelse(predictable, 0, 1)
@@ -525,7 +560,7 @@ build_model_impute <- function(
   model_df$sigma_borrowed <- FALSE
 
   ids <- .key_ids(model_df, feature_id)
-  cell_columns <- c(sample_name, "p_missing", "value", "at_lod", "fit_weight", "information", "residual_weight")
+  cell_columns <- c(sample_name, "p_missing", "value", "lod_share", "fit_weight", "information", "residual_weight")
   by_feature <- split(detection[cell_columns], .unite_keys(detection, feature_id))
   completed <- .complete_cells(model_df, feature_id, sample_template)
   completed <- completed[setdiff(colnames(completed), feature_id)]
@@ -558,7 +593,7 @@ build_model_impute <- function(
       warnings = refit$warnings,
       data = dat,
       missing = missing,
-      at_lod = missing & cell$at_lod,
+      lod_share = ifelse(missing, cell$lod_share, 0),
       information = information,
       residual_weight = residual_weight,
       p_sum = sum(cell$p_missing[missing]),
@@ -590,7 +625,7 @@ build_model_impute <- function(
         vcov <- if (borrowed$method == "sigma") sigma^2 * cov_unscaled else borrowed$vcov
       }
       feature_spread <- .feature_lod_spread(lod_spread, r$fit, !r$missing, r$typical, sigma / sqrt(r$typical))
-      lod_vcov <- .lod_spread_vcov(r$fit, r$at_lod, feature_spread, vcov)
+      lod_vcov <- .lod_spread_vcov(r$fit, r$lod_share, feature_spread, vcov)
       list(
         model = new_imputed_model(
           r$fit,
@@ -1162,7 +1197,7 @@ impute_refit_singular <- function(
 #' The rows entered at the LOD stand for a mean that is unknown by about tau, and share that error. `a` is the shift
 #' of the coefficients per unit shift of these rows: the fit's weighted least squares on their indicator.
 #' @param fit refit with the LOD rows
-#' @param lod_rows logical, the rows of the fit's data entered at the LOD
+#' @param lod_rows share of each row's value that is the LOD: 1 (or TRUE) at the LOD, 0 for observed rows
 #' @param lod_spread the feature's tau (`.feature_lod_spread()`)
 #' @param vcov covariance the term is added to; gives the order of the coefficients
 #' @noRd

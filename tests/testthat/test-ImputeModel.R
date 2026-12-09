@@ -439,3 +439,45 @@ test_that("the LOD rows of a refit protein are unknown by sqrt(tau * its own res
     expect_gt(fallback, 0, label = lod_weight)
   }
 })
+
+test_that("the detection modes enter a missing value between the LOD and its group's observed mean", {
+  lfq <- sim_null_mnar(n_proteins = 300, seed = 2)
+  lod <- MissingHelpers$new(lfq)$get_lod()
+  tau <- .resolve_lod_spread(lod, lfq)
+  for (lod_weight in c("detection", "detection_p0_sample")) {
+    model <- muffle_warnings_matching(
+      suppressMessages(build_model_impute(
+        lfq,
+        strategy_lm("abundance ~ group_", weights = NULL),
+        lod_weight = lod_weight
+      )),
+      "."
+    )
+    model_df <- model$model_df
+    partly <- empty <- 0
+    for (i in which(vapply(model_df$linear_model, function(m) !is.null(attr(m, "lod_vcov")), logical(1)))) {
+      fit <- model_df$linear_model[[i]]
+      dat <- model_df$data[[i]]
+      missing <- attr(fit, "imputed_rows")
+      if (!any(missing)) {
+        next
+      }
+      observed <- !missing
+      n_group <- stats::ave(as.numeric(observed), dat$group_, FUN = sum)
+      sum_group <- stats::ave(ifelse(observed, dat$abundance, 0), dat$group_, FUN = sum)
+      # (LOD + N * observed mean) / (N + 1), with N the observed values of the cell's group: the LOD in an empty group
+      expect_equal(dat$abundance[missing], ((lod + sum_group) / (n_group + 1))[missing], label = lod_weight)
+      partly <- partly + any(missing & n_group > 0)
+      empty <- empty + any(missing & n_group == 0)
+      # the LOD term covers the LOD's share 1 / (N + 1) of each entered value, with the protein's tau
+      df <- sum(observed) - dplyr::n_distinct(dat$group_[observed])
+      y <- dat$abundance[observed]
+      sd_protein <- if (df >= 1) sqrt(sum((y - stats::ave(y, dat$group_[observed]))^2) / df) else model_df$sigma[[i]]
+      lod_vcov <- attr(fit, "lod_vcov")
+      share <- ifelse(missing, 1 / (n_group + 1), 0)
+      expect_equal(lod_vcov, tau * sd_protein * .lod_spread_vcov(fit, share, 1, lod_vcov), label = lod_weight)
+    }
+    expect_gt(partly, 10, label = lod_weight)
+    expect_gt(empty, 0, label = lod_weight)
+  }
+})
