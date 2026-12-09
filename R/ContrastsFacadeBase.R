@@ -17,8 +17,6 @@
 #'     record (resolve \code{match.arg()} choices before calling it), and returns the full model formula string
 #'   \item set \code{self$model} to the fitted model and \code{self$contrast} to the contrast object the facade
 #'     delegates to (e.g. \code{ContrastsModerated})
-#'   \item set the private field \code{.needs} to \code{"nested"} if the facade takes child-level input
-#'     (e.g. peptides) and reports parent-level contrasts; the default is \code{"aggregated"}
 #' }
 #' The limma family, \code{lm}, \code{deqms} and \code{deqms_voom} additionally set \code{self$.drop_na_diff <- TRUE}
 #' to drop rows whose fold change could not be estimated; \code{get_missing()} lists them.
@@ -122,10 +120,8 @@ ContrastsFacadeBase <- R6::R6Class(
   private = list(
     # method, facade class, model formula and contrasts, recorded in the build_contrast_analysis step
     .call_args = NULL,
-    # input shape this class takes: "aggregated" (feature_id equals the hierarchy) or "nested" (child-level input);
-    # nested facades override it. The registry's `needs` mirrors it for callers that look up a method by name.
-    .needs = "aggregated",
-    # Shared initialize() prologue: check the input shape required by `.needs`, store the input and the contrast
+    # Shared initialize() prologue: check the input shape the registry's `needs` of `key` requires, store the input
+    # and the contrast
     # names, record the facade key with the values of the caller's parameters (its defaults evaluated; resolve
     # match.arg() choices before calling), and return the full model formula string.
     .setup = function(lfqdata, contrasts, key, modelstr) {
@@ -136,7 +132,7 @@ ContrastsFacadeBase <- R6::R6Class(
       }
       .assert_model_input(lfqdata)
       .assert_named_contrasts(contrasts)
-      if (identical(private$.needs, "nested")) {
+      if (identical(lookup_facade(key)$needs, "nested")) {
         .assert_nested_facade_input(lfqdata, class(self)[1])
       } else {
         .assert_aggregated_facade_input(lfqdata, class(self)[1])

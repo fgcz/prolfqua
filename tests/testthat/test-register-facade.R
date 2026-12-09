@@ -1,3 +1,5 @@
+remove_facade <- function(name) rm(list = intersect(name, ls(.facade_registry_env)), envir = .facade_registry_env)
+
 test_that("built-in facades are registered with package prolfqua", {
   entry <- lookup_facade("lm")
   expect_equal(entry$class, "ContrastsLMFacade")
@@ -12,8 +14,8 @@ test_that("lookup_facade returns NULL for unknown names", {
   expect_null(lookup_facade(NA_character_))
 })
 
-test_that("register_facade and unregister_facade roundtrip", {
-  on.exit(unregister_facade("test_fake"), add = TRUE)
+test_that("register_facade adds an entry that lookup_facade finds", {
+  on.exit(remove_facade("test_fake"), add = TRUE)
   invisible(register_facade(
     "test_fake",
     class = "FakeFacade",
@@ -27,14 +29,10 @@ test_that("register_facade and unregister_facade roundtrip", {
   expect_equal(entry$package, "fakepkg")
   expect_true(entry$needs_saint_annotation)
   expect_equal(entry$extra, "hello")
-
-  expect_true(unregister_facade("test_fake"))
-  expect_null(lookup_facade("test_fake"))
-  expect_false(unregister_facade("test_fake"))
 })
 
 test_that("list_facades reflects registered entries", {
-  on.exit(unregister_facade("test_listed"), add = TRUE)
+  on.exit(remove_facade("test_listed"), add = TRUE)
   register_facade("test_listed", class = "ContrastsLMFacade", needs = "aggregated")
   all_facades <- list_facades()
   expect_true("test_listed" %in% names(all_facades))
@@ -51,7 +49,7 @@ test_that("FACADE_REGISTRY snapshot lists built-in entries", {
 })
 
 test_that("register_facade accepts only aggregated or nested input", {
-  on.exit(unregister_facade("test_needs"), add = TRUE)
+  on.exit(remove_facade("test_needs"), add = TRUE)
   expect_error(
     register_facade("test_needs", class = "Whatever", needs = "same"),
     class = "prolfqua_error_bad_argument"
@@ -70,7 +68,7 @@ test_that("register_facade refuses the names of built-in methods", {
   expect_identical(lookup_facade("lm")$needs, "aggregated")
 })
 
-test_that("built-in facades check their input shape themselves, not through the registry", {
+test_that("facades check the input shape the registry gives for their method", {
   protein <- sim_lfq_data(n_proteins = 10, with_missing = FALSE)
   lfq_protein <- LFQData$new(protein$data, protein$config)
   lfq_protein <- lfq_protein$with_config("is_response_transformed", TRUE)
@@ -79,35 +77,12 @@ test_that("built-in facades check their input shape themselves, not through the 
   lfq_peptide <- lfq_peptide$with_config("is_response_transformed", TRUE)
   contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl")
 
-  # a registry entry changed behind the class's back no longer changes what the class accepts
-  on.exit(prolfqua:::.seed_facade_registry(), add = TRUE)
-  entry <- lookup_facade("lm")
-  entry$needs <- "nested"
-  assign("lm", entry, envir = prolfqua:::.facade_registry_env)
   expect_s3_class(ContrastsLMFacade$new(lfq_protein, "~ group_", contrasts)$get_contrasts(), "data.frame")
-
   expect_error(ContrastsLMFacade$new(lfq_peptide, "~ group_", contrasts), "ContrastsLMFacade requires aggregated")
   expect_error(
     ContrastsROPECANestedFacade$new(lfq_protein, "~ group_", contrasts),
     "ContrastsROPECANestedFacade requires LFQData with additional hierarchy"
   )
-})
-
-test_that("the registry's needs equals the .needs field of each built-in facade class", {
-  class_needs <- function(generator) {
-    while (!is.null(generator)) {
-      if (".needs" %in% names(generator$private_fields)) {
-        return(generator$private_fields$.needs)
-      }
-      generator <- generator$get_inherit()
-    }
-    NA_character_
-  }
-  builtin <- Filter(function(facade) facade$package == "prolfqua", list_facades())
-  for (name in names(builtin)) {
-    generator <- get(builtin[[name]]$class, envir = asNamespace("prolfqua"))
-    expect_equal(class_needs(generator), builtin[[name]]$needs, label = name)
-  }
 })
 
 test_that("facade_styles.tsv gives every built-in method one distinct style", {

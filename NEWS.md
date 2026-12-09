@@ -1,3 +1,9 @@
+# prolfqua 1.26.1
+
+## Other changes
+
+- Facades check their input shape against the `needs` their method is registered with in `register_facade()`; a facade class for nested input no longer declares a private `.needs` field as well. The internal `unregister_facade()` is removed.
+
 # prolfqua 1.26.0
 
 ## Breaking changes

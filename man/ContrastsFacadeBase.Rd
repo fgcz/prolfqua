@@ -22,8 +22,6 @@ the contrasts and the design, stores a copy of the input, records the parameters
 record (resolve \code{match.arg()} choices before calling it), and returns the full model formula string
 \item set \code{self$model} to the fitted model and \code{self$contrast} to the contrast object the facade
 delegates to (e.g. \code{ContrastsModerated})
-\item set the private field \code{.needs} to \code{"nested"} if the facade takes child-level input
-(e.g. peptides) and reports parent-level contrasts; the default is \code{"aggregated"}
 }
 The limma family, \code{lm}, \code{deqms} and \code{deqms_voom} additionally set \code{self$.drop_na_diff <- TRUE}
 to drop rows whose fold change could not be estimated; \code{get_missing()} lists them.

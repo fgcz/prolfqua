@@ -36,6 +36,6 @@ test_that("the registry records which methods need the log scale", {
     class = "prolfqua_error_bad_argument"
   )
   register_facade("raw_counts_test", class = "ContrastsLMFacade", needs = "aggregated", needs_log = FALSE)
-  withr::defer(prolfqua:::unregister_facade("raw_counts_test"))
+  withr::defer(rm(list = "raw_counts_test", envir = .facade_registry_env))
   expect_false(lookup_facade("raw_counts_test")$needs_log)
 })

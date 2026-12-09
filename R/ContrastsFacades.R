@@ -893,8 +893,7 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
 #'   level of the contrasts, \code{feature_id} equal to the hierarchy keys,
 #'   \emph{e.g.} protein -> protein FC, peptide -> peptide FC) or
 #'   \code{"nested"} (child-level input, parent-level contrasts, \emph{e.g.}
-#'   peptide -> protein FC). Any other value is an error. It must match the class: a facade class for nested
-#'   input sets its private field \code{.needs = "nested"}, because the class checks its input shape itself.
+#'   peptide -> protein FC). Any other value is an error; the facade checks its input shape against it.
 #' @param package package the facade class lives in. Defaults to
 #'   \code{"prolfqua"}.
 #' @param needs_saint_annotation \code{TRUE} if the backend requires
@@ -953,22 +952,6 @@ register_facade <- function(
   )
   assign(name, entry, envir = .facade_registry_env)
   invisible(entry)
-}
-
-#' Unregister a contrast facade class
-#'
-#' @param name short method name registered via
-#'   \code{\link{register_facade}}.
-#' @return Invisibly \code{TRUE} if the entry was removed, \code{FALSE}
-#'   if no entry existed.
-#' @noRd
-unregister_facade <- function(name) {
-  if (exists(name, envir = .facade_registry_env, inherits = FALSE)) {
-    rm(list = name, envir = .facade_registry_env)
-    invisible(TRUE)
-  } else {
-    invisible(FALSE)
-  }
 }
 
 #' Look up a contrast facade by short name
