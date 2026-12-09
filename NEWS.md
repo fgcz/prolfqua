@@ -1,3 +1,9 @@
+# prolfqua 1.24.6
+
+## Bug fixes
+
+- `lm_impute` and `rfit_impute`, LOD rescue: when the refit of the last rescued protein failed, the shorter list of refits was assigned to the rescued proteins in turn, so a protein could get another protein's data, fit and contrasts, and a protein whose refit failed was reported as rescued. Since 1.20.0 every Rfit refit that returns the intercept-only model fails, so `rfit_impute` was affected in most data: in null simulations with 60 proteins, 7 of 12 seeds, up to 3 of 7 rescued proteins. The rescue and the weighted refits now share one write-back.
+
 # prolfqua 1.24.5
 
 ## Performance

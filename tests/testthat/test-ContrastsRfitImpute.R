@@ -239,3 +239,21 @@ test_that("a rescue refit that Rfit fits as the intercept-only model fails, and 
   wald <- muffle_warnings_matching(facade$contrast$get_contrasts(all = TRUE), "zero residual variance")
   expect_false(any(wald$df < 2 & wald$estimate_type == "observed", na.rm = TRUE))
 })
+
+test_that("each rescued protein keeps its own observations when other rescue refits fail", {
+  skip_if_not_installed("Rfit")
+  lfq <- sim_null_mnar(n_proteins = 60, seed = 3)
+  strat <- strategy_rfit(paste(lfq$response(), "~ group_"))
+  core <- muffle_warnings_matching(.build_model_core(lfq, strat, lfq$feature_id(), "m"), ".")$model_df
+  rescued <- muffle_warnings_matching(
+    build_model_impute(lfq, strat, borrow_method = "vcov", on_misalign = "fail"),
+    "."
+  )$model_df
+  # a failed last refit deleted its slot in the result list; the shorter list was recycled onto the proteins, and 3 of
+  # the 7 rescued proteins got another protein's data and fit
+  for (i in which(rescued$imputed)) {
+    own <- core$data[[match(rescued$protein_Id[i], core$protein_Id)]][[lfq$response()]]
+    entered <- attr(rescued$linear_model[[i]], "imputed_rows")
+    expect_equal(sort(rescued$data[[i]][[lfq$response()]][!entered]), sort(own[!is.na(own)]))
+  }
+})

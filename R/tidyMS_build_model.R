@@ -513,10 +513,7 @@ build_model_impute <- function(
   fit_strategy <- model_strategy$clone()
   fit_strategy$weights <- ".lod_weight"
 
-  max_coef <- max(model_df$nr_coef, na.rm = TRUE)
-  needs_impute <- (!model_df$has_model_fit) |
-    (!is.na(model_df$is_singular) & model_df$is_singular) |
-    (!is.na(model_df$nr_coef) & model_df$nr_coef < max_coef)
+  needs_impute <- .needs_lod_refit(model_df)
   model_df$imputed <- FALSE
   model_df$lod_weight_sum <- 0
   model_df$sigma_borrowed <- FALSE
@@ -573,8 +570,8 @@ build_model_impute <- function(
   borrowed <- if (any(residual_df < 2)) {
     compute_borrowed_variance(model_df, method = borrow_method, on_misalign = on_misalign)
   }
-  wrapped <- Map(
-    function(r, df) {
+  stored <- Map(
+    function(r, df, imputed) {
       cov_unscaled <- .cov_unscaled_information(r$fit, r$information)
       sigma_borrowed <- df < 2
       if (!sigma_borrowed) {
@@ -596,31 +593,21 @@ build_model_impute <- function(
           imputed_rows = r$missing,
           lod_vcov = lod_vcov
         ),
+        fit = r$fit,
+        data = r$data,
         sigma = sigma,
         df = df,
-        sigma_borrowed = sigma_borrowed
+        imputed = imputed,
+        sigma_borrowed = sigma_borrowed,
+        lod_weight_sum = r$p_sum,
+        warnings = r$warnings
       )
     },
     refits,
-    residual_df
+    residual_df,
+    needs_impute[refit_idx]
   )
-
-  model_df$linear_model[refit_idx] <- lapply(wrapped, `[[`, "model")
-  model_df$data[refit_idx] <- lapply(refits, `[[`, "data")
-  model_df$imputed[refit_idx] <- needs_impute[refit_idx]
-  model_df$has_model_fit[refit_idx] <- TRUE
-  model_df$is_singular[refit_idx] <- FALSE
-  model_df$sigma[refit_idx] <- vapply(wrapped, `[[`, numeric(1), "sigma")
-  model_df$df.residual[refit_idx] <- vapply(wrapped, `[[`, numeric(1), "df")
-  model_df$nr_coef[refit_idx] <- vapply(refits, `[[`, integer(1), "p")
-  model_df$nr_coef_not_NA[refit_idx] <- vapply(refits, function(r) sum(!is.na(stats::coefficients(r$fit))), integer(1))
-  model_df$fit_warnings[refit_idx] <- lapply(refits, `[[`, "warnings")
-  model_df$lod_weight_sum[refit_idx] <- vapply(refits, `[[`, numeric(1), "p_sum")
-  model_df$sigma_borrowed[refit_idx] <- vapply(wrapped, `[[`, logical(1), "sigma_borrowed")
-  convergence <- lapply(refits, function(r) .fit_convergence(r$fit))
-  model_df$converged[refit_idx] <- vapply(convergence, `[[`, logical(1), "converged")
-  model_df$iterations[refit_idx] <- vapply(convergence, `[[`, integer(1), "iterations")
-  model_df
+  .store_refits(model_df, refit_idx, stored)
 }
 
 #' The limit of detection: `lod` if given, else estimated from the data.
@@ -1042,27 +1029,14 @@ impute_refit_singular <- function(
   lod,
   response,
   sample_template,
-  borrow_method = c("sigma", "vcov"),
-  df_method = c("observed", "borrowed"),
-  on_misalign = c("fallback", "fail"),
+  borrow_method,
+  df_method,
+  on_misalign,
   lod_spread
 ) {
-  borrow_method <- match.arg(borrow_method)
-  df_method <- match.arg(df_method)
-  on_misalign <- match.arg(on_misalign)
-
-  max_coef <- max(model_df$nr_coef, na.rm = TRUE)
-
-  needs_impute <- (!model_df$has_model_fit) |
-    (!is.na(model_df$is_singular) & model_df$is_singular) |
-    (!is.na(model_df$nr_coef) & model_df$nr_coef < max_coef)
-
-  # Track which proteins got the LOD-refit rescue, also when none needs it: the column is always there.
-  # The contrast layer (Contrasts$get_contrasts) reads it to tag refit rows with estimate_type "lod_imputed".
-  if (!"imputed" %in% colnames(model_df)) {
-    model_df$imputed <- FALSE
-  }
-  # the rescue enters every missing response of a refit feature at the LOD with weight P = 1
+  needs_impute <- .needs_lod_refit(model_df)
+  # The contrast layer (Contrasts$get_contrasts) reads `imputed` to tag refit rows with estimate_type "lod_imputed"
+  model_df$imputed <- FALSE
   model_df$lod_weight_sum <- 0
   model_df$sigma_borrowed <- FALSE
   if (!any(needs_impute)) {
@@ -1070,135 +1044,87 @@ impute_refit_singular <- function(
   }
 
   borrowed <- compute_borrowed_variance(model_df, method = borrow_method, on_misalign = on_misalign)
-
-  impute_idx <- which(needs_impute)
-  results <- vector("list", length(impute_idx))
-  for (j in seq_along(impute_idx)) {
-    results[[j]] <- .impute_one_protein(
-      model_df$data[[impute_idx[j]]],
-      model_strategy,
-      lod,
-      response,
-      sample_template,
-      borrowed,
-      df_method,
-      lod_spread
+  weights <- model_strategy$weights
+  refits <- lapply(model_df$data[needs_impute], function(dat) {
+    n_observed <- sum(!is.na(dat[[response]]))
+    # Complete data with all samples so missing groups get rows
+    dat <- dplyr::left_join(sample_template, dat, by = colnames(sample_template), relationship = "one-to-many")
+    imputed_rows <- is.na(dat[[response]])
+    # A row entered at the LOD counts as a typical observation of the protein, whatever the scale of the weights
+    if (!is.null(weights)) {
+      dat[[weights]][imputed_rows] <- .typical_weight(dat, response, weights)
+    }
+    # Missing responses enter at the LOD; observed responses stay as they are, also below the LOD
+    dat[[response]][imputed_rows] <- lod
+    refit <- .fit_capturing_warnings(model_strategy$model_fun, dat)
+    # A refit that fails (e.g. Rfit on a response that is constant at the LOD) leaves the protein unrescued: it keeps
+    # its first failure, and get_missing() reports it. Rfit's intercept-only fallback reports zero effects, not
+    # estimates: the refit failed
+    if (is.character(refit$fit) || isTRUE(refit$fit$intercept_only_fallback)) {
+      return(NULL)
+    }
+    df <- if (df_method == "observed") max(n_observed - length(stats::coefficients(refit$fit)), 1) else borrowed$df
+    vcov <- if (borrowed$method == "sigma") borrowed$sigma^2 * .cov_unscaled(refit$fit) else borrowed$vcov
+    lod_vcov <- .lod_spread_vcov(refit$fit, imputed_rows, lod_spread, vcov)
+    list(
+      model = new_imputed_model(
+        refit$fit,
+        vcov + lod_vcov,
+        borrowed$sigma,
+        df,
+        n_observed = n_observed,
+        imputed_rows = imputed_rows,
+        lod_vcov = lod_vcov
+      ),
+      fit = refit$fit,
+      data = dat,
+      sigma = borrowed$sigma,
+      df = df,
+      imputed = TRUE,
+      sigma_borrowed = TRUE,
+      lod_weight_sum = sum(imputed_rows),
+      warnings = refit$warnings
     )
-  }
-
-  # Bulk-assign to avoid per-element copy-on-modify (O(n^2) -> O(n))
-  succeeded <- !vapply(results, is.null, logical(1))
-  idx <- impute_idx[succeeded]
-  results <- results[succeeded]
-
-  if (length(idx) > 0) {
-    model_df$linear_model[idx] <- lapply(results, `[[`, "linear_model")
-    model_df$data[idx] <- lapply(results, `[[`, "data")
-    model_df$has_model_fit[idx] <- TRUE
-    model_df$is_singular[idx] <- FALSE
-    model_df$imputed[idx] <- TRUE
-    model_df$sigma_borrowed[idx] <- TRUE
-    model_df$lod_weight_sum[idx] <- vapply(results, function(r) sum(attr(r$linear_model, "imputed_rows")), numeric(1))
-    model_df$sigma[idx] <- vapply(results, `[[`, numeric(1), "sigma")
-    model_df$df.residual[idx] <- vapply(results, `[[`, numeric(1), "df.residual")
-    model_df$nr_coef[idx] <- vapply(results, `[[`, numeric(1), "nr_coef")
-    model_df$nr_coef_not_NA[idx] <- vapply(results, `[[`, numeric(1), "nr_coef_not_NA")
-    model_df$fit_warnings[idx] <- lapply(results, `[[`, "fit_warnings")
-    convergence <- lapply(results, function(r) .fit_convergence(r$linear_model))
-    model_df$converged[idx] <- vapply(convergence, `[[`, logical(1), "converged")
-    model_df$iterations[idx] <- vapply(convergence, `[[`, integer(1), "iterations")
-  }
-
-  model_df
+  })
+  stored <- !vapply(refits, is.null, logical(1))
+  .store_refits(model_df, which(needs_impute)[stored], refits[stored])
 }
 
-#' Impute and refit a single protein's model
-#'
-#' Takes one protein's nested data, imputes missing values with LOD,
-#' refits the model, and wraps it with borrowed covariance.
-#'
-#' @param dat data.frame for one protein (nested row)
-#' @param model_strategy strategy object with model_fun
-#' @param lod limit of detection value
-#' @param response response column name
-#' @param sample_template data.frame with all sample/group combinations
-#' @param borrowed list from compute_borrowed_variance()
-#' @param df_method "observed" or "borrowed"
-#' @param lod_spread tau, the spread of the values near the LOD
-#' @return named list of updated fields, or NULL if refit fails
-#' @keywords internal
+#' Features the LOD refits rescue: no fit, a singular fit, or fewer coefficients than the largest fit
+#' @param model_df table with one fitted model and diagnostics per feature
 #' @noRd
-.impute_one_protein <- function(
-  dat,
-  model_strategy,
-  lod,
-  response,
-  sample_template,
-  borrowed,
-  df_method,
-  lod_spread
-) {
-  n_observed <- sum(!is.na(dat[[response]]))
+.needs_lod_refit <- function(model_df) {
+  max_coef <- max(model_df$nr_coef, na.rm = TRUE)
+  (!model_df$has_model_fit) |
+    (!is.na(model_df$is_singular) & model_df$is_singular) |
+    (!is.na(model_df$nr_coef) & model_df$nr_coef < max_coef)
+}
 
-  # Complete data with all samples so missing groups get rows
-  dat <- dplyr::left_join(sample_template, dat, by = colnames(sample_template), relationship = "one-to-many")
-  imputed_rows <- is.na(dat[[response]])
-
-  # A row entered at the LOD counts as a typical observation of the protein, whatever the scale of the weights
-  weights <- model_strategy$weights
-  if (!is.null(weights)) {
-    dat[[weights]][imputed_rows] <- .typical_weight(dat, response, weights)
-  }
-
-  # Missing responses enter at the LOD; observed responses stay as they are, also below the LOD
-  dat[[response]] <- ifelse(is.na(dat[[response]]), lod, dat[[response]])
-
-  # A refit that fails (e.g. Rfit on a response that is constant at the LOD) leaves the
-  # protein unrescued: it keeps its first failure, and get_missing() reports it.
-  refit <- .fit_capturing_warnings(model_strategy$model_fun, dat)
-  new_model <- refit$fit
-  # Rfit's intercept-only fallback reports zero effects, not estimates: the refit failed
-  if (is.character(new_model) || isTRUE(new_model$intercept_only_fallback)) {
-    return(NULL)
-  }
-
-  p <- length(stats::coefficients(new_model))
-
-  # Degrees of freedom
-  if (df_method == "observed") {
-    imp_df <- max(n_observed - p, 1)
-  } else {
-    imp_df <- borrowed$df
-  }
-
-  # Borrowed covariance
-  if (borrowed$method == "sigma") {
-    cov_unscaled <- .cov_unscaled(new_model)
-    imp_vcov <- borrowed$sigma^2 * cov_unscaled
-  } else {
-    imp_vcov <- borrowed$vcov
-  }
-  lod_vcov <- .lod_spread_vcov(new_model, imputed_rows, lod_spread, imp_vcov)
-
-  wrapped <- new_imputed_model(
-    new_model,
-    borrowed_vcov = imp_vcov + lod_vcov,
-    borrowed_sigma = borrowed$sigma,
-    borrowed_df = imp_df,
-    n_observed = n_observed,
-    imputed_rows = imputed_rows,
-    lod_vcov = lod_vcov
-  )
-
-  list(
-    linear_model = wrapped,
-    data = dat,
-    sigma = borrowed$sigma,
-    df.residual = imp_df,
-    nr_coef = p,
-    nr_coef_not_NA = p,
-    fit_warnings = refit$warnings
-  )
+#' Write LOD refits into the rows `idx` of model_df
+#' @param model_df table with one fitted model and diagnostics per feature
+#' @param idx rows of model_df the refits replace
+#' @param refits one list per refit: `model` (from `new_imputed_model()`), `fit` (the refit it wraps), `data`,
+#'   `sigma`, `df`, `imputed`, `sigma_borrowed`, `lod_weight_sum` and `warnings`
+#' @noRd
+.store_refits <- function(model_df, idx, refits) {
+  field <- function(name, type) vapply(refits, `[[`, type, name)
+  coefficients <- lapply(refits, function(r) stats::coefficients(r$fit))
+  convergence <- lapply(refits, function(r) .fit_convergence(r$fit))
+  model_df$linear_model[idx] <- lapply(refits, `[[`, "model")
+  model_df$data[idx] <- lapply(refits, `[[`, "data")
+  model_df$has_model_fit[idx] <- TRUE
+  model_df$is_singular[idx] <- FALSE
+  model_df$imputed[idx] <- field("imputed", logical(1))
+  model_df$sigma_borrowed[idx] <- field("sigma_borrowed", logical(1))
+  model_df$lod_weight_sum[idx] <- field("lod_weight_sum", numeric(1))
+  model_df$sigma[idx] <- field("sigma", numeric(1))
+  model_df$df.residual[idx] <- field("df", numeric(1))
+  model_df$nr_coef[idx] <- lengths(coefficients)
+  model_df$nr_coef_not_NA[idx] <- vapply(coefficients, function(b) sum(!is.na(b)), integer(1))
+  model_df$fit_warnings[idx] <- lapply(refits, `[[`, "warnings")
+  model_df$converged[idx] <- vapply(convergence, `[[`, logical(1), "converged")
+  model_df$iterations[idx] <- vapply(convergence, `[[`, integer(1), "iterations")
+  model_df
 }
 
 
