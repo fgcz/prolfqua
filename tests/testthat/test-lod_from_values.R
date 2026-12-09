@@ -50,3 +50,22 @@ test_that("MissingHelpers groups by protein and factor levels, with the 10% quan
   expected <- .lod_from_values(lfq$data_long(), c("protein_Id", "group_"), "abundance", prob = 0.1, min_values = 100)
   expect_equal(MissingHelpers$new(lfq)$get_lod(), expected)
 })
+
+spread <- function(data, at, min_values = 3) {
+  .lod_spread(data, c("protein", "group"), "y", lod = at, min_values = min_values)
+}
+
+test_that("tau is the root mean squared distance from the LOD of the values the LOD comes from, in every tier", {
+  # groups seen once: 10, 12, 14
+  expect_equal(spread(groups(10, 12, 14, c(1, 2), size = 4), at = 12), sqrt(8 / 3))
+  # partly observed groups: 10, 4, 6
+  expect_equal(spread(groups(10, c(4, 6), c(1, 2, 3)), at = 5), 3)
+  # all observed values
+  values <- c(10, 1, 2, 3, 4, 5, 6)
+  expect_equal(spread(groups(10, c(1, 2, 3), c(4, 5, 6)), at = 2), sqrt(mean((values - 2)^2)))
+})
+
+test_that("tau of a given LOD is measured from that LOD", {
+  data <- groups(10, 12, 14, c(1, 2), size = 4)
+  expect_equal(spread(data, at = 8), sqrt(mean((c(10, 12, 14) - 8)^2)))
+})

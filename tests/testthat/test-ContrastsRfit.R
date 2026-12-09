@@ -187,3 +187,12 @@ test_that("rfit handles a two-factor design with interactions", {
   expect_setequal(unique(res$contrast), names(contrasts))
   expect_true(!any(is.na(res$statistic)))
 })
+
+test_that("rfit fails a fit with fewer than 2 residual degrees of freedom", {
+  skip_if_not_installed("Rfit")
+  # with 1 residual df Rfit's covariance collapses: on null data 97 of 344 such contrasts had p < 1e-6
+  data <- data.frame(y = c(10, 11, 12, 15), G_ = factor(c("a", "a", "b", "c")))
+  fit <- strategy_rfit("y ~ G_")$model_fun(data)
+  expect_type(fit, "character")
+  expect_match(fit, "fewer than 2 residual degrees of freedom")
+})

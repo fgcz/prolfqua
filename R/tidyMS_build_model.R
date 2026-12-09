@@ -76,16 +76,20 @@ build_model <- function(lfqdata, modelstr, method = "lm", ...) {
 #' @param model model object
 #' @param strategy its strategy (formula, model name, controls, weights, backend packages)
 #' @param inputs records the model was computed from, usually the input LFQData's
+#' @param settings further arguments of the step, e.g. the LOD and its spread of the imputing builders
 #' @noRd
-.add_model_step <- function(model, strategy, inputs) {
+.add_model_step <- function(model, strategy, inputs, settings = list()) {
   model$get_record()$add_step(
     "build_model",
-    list(
-      model_name = model$model_name,
-      formula = paste(deparse(strategy$formula), collapse = " "),
-      strategy = class(strategy)[1],
-      control = strategy$control,
-      weights = strategy$weights
+    c(
+      list(
+        model_name = model$model_name,
+        formula = paste(deparse(strategy$formula), collapse = " "),
+        strategy = class(strategy)[1],
+        control = strategy$control,
+        weights = strategy$weights
+      ),
+      settings
     ),
     inputs = inputs,
     packages = strategy$packages
@@ -184,12 +188,7 @@ build_model_impute <- function(
   lod_weight <- match.arg(lod_weight)
   model <- .build_model_core(lfqdata, model_strategy, lfqdata$feature_id(), model_name)
   lod <- .resolve_lod(lod, lfqdata)
-
-  # Resolve nr_children column name (used as lm weights; must be filled for imputed rows)
-  nr_children_col <- lfqdata$nr_children_col()
-  if (!is.null(nr_children_col) && !nr_children_col %in% colnames(lfqdata$data_long())) {
-    nr_children_col <- NULL
-  }
+  lod_spread <- .resolve_lod_spread(lod, lfqdata)
 
   if (lod_weight == "rescue") {
     model$model_df <- impute_refit_singular(
@@ -200,8 +199,8 @@ build_model_impute <- function(
       sample_template = .sample_template(lfqdata),
       borrow_method = borrow_method,
       df_method = df_method,
-      nr_children_col = nr_children_col,
-      on_misalign = on_misalign
+      on_misalign = on_misalign,
+      lod_spread = lod_spread
     )
   } else {
     model$model_df <- .refit_lod_weighted(
@@ -211,10 +210,16 @@ build_model_impute <- function(
       detection = .detection_probability(lfqdata, model$model_df, lod, lod_weight, model_strategy$weights),
       borrow_method = borrow_method,
       df_method = df_method,
-      on_misalign = on_misalign
+      on_misalign = on_misalign,
+      lod_spread = lod_spread
     )
   }
-  .add_model_step(model, model_strategy, list(lfqdata$get_record()))
+  .add_model_step(
+    model,
+    model_strategy,
+    list(lfqdata$get_record()),
+    settings = list(lod = lod, lod_spread = lod_spread)
+  )
   .record_model_fits(model$get_record(), model$model_df, model$feature_id, model_strategy)
   weighted <- model$model_df$lod_weight_sum > 0 & !model$model_df$imputed
   entered <- c(
@@ -255,8 +260,8 @@ build_model_impute <- function(
 #' @param lod limit of detection
 #' @param lod_weight "detection", "detection_p0_sample", "tobit" or "posterior"
 #' @param weights name of the observation weight column of the fits, or NULL
-#' @return tibble with the feature keys, the sample name column, `p_missing`, `value`, `fit_weight`, `information` and
-#'   `residual_weight`
+#' @return tibble with the feature keys, the sample name column, `p_missing`, `value`, `at_lod` (the value is the LOD),
+#'   `fit_weight`, `information` and `residual_weight`
 #' @noRd
 .detection_probability <- function(lfqdata, model_df, lod, lod_weight, weights) {
   feature_id <- lfqdata$feature_id()
@@ -292,7 +297,8 @@ build_model_impute <- function(
     )
   }))
   cells$value <- lod
-  columns <- c(feature_id, sample_name, "p_missing", "value", "fit_weight", "information", "residual_weight")
+  cells$at_lod <- TRUE
+  columns <- c(feature_id, sample_name, "p_missing", "value", "at_lod", "fit_weight", "information", "residual_weight")
   if (!any(cells$missing)) {
     # nothing is missing, so the missing rate is 0; a curve fitted to it would not converge
     cells$p_missing <- 0
@@ -316,6 +322,7 @@ build_model_impute <- function(
     sigma <- predicted$sigma
     sigma[!is.finite(sigma)] <- stats::median(observation_sd[is.finite(observation_sd)])
     cells$value[cells$predictable] <- .tobit_value(fit, predicted, sigma)
+    cells$at_lod[cells$predictable] <- FALSE
   }
   .curve_weights(cells)[columns]
 }
@@ -380,7 +387,7 @@ build_model_impute <- function(
 #' 1 everywhere.
 #' @param cells one row per feature and sample: `missing`, `predictable`, `x`, `sigma`, the factor `sample` and `value`
 #'   (the LOD)
-#' @return `cells` with `p_missing` (w), `value`, `fit_weight`, `information` and `residual_weight`
+#' @return `cells` with `p_missing` (w), `value`, `at_lod`, `fit_weight`, `information` and `residual_weight`
 #' @noRd
 .posterior_cells <- function(cells) {
   curve <- .detection_mixture(cells)
@@ -396,6 +403,7 @@ build_model_impute <- function(
   predictable <- cells$predictable
   cells$p_missing <- ifelse(predictable, w, 1)
   cells$value[predictable] <- (cells$x + w * sigma * k * lambda)[predictable]
+  cells$at_lod[predictable] <- FALSE
   cells$fit_weight <- 1
   cells$information <- ifelse(predictable, pmax(0, w * k^2 * lambda * (eta + w * lambda)), 1)
   cells$residual_weight <- ifelse(predictable, 0, 1)
@@ -476,13 +484,14 @@ build_model_impute <- function(
 #' multiplied by the feature's `.typical_weight()`: in the estimate, in the covariance and in the residual sum of
 #' squares (all P in the curve modes). A refit feature's residual variance is its weighted residual sum of squares over
 #' `n_observed - p` degrees of freedom: the entered rows add no degrees of freedom. Below 2 residual degrees of freedom
-#' the variance is borrowed as `impute_refit_singular()` borrows it, with `borrow_method` and `df_method`.
+#' the variance is borrowed as `impute_refit_singular()` borrows it, with `borrow_method` and `df_method`. The rows
+#' entered at the LOD add `.lod_spread_vcov()` to the covariance.
 #' @inheritParams impute_refit_singular
 #' @param lfqdata [LFQData] the model was fitted on
 #' @param detection result of `.detection_probability()`: `p_missing`, `value`, `fit_weight`, `information` and
 #'   `residual_weight` per cell
-#' @return model_df with the refits, `imputed` (refit feature without an observed-data fit) and `lod_weight_sum`
-#'   (sum of `p_missing` over the entered rows)
+#' @return model_df with the refits, `imputed` (refit feature without an observed-data fit), `lod_weight_sum`
+#'   (sum of `p_missing` over the entered rows) and `sigma_borrowed`
 #' @noRd
 .refit_lod_weighted <- function(
   model_df,
@@ -491,7 +500,8 @@ build_model_impute <- function(
   detection,
   borrow_method,
   df_method,
-  on_misalign
+  on_misalign,
+  lod_spread
 ) {
   response <- lfqdata$response()
   feature_id <- lfqdata$feature_id()
@@ -507,9 +517,10 @@ build_model_impute <- function(
     (!is.na(model_df$nr_coef) & model_df$nr_coef < max_coef)
   model_df$imputed <- FALSE
   model_df$lod_weight_sum <- 0
+  model_df$sigma_borrowed <- FALSE
 
   ids <- .key_ids(model_df, feature_id)
-  cell_columns <- c(sample_name, "p_missing", "value", "fit_weight", "information", "residual_weight")
+  cell_columns <- c(sample_name, "p_missing", "value", "at_lod", "fit_weight", "information", "residual_weight")
   by_feature <- split(detection[cell_columns], .unite_keys(detection, feature_id))
   refits <- lapply(seq_len(nrow(model_df)), function(i) {
     dat <- dplyr::left_join(sample_template, model_df$data[[i]], by = colnames(sample_template))
@@ -525,8 +536,8 @@ build_model_impute <- function(
     residual_weight <- ifelse(missing, cell$residual_weight * typical, observed_weight)
     dat[[response]][missing] <- cell$value[missing]
     if (!is.null(weights)) {
-      # the feature's own weight of a row without observation: 1, as in the rescue
-      dat[[weights]][missing] <- 1
+      # the feature's own weight of a row without observation: its typical weight, as in the rescue
+      dat[[weights]][missing] <- typical
     }
     refit <- .fit_capturing_warnings(fit_strategy$model_fun, dat)
     if (is.character(refit$fit)) {
@@ -537,6 +548,7 @@ build_model_impute <- function(
       warnings = refit$warnings,
       data = dat,
       missing = missing,
+      at_lod = missing & cell$at_lod,
       information = information,
       residual_weight = residual_weight,
       p_sum = sum(cell$p_missing[missing]),
@@ -557,7 +569,8 @@ build_model_impute <- function(
   wrapped <- Map(
     function(r, df) {
       cov_unscaled <- .cov_unscaled_information(r$fit, r$information)
-      if (df >= 2) {
+      sigma_borrowed <- df < 2
+      if (!sigma_borrowed) {
         sigma <- sqrt(sum(r$residual_weight * stats::residuals(r$fit)^2) / df)
         vcov <- sigma^2 * cov_unscaled
       } else {
@@ -565,10 +578,20 @@ build_model_impute <- function(
         df <- if (df_method == "observed") max(df, 1) else borrowed$df
         vcov <- if (borrowed$method == "sigma") sigma^2 * cov_unscaled else borrowed$vcov
       }
+      lod_vcov <- .lod_spread_vcov(r$fit, r$at_lod, lod_spread, vcov)
       list(
-        model = new_imputed_model(r$fit, vcov, sigma, df, n_observed = r$n_observed, imputed_rows = r$missing),
+        model = new_imputed_model(
+          r$fit,
+          vcov + lod_vcov,
+          sigma,
+          df,
+          n_observed = r$n_observed,
+          imputed_rows = r$missing,
+          lod_vcov = lod_vcov
+        ),
         sigma = sigma,
-        df = df
+        df = df,
+        sigma_borrowed = sigma_borrowed
       )
     },
     refits,
@@ -586,6 +609,7 @@ build_model_impute <- function(
   model_df$nr_coef_not_NA[refit_idx] <- vapply(refits, function(r) sum(!is.na(stats::coefficients(r$fit))), integer(1))
   model_df$fit_warnings[refit_idx] <- lapply(refits, `[[`, "warnings")
   model_df$lod_weight_sum[refit_idx] <- vapply(refits, `[[`, numeric(1), "p_sum")
+  model_df$sigma_borrowed[refit_idx] <- vapply(wrapped, `[[`, logical(1), "sigma_borrowed")
   convergence <- lapply(refits, function(r) .fit_convergence(r$fit))
   model_df$converged[refit_idx] <- vapply(convergence, `[[`, logical(1), "converged")
   model_df$iterations[refit_idx] <- vapply(convergence, `[[`, integer(1), "iterations")
@@ -603,6 +627,15 @@ build_model_impute <- function(
     return(lod)
   }
   MissingHelpers$new(lfqdata)$get_lod()
+}
+
+#' tau of `lod` on the data of `lfqdata`, its groups formed as `MissingHelpers$get_lod()` forms them
+#' @param lod limit of detection on the response scale
+#' @param lfqdata [LFQData] object with the data and its configuration
+#' @noRd
+.resolve_lod_spread <- function(lod, lfqdata) {
+  config <- lfqdata$get_config()
+  .lod_spread(lfqdata$data_long(), c(config$hierarchy_keys(), config$factor_keys_depth()), lfqdata$response(), lod)
 }
 
 #' One row per sample holding the annotation columns (file, sample, factors), which do not vary per
@@ -803,6 +836,8 @@ impute_from_model <- function(model, lfqdata) {
 #' @param borrowed_df numeric, borrowed residual degrees of freedom
 #' @param n_observed integer, number of non-imputed observations
 #' @param imputed_rows logical vector identifying rows filled at the LOD
+#' @param lod_vcov the part of `borrowed_vcov` from the unknown level of the LOD rows, `.lod_spread_vcov()`; kept
+#'   apart so that variance moderation leaves it unscaled
 #' @return imputed_model object
 #' @examples
 #' # Fit a normal lm, then wrap it with borrowed covariance
@@ -824,8 +859,17 @@ impute_from_model <- function(model, lfqdata) {
 #' # coefficients() still dispatches to underlying lm
 #' stopifnot(identical(coefficients(wrapped), coefficients(fit)))
 #' @noRd
-new_imputed_model <- function(model, borrowed_vcov, borrowed_sigma, borrowed_df, n_observed, imputed_rows = NULL) {
+new_imputed_model <- function(
+  model,
+  borrowed_vcov,
+  borrowed_sigma,
+  borrowed_df,
+  n_observed,
+  imputed_rows = NULL,
+  lod_vcov = NULL
+) {
   attr(model, "borrowed_vcov") <- borrowed_vcov
+  attr(model, "lod_vcov") <- lod_vcov
   attr(model, "borrowed_sigma") <- borrowed_sigma
   attr(model, "borrowed_df") <- borrowed_df
   attr(model, "n_observed") <- n_observed
@@ -964,14 +1008,12 @@ compute_borrowed_variance <- function(
 #' @param borrow_method "sigma" or "vcov"
 #' @param df_method "observed" uses max(n_observed - p, 1),
 #'   "borrowed" uses median df from successful fits
-#' @param nr_children_col optional column name for nr_children (peptide counts);
-#'   NA values in this column are filled with 1 for imputed rows so that
-#'   weighted lm fits do not fail
 #' @param on_misalign passed to \code{compute_borrowed_variance}. With
 #'   "fail", full covariance is borrowed from donors sharing the maximal
 #'   coefficient set, without falling back to sigma borrowing.
-#' @return modified model_df with imputed models replacing failed/singular ones, and the columns `imputed` and
-#'   `lod_weight_sum` (number of LOD rows of a refit feature, 0 for the others)
+#' @param lod_spread tau, the spread of the values near the LOD (`.lod_spread()`)
+#' @return modified model_df with imputed models replacing failed/singular ones, and the columns `imputed`,
+#'   `lod_weight_sum` (number of LOD rows of a refit feature, 0 for the others) and `sigma_borrowed`
 #' @noRd
 impute_refit_singular <- function(
   model_df,
@@ -981,8 +1023,8 @@ impute_refit_singular <- function(
   sample_template,
   borrow_method = c("sigma", "vcov"),
   df_method = c("observed", "borrowed"),
-  nr_children_col = NULL,
-  on_misalign = c("fallback", "fail")
+  on_misalign = c("fallback", "fail"),
+  lod_spread
 ) {
   borrow_method <- match.arg(borrow_method)
   df_method <- match.arg(df_method)
@@ -1001,6 +1043,7 @@ impute_refit_singular <- function(
   }
   # the rescue enters every missing response of a refit feature at the LOD with weight P = 1
   model_df$lod_weight_sum <- 0
+  model_df$sigma_borrowed <- FALSE
   if (!any(needs_impute)) {
     return(model_df)
   }
@@ -1018,7 +1061,7 @@ impute_refit_singular <- function(
       sample_template,
       borrowed,
       df_method,
-      nr_children_col
+      lod_spread
     )
   }
 
@@ -1033,6 +1076,7 @@ impute_refit_singular <- function(
     model_df$has_model_fit[idx] <- TRUE
     model_df$is_singular[idx] <- FALSE
     model_df$imputed[idx] <- TRUE
+    model_df$sigma_borrowed[idx] <- TRUE
     model_df$lod_weight_sum[idx] <- vapply(results, function(r) sum(attr(r$linear_model, "imputed_rows")), numeric(1))
     model_df$sigma[idx] <- vapply(results, `[[`, numeric(1), "sigma")
     model_df$df.residual[idx] <- vapply(results, `[[`, numeric(1), "df.residual")
@@ -1059,9 +1103,9 @@ impute_refit_singular <- function(
 #' @param sample_template data.frame with all sample/group combinations
 #' @param borrowed list from compute_borrowed_variance()
 #' @param df_method "observed" or "borrowed"
+#' @param lod_spread tau, the spread of the values near the LOD
 #' @return named list of updated fields, or NULL if refit fails
 #' @keywords internal
-#' @param nr_children_col column tracking measured child-feature counts
 #' @noRd
 .impute_one_protein <- function(
   dat,
@@ -1071,19 +1115,19 @@ impute_refit_singular <- function(
   sample_template,
   borrowed,
   df_method,
-  nr_children_col = NULL
+  lod_spread
 ) {
   n_observed <- sum(!is.na(dat[[response]]))
 
   # Complete data with all samples so missing groups get rows
   dat <- dplyr::left_join(sample_template, dat, by = colnames(sample_template), relationship = "one-to-many")
-
-  # Fill nr_children with 1 for imputed rows (no observed peptides in missing group)
-  if (!is.null(nr_children_col) && nr_children_col %in% colnames(dat)) {
-    dat[[nr_children_col]] <- ifelse(is.na(dat[[nr_children_col]]), 1, dat[[nr_children_col]])
-  }
-
   imputed_rows <- is.na(dat[[response]])
+
+  # A row entered at the LOD counts as a typical observation of the protein, whatever the scale of the weights
+  weights <- model_strategy$weights
+  if (!is.null(weights)) {
+    dat[[weights]][imputed_rows] <- .typical_weight(dat, response, weights)
+  }
 
   # Missing responses enter at the LOD; observed responses stay as they are, also below the LOD
   dat[[response]] <- ifelse(is.na(dat[[response]]), lod, dat[[response]])
@@ -1092,7 +1136,8 @@ impute_refit_singular <- function(
   # protein unrescued: it keeps its first failure, and get_missing() reports it.
   refit <- .fit_capturing_warnings(model_strategy$model_fun, dat)
   new_model <- refit$fit
-  if (is.character(new_model)) {
+  # Rfit's intercept-only fallback reports zero effects, not estimates: the refit failed
+  if (is.character(new_model) || isTRUE(new_model$intercept_only_fallback)) {
     return(NULL)
   }
 
@@ -1112,14 +1157,16 @@ impute_refit_singular <- function(
   } else {
     imp_vcov <- borrowed$vcov
   }
+  lod_vcov <- .lod_spread_vcov(new_model, imputed_rows, lod_spread, imp_vcov)
 
   wrapped <- new_imputed_model(
     new_model,
-    borrowed_vcov = imp_vcov,
+    borrowed_vcov = imp_vcov + lod_vcov,
     borrowed_sigma = borrowed$sigma,
     borrowed_df = imp_df,
     n_observed = n_observed,
-    imputed_rows = imputed_rows
+    imputed_rows = imputed_rows,
+    lod_vcov = lod_vcov
   )
 
   list(
@@ -1160,6 +1207,25 @@ impute_refit_singular <- function(
   coef_names <- colnames(qr_information$qr)[qr_information$pivot[p]]
   dimnames(cov_unscaled) <- list(coef_names, coef_names)
   cov_unscaled
+}
+
+#' Covariance of the coefficients from the unknown level of the LOD rows, tau squared times the outer product of a
+#'
+#' The rows entered at the LOD stand for a mean that is unknown by about tau, and share that error. `a` is the shift
+#' of the coefficients per unit shift of these rows: the fit's weighted least squares on their indicator.
+#' @param fit refit with the LOD rows
+#' @param lod_rows logical, the rows of the fit's data entered at the LOD
+#' @param lod_spread tau
+#' @param vcov covariance the term is added to; gives the order of the coefficients
+#' @noRd
+.lod_spread_vcov <- function(fit, lod_rows, lod_spread, vcov) {
+  # the fit's own model frame: rfit's formula cannot be evaluated again
+  design <- stats::model.matrix(stats::terms(fit), fit$model)
+  root_weight <- sqrt(stats::weights(fit) %||% rep(1, nrow(design)))
+  shift <- qr.coef(qr(root_weight * design), root_weight * lod_rows)
+  lod_vcov <- lod_spread^2 * tcrossprod(shift)
+  dimnames(lod_vcov) <- list(names(shift), names(shift))
+  lod_vcov[rownames(vcov), colnames(vcov), drop = FALSE]
 }
 
 

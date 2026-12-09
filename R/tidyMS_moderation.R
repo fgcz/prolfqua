@@ -1,7 +1,8 @@
 # Moderation and p-value adjustment ----
 
 #' Moderate p-values - limma approach
-#' @param contrast_df contrast table with the columns `sigma`, the residual degrees of freedom and the estimate
+#' @param contrast_df contrast table with the columns `sigma`, the residual degrees of freedom and the estimate, and
+#'   optionally `lod.variance`, a part of the variance that is not moderated
 #' @param df name of the residual degrees-of-freedom column
 #' @param estimate name of the effect-estimate column
 #' @param robust passed to [limma::squeezeVar()]: estimate the prior robustly
@@ -51,10 +52,14 @@
   }
   squeezed_var <- tibble::as_tibble(squeezed_var)
   squeezed_var <- setNames(squeezed_var, paste0("moderated.", names(squeezed_var)))
+  # the variance from the unknown level of LOD rows (`lod.variance`) is not a residual variance: it is not moderated
+  lod_variance <- if ("lod.variance" %in% colnames(contrast_df)) contrast_df$lod.variance else 0
   contrast_df <- dplyr::bind_cols(contrast_df, squeezed_var) |>
     dplyr::mutate(
-      moderated.std.error = .data$std.error * sqrt(.data$moderated.var.post) / .data$sigma,
-      moderated.statistic = .data$statistic * .data$sigma / sqrt(.data$moderated.var.post),
+      moderated.std.error = sqrt(
+        (.data$std.error^2 - lod_variance) * .data$moderated.var.post / .data$sigma^2 + lod_variance
+      ),
+      moderated.statistic = .data[[estimate]] / .data$moderated.std.error,
       moderated.df.total = .data[[df]] + .data$moderated.df.prior,
       moderated.p.value = 2 * pt(abs(.data$moderated.statistic), df = .data$moderated.df.total, lower.tail = FALSE)
     )
@@ -142,7 +147,8 @@
           "FDR",
           "moderated.df.prior",
           "moderated.var.prior"
-        )
+        ),
+        -dplyr::any_of(c("df.moderation", "lod.variance", "sigma_borrowed"))
       )
     result <- result |>
       dplyr::mutate(sigma = sqrt(moderated.var.post), .keep = "unused")

@@ -94,6 +94,33 @@ MissingHelpers <- R6::R6Class(
 #' @srrstats {G2.15} LOD estimation uses the observed values only; summaries over possibly missing values set `na.rm`
 #'   explicitly or filter NA first (moderation prior df, topN q-value, ROPECA), and `which_missing()` rejects NA.
 .lod_from_values <- function(data, group_keys, response, prob, min_values = 100) {
+  collected <- .lod_values(data, group_keys, response, min_values)
+  if (is.null(collected)) {
+    return(NA_real_)
+  }
+  quantile_of_tier <- c(at_most_half = prob, partly = 0.05, all = 0.01)
+  unname(stats::quantile(collected$values, quantile_of_tier[[collected$tier]]))
+}
+
+#' tau, the spread of the values near the detection limit around the LOD
+#'
+#' The root mean squared distance from `lod` of the values `.lod_from_values()` estimates the LOD from. A missing
+#' value entered at the LOD stands for a mean unknown by about tau.
+#' @inheritParams .lod_from_values
+#' @param lod limit of detection, estimated or given
+#' @noRd
+.lod_spread <- function(data, group_keys, response, lod, min_values = 100) {
+  values <- .lod_values(data, group_keys, response, min_values)$values
+  sqrt(mean((values - lod)^2))
+}
+
+#' The observed values the LOD is estimated from, and their tier
+#'
+#' @inheritParams .lod_from_values
+#' @return NULL without observed values, else a list with `values` and `tier`: "at_most_half" (groups at most half
+#'   observed), "partly" (partly observed groups) or "all" (all observed values)
+#' @noRd
+.lod_values <- function(data, group_keys, response, min_values) {
   data <- dplyr::mutate(
     data,
     nr_samples = dplyr::n(),
@@ -102,20 +129,20 @@ MissingHelpers <- R6::R6Class(
   )
   observed <- data[!is.na(data[[response]]), ]
   if (nrow(observed) == 0) {
-    return(NA_real_)
+    return(NULL)
   }
   seen_once <- observed$nr_measured == 1
   at_most_half <- seen_once | observed$nr_measured <= observed$nr_samples / 2
   partly <- seen_once | observed$nr_measured < observed$nr_samples
   collected <- .values_by_tier(observed[[response]][at_most_half], observed$nr_measured[at_most_half], min_values)
   if (!is.null(collected)) {
-    return(unname(stats::quantile(collected, prob)))
+    return(list(values = collected, tier = "at_most_half"))
   }
   collected <- .values_by_tier(observed[[response]][partly], observed$nr_measured[partly], min_values)
   if (!is.null(collected)) {
-    return(unname(stats::quantile(collected, 0.05)))
+    return(list(values = collected, tier = "partly"))
   }
-  unname(stats::quantile(observed[[response]], 0.01))
+  list(values = observed[[response]], tier = "all")
 }
 
 #' The values of the groups seen once, then twice, and so on, up to the first number of observations at which at

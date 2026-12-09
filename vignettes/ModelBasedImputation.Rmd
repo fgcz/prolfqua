@@ -57,7 +57,7 @@ To test for differences you do not need to impute anything yourself: `build_cont
 
 - `complete`: no missing values, nothing to fill
 - `fitted`: the model fitted on the observed values predicts the missing cells from their group
-- `lod_refit`: a protein whose fit failed, typically because a group is empty, is refitted with its missing values set to the LOD and observed values below the LOD raised to it; the empty group gets a value at the LOD
+- `lod_refit`: a protein whose fit failed, typically because a group is empty, is refitted with its missing values set to the LOD; the empty group gets a value at the LOD
 
 ```{r fill}
 contrasts <- c(AvsC = "group_A - group_Ctrl", BvsC = "group_B - group_Ctrl")
@@ -67,7 +67,7 @@ routes <- dplyr::distinct(filled$data_long(), protein_Id, imputation_route)
 table(routes$imputation_route)
 ```
 
-`MissingHelpers` estimates the LOD from the data. Groups in which a protein is observed in only one sample, or in the fewest samples, are the closest the data comes to the detection limit; the LOD is the median of their mean intensities. To use a LOD of your own, pass it with the method: `build_contrast_analysis(..., method = list(name = "lm_impute", lod = 20))`.
+`MissingHelpers` estimates the LOD from the data. Groups in which a protein is observed in at most half of its samples are the closest the data comes to the detection limit; collected from the groups seen once upwards until there are at least 100 values, the LOD is the 10% quantile of their values (the vignette on the models for missing values gives the full rule). To use a LOD of your own, pass it with the method: `build_contrast_analysis(..., method = list(name = "lm_impute", lod = 20))`.
 
 ```{r lod}
 MissingHelpers$new(lfq)$get_lod()

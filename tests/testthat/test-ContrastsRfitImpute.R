@@ -84,11 +84,11 @@ test_that("ContrastsRfitImputeFacade returns the standard schema with facade tag
     expect_true(inherits(fa, "ContrastsRfitImputeFacade"))
     res <- fa$get_contrasts()
     expect_true(is.data.frame(res))
-    # every protein observed in at least two groups is estimated
+    # every protein observed in at least two groups is estimated, or listed as missing when its rescue failed
     observed <- dplyr::filter(lfqdata$data_long(), !is.na(.data$transformedIntensity))
     n_groups <- tapply(observed$group_, observed$protein_Id, dplyr::n_distinct)
     estimable <- names(n_groups)[n_groups >= 2]
-    expect_true(all(estimable %in% res$protein_Id))
+    expect_true(all(estimable %in% c(res$protein_Id, fa$get_missing()$protein_Id)))
     for (col in c(
       "model_name",
       "estimate_type",
@@ -219,4 +219,23 @@ test_that("rfit_impute facade is registered as needs = 'same'", {
     prolfqua::FACADE_REGISTRY$rfit_impute$class,
     "ContrastsRfitImputeFacade"
   )
+})
+
+test_that("a rescue refit that Rfit fits as the intercept-only model fails, and get_missing() lists it", {
+  skip_if_not_installed("Rfit")
+  lfq <- sim_null_mnar(n_proteins = 400, seed = 1)
+  facade <- muffle_warnings_matching(
+    suppressMessages(
+      build_contrast_analysis(lfq, "~ group_", c(A_vs_Ctrl = "group_A - group_Ctrl"), method = "rfit_impute")
+    ),
+    "."
+  )
+  result <- muffle_warnings_matching(facade$get_contrasts(), "zero residual variance")
+  rescued <- result[result$estimate_type == "lod_imputed", ]
+  # 58 of 72 rescued rows had the fallback's estimate 0 (p > 0.999), none was listed as missing
+  expect_false(any(rescued$estimate == 0))
+  expect_gt(nrow(facade$get_missing()), 0)
+  # the singular fit (fewer than 2 residual df) of a failed rescue is not tested: Rfit gives it p = 0
+  wald <- muffle_warnings_matching(facade$contrast$get_contrasts(all = TRUE), "zero residual variance")
+  expect_false(any(wald$df < 2 & wald$estimate_type == "observed", na.rm = TRUE))
 })

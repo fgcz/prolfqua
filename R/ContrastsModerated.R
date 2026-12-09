@@ -104,10 +104,22 @@ ContrastsModerated <- R6::R6Class(
     #' applies limma moderation
     #' @param all should all columns be returned (default FALSE)
     get_contrasts = function(all = FALSE) {
-      contrast_result <- self$Contrast$get_contrasts(all = FALSE) |>
+      contrast_result <- self$Contrast$get_contrasts(all = FALSE)
+      # a borrowed sigma has no degrees of freedom of its own: its posterior is the prior, and it stays out of the
+      # prior estimate
+      contrast_result$df.moderation <- contrast_result$df
+      if ("sigma_borrowed" %in% colnames(contrast_result)) {
+        contrast_result$df.moderation[contrast_result$sigma_borrowed] <- 0
+      }
+      contrast_result <- contrast_result |>
         dplyr::group_by(dplyr::across(dplyr::all_of("contrast"))) |>
         dplyr::group_split() |>
-        purrr::map(.moderated_p_limma, estimate = "estimate", variance_floor = self$variance_floor) |>
+        purrr::map(
+          .moderated_p_limma,
+          df = "df.moderation",
+          estimate = "estimate",
+          variance_floor = self$variance_floor
+        ) |>
         purrr::list_rbind()
       contrast_result <- .finalize_moderated_columns(contrast_result, self$p.adjust, all)
       contrast_result <- dplyr::ungroup(contrast_result)

@@ -96,6 +96,24 @@
     )
 }
 
+#' Add `lod.variance`, the variance of each contrast from the unknown level of the model's LOD rows (0 without them)
+#' @param result contrast table of one model, or a failure marker
+#' @param m fitted model
+#' @param linfct contrast weights on its coefficients
+#' @noRd
+.with_lod_variance <- function(result, m, linfct) {
+  if (!is.data.frame(result)) {
+    return(result)
+  }
+  lod_vcov <- attr(m, "lod_vcov")
+  result$lod.variance <- if (is.null(lod_vcov)) {
+    0
+  } else {
+    .contrast_variance(linfct[, colnames(lod_vcov), drop = FALSE], lod_vcov)
+  }
+  result
+}
+
 #' Select standard Wald contrast columns or retain all diagnostics
 #' @param contrast_result computed contrast table
 #' @param all retain all diagnostic columns
@@ -240,11 +258,15 @@ Contrasts <- R6::R6Class(
     get_contrasts = function(all = FALSE) {
       if (is.null(self$contrast_result)) {
         linfct <- self$get_linfct(global = self$global)
+        contrastfun <- self$contrastfun
+        if ("imputed" %in% colnames(self$models)) {
+          contrastfun <- function(m, linfct) .with_lod_variance(self$contrastfun(m, linfct), m, linfct)
+        }
         contrast_result <- .contrasts_linfct(
           self$models,
           linfct,
           feature_id = self$feature_id,
-          contrastfun = self$contrastfun
+          contrastfun = contrastfun
         )
         contrast_result <- .finalize_wald_contrasts(
           contrast_result,
@@ -257,11 +279,15 @@ Contrasts <- R6::R6Class(
         # state lives in a separate `estimate_type` column: rows refit from an
         # LOD-imputed model (flagged by impute_refit_singular) get
         # "lod_imputed", everything else "observed". Models of build_model_impute() also pass on
-        # `lod_weight_sum`, the weight their LOD rows received.
+        # `lod_weight_sum`, the weight their LOD rows received, `sigma_borrowed` and, per contrast, `lod.variance`,
+        # the part of the variance from the unknown level of the LOD rows.
         estimate_type <- "observed"
         if ("imputed" %in% colnames(self$models)) {
           imputed_lookup <- self$models |>
-            dplyr::select(dplyr::all_of(c(self$feature_id, "imputed")), dplyr::any_of("lod_weight_sum"))
+            dplyr::select(
+              dplyr::all_of(c(self$feature_id, "imputed")),
+              dplyr::any_of(c("lod_weight_sum", "sigma_borrowed"))
+            )
           contrast_result <- dplyr::left_join(
             contrast_result,
             imputed_lookup,

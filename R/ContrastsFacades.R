@@ -198,7 +198,9 @@ ContrastsLimmaFacade <- R6::R6Class(
 #' missing groups) are recovered by imputing missing values with the limit of
 #' detection (LOD) and refitting. The variance is borrowed from successful fits
 #' and degrees of freedom are corrected so that inference is not artificially
-#' precise from the constant imputation.
+#' precise from the constant imputation. As in \code{lm_impute}, the variance of a refit contrast gains
+#' tau^2 (c'a)^2, the spread of the values near the LOD times the contrast's shift per unit shift of the LOD cells,
+#' after the moderation, and a borrowed standard deviation has no degrees of freedom of its own in the moderation.
 #'
 #' @return An R6 class generator.
 #' @examples
@@ -501,7 +503,8 @@ ContrastsRLMFacade <- R6::R6Class(
 #'
 #' Unlike \code{ContrastsLMFacade} this backend takes no observation
 #' weights (\code{rfit} has no \code{weights} argument), so \code{nr_children}
-#' weighting is not applied.
+#' weighting is not applied. A protein with fewer than 2 residual degrees of freedom has no fit: Rfit's covariance
+#' collapses there; \code{get_missing()} lists it.
 #'
 #' @return An R6 class generator.
 #' @examplesIf requireNamespace("Rfit", quietly = TRUE)
@@ -542,7 +545,9 @@ ContrastsRfitFacade <- R6::R6Class(
 #' Proteins whose initial lm fit fails or produces NA coefficients are
 #' re-fitted after imputing missing values with the limit of detection (LOD).
 #' The covariance matrix is borrowed from successful fits so that the
-#' variance is not underestimated by the constant imputation.
+#' variance is not underestimated by the constant imputation, and gains tau^2 a a', with tau the spread of the values
+#' near the LOD around it and a the shift of the coefficients per unit shift of the rows at the LOD. The moderation
+#' leaves that term unscaled; a borrowed standard deviation has no degrees of freedom of its own there.
 #'
 #' With \code{lod_weight = "detection"}, \code{"detection_p0_sample"} or \code{"tobit"}, every protein with missing
 #' values is refitted: each missing value counts P typical observations (P times the harmonic mean of the protein's
@@ -640,6 +645,8 @@ ContrastsLMImputeFacade <- R6::R6Class(
 #'     rather than carrying an \code{lm}-specific approximation.
 #'   \item No observation weights (\code{rfit} has no \code{weights} argument),
 #'     matching plain \code{rfit}.
+#'   \item A refit that \code{Rfit::rfit()} fits as the intercept-only model, with every effect zero, has failed:
+#'     the protein stays in \code{get_missing()}.
 #' }
 #'
 #' \code{model_name} is the facade key \code{"rfit_impute"}; rescued rows are

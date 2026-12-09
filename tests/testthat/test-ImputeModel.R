@@ -305,3 +305,64 @@ test_that("build_model_impute returns the imputed column also when no fit needs 
   expect_true("imputed" %in% colnames(model$model_df))
   expect_false(any(model$model_df$imputed))
 })
+
+null_mnar_contrasts <- function(groups) {
+  all <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl", A_vs_B = "group_A - group_B")
+  if (length(groups) == 2) all[1] else all
+}
+
+test_that("lm_impute and limma_impute keep imputed null contrasts near the nominal rate under intensity-dependent loss", {
+  for (groups in list(c("Ctrl", "A"), c("Ctrl", "A", "B"))) {
+    lfq <- sim_null_mnar(groups = groups, seed = 1)
+    for (method in c("lm_impute", "limma_impute")) {
+      facade <- suppressMessages(build_contrast_analysis(lfq, "~ group_", null_mnar_contrasts(groups), method = method))
+      result <- facade$get_contrasts()
+      imputed <- result[result$estimate_type == "lod_imputed", ]
+      expect_gt(nrow(imputed), 100)
+      # lm_impute 17-24%, limma_impute 22-27% before the LOD spread entered the standard errors
+      expect_lte(mean(imputed$p.value <= 0.05), 0.10, label = method)
+    }
+  }
+})
+
+test_that("the rescue enters LOD rows with the typical weight of the protein, also from a custom weight column", {
+  lfq <- sim_null_mnar(n_proteins = 300, seed = 2)
+  data <- lfq$data_long()
+  rescue <- function(data, weights) {
+    model <- suppressMessages(
+      build_model_impute(LFQData$new(data, lfq$get_config()), strategy_lm("abundance ~ group_", weights = weights))
+    )
+    model$model_df[model$model_df$imputed, ]
+  }
+  reference <- rescue(data, "nr_children")
+  # scaling every weight leaves the rescue unchanged
+  scaled <- data
+  scaled$nr_children <- 10 * scaled$nr_children
+  expect_equal(
+    lapply(rescue(scaled, "nr_children")$linear_model, stats::coefficients),
+    lapply(reference$linear_model, stats::coefficients)
+  )
+  # a weight column other than nr_children, missing where the response is, keeps the LOD rows in the refit
+  custom <- data
+  custom$w <- ifelse(is.na(custom$abundance), NA, 2)
+  refits <- rescue(custom, "w")$linear_model
+  expect_true(all(vapply(refits, function(fit) nrow(stats::model.frame(fit)) == 8, logical(1))))
+})
+
+test_that("the record keeps the LOD and its spread of an imputing model", {
+  lfq <- sim_null_mnar(n_proteins = 200, seed = 3)
+  for (method in c("lm_impute", "limma_impute")) {
+    facade <- suppressMessages(build_contrast_analysis(
+      lfq,
+      "~ group_",
+      c(A_vs_Ctrl = "group_A - group_Ctrl"),
+      method = method
+    ))
+    steps <- settings(facade)
+    args <- steps$args[[which(steps$call == "build_model")]]
+    lod <- MissingHelpers$new(lfq)$get_lod()
+    expect_equal(args$lod, lod)
+    expect_equal(args$lod_spread, .resolve_lod_spread(lod, lfq))
+    expect_gt(args$lod_spread, 0)
+  }
+})

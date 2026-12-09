@@ -113,6 +113,8 @@ StrategyRfit <- R6::R6Class(
       # below, which keeps full rank and so is not caught by that guard.)
       if (is.null(names(fit$coefficients))) {
         names(fit$coefficients) <- colnames(fit$x)
+        # the rescue at the LOD treats this fit as failed: its zero effects are not estimates
+        fit$intercept_only_fallback <- TRUE
       }
       # Rfit silently zeros unestimable coefficients in rank-deficient
       # designs (unlike lm which uses NA), and the resulting vcov()
@@ -121,6 +123,10 @@ StrategyRfit <- R6::R6Class(
       # the contrast loop.
       if (!is.null(fit$qrx1$rank) && fit$qrx1$rank < ncol(fit$x)) {
         return(.error_handler(simpleError("rfit design is rank-deficient")))
+      }
+      # Below 2 residual degrees of freedom the rank-based covariance collapses towards zero: p-values near 0
+      if (nrow(fit$x) - ncol(fit$x) < 2) {
+        return(.error_handler(simpleError("rfit fit has fewer than 2 residual degrees of freedom")))
       }
       fit$model <- stats::model.frame(self$formula, data = x)
       fit$terms <- stats::terms(self$formula, data = x)

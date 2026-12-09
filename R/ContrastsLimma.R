@@ -201,6 +201,7 @@ compute_borrowed_variance_limma <- function(fit) {
 #' @param weights observation-weight matrix or NULL
 #' @param observed logical matrix identifying originally observed responses
 #' @param imputed_proteins identifiers of proteins refitted at the LOD
+#' @param lod_shift,lod_spread see the fields of ModelLimma
 #' @noRd
 .new_model_limma <- function(
   fit,
@@ -211,7 +212,9 @@ compute_borrowed_variance_limma <- function(fit) {
   weights,
   observed,
   dummy_model = setup$dummy_model,
-  imputed_proteins = character(0)
+  imputed_proteins = character(0),
+  lod_shift = NULL,
+  lod_spread = 0
 ) {
   ModelLimma$new(
     fit = fit,
@@ -226,7 +229,9 @@ compute_borrowed_variance_limma <- function(fit) {
     weights = weights,
     observed = observed,
     annotation = setup$annotation,
-    formula = strategy$formula
+    formula = strategy$formula,
+    lod_shift = lod_shift,
+    lod_spread = lod_spread
   )
 }
 
@@ -254,7 +259,10 @@ compute_borrowed_variance_limma <- function(fit) {
 
   weights_imputed <- weights
   if (is.matrix(weights_imputed)) {
-    weights_imputed[na_mask] <- 1
+    # a value entered at the LOD counts as a typical observation of its protein, the harmonic mean of its observed
+    # weights, whatever the scale of the weights
+    typical <- 1 / rowMeans(1 / replace(weights_imputed, na_mask, NA), na.rm = TRUE)
+    weights_imputed[na_mask] <- typical[row(weights_imputed)[na_mask]]
   }
   list(
     expression = expr_imputed,
@@ -319,6 +327,12 @@ compute_borrowed_variance_limma <- function(fit) {
   imputed <- .impute_limma_data(setup$expr_matrix, weights, lod)
   fitted_lod <- fit_fun(imputed$expression, setup$design, weights = imputed$weights)
   fit_lod <- fitted_lod$fit
+  # shift of the refit coefficients per unit shift of their LOD cells, with the weights of the LOD fit
+  lod_cells <- array(0, dim(setup$expr_matrix), dimnames(setup$expr_matrix))
+  lod_cells[failed, ] <- is.na(setup$expr_matrix[failed, , drop = FALSE])
+  lod_shift <- limma::lmFit(lod_cells, setup$design, weights = fitted_lod$weights)$coefficients
+  lod_shift[-failed, ] <- 0
+  lod_spread <- .resolve_lod_spread(lod, lfqdata)
   fit$coefficients[failed, ] <- fit_lod$coefficients[failed, ]
   fit$stdev.unscaled[failed, ] <- fit_lod$stdev.unscaled[failed, ]
   fit$sigma[failed] <- borrowed$sigma
@@ -342,9 +356,19 @@ compute_borrowed_variance_limma <- function(fit) {
     fitted$weights,
     observed,
     dummy_model = .limma_dummy_model(setup$annotation, setup$rhs_formula, imputed$expression[1, ]),
-    imputed_proteins = setup$rowdata[failed, setup$feature_id[1], drop = TRUE]
+    imputed_proteins = setup$rowdata[failed, setup$feature_id[1], drop = TRUE],
+    lod_shift = lod_shift,
+    lod_spread = lod_spread
   )
-  .record_limma_fits(model, setup, lfqdata, strategy, refit = failed, fit_warnings = captured$warnings)
+  .record_limma_fits(
+    model,
+    setup,
+    lfqdata,
+    strategy,
+    refit = failed,
+    fit_warnings = captured$warnings,
+    settings = list(lod = lod, lod_spread = lod_spread)
+  )
 }
 
 #' Start the record of a limma model and record its per-protein outcomes, then report them
@@ -357,9 +381,18 @@ compute_borrowed_variance_limma <- function(fit) {
 #' @param strategy the limma strategy
 #' @param refit row indices refit at the limit of detection
 #' @param fit_warnings warning texts limma raised while fitting all proteins; failures unless rows are singular
+#' @param settings further arguments of the build_model step (the LOD and its spread of a refit)
 #' @noRd
-.record_limma_fits <- function(model, setup, lfqdata, strategy, refit = integer(0), fit_warnings = character(0)) {
-  .add_model_step(model, strategy, list(lfqdata$get_record()))
+.record_limma_fits <- function(
+  model,
+  setup,
+  lfqdata,
+  strategy,
+  refit = integer(0),
+  fit_warnings = character(0),
+  settings = list()
+) {
+  .add_model_step(model, strategy, list(lfqdata$get_record()), settings = settings)
   log <- model$get_record()
   ids <- .key_ids(setup$rowdata, setup$feature_id)
   singular <- rowSums(is.na(model$fit$coefficients)) > 0
@@ -713,6 +746,12 @@ ModelLimma <- R6::R6Class(
     #'   rescue is visible downstream. Empty for builders that do not
     #'   impute.
     imputed_proteins = character(0),
+    #' @field lod_shift matrix, one row per protein and one column per coefficient: the shift of a refit protein's
+    #'   coefficients per unit shift of its LOD cells; 0 for the other proteins. NULL without refit
+    lod_shift = NULL,
+    #' @field lod_spread tau, the spread of the values near the LOD: the LOD cells of a refit protein share an error
+    #'   of this standard deviation
+    lod_spread = 0,
     #' @description
     #' initialize ModelLimma
     #' @param fit limma MArrayLM from lmFit
@@ -724,6 +763,7 @@ ModelLimma <- R6::R6Class(
     #' @param dummy_model one fitted lm for linfct extraction
     #' @param imputed_proteins character vector of LOD-rescued protein ids
     #' @param E,weights,observed,annotation,formula retained fitted inputs; see the corresponding fields
+    #' @param lod_shift,lod_spread see the corresponding fields
     initialize = function(
       fit,
       feature_id,
@@ -737,7 +777,9 @@ ModelLimma <- R6::R6Class(
       weights = NULL,
       observed = NULL,
       annotation = NULL,
-      formula = NULL
+      formula = NULL,
+      lod_shift = NULL,
+      lod_spread = 0
     ) {
       self$fit <- fit
       self$feature_id <- feature_id
@@ -752,6 +794,8 @@ ModelLimma <- R6::R6Class(
       self$observed <- observed
       self$annotation <- annotation
       self$formula <- formula
+      self$lod_shift <- lod_shift
+      self$lod_spread <- lod_spread
     },
     #' @description
     #' return model coefficient table in long format
@@ -953,9 +997,19 @@ ContrastsLimma <- R6::R6Class(
       zero <- .zero_residual_variance(fit2$sigma, self$model$fit$Amean)
       # without any variance there is no eBayes prior; the raw branch runs and the tests are set to NA below
       moderate <- self$eBayes && !all(zero | is.na(fit2$sigma))
+      df_unmoderated <- fit2$df.residual
+      # variance of each contrast from the unknown level of a refit protein's LOD cells; not moderated
+      lod_variance <- array(0, dim(fit2$coefficients))
+      if (!is.null(self$model$lod_shift)) {
+        lod_variance <- self$model$lod_spread^2 *
+          (self$model$lod_shift %*% contrast_matrix[colnames(self$model$lod_shift), , drop = FALSE])^2
+      }
 
       if (moderate) {
         fit2$sigma[zero] <- NA
+        # a borrowed sigma has no degrees of freedom of its own: its posterior is the prior
+        refit <- self$model$rowdata[[self$feature_id[1]]] %in% self$model$imputed_proteins
+        fit2$df.residual[refit] <- 0
         fit2 <- limma::eBayes(fit2, trend = self$model$trend, robust = self$model$robust)
       }
 
@@ -971,8 +1025,8 @@ ContrastsLimma <- R6::R6Class(
         if (moderate) {
           tt <- limma::topTable(fit2, coef = i, number = Inf, sort.by = "none", confint = TRUE)
           df_i$estimate <- tt$logFC
-          df_i$std.error.unmoderated <- fit2$sigma * fit2$stdev.unscaled[, i]
-          df_i$df.unmoderated <- fit2$df.residual
+          df_i$std.error.unmoderated <- sqrt((fit2$sigma * fit2$stdev.unscaled[, i])^2 + lod_variance[, i])
+          df_i$df.unmoderated <- df_unmoderated
           df_i$std.error <- sqrt(fit2$s2.post) * fit2$stdev.unscaled[, i]
           df_i$statistic <- tt$t
           df_i$p.value <- tt$P.Value
@@ -980,12 +1034,21 @@ ContrastsLimma <- R6::R6Class(
           df_i$df <- fit2$df.total
           df_i$conf.low <- tt$CI.L
           df_i$conf.high <- tt$CI.R
+          lod <- lod_variance[, i] > 0 & !is.na(df_i$estimate)
+          if (any(lod)) {
+            df_i$std.error[lod] <- sqrt(df_i$std.error[lod]^2 + lod_variance[lod, i])
+            df_i$statistic[lod] <- df_i$estimate[lod] / df_i$std.error[lod]
+            df_i$p.value[lod] <- 2 * stats::pt(abs(df_i$statistic[lod]), df = df_i$df[lod], lower.tail = FALSE)
+            margin <- stats::qt(0.975, df = df_i$df[lod]) * df_i$std.error[lod]
+            df_i$conf.low[lod] <- df_i$estimate[lod] - margin
+            df_i$conf.high[lod] <- df_i$estimate[lod] + margin
+          }
         } else {
           # Raw/unmoderated statistics from the contrasts.fit object
           sigma_raw <- fit2$sigma # per-protein residual SD
           df_raw <- fit2$df.residual # per-protein residual df
           diff_i <- fit2$coefficients[, i]
-          se_i <- sigma_raw * fit2$stdev.unscaled[, i]
+          se_i <- sqrt((sigma_raw * fit2$stdev.unscaled[, i])^2 + lod_variance[, i])
           t_raw <- diff_i / se_i
           # proteins without residual degrees of freedom get NA p-values and intervals
           df_test <- ifelse(df_raw > 0, df_raw, NA_real_)
