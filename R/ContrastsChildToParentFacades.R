@@ -75,7 +75,8 @@ ContrastsLmerNestedFacade <- R6::R6Class(
       full_formula <- paste(lfqdata$response(), .augment_lmer_nested_modelstr(modelstr, lfqdata))
       strat <- strategy_lmer(full_formula, control = control)
       self$model <- .build_model_strategy(lfqdata, strat)
-      self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "lmer_nested"))
+      # lmerTest's Satterthwaite tests as they are: a moderation prior would add its df (thousands) to theirs
+      self$contrast <- Contrasts$new(self$model, contrasts, model_name = "lmer_nested")
     }
   ),
   private = list(

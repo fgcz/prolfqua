@@ -1,3 +1,10 @@
+# prolfqua 1.22.0
+
+## Bug fixes
+
+- `lmer_nested` reports lmerTest's Satterthwaite tests as they are. The variance moderation applied to them added limma's prior degrees of freedom (about 8000) to the Satterthwaite degrees of freedom, which made the tests z-tests: with a random sample effect, 8.6% of the null proteins reached p < 0.05 (lmerTest 5.2%) and the 95% intervals covered 91%. The degrees of freedom and p-values now equal those of `lmerTest::contest()`.
+- Help of `build_contrast_analysis()`: `ropeca_nested` was called conservative. That holds for independent peptides only (1.4% of the null proteins at p < 0.05 in prolfquabenchmark's calibration simulation); when the peptides of a protein share sample-to-sample variation it is anti-conservative (7.8% and 11.7% with half and 80% of the residual variance shared; `ropecaV2_nested` 5.6% and 5.1%). The help recommends `ropecaV2_nested`.
+
 # prolfqua 1.21.0
 
 ## Bug fixes

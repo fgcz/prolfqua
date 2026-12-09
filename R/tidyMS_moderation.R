@@ -244,7 +244,9 @@ adjust_p_values <- function(
 #'
 #' @srrstats {G5.4a} ROPECA (ropeca_nested) is a derivation of PECA/ROPECA: per-peptide linear models, the median
 #'   peptide fold change and a beta-distribution p-value of the median scaled p-value. test-Contrasts.R compares it
-#'   with an independent per-peptide `stats::lm()`, median and `pbeta()` calculation and pins its conservative null.
+#'   with an independent per-peptide `stats::lm()`, median and `pbeta()` calculation and pins its null rate for
+#'   independent peptides; with peptides sharing sample variation the test is anti-conservative (help of
+#'   `build_contrast_analysis()`).
 #' @noRd
 .summary_ropeca_median_p_scaled <- function(
   contrasts_data,

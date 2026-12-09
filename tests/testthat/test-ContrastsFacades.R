@@ -117,9 +117,30 @@ test_that("ContrastsLmerNestedFacade initialises and returns correct structure",
 
   expect_true(inherits(fa, "ContrastsLmerNestedFacade"))
   expect_r6_class(fa$model, "Model")
-  expect_r6_class(fa$contrast, "ContrastsModerated")
+  expect_r6_class(fa$contrast, "Contrasts")
   check_facade_interface(fa)
   expect_true(all(fa$get_contrasts()$model_name == "lmer_nested"))
+})
+
+test_that("lmer_nested reports lmerTest's Satterthwaite tests, without a moderation prior on their df", {
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("lmerTest")
+  lfqdata <- make_peptide_lfqdata()
+  fa <- muffle_warnings_matching(
+    ContrastsLmerNestedFacade$new(lfqdata, MODELSTR_LMER, CONTRASTS),
+    single_peptide_warning
+  )
+  result <- fa$get_contrasts()
+  fits <- fa$model$model_df[fa$model$model_df$has_model_fit, ]
+  for (i in seq_len(min(5, nrow(fits)))) {
+    fit <- fits$linear_model[[i]]
+    linfct <- fa$contrast$get_linfct()
+    expected <- lmerTest::contest(fit, linfct[names(CONTRASTS), names(lme4::fixef(fit)), drop = FALSE], joint = FALSE)
+    row <- result[result$protein_Id == fits$protein_Id[i], ]
+    # moderation used to add limma's df.prior (about 8000) to the Satterthwaite df
+    expect_equal(row$df, expected$df)
+    expect_equal(row$p.value, expected[["Pr(>|t|)"]])
+  }
 })
 
 test_that("ContrastsLmerNestedFacade augments fixed-effects-only modelstr with random effects", {

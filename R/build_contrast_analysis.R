@@ -159,7 +159,11 @@
 #'     \item `n` is capped at 10, so proteins with more peptides get larger p-values than in PECA;
 #'     \item with an even number of peptides, the median is taken of the signed p-values, not of the t-statistics.
 #'   }
-#'   The test is conservative under the null hypothesis; `ropecaV2_nested` is the calibrated variant.
+#'   The beta law of the median p-value holds for independent peptides, and there the test is conservative. The
+#'   peptides of a protein share its sample-to-sample variation, and then the test is anti-conservative: in
+#'   prolfquabenchmark's calibration simulation 1.4% of the null proteins reach p < 0.05 with independent peptides, 7.8%
+#'   when the shared part is half of the residual variance and 11.7% at 80% (`ropecaV2_nested` 5.4%, 5.6% and 5.1%).
+#'   Use `ropecaV2_nested`, which allows for the correlation.
 #'
 #'   On the IonStar data (`data_ionstar`, dilutions a and e, 767 peptides observed in all 8 samples, 123 proteins),
 #'   `ropeca_nested` and `PECA::PECA_df(test = "t", type = "median")` give the same fold changes (largest difference
