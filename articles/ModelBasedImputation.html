@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -255,8 +255,7 @@ predicts the missing cells from their group</li>
 <li>
 <code>lod_refit</code>: a protein whose fit failed, typically
 because a group is empty, is refitted with its missing values set to the
-LOD and observed values below the LOD raised to it; the empty group gets
-a value at the LOD</li>
+LOD; the empty group gets a value at the LOD</li>
 </ul>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">contrasts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>AvsC <span class="op">=</span> <span class="st">"group_A - group_Ctrl"</span>, BvsC <span class="op">=</span> <span class="st">"group_B - group_Ctrl"</span><span class="op">)</span></span>
@@ -268,10 +267,12 @@ a value at the LOD</li>
 <span><span class="co">##  complete    fitted lod_refit </span></span>
 <span><span class="co">##        23        70         7</span></span></code></pre>
 <p><code>MissingHelpers</code> estimates the LOD from the data. Groups
-in which a protein is observed in only one sample, or in the fewest
-samples, are the closest the data comes to the detection limit; the LOD
-is the median of their mean intensities. To use a LOD of your own, pass
-it with the method:
+in which a protein is observed in at most half of its samples are the
+closest the data comes to the detection limit; collected from the groups
+seen once upwards until there are at least 100 values, the LOD is the
+10% quantile of their values (the vignette on the models for missing
+values gives the full rule). To use a LOD of your own, pass it with the
+method:
 <code>build_contrast_analysis(..., method = list(name = "lm_impute", lod = 20))</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va"><a href="../reference/MissingHelpers.html">MissingHelpers</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">lfq</span><span class="op">)</span><span class="op">$</span><span class="fu">get_lod</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -326,33 +327,33 @@ table above:</p>
 <td align="right">14.8</td>
 <td align="right">14.8</td>
 <td align="right">14.8</td>
-<td align="right">16.0</td>
+<td align="right">15.7</td>
 <td align="right">15.8</td>
 <td align="right">17.5</td>
-<td align="right">16.0</td>
+<td align="right">15.7</td>
 </tr>
 <tr class="even">
 <td align="left">DoWup2~8058</td>
 <td align="right">17.9</td>
-<td align="right">17.2</td>
+<td align="right">16.6</td>
 <td align="right">18.9</td>
-<td align="right">17.2</td>
+<td align="right">16.6</td>
 <td align="right">14.8</td>
 <td align="right">14.8</td>
 <td align="right">14.8</td>
 <td align="right">14.8</td>
-<td align="right">15.7</td>
-<td align="right">15.7</td>
-<td align="right">15.7</td>
+<td align="right">15.3</td>
+<td align="right">15.3</td>
+<td align="right">15.3</td>
 <td align="right">17.0</td>
 </tr>
 <tr class="odd">
 <td align="left">LMQBev~8107</td>
-<td align="right">15.7</td>
+<td align="right">15.1</td>
 <td align="right">16.0</td>
-<td align="right">15.7</td>
-<td align="right">15.7</td>
-<td align="right">15.8</td>
+<td align="right">15.1</td>
+<td align="right">15.1</td>
+<td align="right">15.6</td>
 <td align="right">15.8</td>
 <td align="right">16.0</td>
 <td align="right">15.8</td>
@@ -367,14 +368,14 @@ table above:</p>
 <td align="right">14.8</td>
 <td align="right">14.8</td>
 <td align="right">14.8</td>
-<td align="right">15.9</td>
-<td align="right">15.9</td>
+<td align="right">15.5</td>
+<td align="right">15.5</td>
 <td align="right">15.8</td>
 <td align="right">16.5</td>
-<td align="right">16.4</td>
-<td align="right">16.4</td>
+<td align="right">15.4</td>
+<td align="right">15.4</td>
 <td align="right">17.4</td>
-<td align="right">16.4</td>
+<td align="right">15.4</td>
 </tr>
 <tr class="odd">
 <td align="left">ZHBkZv~0394</td>
@@ -382,14 +383,14 @@ table above:</p>
 <td align="right">14.8</td>
 <td align="right">14.8</td>
 <td align="right">14.8</td>
-<td align="right">13.7</td>
-<td align="right">13.7</td>
-<td align="right">13.7</td>
+<td align="right">14.4</td>
+<td align="right">14.4</td>
+<td align="right">14.4</td>
 <td align="right">13.3</td>
-<td align="right">13.3</td>
-<td align="right">13.3</td>
+<td align="right">14.2</td>
+<td align="right">14.2</td>
 <td align="right">12.6</td>
-<td align="right">13.3</td>
+<td align="right">14.2</td>
 </tr>
 </tbody>
 </table>
@@ -476,7 +477,7 @@ matrix to look at the data; for tests use the contrasts of
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5    prolfqua_1.19.0  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5    prolfqua_1.20.0  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         </span></span>

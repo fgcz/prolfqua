@@ -1,5 +1,84 @@
 # Changelog
 
+## prolfqua 1.20.0
+
+Estimates refit at the limit of detection carry the uncertainty of the
+LOD in their standard errors: under the null the `_impute` methods
+reject at the nominal rate or below, where the rescue rejected 17-27% of
+its contrasts.
+
+### Behaviour changes
+
+- `lm_impute` (every `lod_weight`), `limma_impute`, `limma_voom_impute`,
+  `rfit_impute` and `hurdle_nested`: the LOD stands for a mean the data
+  never saw, unknown by about tau, the root mean squared distance from
+  the LOD of the values it is estimated from (also for a LOD given with
+  `lod =`). The covariance of a refit protein gains tau^2 a a’, with a
+  the shift of its coefficients per unit shift of its values at the LOD
+  (with `"tobit"` and `"posterior"` the groups without observations); a
+  contrast of an empty group against a complete one gains tau^2. The
+  variance moderation adds this term after squeezing, unscaled.
+  [`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+  lists `lod` and `lod_spread` (tau) under the `build_model` step.
+- A borrowed residual standard deviation (every rescued protein, and
+  refits below 2 residual degrees of freedom) has no degrees of freedom
+  of its own in the moderation: its moderated variance is the prior,
+  with the prior’s degrees of freedom, and it no longer enters the
+  estimate of the prior. Also `limma_impute` and `limma_voom_impute`.
+- The rescue enters a missing value as a typical observation of its
+  protein, weighted by the harmonic mean of the protein’s observed
+  weights, no longer with weight 1, as the curve modes since 1.17.0:
+  multiplying every weight by a constant no longer changes the rescue,
+  and a weight column other than `nr_children` no longer drops the rows
+  entered at the LOD. Also `limma_impute` and `limma_voom_impute`.
+- Calibration on simulated data (prolfquabenchmark
+  `Calibration_simulation`, 2000 proteins, 3 simulations,
+  intensity-dependent loss, sd rising at low intensity), true nulls with
+  p \< 0.05 for 2 x 4 and 3 x 4 samples: `lm_impute` 8.0% and 7.0%
+  before, 4.4% and 4.0% now (false discovery proportion at FDR 5%: 11.2%
+  and 8.6% before, 3.8% and 3.6% now); `limma_impute` 7.6% and 7.0%
+  before, 5.2% and 4.3% now; `"posterior"` 7.8% and 8.1% before, 5.5%
+  and 4.6% now; `"tobit"` 6.0% and 7.3% before, 3.9% and 3.5% now. In a
+  paired design `lm_impute` falls from 7.6% and 9.1% to 5.6% and 6.9%.
+  On the rescued contrasts alone the rescue errs conservative: 0-0.6% of
+  the null contrasts reach p \< 0.05 (17-24% before), `limma_impute` 0%
+  (22-27%).
+- prolfquabenchmark (prolfqua 1.17.1 to 1.20.0), `lm_impute` at FDR 5%,
+  false discovery proportion: IonStar_FragPipe_protein 17.4% to 1.6%
+  (true positives 1567 to 1229), IonStar_MaxQuant_protein 27.5% to 1.8%
+  (1244 to 977), CPTAC_MaxQuant 18.2% to 0% (18 to 16); `lm` without
+  imputation finds 1326, 1028 and 16 at 2.0%, 3.2% and 5.9%.
+  `"posterior"` and `"tobit"` fall from 19-32% to 1.5-2.3% on the two
+  protein tables, `hurdle_nested` on CPTAC_MaxQuant from 19.2% to 0%.
+  The standard deviation of the t-statistics of the imputed true
+  negatives is 1.03, 0.68 and 0.83 (was 4.96, 3.03 and 2.71). The price
+  is the ranking of imputed true positives below observed ones: pAUC_10
+  of the p-values of `lm_impute` falls on IonStar_FragPipe_protein from
+  82.9 to 78.6, IonStar_MaxQuant_protein 65.6 to 64.9, CPTAC_MaxQuant
+  79.4 to 68.9 and SingleCell_DIANN 92.6 to 67.8, the mean over the six
+  datasets from 80.4 to 72.8 (`hurdle_nested` 84.2 to 79.8).
+  SingleCell_DIANN keeps a false discovery proportion of 32%, from a
+  normalization offset of its background that affects every method.
+
+### Bug fixes
+
+- `rfit_impute`: a refit that
+  [`Rfit::rfit()`](https://rdrr.io/pkg/Rfit/man/rfit.html) fitted as the
+  intercept-only model reported every effect as 0 with p near 1 (58 of
+  72 rescued contrasts in a null simulation) and was not listed as
+  missing. The rescue now counts it as failed, and `get_missing()` lists
+  the protein.
+- `rfit` and `rfit_impute`: a protein with fewer than 2 residual degrees
+  of freedom has no fit. Rfit’s covariance collapses there: under the
+  null 97 of 344 such contrasts had p \< 1e-6, 97 of the 100 false
+  discoveries of `rfit`. `get_missing()` lists these proteins;
+  `rfit_impute` rescues them at the LOD.
+- Vignettes “lm_impute: the models for missing values” and “Model-based
+  imputation” no longer say that observed values below the LOD are
+  raised to it (removed in 1.17.1); “Model-based imputation” states the
+  LOD rule of 1.14.0. “lm_impute: the models for missing values”
+  describes tau.
+
 ## prolfqua 1.19.0
 
 Group means and contrasts average over every combination of the factor

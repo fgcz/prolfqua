@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -228,7 +228,7 @@ protein-level contrasts, their outputs can be combined directly.</p>
 <span><span class="co">## condition number 4.7214e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;</span></span>
 <span><span class="co">## neighborhood radius 1; reciprocal condition number 2.9356e-17);</span></span>
 <span><span class="co">## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal</span></span>
-<span><span class="co">## condition number 4.5868e-17)</span></span></code></pre>
+<span><span class="co">## condition number 6.0112e-17)</span></span></code></pre>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_protein_2f</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">model_name</span>, name <span class="op">=</span> <span class="st">"n_results"</span><span class="op">)</span></span></code></pre></div>
@@ -367,7 +367,7 @@ each method fails on and to compare coverage.</p>
 <span><span class="co">## condition number 4.7214e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;</span></span>
 <span><span class="co">## neighborhood radius 1; reciprocal condition number 2.9356e-17);</span></span>
 <span><span class="co">## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal</span></span>
-<span><span class="co">## condition number 4.5868e-17)</span></span></code></pre>
+<span><span class="co">## condition number 6.0112e-17)</span></span></code></pre>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">missing_all_2f</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">facade</span>, <span class="va">contrast</span>, name <span class="op">=</span> <span class="st">"n_missing"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -608,7 +608,7 @@ that plain lm could not estimate</caption>
 <col width="3%">
 <col width="6%">
 <col width="6%">
-<col width="4%">
+<col width="3%">
 <col width="5%">
 <col width="5%">
 <col width="6%">
@@ -642,16 +642,16 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_KO</td>
 <td align="right">16.843</td>
 <td align="right">6.570</td>
-<td align="right">0.001</td>
-<td align="right">5.425</td>
-<td align="right">1.211</td>
-<td align="right">10.289</td>
-<td align="right">0.000</td>
-<td align="right">3.882</td>
-<td align="right">9.258</td>
-<td align="right">1.713</td>
+<td align="right">0.239</td>
+<td align="right">1.627</td>
+<td align="right">4.038</td>
+<td align="right">5.053</td>
+<td align="right">0.164</td>
+<td align="right">-3.777</td>
+<td align="right">16.917</td>
+<td align="right">1.722</td>
 <td align="left">FALSE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="even">
 <td align="left">lm_impute</td>
@@ -660,16 +660,16 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_KO</td>
 <td align="right">16.843</td>
 <td align="right">6.570</td>
-<td align="right">0.001</td>
-<td align="right">5.458</td>
-<td align="right">1.204</td>
-<td align="right">10.284</td>
-<td align="right">0.000</td>
-<td align="right">3.898</td>
-<td align="right">9.242</td>
-<td align="right">1.702</td>
+<td align="right">0.239</td>
+<td align="right">1.627</td>
+<td align="right">4.038</td>
+<td align="right">5.053</td>
+<td align="right">0.164</td>
+<td align="right">-3.777</td>
+<td align="right">16.917</td>
+<td align="right">1.722</td>
 <td align="left">FALSE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_impute</td>
@@ -678,16 +678,16 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_WT</td>
 <td align="right">15.311</td>
 <td align="right">6.411</td>
-<td align="right">0.001</td>
-<td align="right">5.294</td>
-<td align="right">1.211</td>
-<td align="right">10.289</td>
-<td align="right">0.000</td>
-<td align="right">3.723</td>
-<td align="right">9.099</td>
-<td align="right">1.713</td>
+<td align="right">0.462</td>
+<td align="right">1.086</td>
+<td align="right">5.902</td>
+<td align="right">5.053</td>
+<td align="right">0.326</td>
+<td align="right">-8.712</td>
+<td align="right">21.534</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="even">
 <td align="left">lm_impute</td>
@@ -696,16 +696,16 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_WT</td>
 <td align="right">15.311</td>
 <td align="right">6.411</td>
-<td align="right">0.001</td>
-<td align="right">5.326</td>
-<td align="right">1.204</td>
-<td align="right">10.284</td>
-<td align="right">0.000</td>
-<td align="right">3.739</td>
-<td align="right">9.083</td>
-<td align="right">1.702</td>
+<td align="right">0.462</td>
+<td align="right">1.086</td>
+<td align="right">5.902</td>
+<td align="right">5.053</td>
+<td align="right">0.326</td>
+<td align="right">-8.712</td>
+<td align="right">21.534</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_impute</td>
@@ -714,14 +714,14 @@ that plain lm could not estimate</caption>
 <td align="left">WT_KO_comp</td>
 <td align="right">6.490</td>
 <td align="right">-0.159</td>
-<td align="right">0.952</td>
-<td align="right">-0.093</td>
-<td align="right">1.713</td>
-<td align="right">10.289</td>
-<td align="right">0.928</td>
-<td align="right">-3.960</td>
-<td align="right">3.642</td>
-<td align="right">1.713</td>
+<td align="right">0.968</td>
+<td align="right">-0.062</td>
+<td align="right">2.583</td>
+<td align="right">5.053</td>
+<td align="right">0.953</td>
+<td align="right">-6.777</td>
+<td align="right">6.459</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -732,14 +732,14 @@ that plain lm could not estimate</caption>
 <td align="left">WT_KO_comp</td>
 <td align="right">6.490</td>
 <td align="right">-0.159</td>
-<td align="right">0.951</td>
-<td align="right">-0.093</td>
-<td align="right">1.702</td>
-<td align="right">10.284</td>
-<td align="right">0.927</td>
-<td align="right">-3.938</td>
-<td align="right">3.620</td>
-<td align="right">1.702</td>
+<td align="right">0.968</td>
+<td align="right">-0.062</td>
+<td align="right">2.583</td>
+<td align="right">5.053</td>
+<td align="right">0.953</td>
+<td align="right">-6.777</td>
+<td align="right">6.459</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -750,16 +750,16 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_KO</td>
 <td align="right">16.487</td>
 <td align="right">7.438</td>
-<td align="right">0.001</td>
-<td align="right">6.126</td>
-<td align="right">1.214</td>
-<td align="right">8.289</td>
-<td align="right">0.000</td>
-<td align="right">4.655</td>
-<td align="right">10.221</td>
-<td align="right">1.717</td>
+<td align="right">0.339</td>
+<td align="right">1.260</td>
+<td align="right">5.902</td>
+<td align="right">5.053</td>
+<td align="right">0.263</td>
+<td align="right">-7.685</td>
+<td align="right">22.561</td>
+<td align="right">1.722</td>
 <td align="left">FALSE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="even">
 <td align="left">lm_impute</td>
@@ -768,16 +768,16 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_KO</td>
 <td align="right">16.487</td>
 <td align="right">7.438</td>
-<td align="right">0.001</td>
-<td align="right">6.153</td>
-<td align="right">1.209</td>
-<td align="right">8.284</td>
-<td align="right">0.000</td>
-<td align="right">4.667</td>
-<td align="right">10.209</td>
-<td align="right">1.709</td>
+<td align="right">0.339</td>
+<td align="right">1.260</td>
+<td align="right">5.902</td>
+<td align="right">5.053</td>
+<td align="right">0.263</td>
+<td align="right">-7.685</td>
+<td align="right">22.561</td>
+<td align="right">1.722</td>
 <td align="left">FALSE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_impute</td>
@@ -786,14 +786,14 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_WT</td>
 <td align="right">12.501</td>
 <td align="right">-0.791</td>
-<td align="right">0.609</td>
-<td align="right">-0.651</td>
-<td align="right">1.214</td>
-<td align="right">8.289</td>
-<td align="right">0.533</td>
-<td align="right">-3.574</td>
-<td align="right">1.992</td>
-<td align="right">1.717</td>
+<td align="right">0.886</td>
+<td align="right">-0.196</td>
+<td align="right">4.038</td>
+<td align="right">5.053</td>
+<td align="right">0.852</td>
+<td align="right">-11.138</td>
+<td align="right">9.556</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -804,14 +804,14 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_WT</td>
 <td align="right">12.501</td>
 <td align="right">-0.791</td>
-<td align="right">0.607</td>
-<td align="right">-0.654</td>
-<td align="right">1.209</td>
-<td align="right">8.284</td>
-<td align="right">0.531</td>
-<td align="right">-3.562</td>
-<td align="right">1.980</td>
-<td align="right">1.709</td>
+<td align="right">0.886</td>
+<td align="right">-0.196</td>
+<td align="right">4.038</td>
+<td align="right">5.053</td>
+<td align="right">0.852</td>
+<td align="right">-11.138</td>
+<td align="right">9.556</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -822,16 +822,16 @@ that plain lm could not estimate</caption>
 <td align="left">WT_KO_comp</td>
 <td align="right">3.324</td>
 <td align="right">-8.229</td>
-<td align="right">0.005</td>
-<td align="right">-4.792</td>
-<td align="right">1.717</td>
-<td align="right">8.289</td>
-<td align="right">0.001</td>
-<td align="right">-12.165</td>
-<td align="right">-4.293</td>
-<td align="right">1.717</td>
+<td align="right">0.547</td>
+<td align="right">-0.842</td>
+<td align="right">9.777</td>
+<td align="right">5.053</td>
+<td align="right">0.438</td>
+<td align="right">-33.284</td>
+<td align="right">16.826</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="even">
 <td align="left">lm_impute</td>
@@ -840,32 +840,32 @@ that plain lm could not estimate</caption>
 <td align="left">WT_KO_comp</td>
 <td align="right">3.324</td>
 <td align="right">-8.229</td>
-<td align="right">0.005</td>
-<td align="right">-4.814</td>
-<td align="right">1.709</td>
-<td align="right">8.284</td>
-<td align="right">0.001</td>
-<td align="right">-12.148</td>
-<td align="right">-4.310</td>
-<td align="right">1.709</td>
+<td align="right">0.547</td>
+<td align="right">-0.842</td>
+<td align="right">9.777</td>
+<td align="right">5.053</td>
+<td align="right">0.438</td>
+<td align="right">-33.284</td>
+<td align="right">16.826</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_impute</td>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">23.003</td>
-<td align="right">4.574</td>
-<td align="right">0.001</td>
-<td align="right">5.006</td>
-<td align="right">0.914</td>
-<td align="right">12.289</td>
-<td align="right">0.000</td>
-<td align="right">2.589</td>
-<td align="right">6.560</td>
-<td align="right">1.709</td>
+<td align="right">22.615</td>
+<td align="right">5.349</td>
+<td align="right">0.069</td>
+<td align="right">2.789</td>
+<td align="right">1.918</td>
+<td align="right">5.053</td>
+<td align="right">0.038</td>
+<td align="right">0.435</td>
+<td align="right">10.264</td>
+<td align="right">1.722</td>
 <td align="left">FALSE</td>
 <td align="left">TRUE</td>
 </tr>
@@ -874,16 +874,16 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">23.003</td>
-<td align="right">4.574</td>
-<td align="right">0.001</td>
-<td align="right">5.041</td>
-<td align="right">0.907</td>
-<td align="right">12.284</td>
-<td align="right">0.000</td>
-<td align="right">2.602</td>
-<td align="right">6.546</td>
-<td align="right">1.698</td>
+<td align="right">22.615</td>
+<td align="right">5.349</td>
+<td align="right">0.069</td>
+<td align="right">2.789</td>
+<td align="right">1.918</td>
+<td align="right">5.053</td>
+<td align="right">0.038</td>
+<td align="right">0.435</td>
+<td align="right">10.264</td>
+<td align="right">1.722</td>
 <td align="left">FALSE</td>
 <td align="left">TRUE</td>
 </tr>
@@ -894,16 +894,16 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_WT</td>
 <td align="right">18.547</td>
 <td align="right">12.883</td>
-<td align="right">0.000</td>
-<td align="right">12.023</td>
-<td align="right">1.071</td>
-<td align="right">12.289</td>
-<td align="right">0.000</td>
-<td align="right">10.554</td>
-<td align="right">15.211</td>
-<td align="right">1.709</td>
+<td align="right">0.256</td>
+<td align="right">1.661</td>
+<td align="right">7.755</td>
+<td align="right">5.053</td>
+<td align="right">0.157</td>
+<td align="right">-6.991</td>
+<td align="right">32.756</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="even">
 <td align="left">lm_impute</td>
@@ -912,68 +912,68 @@ that plain lm could not estimate</caption>
 <td align="left">T_C_gv_WT</td>
 <td align="right">18.547</td>
 <td align="right">12.883</td>
-<td align="right">0.000</td>
-<td align="right">12.107</td>
-<td align="right">1.064</td>
-<td align="right">12.284</td>
-<td align="right">0.000</td>
-<td align="right">10.570</td>
-<td align="right">15.195</td>
-<td align="right">1.698</td>
+<td align="right">0.256</td>
+<td align="right">1.661</td>
+<td align="right">7.755</td>
+<td align="right">5.053</td>
+<td align="right">0.157</td>
+<td align="right">-6.991</td>
+<td align="right">32.756</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_impute</td>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">8.729</td>
-<td align="right">8.308</td>
-<td align="right">0.000</td>
-<td align="right">5.900</td>
-<td align="right">1.408</td>
-<td align="right">12.289</td>
-<td align="right">0.000</td>
-<td align="right">5.248</td>
-<td align="right">11.369</td>
-<td align="right">1.709</td>
+<td align="right">9.116</td>
+<td align="right">7.534</td>
+<td align="right">0.399</td>
+<td align="right">1.226</td>
+<td align="right">6.143</td>
+<td align="right">5.053</td>
+<td align="right">0.274</td>
+<td align="right">-8.209</td>
+<td align="right">23.276</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="even">
 <td align="left">lm_impute</td>
 <td align="left">lod_imputed</td>
 <td align="left">mVseto~9392</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">8.729</td>
-<td align="right">8.308</td>
-<td align="right">0.000</td>
-<td align="right">5.941</td>
-<td align="right">1.398</td>
-<td align="right">12.284</td>
-<td align="right">0.000</td>
-<td align="right">5.269</td>
-<td align="right">11.348</td>
-<td align="right">1.698</td>
+<td align="right">9.116</td>
+<td align="right">7.534</td>
+<td align="right">0.399</td>
+<td align="right">1.226</td>
+<td align="right">6.143</td>
+<td align="right">5.053</td>
+<td align="right">0.274</td>
+<td align="right">-8.209</td>
+<td align="right">23.276</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
-<td align="left">TRUE</td>
+<td align="left">FALSE</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_impute</td>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">12.765</td>
-<td align="right">-1.320</td>
-<td align="right">0.367</td>
-<td align="right">-1.143</td>
-<td align="right">1.154</td>
-<td align="right">7.289</td>
-<td align="right">0.289</td>
-<td align="right">-4.027</td>
-<td align="right">1.388</td>
-<td align="right">1.720</td>
+<td align="right">12.716</td>
+<td align="right">-1.222</td>
+<td align="right">0.857</td>
+<td align="right">-0.277</td>
+<td align="right">4.412</td>
+<td align="right">5.053</td>
+<td align="right">0.793</td>
+<td align="right">-12.527</td>
+<td align="right">10.084</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -982,16 +982,16 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">T_C_gv_KO</td>
-<td align="right">12.765</td>
-<td align="right">-1.320</td>
-<td align="right">0.365</td>
-<td align="right">-1.147</td>
-<td align="right">1.150</td>
-<td align="right">7.284</td>
-<td align="right">0.288</td>
-<td align="right">-4.018</td>
-<td align="right">1.379</td>
-<td align="right">1.714</td>
+<td align="right">12.716</td>
+<td align="right">-1.222</td>
+<td align="right">0.857</td>
+<td align="right">-0.277</td>
+<td align="right">4.412</td>
+<td align="right">5.053</td>
+<td align="right">0.793</td>
+<td align="right">-12.527</td>
+<td align="right">10.084</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -1000,16 +1000,16 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">T_C_gv_WT</td>
-<td align="right">14.354</td>
-<td align="right">-1.312</td>
-<td align="right">0.429</td>
-<td align="right">-1.137</td>
-<td align="right">1.154</td>
-<td align="right">7.289</td>
-<td align="right">0.292</td>
-<td align="right">-4.019</td>
-<td align="right">1.395</td>
-<td align="right">1.720</td>
+<td align="right">14.163</td>
+<td align="right">-1.166</td>
+<td align="right">0.538</td>
+<td align="right">-0.862</td>
+<td align="right">1.352</td>
+<td align="right">5.053</td>
+<td align="right">0.428</td>
+<td align="right">-4.630</td>
+<td align="right">2.299</td>
+<td align="right">1.722</td>
 <td align="left">FALSE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -1018,16 +1018,16 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">T_C_gv_WT</td>
-<td align="right">14.354</td>
-<td align="right">-1.312</td>
-<td align="right">0.429</td>
-<td align="right">-1.141</td>
-<td align="right">1.150</td>
-<td align="right">7.284</td>
-<td align="right">0.290</td>
-<td align="right">-4.010</td>
-<td align="right">1.386</td>
-<td align="right">1.714</td>
+<td align="right">14.163</td>
+<td align="right">-1.166</td>
+<td align="right">0.538</td>
+<td align="right">-0.862</td>
+<td align="right">1.352</td>
+<td align="right">5.053</td>
+<td align="right">0.428</td>
+<td align="right">-4.630</td>
+<td align="right">2.299</td>
+<td align="right">1.722</td>
 <td align="left">FALSE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -1036,16 +1036,16 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">-1.316</td>
-<td align="right">0.008</td>
-<td align="right">0.996</td>
-<td align="right">0.005</td>
-<td align="right">1.632</td>
-<td align="right">7.289</td>
-<td align="right">0.996</td>
-<td align="right">-3.821</td>
-<td align="right">3.836</td>
-<td align="right">1.720</td>
+<td align="right">-1.194</td>
+<td align="right">0.056</td>
+<td align="right">0.992</td>
+<td align="right">0.011</td>
+<td align="right">5.286</td>
+<td align="right">5.053</td>
+<td align="right">0.992</td>
+<td align="right">-13.491</td>
+<td align="right">13.603</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -1054,16 +1054,16 @@ that plain lm could not estimate</caption>
 <td align="left">lod_imputed</td>
 <td align="left">zvzYsk~2881</td>
 <td align="left">WT_KO_comp</td>
-<td align="right">-1.316</td>
-<td align="right">0.008</td>
-<td align="right">0.996</td>
-<td align="right">0.005</td>
-<td align="right">1.626</td>
-<td align="right">7.284</td>
-<td align="right">0.996</td>
-<td align="right">-3.808</td>
-<td align="right">3.824</td>
-<td align="right">1.714</td>
+<td align="right">-1.194</td>
+<td align="right">0.056</td>
+<td align="right">0.992</td>
+<td align="right">0.011</td>
+<td align="right">5.286</td>
+<td align="right">5.053</td>
+<td align="right">0.992</td>
+<td align="right">-13.491</td>
+<td align="right">13.603</td>
+<td align="right">1.722</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 </tr>
@@ -1265,7 +1265,7 @@ facade without weights gives the same p-values:</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">contrast</span> <span class="op">==</span> <span class="st">"WT_KO_comp"</span><span class="op">)</span></span>
 <span><span class="va">compared</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">interaction_effect</span>, <span class="va">interaction_contrast</span>, by <span class="op">=</span> <span class="st">"protein_Id"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">compared</span><span class="op">$</span><span class="va">p.value.x</span> <span class="op">-</span> <span class="va">compared</span><span class="op">$</span><span class="va">p.value.y</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 4.32987e-15</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 9.148238e-14</span></span></code></pre>
 </div>
 <div class="section level2">
 <h2 id="remarks">Remarks<a class="anchor" aria-label="anchor" href="#remarks"></a>
@@ -1310,7 +1310,7 @@ together.</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.19.0  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.20.0  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

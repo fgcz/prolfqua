@@ -72,9 +72,8 @@ which route each protein took:
 - `fitted`: the model fitted on the observed values predicts the missing
   cells from their group
 - `lod_refit`: a protein whose fit failed, typically because a group is
-  empty, is refitted with its missing values set to the LOD and observed
-  values below the LOD raised to it; the empty group gets a value at the
-  LOD
+  empty, is refitted with its missing values set to the LOD; the empty
+  group gets a value at the LOD
 
 ``` r
 contrasts <- c(AvsC = "group_A - group_Ctrl", BvsC = "group_B - group_Ctrl")
@@ -89,10 +88,11 @@ table(routes$imputation_route)
     ##        23        70         7
 
 `MissingHelpers` estimates the LOD from the data. Groups in which a
-protein is observed in only one sample, or in the fewest samples, are
-the closest the data comes to the detection limit; the LOD is the median
-of their mean intensities. To use a LOD of your own, pass it with the
-method:
+protein is observed in at most half of its samples are the closest the
+data comes to the detection limit; collected from the groups seen once
+upwards until there are at least 100 values, the LOD is the 10% quantile
+of their values (the vignette on the models for missing values gives the
+full rule). To use a LOD of your own, pass it with the method:
 `build_contrast_analysis(..., method = list(name = "lm_impute", lod = 20))`.
 
 ``` r
@@ -114,11 +114,11 @@ filled$data_long() |>
 
 | protein_Id  | A_V1 | A_V2 | A_V3 | A_V4 | B_V1 | B_V2 | B_V3 | B_V4 | Ctrl_V1 | Ctrl_V2 | Ctrl_V3 | Ctrl_V4 |
 |:------------|-----:|-----:|-----:|-----:|-----:|-----:|-----:|-----:|--------:|--------:|--------:|--------:|
-| cnCfON~9769 | 14.8 | 15.9 | 14.3 | 14.4 | 14.8 | 14.8 | 14.8 | 14.8 |    16.0 |    15.8 |    17.5 |    16.0 |
-| DoWup2~8058 | 17.9 | 17.2 | 18.9 | 17.2 | 14.8 | 14.8 | 14.8 | 14.8 |    15.7 |    15.7 |    15.7 |    17.0 |
-| LMQBev~8107 | 15.7 | 16.0 | 15.7 | 15.7 | 15.8 | 15.8 | 16.0 | 15.8 |    14.8 |    14.8 |    14.8 |    14.8 |
-| umjHSH~2090 | 14.8 | 14.8 | 14.8 | 14.8 | 15.9 | 15.9 | 15.8 | 16.5 |    16.4 |    16.4 |    17.4 |    16.4 |
-| ZHBkZv~0394 | 14.8 | 14.8 | 14.8 | 14.8 | 13.7 | 13.7 | 13.7 | 13.3 |    13.3 |    13.3 |    12.6 |    13.3 |
+| cnCfON~9769 | 14.8 | 15.9 | 14.3 | 14.4 | 14.8 | 14.8 | 14.8 | 14.8 |    15.7 |    15.8 |    17.5 |    15.7 |
+| DoWup2~8058 | 17.9 | 16.6 | 18.9 | 16.6 | 14.8 | 14.8 | 14.8 | 14.8 |    15.3 |    15.3 |    15.3 |    17.0 |
+| LMQBev~8107 | 15.1 | 16.0 | 15.1 | 15.1 | 15.6 | 15.8 | 16.0 | 15.8 |    14.8 |    14.8 |    14.8 |    14.8 |
+| umjHSH~2090 | 14.8 | 14.8 | 14.8 | 14.8 | 15.5 | 15.5 | 15.8 | 16.5 |    15.4 |    15.4 |    17.4 |    15.4 |
+| ZHBkZv~0394 | 14.8 | 14.8 | 14.8 | 14.8 | 14.4 | 14.4 | 14.4 | 13.3 |    14.2 |    14.2 |    12.6 |    14.2 |
 
 ## Heatmap before and after
 
@@ -208,7 +208,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    prolfqua_1.19.0  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    prolfqua_1.20.0  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         

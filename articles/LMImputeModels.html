@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -246,6 +246,14 @@ there are at least 100 values.</li>
 the same way and take the 5% quantile; with fewer still, the 1% quantile
 of all observed values.</li>
 </ol>
+<p>The LOD stands in for the mean of a group the data never saw, and
+that mean is unknown by about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>,
+the root mean squared distance of the collected values from the LOD. A
+LOD given with <code>lod =</code> gets its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+from the same values. <code><a href="../reference/settings.html">settings()</a></code> of the analysis lists both
+under the <code>build_model</code> step.</p>
 </div>
 <div class="section level2">
 <h2 id="the-refit">The refit<a class="anchor" aria-label="anchor" href="#the-refit"></a>
@@ -299,13 +307,36 @@ covariance matrix (<code>"vcov"</code>). The degrees of freedom are then
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mi>p</mi><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(n_i - p, 1)</annotation></semantics></math>
 (<code>df_method = "observed"</code>) or the median of those proteins
 (<code>"borrowed"</code>).</p>
+<p>The rows entered at the LOD share one error, the distance of the
+unknown means from the LOD, with standard deviation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>.
+The coefficients move by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐚</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf a_i</annotation></semantics></math>
+per unit shift of these rows, the weighted least-squares fit of the
+refit’s design on the indicator of its LOD rows, so their covariance
+gains a term:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Var</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>𝛃</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi><mn>2</mn></msubsup><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>𝐃</mi><mi>i</mi><mi>⊤</mi></msubsup><msub><mi>𝐖</mi><mi>i</mi></msub><msub><mi>𝐃</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mspace width="0.167em"></mspace><msub><mi>𝐚</mi><mi>i</mi></msub><msubsup><mi>𝐚</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 \left(\mathbf D_i^\top \mathbf W_i \mathbf D_i\right)^{-1} + \tau^2\, \mathbf a_i \mathbf a_i^\top .
+</annotation></semantics></math></p>
+<p>A contrast of an empty group against a complete one gains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>;
+a contrast of two groups without LOD rows, or of two groups that are
+both entirely at the LOD, gains nothing.</p>
 <p>Contrasts
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐜</mi><mi>⊤</mi></msup><msub><mover><mi>𝛃</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf c^\top \tilde{\boldsymbol\beta}_i</annotation></semantics></math>
 are tested as for <code>lm</code>: limma’s empirical Bayes moderation
 squeezes the variances
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\tilde\sigma_i^2</annotation></semantics></math>
 towards a common prior before the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>-test.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>-test.
+The term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>𝐜</mi><mi>⊤</mi></msup><msub><mi>𝐚</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\tau^2 (\mathbf c^\top \mathbf a_i)^2</annotation></semantics></math>
+is added after the moderation, unchanged. A borrowed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\tilde\sigma_i</annotation></semantics></math>
+has no degrees of freedom of its own: its moderated variance is the
+prior, with the prior’s degrees of freedom, and it does not enter the
+estimate of the prior. <code>limma_impute</code> and
+<code>limma_voom_impute</code> do the same.</p>
 </div>
 <div class="section level2">
 <h2 id="rescue">rescue<a class="anchor" aria-label="anchor" href="#rescue"></a>
@@ -314,7 +345,7 @@ towards a common prior before the
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mtext mathvariant="normal">LOD</mtext><mo>,</mo></mrow><annotation encoding="application/x-tex">
 P_{ij} = 1, \qquad v_{ij} = \text{LOD},
 </annotation></semantics></math></p>
-<p>and every observed value below the LOD raised to the LOD. The
+<p>while observed values stay as they are, also below the LOD. The
 variance is always borrowed as above. All other proteins keep their
 observed-data fit, so their missing values are left out.</p>
 </div>

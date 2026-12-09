@@ -82,6 +82,13 @@ One value for the whole dataset:
     the same way and take the 5% quantile; with fewer still, the 1%
     quantile of all observed values.
 
+The LOD stands in for the mean of a group the data never saw, and that
+mean is unknown by about $`\tau`$, the root mean squared distance of the
+collected values from the LOD. A LOD given with `lod =` gets its
+$`\tau`$ from the same values.
+[`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md) of
+the analysis lists both under the `build_model` step.
+
 ## The refit
 
 A protein that is refitted gets one row per missing cell, with value
@@ -122,9 +129,28 @@ matrix (`"vcov"`). The degrees of freedom are then $`\max(n_i - p, 1)`$
 (`df_method = "observed"`) or the median of those proteins
 (`"borrowed"`).
 
+The rows entered at the LOD share one error, the distance of the unknown
+means from the LOD, with standard deviation $`\tau`$. The coefficients
+move by $`\mathbf a_i`$ per unit shift of these rows, the weighted
+least-squares fit of the refit’s design on the indicator of its LOD
+rows, so their covariance gains a term:
+
+``` math
+\widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 \left(\mathbf D_i^\top \mathbf W_i \mathbf D_i\right)^{-1} + \tau^2\, \mathbf a_i \mathbf a_i^\top .
+```
+
+A contrast of an empty group against a complete one gains $`\tau^2`$; a
+contrast of two groups without LOD rows, or of two groups that are both
+entirely at the LOD, gains nothing.
+
 Contrasts $`\mathbf c^\top \tilde{\boldsymbol\beta}_i`$ are tested as
 for `lm`: limma’s empirical Bayes moderation squeezes the variances
-$`\tilde\sigma_i^2`$ towards a common prior before the $`t`$-test.
+$`\tilde\sigma_i^2`$ towards a common prior before the $`t`$-test. The
+term $`\tau^2 (\mathbf c^\top \mathbf a_i)^2`$ is added after the
+moderation, unchanged. A borrowed $`\tilde\sigma_i`$ has no degrees of
+freedom of its own: its moderated variance is the prior, with the
+prior’s degrees of freedom, and it does not enter the estimate of the
+prior. `limma_impute` and `limma_voom_impute` do the same.
 
 ## rescue
 
@@ -134,7 +160,7 @@ Only proteins whose observed-data fit fails are refitted, with
 P_{ij} = 1, \qquad v_{ij} = \text{LOD},
 ```
 
-and every observed value below the LOD raised to the LOD. The variance
+while observed values stay as they are, also below the LOD. The variance
 is always borrowed as above. All other proteins keep their observed-data
 fit, so their missing values are left out.
 

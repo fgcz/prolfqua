@@ -237,10 +237,10 @@ head(comparison$aligned())
 #>   <chr>       <chr>     <chr>      <dbl>     <dbl>   <dbl>   <dbl> <chr>        
 #> 1 0GRprF~7339 A_vs_Ctrl lm        -0.220    -0.240 8.18e-1 0.842   observed     
 #> 2 0GRprF~7339 A_vs_Ctrl limma     -0.220    -0.241 8.17e-1 0.841   observed     
-#> 3 0GRprF~7339 A_vs_Ctrl lm_impute -0.220    -0.225 8.28e-1 0.888   observed     
+#> 3 0GRprF~7339 A_vs_Ctrl lm_impute -0.220    -0.240 8.18e-1 0.990   observed     
 #> 4 7IZdVV~6818 A_vs_Ctrl lm         2.74      5.18  3.69e-4 0.00628 observed     
 #> 5 7IZdVV~6818 A_vs_Ctrl limma      2.74      5.20  3.44e-4 0.00585 observed     
-#> 6 7IZdVV~6818 A_vs_Ctrl lm_impute  2.74      5.16  3.24e-4 0.00648 observed     
+#> 6 7IZdVV~6818 A_vs_Ctrl lm_impute  2.74      5.18  3.69e-4 0.00738 observed     
 #> # ℹ 1 more variable: status <chr>
 comparison$coverage()
 #> # A tibble: 2 × 2
@@ -250,10 +250,12 @@ comparison$coverage()
 #> 2 lm_impute                  5
 conflicts <- comparison$conflicts()
 conflicts[conflicts$coverage_conflict | conflicts$significance_conflict, ]
-#> # A tibble: 0 × 10
-#> # ℹ 10 variables: protein_Id <chr>, contrast <chr>, up <int>, down <int>,
-#> #   not_significant <int>, not_tested <int>, not_estimated <int>,
-#> #   sign_conflict <lgl>, significance_conflict <lgl>, coverage_conflict <lgl>
+#> # A tibble: 1 × 10
+#>   protein_Id  contrast     up  down not_significant not_tested not_estimated
+#>   <chr>       <chr>     <int> <int>           <int>      <int>         <int>
+#> 1 EnbuYk~7811 B_vs_Ctrl     2     0               1          0             0
+#> # ℹ 3 more variables: sign_conflict <lgl>, significance_conflict <lgl>,
+#> #   coverage_conflict <lgl>
 head(comparison$pairs("lm", columns = c("effect", "p.value")))
 #> # A tibble: 6 × 2
 #>   protein_Id  contrast 

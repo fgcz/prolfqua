@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,27 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.20.0" id="prolfqua-1200">prolfqua 1.20.0<a class="anchor" aria-label="anchor" href="#prolfqua-1200"></a></h2>
+<p>Estimates refit at the limit of detection carry the uncertainty of the LOD in their standard errors: under the null the <code>_impute</code> methods reject at the nominal rate or below, where the rescue rejected 17-27% of its contrasts.</p>
+<div class="section level3">
+<h3 id="behaviour-changes-1-20-0">Behaviour changes<a class="anchor" aria-label="anchor" href="#behaviour-changes-1-20-0"></a></h3>
+<ul><li>
+<code>lm_impute</code> (every <code>lod_weight</code>), <code>limma_impute</code>, <code>limma_voom_impute</code>, <code>rfit_impute</code> and <code>hurdle_nested</code>: the LOD stands for a mean the data never saw, unknown by about tau, the root mean squared distance from the LOD of the values it is estimated from (also for a LOD given with <code>lod =</code>). The covariance of a refit protein gains tau^2 a a’, with a the shift of its coefficients per unit shift of its values at the LOD (with <code>"tobit"</code> and <code>"posterior"</code> the groups without observations); a contrast of an empty group against a complete one gains tau^2. The variance moderation adds this term after squeezing, unscaled. <code><a href="../reference/settings.html">settings()</a></code> lists <code>lod</code> and <code>lod_spread</code> (tau) under the <code>build_model</code> step.</li>
+<li>A borrowed residual standard deviation (every rescued protein, and refits below 2 residual degrees of freedom) has no degrees of freedom of its own in the moderation: its moderated variance is the prior, with the prior’s degrees of freedom, and it no longer enters the estimate of the prior. Also <code>limma_impute</code> and <code>limma_voom_impute</code>.</li>
+<li>The rescue enters a missing value as a typical observation of its protein, weighted by the harmonic mean of the protein’s observed weights, no longer with weight 1, as the curve modes since 1.17.0: multiplying every weight by a constant no longer changes the rescue, and a weight column other than <code>nr_children</code> no longer drops the rows entered at the LOD. Also <code>limma_impute</code> and <code>limma_voom_impute</code>.</li>
+<li>Calibration on simulated data (prolfquabenchmark <code>Calibration_simulation</code>, 2000 proteins, 3 simulations, intensity-dependent loss, sd rising at low intensity), true nulls with p &lt; 0.05 for 2 x 4 and 3 x 4 samples: <code>lm_impute</code> 8.0% and 7.0% before, 4.4% and 4.0% now (false discovery proportion at FDR 5%: 11.2% and 8.6% before, 3.8% and 3.6% now); <code>limma_impute</code> 7.6% and 7.0% before, 5.2% and 4.3% now; <code>"posterior"</code> 7.8% and 8.1% before, 5.5% and 4.6% now; <code>"tobit"</code> 6.0% and 7.3% before, 3.9% and 3.5% now. In a paired design <code>lm_impute</code> falls from 7.6% and 9.1% to 5.6% and 6.9%. On the rescued contrasts alone the rescue errs conservative: 0-0.6% of the null contrasts reach p &lt; 0.05 (17-24% before), <code>limma_impute</code> 0% (22-27%).</li>
+<li>prolfquabenchmark (prolfqua 1.17.1 to 1.20.0), <code>lm_impute</code> at FDR 5%, false discovery proportion: IonStar_FragPipe_protein 17.4% to 1.6% (true positives 1567 to 1229), IonStar_MaxQuant_protein 27.5% to 1.8% (1244 to 977), CPTAC_MaxQuant 18.2% to 0% (18 to 16); <code>lm</code> without imputation finds 1326, 1028 and 16 at 2.0%, 3.2% and 5.9%. <code>"posterior"</code> and <code>"tobit"</code> fall from 19-32% to 1.5-2.3% on the two protein tables, <code>hurdle_nested</code> on CPTAC_MaxQuant from 19.2% to 0%. The standard deviation of the t-statistics of the imputed true negatives is 1.03, 0.68 and 0.83 (was 4.96, 3.03 and 2.71). The price is the ranking of imputed true positives below observed ones: pAUC_10 of the p-values of <code>lm_impute</code> falls on IonStar_FragPipe_protein from 82.9 to 78.6, IonStar_MaxQuant_protein 65.6 to 64.9, CPTAC_MaxQuant 79.4 to 68.9 and SingleCell_DIANN 92.6 to 67.8, the mean over the six datasets from 80.4 to 72.8 (<code>hurdle_nested</code> 84.2 to 79.8). SingleCell_DIANN keeps a false discovery proportion of 32%, from a normalization offset of its background that affects every method.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-20-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-20-0"></a></h3>
+<ul><li>
+<code>rfit_impute</code>: a refit that <code><a href="https://rdrr.io/pkg/Rfit/man/rfit.html" class="external-link">Rfit::rfit()</a></code> fitted as the intercept-only model reported every effect as 0 with p near 1 (58 of 72 rescued contrasts in a null simulation) and was not listed as missing. The rescue now counts it as failed, and <code>get_missing()</code> lists the protein.</li>
+<li>
+<code>rfit</code> and <code>rfit_impute</code>: a protein with fewer than 2 residual degrees of freedom has no fit. Rfit’s covariance collapses there: under the null 97 of 344 such contrasts had p &lt; 1e-6, 97 of the 100 false discoveries of <code>rfit</code>. <code>get_missing()</code> lists these proteins; <code>rfit_impute</code> rescues them at the LOD.</li>
+<li>Vignettes “lm_impute: the models for missing values” and “Model-based imputation” no longer say that observed values below the LOD are raised to it (removed in 1.17.1); “Model-based imputation” states the LOD rule of 1.14.0. “lm_impute: the models for missing values” describes tau.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.19.0" id="prolfqua-1190">prolfqua 1.19.0<a class="anchor" aria-label="anchor" href="#prolfqua-1190"></a></h2>
 <p>Group means and contrasts average over every combination of the factor levels, as emmeans does, also where a protein or the design misses a sample.</p>

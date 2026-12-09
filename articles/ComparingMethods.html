@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -582,7 +582,7 @@ pairs that all of them estimate.
 <span><span class="va">fewest</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_min</a></span><span class="op">(</span><span class="va">calls</span>, <span class="va">significant</span>, n <span class="op">=</span> <span class="fl">1</span>, with_ties <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">most</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">calls</span>, <span class="va">significant</span>, n <span class="op">=</span> <span class="fl">1</span>, with_ties <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>At FDR 0.1 the intensity methods call between 49 (lmer_nested) and
-128 (ropecaV2_nested) of the 160 pairs significant; the detection models
+127 (ropecaV2_nested) of the 160 pairs significant; the detection models
 call 0.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">aligned</span> <span class="op">|&gt;</span></span>
@@ -633,8 +633,8 @@ intensity methods.</caption>
 <th align="right">pairs</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td align="right">3</td>
-<td align="right">75</td>
+<td align="right">1</td>
+<td align="right">78</td>
 <td align="right">47</td>
 <td align="right">160</td>
 </tr></tbody>
@@ -661,22 +661,6 @@ down in another.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">2yQxtd~5083</td>
-<td align="left">A_vs_Ctrl</td>
-<td align="left">rlm</td>
-<td align="right">1.137</td>
-<td align="right">0.098</td>
-<td align="left">up</td>
-</tr>
-<tr class="even">
-<td align="left">2yQxtd~5083</td>
-<td align="left">A_vs_Ctrl</td>
-<td align="left">ropecaV2_nested</td>
-<td align="right">-0.733</td>
-<td align="right">0.057</td>
-<td align="left">down</td>
-</tr>
-<tr class="odd">
 <td align="left">l6ixC6~8472</td>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">limpa</td>
@@ -697,37 +681,13 @@ down in another.</caption>
 <td align="left">A_vs_Ctrl</td>
 <td align="left">ropecaV2_nested</td>
 <td align="right">-0.614</td>
-<td align="right">0.053</td>
+<td align="right">0.091</td>
 <td align="left">down</td>
-</tr>
-<tr class="even">
-<td align="left">R5v1PE~0538</td>
-<td align="left">A_vs_Ctrl</td>
-<td align="left">ropeca_nested</td>
-<td align="right">-3.169</td>
-<td align="right">0.000</td>
-<td align="left">down</td>
-</tr>
-<tr class="odd">
-<td align="left">R5v1PE~0538</td>
-<td align="left">A_vs_Ctrl</td>
-<td align="left">ropecaV2_nested</td>
-<td align="right">-3.169</td>
-<td align="right">0.000</td>
-<td align="left">down</td>
-</tr>
-<tr class="even">
-<td align="left">R5v1PE~0538</td>
-<td align="left">A_vs_Ctrl</td>
-<td align="left">hurdle_nested</td>
-<td align="right">1.086</td>
-<td align="right">0.099</td>
-<td align="left">up</td>
 </tr>
 </tbody>
 </table>
 <p>All of these calls have an absolute log2 fold change of at most
-3.17.</p>
+1.43.</p>
 </div>
 <div class="section level3">
 <h3 id="significant-in-one-method-not-in-another">Significant in one method, not in another<a class="anchor" aria-label="anchor" href="#significant-in-one-method-not-in-another"></a>
@@ -743,135 +703,135 @@ down in another.</caption>
 <span>    <span class="st">" pairs that are significant in some intensity methods and tested but not significant in others."</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Status in each method of the 75 pairs that are significant in
+<caption>Status in each method of the 78 pairs that are significant in
 some intensity methods and tested but not significant in
 others.</caption>
 <thead><tr class="header">
 <th align="left">method</th>
 <th align="right">down</th>
+<th align="right">not estimated</th>
 <th align="right">not significant</th>
 <th align="right">up</th>
-<th align="right">not estimated</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">lm</td>
+<td align="right">26</td>
+<td align="right">2</td>
 <td align="right">25</td>
 <td align="right">25</td>
-<td align="right">25</td>
-<td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">rlm</td>
-<td align="right">23</td>
+<td align="right">24</td>
+<td align="right">2</td>
 <td align="right">29</td>
 <td align="right">23</td>
-<td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">rfit</td>
-<td align="right">19</td>
+<td align="right">20</td>
+<td align="right">2</td>
 <td align="right">38</td>
 <td align="right">18</td>
-<td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">limma</td>
+<td align="right">26</td>
+<td align="right">2</td>
 <td align="right">25</td>
 <td align="right">25</td>
-<td align="right">25</td>
-<td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_voom</td>
-<td align="right">26</td>
+<td align="right">27</td>
+<td align="right">2</td>
 <td align="right">25</td>
 <td align="right">24</td>
-<td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">deqms</td>
-<td align="right">27</td>
+<td align="right">28</td>
+<td align="right">2</td>
 <td align="right">25</td>
 <td align="right">23</td>
-<td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">deqms_voom</td>
-<td align="right">24</td>
+<td align="right">25</td>
+<td align="right">2</td>
 <td align="right">30</td>
 <td align="right">21</td>
-<td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">limpa</td>
-<td align="right">23</td>
+<td align="right">26</td>
+<td align="right">0</td>
 <td align="right">38</td>
 <td align="right">14</td>
-<td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">limpa_nested</td>
-<td align="right">23</td>
+<td align="right">26</td>
+<td align="right">0</td>
 <td align="right">38</td>
 <td align="right">14</td>
-<td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">lm_impute</td>
 <td align="right">26</td>
-<td align="right">25</td>
-<td align="right">24</td>
 <td align="right">0</td>
+<td align="right">28</td>
+<td align="right">24</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_impute</td>
 <td align="right">26</td>
-<td align="right">25</td>
-<td align="right">24</td>
 <td align="right">0</td>
+<td align="right">28</td>
+<td align="right">24</td>
 </tr>
 <tr class="even">
 <td align="left">limma_voom_impute</td>
-<td align="right">26</td>
-<td align="right">28</td>
-<td align="right">21</td>
+<td align="right">25</td>
 <td align="right">0</td>
+<td align="right">32</td>
+<td align="right">21</td>
 </tr>
 <tr class="odd">
 <td align="left">rfit_impute</td>
 <td align="right">20</td>
-<td align="right">38</td>
-<td align="right">17</td>
 <td align="right">0</td>
+<td align="right">41</td>
+<td align="right">17</td>
 </tr>
 <tr class="even">
 <td align="left">lmer_nested</td>
-<td align="right">8</td>
+<td align="right">9</td>
+<td align="right">18</td>
 <td align="right">42</td>
 <td align="right">9</td>
-<td align="right">16</td>
 </tr>
 <tr class="odd">
 <td align="left">ropeca_nested</td>
-<td align="right">20</td>
+<td align="right">21</td>
+<td align="right">2</td>
 <td align="right">37</td>
 <td align="right">18</td>
-<td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">ropecaV2_nested</td>
 <td align="right">40</td>
-<td align="right">8</td>
+<td align="right">2</td>
+<td align="right">9</td>
 <td align="right">27</td>
-<td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">hurdle_nested</td>
-<td align="right">23</td>
-<td align="right">35</td>
-<td align="right">17</td>
+<td align="right">20</td>
 <td align="right">0</td>
+<td align="right">43</td>
+<td align="right">15</td>
 </tr>
 </tbody>
 </table>
@@ -994,8 +954,8 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">lm_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">0.462</td>
-<td align="right">0.649</td>
-<td align="right">0.731</td>
+<td align="right">0.936</td>
+<td align="right">0.960</td>
 <td align="left">not significant</td>
 </tr>
 <tr class="even">
@@ -1004,8 +964,8 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">limma_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">0.462</td>
-<td align="right">0.651</td>
-<td align="right">0.734</td>
+<td align="right">0.936</td>
+<td align="right">0.960</td>
 <td align="left">not significant</td>
 </tr>
 <tr class="odd">
@@ -1014,8 +974,8 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">limma_voom_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">0.462</td>
-<td align="right">0.615</td>
-<td align="right">0.713</td>
+<td align="right">0.935</td>
+<td align="right">0.959</td>
 <td align="left">not significant</td>
 </tr>
 <tr class="even">
@@ -1024,8 +984,8 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">rfit_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">0.050</td>
-<td align="right">0.949</td>
-<td align="right">0.967</td>
+<td align="right">0.993</td>
+<td align="right">0.993</td>
 <td align="left">not significant</td>
 </tr>
 <tr class="odd">
@@ -1034,8 +994,8 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">hurdle_nested</td>
 <td align="left">lod_imputed</td>
 <td align="right">0.462</td>
-<td align="right">0.403</td>
-<td align="right">0.556</td>
+<td align="right">0.511</td>
+<td align="right">0.638</td>
 <td align="left">not significant</td>
 </tr>
 <tr class="even">
@@ -1064,9 +1024,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">lm_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">-4.017</td>
-<td align="right">0.003</td>
-<td align="right">0.009</td>
-<td align="left">down</td>
+<td align="right">0.643</td>
+<td align="right">0.740</td>
+<td align="left">not significant</td>
 </tr>
 <tr class="odd">
 <td align="left">DTCi0N~0734</td>
@@ -1074,9 +1034,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">limma_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">-4.017</td>
-<td align="right">0.003</td>
-<td align="right">0.010</td>
-<td align="left">down</td>
+<td align="right">0.643</td>
+<td align="right">0.740</td>
+<td align="left">not significant</td>
 </tr>
 <tr class="even">
 <td align="left">DTCi0N~0734</td>
@@ -1084,9 +1044,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">limma_voom_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">-4.017</td>
-<td align="right">0.006</td>
-<td align="right">0.016</td>
-<td align="left">down</td>
+<td align="right">0.638</td>
+<td align="right">0.740</td>
+<td align="left">not significant</td>
 </tr>
 <tr class="odd">
 <td align="left">DTCi0N~0734</td>
@@ -1094,9 +1054,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">rfit_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">-4.775</td>
-<td align="right">0.000</td>
-<td align="right">0.000</td>
-<td align="left">down</td>
+<td align="right">0.574</td>
+<td align="right">0.740</td>
+<td align="left">not significant</td>
 </tr>
 <tr class="even">
 <td align="left">DTCi0N~0734</td>
@@ -1104,9 +1064,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">hurdle_nested</td>
 <td align="left">lod_imputed</td>
 <td align="right">-4.017</td>
-<td align="right">0.002</td>
-<td align="right">0.008</td>
-<td align="left">down</td>
+<td align="right">0.218</td>
+<td align="right">0.329</td>
+<td align="left">not significant</td>
 </tr>
 <tr class="odd">
 <td align="left">OrL0ux~1369</td>
@@ -1134,9 +1094,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">lm_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">-3.466</td>
-<td align="right">0.011</td>
-<td align="right">0.018</td>
-<td align="left">down</td>
+<td align="right">0.689</td>
+<td align="right">0.706</td>
+<td align="left">not significant</td>
 </tr>
 <tr class="even">
 <td align="left">OrL0ux~1369</td>
@@ -1144,9 +1104,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">limma_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">-3.466</td>
-<td align="right">0.011</td>
-<td align="right">0.019</td>
-<td align="left">down</td>
+<td align="right">0.689</td>
+<td align="right">0.706</td>
+<td align="left">not significant</td>
 </tr>
 <tr class="odd">
 <td align="left">OrL0ux~1369</td>
@@ -1154,9 +1114,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">limma_voom_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">-3.466</td>
-<td align="right">0.014</td>
-<td align="right">0.022</td>
-<td align="left">down</td>
+<td align="right">0.684</td>
+<td align="right">0.692</td>
+<td align="left">not significant</td>
 </tr>
 <tr class="even">
 <td align="left">OrL0ux~1369</td>
@@ -1164,9 +1124,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">rfit_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">-3.800</td>
-<td align="right">0.001</td>
-<td align="right">0.002</td>
-<td align="left">down</td>
+<td align="right">0.653</td>
+<td align="right">0.670</td>
+<td align="left">not significant</td>
 </tr>
 <tr class="odd">
 <td align="left">OrL0ux~1369</td>
@@ -1174,9 +1134,9 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">hurdle_nested</td>
 <td align="left">lod_imputed</td>
 <td align="right">-3.466</td>
-<td align="right">0.008</td>
-<td align="right">0.015</td>
-<td align="left">down</td>
+<td align="right">0.230</td>
+<td align="right">0.274</td>
+<td align="left">not significant</td>
 </tr>
 </tbody>
 </table>
@@ -1270,8 +1230,8 @@ with the other.</p>
 <h2 id="notes-on-single-methods">Notes on single methods<a class="anchor" aria-label="anchor" href="#notes-on-single-methods"></a>
 </h2>
 <p><code>ropecaV2_nested</code> estimates the correlation of the
-peptides of a protein from the residuals, here 0, so that proteins with
-many peptides are not reported as more significant.</p>
+peptides of a protein from the residuals, here 0.05, so that proteins
+with many peptides are not reported as more significant.</p>
 <p><code>hurdle_nested</code> joins an intensity model
 (<code>lm_impute</code>) and a detection model
 (<code>binomial_firth_nested</code>) by protein and contrast and
@@ -1316,7 +1276,7 @@ per contrast, by the components that estimated them:</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.19.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.20.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

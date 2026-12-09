@@ -360,7 +360,7 @@ fewest <- dplyr::slice_min(calls, significant, n = 1, with_ties = FALSE)
 most <- dplyr::slice_max(calls, significant, n = 1, with_ties = FALSE)
 ```
 
-At FDR 0.1 the intensity methods call between 49 (lmer_nested) and 128
+At FDR 0.1 the intensity methods call between 49 (lmer_nested) and 127
 (ropecaV2_nested) of the 160 pairs significant; the detection models
 call 0.
 
@@ -408,7 +408,7 @@ conflicts |>
 
 | sign_conflict | significance_conflict | coverage_conflict | pairs |
 |--------------:|----------------------:|------------------:|------:|
-|             3 |                    75 |                47 |   160 |
+|             1 |                    78 |                47 |   160 |
 
 Protein and contrast pairs with each kind of conflict among the
 intensity methods.
@@ -425,19 +425,14 @@ knitr::kable(sign_rows, digits = 3, caption = "Significant calls of the pairs th
 
 | protein_Id  | contrast  | method          | effect |   FDR | status |
 |:------------|:----------|:----------------|-------:|------:|:-------|
-| 2yQxtd~5083 | A_vs_Ctrl | rlm             |  1.137 | 0.098 | up     |
-| 2yQxtd~5083 | A_vs_Ctrl | ropecaV2_nested | -0.733 | 0.057 | down   |
 | l6ixC6~8472 | A_vs_Ctrl | limpa           |  1.431 | 0.007 | up     |
 | l6ixC6~8472 | A_vs_Ctrl | limpa_nested    |  1.431 | 0.007 | up     |
-| l6ixC6~8472 | A_vs_Ctrl | ropecaV2_nested | -0.614 | 0.053 | down   |
-| R5v1PE~0538 | A_vs_Ctrl | ropeca_nested   | -3.169 | 0.000 | down   |
-| R5v1PE~0538 | A_vs_Ctrl | ropecaV2_nested | -3.169 | 0.000 | down   |
-| R5v1PE~0538 | A_vs_Ctrl | hurdle_nested   |  1.086 | 0.099 | up     |
+| l6ixC6~8472 | A_vs_Ctrl | ropecaV2_nested | -0.614 | 0.091 | down   |
 
 Significant calls of the pairs that are up in one method and down in
 another.
 
-All of these calls have an absolute log2 fold change of at most 3.17.
+All of these calls have an absolute log2 fold change of at most 1.43.
 
 ### Significant in one method, not in another
 
@@ -453,27 +448,27 @@ intensity_aligned |>
   ))
 ```
 
-| method            | down | not significant |  up | not estimated |
-|:------------------|-----:|----------------:|----:|--------------:|
-| lm                |   25 |              25 |  25 |             0 |
-| rlm               |   23 |              29 |  23 |             0 |
-| rfit              |   19 |              38 |  18 |             0 |
-| limma             |   25 |              25 |  25 |             0 |
-| limma_voom        |   26 |              25 |  24 |             0 |
-| deqms             |   27 |              25 |  23 |             0 |
-| deqms_voom        |   24 |              30 |  21 |             0 |
-| limpa             |   23 |              38 |  14 |             0 |
-| limpa_nested      |   23 |              38 |  14 |             0 |
-| lm_impute         |   26 |              25 |  24 |             0 |
-| limma_impute      |   26 |              25 |  24 |             0 |
-| limma_voom_impute |   26 |              28 |  21 |             0 |
-| rfit_impute       |   20 |              38 |  17 |             0 |
-| lmer_nested       |    8 |              42 |   9 |            16 |
-| ropeca_nested     |   20 |              37 |  18 |             0 |
-| ropecaV2_nested   |   40 |               8 |  27 |             0 |
-| hurdle_nested     |   23 |              35 |  17 |             0 |
+| method            | down | not estimated | not significant |  up |
+|:------------------|-----:|--------------:|----------------:|----:|
+| lm                |   26 |             2 |              25 |  25 |
+| rlm               |   24 |             2 |              29 |  23 |
+| rfit              |   20 |             2 |              38 |  18 |
+| limma             |   26 |             2 |              25 |  25 |
+| limma_voom        |   27 |             2 |              25 |  24 |
+| deqms             |   28 |             2 |              25 |  23 |
+| deqms_voom        |   25 |             2 |              30 |  21 |
+| limpa             |   26 |             0 |              38 |  14 |
+| limpa_nested      |   26 |             0 |              38 |  14 |
+| lm_impute         |   26 |             0 |              28 |  24 |
+| limma_impute      |   26 |             0 |              28 |  24 |
+| limma_voom_impute |   25 |             0 |              32 |  21 |
+| rfit_impute       |   20 |             0 |              41 |  17 |
+| lmer_nested       |    9 |            18 |              42 |   9 |
+| ropeca_nested     |   21 |             2 |              37 |  18 |
+| ropecaV2_nested   |   40 |             2 |               9 |  27 |
+| hurdle_nested     |   20 |             0 |              43 |  15 |
 
-Status in each method of the 75 pairs that are significant in some
+Status in each method of the 78 pairs that are significant in some
 intensity methods and tested but not significant in others.
 
 ### Significant in one method, not estimated by another
@@ -518,25 +513,25 @@ intensity_aligned |>
 |:---|:---|:---|:---|---:|---:|---:|:---|
 | 8mS8sK~0150 | A_vs_Ctrl | limpa | observed | -1.597 | 0.425 | 0.576 | not significant |
 | 8mS8sK~0150 | A_vs_Ctrl | limpa_nested | observed | -1.597 | 0.425 | 0.576 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | lm_impute | lod_imputed | 0.462 | 0.649 | 0.731 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | limma_impute | lod_imputed | 0.462 | 0.651 | 0.734 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | limma_voom_impute | lod_imputed | 0.462 | 0.615 | 0.713 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | rfit_impute | lod_imputed | 0.050 | 0.949 | 0.967 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | hurdle_nested | lod_imputed | 0.462 | 0.403 | 0.556 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | lm_impute | lod_imputed | 0.462 | 0.936 | 0.960 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | limma_impute | lod_imputed | 0.462 | 0.936 | 0.960 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | limma_voom_impute | lod_imputed | 0.462 | 0.935 | 0.959 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | rfit_impute | lod_imputed | 0.050 | 0.993 | 0.993 | not significant |
+| 8mS8sK~0150 | A_vs_Ctrl | hurdle_nested | lod_imputed | 0.462 | 0.511 | 0.638 | not significant |
 | DTCi0N~0734 | A_vs_Ctrl | limpa | observed | -5.083 | 0.039 | 0.079 | down |
 | DTCi0N~0734 | A_vs_Ctrl | limpa_nested | observed | -5.083 | 0.039 | 0.079 | down |
-| DTCi0N~0734 | A_vs_Ctrl | lm_impute | lod_imputed | -4.017 | 0.003 | 0.009 | down |
-| DTCi0N~0734 | A_vs_Ctrl | limma_impute | lod_imputed | -4.017 | 0.003 | 0.010 | down |
-| DTCi0N~0734 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -4.017 | 0.006 | 0.016 | down |
-| DTCi0N~0734 | A_vs_Ctrl | rfit_impute | lod_imputed | -4.775 | 0.000 | 0.000 | down |
-| DTCi0N~0734 | A_vs_Ctrl | hurdle_nested | lod_imputed | -4.017 | 0.002 | 0.008 | down |
+| DTCi0N~0734 | A_vs_Ctrl | lm_impute | lod_imputed | -4.017 | 0.643 | 0.740 | not significant |
+| DTCi0N~0734 | A_vs_Ctrl | limma_impute | lod_imputed | -4.017 | 0.643 | 0.740 | not significant |
+| DTCi0N~0734 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -4.017 | 0.638 | 0.740 | not significant |
+| DTCi0N~0734 | A_vs_Ctrl | rfit_impute | lod_imputed | -4.775 | 0.574 | 0.740 | not significant |
+| DTCi0N~0734 | A_vs_Ctrl | hurdle_nested | lod_imputed | -4.017 | 0.218 | 0.329 | not significant |
 | OrL0ux~1369 | B_vs_Ctrl | limpa | observed | -5.238 | 0.013 | 0.021 | down |
 | OrL0ux~1369 | B_vs_Ctrl | limpa_nested | observed | -5.238 | 0.013 | 0.021 | down |
-| OrL0ux~1369 | B_vs_Ctrl | lm_impute | lod_imputed | -3.466 | 0.011 | 0.018 | down |
-| OrL0ux~1369 | B_vs_Ctrl | limma_impute | lod_imputed | -3.466 | 0.011 | 0.019 | down |
-| OrL0ux~1369 | B_vs_Ctrl | limma_voom_impute | lod_imputed | -3.466 | 0.014 | 0.022 | down |
-| OrL0ux~1369 | B_vs_Ctrl | rfit_impute | lod_imputed | -3.800 | 0.001 | 0.002 | down |
-| OrL0ux~1369 | B_vs_Ctrl | hurdle_nested | lod_imputed | -3.466 | 0.008 | 0.015 | down |
+| OrL0ux~1369 | B_vs_Ctrl | lm_impute | lod_imputed | -3.466 | 0.689 | 0.706 | not significant |
+| OrL0ux~1369 | B_vs_Ctrl | limma_impute | lod_imputed | -3.466 | 0.689 | 0.706 | not significant |
+| OrL0ux~1369 | B_vs_Ctrl | limma_voom_impute | lod_imputed | -3.466 | 0.684 | 0.692 | not significant |
+| OrL0ux~1369 | B_vs_Ctrl | rfit_impute | lod_imputed | -3.800 | 0.653 | 0.670 | not significant |
+| OrL0ux~1369 | B_vs_Ctrl | hurdle_nested | lod_imputed | -3.466 | 0.230 | 0.274 | not significant |
 
 Estimates of the pairs lm cannot estimate. estimate_type lod_imputed:
 the missing group set to the limit of detection.
@@ -625,8 +620,8 @@ with one of the two and not with the other.
 ## Notes on single methods
 
 `ropecaV2_nested` estimates the correlation of the peptides of a protein
-from the residuals, here 0, so that proteins with many peptides are not
-reported as more significant.
+from the residuals, here 0.05, so that proteins with many peptides are
+not reported as more significant.
 
 `hurdle_nested` joins an intensity model (`lm_impute`) and a detection
 model (`binomial_firth_nested`) by protein and contrast and combines
@@ -675,7 +670,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.19.0
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.20.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
