@@ -36,6 +36,10 @@ sample.
   only. The contrasts that do not need it are estimated; before, a
   linear function wider than the fixed effects made the whole protein
   `NA`.
+- Level means are exact for level names with characters special in
+  regular expressions (`a-b` took the mean of `a.b`) and for formulas
+  without intercept (`~ 0 + group_` gave wrong means); both came from
+  matching coefficient names to cells by regular expression.
 - `plot(<analysis>, type = "fitted")` shows a model mean for every
   factor combination, also those without observations.
 

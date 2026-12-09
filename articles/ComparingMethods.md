@@ -360,7 +360,7 @@ fewest <- dplyr::slice_min(calls, significant, n = 1, with_ties = FALSE)
 most <- dplyr::slice_max(calls, significant, n = 1, with_ties = FALSE)
 ```
 
-At FDR 0.1 the intensity methods call between 49 (lmer_nested) and 127
+At FDR 0.1 the intensity methods call between 49 (lmer_nested) and 128
 (ropecaV2_nested) of the 160 pairs significant; the detection models
 call 0.
 
@@ -408,7 +408,7 @@ conflicts |>
 
 | sign_conflict | significance_conflict | coverage_conflict | pairs |
 |--------------:|----------------------:|------------------:|------:|
-|             2 |                    75 |                47 |   160 |
+|             3 |                    75 |                47 |   160 |
 
 Protein and contrast pairs with each kind of conflict among the
 intensity methods.
@@ -425,9 +425,11 @@ knitr::kable(sign_rows, digits = 3, caption = "Significant calls of the pairs th
 
 | protein_Id  | contrast  | method          | effect |   FDR | status |
 |:------------|:----------|:----------------|-------:|------:|:-------|
+| 2yQxtd~5083 | A_vs_Ctrl | rlm             |  1.137 | 0.098 | up     |
+| 2yQxtd~5083 | A_vs_Ctrl | ropecaV2_nested | -0.733 | 0.057 | down   |
 | l6ixC6~8472 | A_vs_Ctrl | limpa           |  1.431 | 0.007 | up     |
 | l6ixC6~8472 | A_vs_Ctrl | limpa_nested    |  1.431 | 0.007 | up     |
-| l6ixC6~8472 | A_vs_Ctrl | ropecaV2_nested | -0.614 | 0.091 | down   |
+| l6ixC6~8472 | A_vs_Ctrl | ropecaV2_nested | -0.614 | 0.053 | down   |
 | R5v1PE~0538 | A_vs_Ctrl | ropeca_nested   | -3.169 | 0.000 | down   |
 | R5v1PE~0538 | A_vs_Ctrl | ropecaV2_nested | -3.169 | 0.000 | down   |
 | R5v1PE~0538 | A_vs_Ctrl | hurdle_nested   |  1.086 | 0.099 | up     |
@@ -468,7 +470,7 @@ intensity_aligned |>
 | rfit_impute       |   20 |              38 |  17 |             0 |
 | lmer_nested       |    8 |              42 |   9 |            16 |
 | ropeca_nested     |   20 |              37 |  18 |             0 |
-| ropecaV2_nested   |   39 |               9 |  27 |             0 |
+| ropecaV2_nested   |   40 |               8 |  27 |             0 |
 | hurdle_nested     |   23 |              35 |  17 |             0 |
 
 Status in each method of the 75 pairs that are significant in some
@@ -623,8 +625,8 @@ with one of the two and not with the other.
 ## Notes on single methods
 
 `ropecaV2_nested` estimates the correlation of the peptides of a protein
-from the residuals, here 0.05, so that proteins with many peptides are
-not reported as more significant.
+from the residuals, here 0, so that proteins with many peptides are not
+reported as more significant.
 
 `hurdle_nested` joins an intensity model (`lm_impute`) and a detection
 model (`binomial_firth_nested`) by protein and contrast and combines
