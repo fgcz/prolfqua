@@ -1,7 +1,7 @@
 #' Group labels of a two-factor design
 #'
 #' Names the cell of a two-factor design as `G_<primary>_<secondary>`, the group names that the contrast generators
-#' (`generate_contrasts()` and its parts) use in their contrast strings.
+#' (`generate_contrasts()`) use in their contrast strings.
 #'
 #' @param primary character, primary factor level
 #' @param secondary character, secondary factor level
@@ -12,133 +12,39 @@
 group_label <- function(primary, secondary) paste0("G_", primary, "_", secondary)
 
 
-#' Main-effect contrasts of a two-factor design
-#'
-#' For every pair of primary levels, the difference of their means averaged over all secondary levels.
-#'
-#' @param primary_levels character vector of primary factor levels
-#' @param secondary_levels character vector of secondary factor levels
-#' @return A named list of contrast strings, one per pair of primary levels, named `<high>_vs_<low>`; groups are
-#'   named by `group_label()`.
-#' @examples
-#' primary_levels <- c("KO", "WT")
-#' secondary_levels <- c("T150", "T0", "T300")
-#' main_effect_contrasts(primary_levels, secondary_levels)
-#' main_effect_contrasts(secondary_levels, primary_levels)
-#' @noRd
-main_effect_contrasts <- function(primary_levels, secondary_levels) {
-  contrasts <- list()
-
-  for (pair in combn(primary_levels, 2, simplify = FALSE)) {
-    low <- pair[1]
-    high <- pair[2]
-    avg_high <- paste0(group_label(high, secondary_levels), collapse = " + ")
-    avg_low <- paste0(group_label(low, secondary_levels), collapse = " + ")
-    key <- paste0(high, "_vs_", low)
-    contrasts[[key]] <- sprintf(
-      "(%s)/%d - (%s)/%d",
-      avg_high,
-      length(secondary_levels),
-      avg_low,
-      length(secondary_levels)
-    )
-  }
-  contrasts
-}
-
-#' Level-specific contrasts of a two-factor design
-#'
-#' For every pair of primary levels, their difference within each secondary level.
-#'
-#' @param primary_levels character vector of primary factor levels
-#' @param secondary_levels character vector of secondary factor levels
-#' @return A named list of contrast strings, one per pair of primary levels and secondary level, named
-#'   `<high>_vs_<low>_at_<secondary>`.
-#' @examples
-#' primary_levels <- c("KO", "WT")
-#' secondary_levels <- c("T0", "T150", "T300")
-#' x2 <- level_specific_contrasts(primary_levels, secondary_levels)
-#' x3 <- level_specific_contrasts(secondary_levels, primary_levels)
-#' @noRd
-level_specific_contrasts <- function(primary_levels, secondary_levels) {
-  contrasts <- list()
-  for (pair in combn(primary_levels, 2, simplify = FALSE)) {
-    low <- pair[1]
-    high <- pair[2]
-    for (sec in secondary_levels) {
-      key <- paste0(high, "_vs_", low, "_at_", sec)
-      contrasts[[key]] <- sprintf(
-        "%s - %s",
-        group_label(high, sec),
-        group_label(low, sec)
-      )
-    }
-  }
-  contrasts
-}
-
-
-#' Interaction contrasts of a two-factor design
-#'
-#' For every pair of primary levels and every pair of secondary levels, the difference of differences: does the
-#' primary difference change between the two secondary levels?
-#'
-#' @param primary_levels character vector of primary factor levels
-#' @param secondary_levels character vector of secondary factor levels
-#' @return A named list of contrast strings, named `interaction_<high>_vs_<low>_at_<s2>_vs_<s1>`.
-#' @examples
-#' primary_levels <- c("KO", "WT")
-#' secondary_levels <- c("T0", "T150", "T300")
-#' interaction_contrasts(primary_levels, secondary_levels)
-#' interaction_contrasts(secondary_levels, primary_levels)
-#' @noRd
-interaction_contrasts <- function(primary_levels, secondary_levels) {
-  contrasts <- list()
-  for (pair in combn(primary_levels, 2, simplify = FALSE)) {
-    low <- pair[1]
-    high <- pair[2]
-    for (sp in combn(secondary_levels, 2, simplify = FALSE)) {
-      s1 <- sp[1]
-      s2 <- sp[2]
-      key <- paste0("interaction_", high, "_vs_", low, "_at_", s2, "_vs_", s1)
-      contrasts[[key]] <- sprintf(
-        "(%s - %s) - (%s - %s)",
-        group_label(high, s2),
-        group_label(low, s2),
-        group_label(high, s1),
-        group_label(low, s1)
-      )
-    }
-  }
-  contrasts
-}
-
 #' All contrasts of a two-factor design
 #'
-#' Combines `main_effect_contrasts()`, `level_specific_contrasts()` and, optionally, `interaction_contrasts()`.
+#' For every pair of primary levels: the main effect (the difference of their means averaged over the secondary
+#' levels, `<high>_vs_<low>`), the difference within each secondary level (`<high>_vs_<low>_at_<secondary>`) and,
+#' optionally, for every pair of secondary levels the difference of differences
+#' (`interaction_<high>_vs_<low>_at_<s2>_vs_<s1>`). Groups are named by `group_label()`.
 #'
 #' @param primary_levels character vector of primary factor levels
 #' @param secondary_levels character vector of secondary factor levels
 #' @param interactions logical, if TRUE include interaction contrasts
-#' @return A data.frame with the columns `ContrastName` and `Contrast` (the contrast string), one row per contrast.
+#' @return A data.frame with the columns `ContrastName` and `Contrast` (the contrast string), one row per contrast:
+#'   main effects, then level-specific differences, then interactions.
 #' @examples
-#' primary_levels <- c("KO", "WT")
-#' secondary_levels <- c("T0", "T150", "T300")
-#' generate_contrasts(primary_levels, secondary_levels)
-#' generate_contrasts(secondary_levels, primary_levels)
+#' generate_contrasts(c("KO", "WT"), c("T0", "T150", "T300"))
 #' @noRd
 generate_contrasts <- function(primary_levels, secondary_levels, interactions = TRUE) {
-  res <- c(
-    unlist(main_effect_contrasts(primary_levels, secondary_levels)),
-    unlist(level_specific_contrasts(primary_levels, secondary_levels)),
+  main <- level <- inter <- character()
+  n_sec <- length(secondary_levels)
+  for (pair in combn(primary_levels, 2, simplify = FALSE)) {
+    high <- group_label(pair[2], secondary_levels)
+    low <- group_label(pair[1], secondary_levels)
+    vs <- paste0(pair[2], "_vs_", pair[1])
+    main[vs] <- sprintf("(%s)/%d - (%s)/%d", paste(high, collapse = " + "), n_sec, paste(low, collapse = " + "), n_sec)
+    level[paste0(vs, "_at_", secondary_levels)] <- paste(high, "-", low)
     if (interactions) {
-      unlist(interaction_contrasts(primary_levels, secondary_levels))
-    } else {
-      NULL
+      for (sp in combn(seq_len(n_sec), 2, simplify = FALSE)) {
+        inter[paste0("interaction_", vs, "_at_", secondary_levels[sp[2]], "_vs_", secondary_levels[sp[1]])] <-
+          sprintf("(%s - %s) - (%s - %s)", high[sp[2]], low[sp[2]], high[sp[1]], low[sp[1]])
+      }
     }
-  )
-  res <- data.frame(ContrastName = names(res), Contrast = res)
-  res
+  }
+  res <- c(main, level, inter)
+  data.frame(ContrastName = names(res), Contrast = res)
 }
 
 #' Add the contrasts of a two-factor design to a sample annotation

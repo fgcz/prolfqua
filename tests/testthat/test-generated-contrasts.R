@@ -1,11 +1,7 @@
 test_that("main-effect contrasts expose a top-level subtraction", {
-  contrasts <- main_effect_contrasts(
-    primary_levels = c("WT", "KO"),
-    secondary_levels = c("Early", "Late")
-  )
-
+  contrasts <- generate_contrasts(primary_levels = c("WT", "KO"), secondary_levels = c("Early", "Late"))
   expect_identical(
-    unname(contrasts$KO_vs_WT),
+    contrasts$Contrast[contrasts$ContrastName == "KO_vs_WT"],
     "(G_KO_Early + G_KO_Late)/2 - (G_WT_Early + G_WT_Late)/2"
   )
 })
@@ -22,16 +18,23 @@ test_that("generated contrasts give the intended differences of group means", {
 })
 
 test_that("contrast generators cover every pair of levels", {
+  level <- generate_contrasts(c("A", "B"), c("x", "y"), interactions = FALSE)
   expect_identical(
-    level_specific_contrasts(c("A", "B"), c("x", "y")),
-    list(B_vs_A_at_x = "G_B_x - G_A_x", B_vs_A_at_y = "G_B_y - G_A_y")
+    level$Contrast[level$ContrastName %in% c("B_vs_A_at_x", "B_vs_A_at_y")],
+    c("G_B_x - G_A_x", "G_B_y - G_A_y")
+  )
+  three <- generate_contrasts(c("A", "B", "C"), c("x", "y"))
+  interaction <- three[startsWith(three$ContrastName, "interaction_"), ]
+  expect_identical(
+    interaction$ContrastName,
+    c("interaction_B_vs_A_at_y_vs_x", "interaction_C_vs_A_at_y_vs_x", "interaction_C_vs_B_at_y_vs_x")
   )
   expect_identical(
-    interaction_contrasts(c("A", "B", "C"), c("x", "y")),
-    list(
-      interaction_B_vs_A_at_y_vs_x = "(G_B_y - G_A_y) - (G_B_x - G_A_x)",
-      interaction_C_vs_A_at_y_vs_x = "(G_C_y - G_A_y) - (G_C_x - G_A_x)",
-      interaction_C_vs_B_at_y_vs_x = "(G_C_y - G_B_y) - (G_C_x - G_B_x)"
+    unname(interaction$Contrast),
+    c(
+      "(G_B_y - G_A_y) - (G_B_x - G_A_x)",
+      "(G_C_y - G_A_y) - (G_C_x - G_A_x)",
+      "(G_C_y - G_B_y) - (G_C_x - G_B_x)"
     )
   )
 })
