@@ -1,3 +1,9 @@
+# prolfqua 1.24.4
+
+## Performance
+
+- `hurdle_nested` and `ContrastsHurdleFacade` compute their contrast table once and return it on later calls of `get_contrasts()`, `to_wide()` and the other accessors, as the other contrast classes do; a repeated call at 2000 peptide-level proteins takes 0.01 s instead of 0.24 s. Results are unchanged.
+
 # prolfqua 1.24.3
 
 ## Performance

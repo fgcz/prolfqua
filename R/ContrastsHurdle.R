@@ -108,59 +108,63 @@ ContrastsHurdleFacade <- R6::R6Class(
     #' @param all accepted for the \code{\link{ContrastsInterface}} signature;
     #'   the result always has every column, including the component ones
     get_contrasts = function(all = FALSE) {
-      by <- c(self$feature_id, "contrast")
-      intensity <- private$intensity_contrasts |>
-        dplyr::select(-"model_name") |>
-        dplyr::rename(p.value.intensity = "p.value", FDR.intensity = "FDR")
-      detection <- private$detection_contrasts |>
-        dplyr::select(
-          dplyr::all_of(by),
-          estimate.detection = "estimate",
-          p.value.detection = "p.value",
-          FDR.detection = "FDR"
-        )
-      res <- dplyr::full_join(intensity, detection, by = by, relationship = "one-to-one") |>
-        dplyr::left_join(
-          .informative_detection(self$detection$.lfqdata),
-          by = self$feature_id,
-          relationship = "many-to-one"
-        )
+      if (is.null(private$contrast_result)) {
+        by <- c(self$feature_id, "contrast")
+        intensity <- private$intensity_contrasts |>
+          dplyr::select(-"model_name") |>
+          dplyr::rename(p.value.intensity = "p.value", FDR.intensity = "FDR")
+        detection <- private$detection_contrasts |>
+          dplyr::select(
+            dplyr::all_of(by),
+            estimate.detection = "estimate",
+            p.value.detection = "p.value",
+            FDR.detection = "FDR"
+          )
+        res <- dplyr::full_join(intensity, detection, by = by, relationship = "one-to-one") |>
+          dplyr::left_join(
+            .informative_detection(self$detection$.lfqdata),
+            by = self$feature_id,
+            relationship = "many-to-one"
+          )
 
-      p_detection <- dplyr::if_else(res$.detection_informative, res$p.value.detection, NA)
-      log_p <- cbind(log(res$p.value.intensity), log(p_detection))
-      n_components <- rowSums(!is.na(log_p))
-      res$chisq.hurdle <- dplyr::if_else(n_components > 0, -2 * rowSums(log_p, na.rm = TRUE), NA)
-      res$df.hurdle <- dplyr::if_else(n_components > 0, 2 * n_components, NA)
-      res$p.value <- stats::pchisq(res$chisq.hurdle, res$df.hurdle, lower.tail = FALSE)
-      res$hurdle_components <- dplyr::case_when(
-        n_components == 2 ~ "both",
-        !is.na(res$p.value.intensity) ~ "intensity",
-        !is.na(p_detection) ~ "detection"
-      )
-      res <- adjust_p_values(res) |>
-        dplyr::select(-".detection_informative") |>
-        dplyr::mutate(model_name = self$model_name, .before = 1) |>
-        dplyr::relocate("estimate_type", .after = "model_name") |>
-        dplyr::relocate(
-          dplyr::all_of(c(
-            "p.value.intensity",
-            "FDR.intensity",
-            "estimate.detection",
-            "p.value.detection",
-            "FDR.detection",
-            "chisq.hurdle",
-            "df.hurdle",
-            "hurdle_components"
-          )),
-          .after = dplyr::last_col()
+        p_detection <- dplyr::if_else(res$.detection_informative, res$p.value.detection, NA)
+        log_p <- cbind(log(res$p.value.intensity), log(p_detection))
+        n_components <- rowSums(!is.na(log_p))
+        res$chisq.hurdle <- dplyr::if_else(n_components > 0, -2 * rowSums(log_p, na.rm = TRUE), NA)
+        res$df.hurdle <- dplyr::if_else(n_components > 0, 2 * n_components, NA)
+        res$p.value <- stats::pchisq(res$chisq.hurdle, res$df.hurdle, lower.tail = FALSE)
+        res$hurdle_components <- dplyr::case_when(
+          n_components == 2 ~ "both",
+          !is.na(res$p.value.intensity) ~ "intensity",
+          !is.na(p_detection) ~ "detection"
         )
-      .stop_if_missing_columns(res, super$column_description()$column_name, "return contrasts")
-      res
+        res <- adjust_p_values(res) |>
+          dplyr::select(-".detection_informative") |>
+          dplyr::mutate(model_name = self$model_name, .before = 1) |>
+          dplyr::relocate("estimate_type", .after = "model_name") |>
+          dplyr::relocate(
+            dplyr::all_of(c(
+              "p.value.intensity",
+              "FDR.intensity",
+              "estimate.detection",
+              "p.value.detection",
+              "FDR.detection",
+              "chisq.hurdle",
+              "df.hurdle",
+              "hurdle_components"
+            )),
+            .after = dplyr::last_col()
+          )
+        .stop_if_missing_columns(res, super$column_description()$column_name, "return contrasts")
+        private$contrast_result <- res
+      }
+      private$contrast_result
     }
   ),
   private = list(
     intensity_contrasts = NULL,
-    detection_contrasts = NULL
+    detection_contrasts = NULL,
+    contrast_result = NULL
   )
 )
 
