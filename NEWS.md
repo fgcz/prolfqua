@@ -1,3 +1,9 @@
+# prolfqua 1.24.5
+
+## Performance
+
+- limma-based contrasts (`limma`, `limma_impute`, `limma_voom`, `limma_voom_impute`, `deqms_voom`, `limpa`, `limpa_nested`) compute the standard errors of all proteins with full rank in one pass; only proteins without a group still get their own QR decomposition. `get_contrasts()` at 8000 proteins: `limma` 0.23 to 0.09 s, `limma_voom` 0.22 to 0.07 s, `deqms_voom` 0.28 to 0.15 s. Results are unchanged (checked with `all.equal`, standard errors within 4e-15 relative, also for two-factor and paired designs).
+
 # prolfqua 1.24.4
 
 ## Performance

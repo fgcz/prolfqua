@@ -968,3 +968,14 @@ test_that("limma group means and their intervals come from each protein's own ob
     expect_equal((mean_row$conf.high - mean_row$conf.low) / 2, expected, tolerance = 1e-8)
   }
 })
+
+test_that(".batched_linfct_sd equals the per-protein QR and flags a protein without a group", {
+  design <- stats::model.matrix(~g, data.frame(g = factor(rep(c("a", "b", "c"), each = 3))))
+  withr::local_seed(1)
+  weights <- matrix(stats::runif(18, 0.5, 2), 2, 9)
+  weights[2, 4:6] <- 0
+  linfct <- rbind(c(0, 1, 0), c(0, 1, -1), c(1, 0, 0))
+  res <- .batched_linfct_sd(weights, design, linfct)
+  expect_equal(res$full_rank, c(TRUE, FALSE))
+  expect_equal(res$sd[1, ], .linfct_unscaled_sd(linfct, qr(design * sqrt(weights[1, ]))))
+})

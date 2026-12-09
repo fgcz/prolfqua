@@ -851,17 +851,61 @@ ModelLimma <- R6::R6Class(
   weights <- if (is.null(model$weights)) array(1, dim(model$E)) else model$weights
   used <- is.finite(model$E) & is.finite(weights) & weights > 0
   estimate <- coefficients %*% t(linfct)
-  stdev_unscaled <- array(NA_real_, dim(estimate), dimnames(estimate))
-  for (i in seq_len(nrow(estimate))) {
+  batched <- .batched_linfct_sd(ifelse(used, weights, 0), design, linfct)
+  stdev_unscaled <- array(batched$sd, dim(estimate), dimnames(estimate))
+  # a protein without full rank lacks a group: its QR decides which functions it estimates
+  for (i in which(!batched$full_rank)) {
     rows <- used[i, ]
     decomposition <- qr(design[rows, , drop = FALSE] * sqrt(weights[i, rows]))
     estimable <- .estimable_linfct(linfct, decomposition)
     estimate[i, !estimable] <- NA
+    stdev_unscaled[i, ] <- NA
     if (any(estimable)) {
       stdev_unscaled[i, estimable] <- .linfct_unscaled_sd(linfct[estimable, , drop = FALSE], decomposition)
     }
   }
   list(estimate = estimate, stdev_unscaled = stdev_unscaled)
+}
+
+#' Unscaled standard deviations of linear functions for all proteins at once: ||L^-1 l||, L the Cholesky factor of
+#' a protein's weighted cross-product matrix X'WX
+#'
+#' Each protein's p x p matrices are one row, entry (a, b) in column a + p (b - 1), so the factorisation loops over the
+#' p columns, not over the proteins. A pivot below the squared rank tolerance of `qr()` marks a protein without full
+#' rank; its standard deviations are not valid.
+#' @param weights proteins x samples, 0 for samples a protein does not use
+#' @param design samples x p design matrix
+#' @param linfct linear functions, one row each, columns in design order
+#' @param tol rank tolerance of `qr()`
+#' @return list of `sd` (proteins x linear functions) and `full_rank` (per protein)
+#' @noRd
+.batched_linfct_sd <- function(weights, design, linfct, tol = 1e-7) {
+  p <- ncol(design)
+  entry <- function(a, b) a + p * (b - 1)
+  cross <- weights %*% (design[, rep(seq_len(p), times = p), drop = FALSE] * design[, rep(seq_len(p), each = p)])
+  chol_l <- matrix(0, nrow(cross), p * p)
+  full_rank <- rep(TRUE, nrow(cross))
+  for (j in seq_len(p)) {
+    earlier <- seq_len(j - 1)
+    pivot <- cross[, entry(j, j)] - rowSums(chol_l[, entry(j, earlier), drop = FALSE]^2)
+    full_rank <- full_rank & pivot > tol^2 * cross[, entry(j, j)]
+    pivot[!full_rank] <- 1
+    chol_l[, entry(j, j)] <- sqrt(pivot)
+    for (i in seq_len(p - j) + j) {
+      products <- chol_l[, entry(i, earlier), drop = FALSE] * chol_l[, entry(j, earlier), drop = FALSE]
+      chol_l[, entry(i, j)] <- (cross[, entry(i, j)] - rowSums(products)) / chol_l[, entry(j, j)]
+    }
+  }
+  sd <- apply(linfct, 1, function(l) {
+    z <- matrix(0, nrow(cross), p)
+    for (j in seq_len(p)) {
+      earlier <- seq_len(j - 1)
+      z[, j] <- (l[j] - rowSums(chol_l[, entry(j, earlier), drop = FALSE] * z[, earlier, drop = FALSE])) /
+        chol_l[, entry(j, j)]
+    }
+    sqrt(rowSums(z^2))
+  })
+  list(sd = matrix(sd, nrow = nrow(cross)), full_rank = full_rank)
 }
 
 #' Limma-based contrasts (direct limma pipeline)
