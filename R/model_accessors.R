@@ -261,11 +261,6 @@
   result[seq_len(min(n, nrow(result))), , drop = FALSE]
 }
 
-#' @rdname dot-model_coef
-#' @noRd
-#' @export
-.model_coef.NULL <- function(model, n = Inf) .model_not_available()
-
 #' Coefficient covariance in the coefficient accessor's term order
 #' @param fit a successful backend fit
 #' @noRd
@@ -325,11 +320,6 @@
   )
 }
 
-#' @rdname dot-model_vcov
-#' @noRd
-#' @export
-.model_vcov.NULL <- function(model) .model_not_available()
-
 #' Observation counts across model features
 #' @param model a model adapter
 #' @noRd
@@ -348,11 +338,6 @@
 #' @export
 .model_nobs.ModelLimma <- function(model) dplyr::bind_cols(model$rowdata, nobs = unname(rowSums(model$observed)))
 
-#' @rdname dot-model_nobs
-#' @noRd
-#' @export
-.model_nobs.NULL <- function(model) .model_not_available()
-
 #' Model formula including its actual response and random effects
 #' @param model a model adapter
 #' @noRd
@@ -367,11 +352,6 @@
 #' @noRd
 #' @export
 .model_formula.ModelLimma <- function(model) model$formula
-
-#' @rdname dot-model_formula
-#' @noRd
-#' @export
-.model_formula.NULL <- function(model) .model_not_available()
 
 #' Model fit counts without evaluating any contrasts
 #' @param model a model adapter
@@ -423,11 +403,6 @@
     not_converged = if (is.null(model$fit$EList)) 0L else NA_integer_
   )
 }
-
-#' @rdname dot-model_fit_status
-#' @noRd
-#' @export
-.model_fit_status.NULL <- function(model) .model_not_available()
 
 #' Fitted responses and residuals with observation identifiers
 #' @param model a model adapter
@@ -489,11 +464,6 @@
     )
   )
 }
-
-#' @rdname dot-model_values
-#' @noRd
-#' @export
-.model_values.NULL <- function(model, lfqdata) .model_not_available()
 
 #' Fitted cell means and their uncertainty for one feature
 #' @param fit a successful backend fit
@@ -596,11 +566,6 @@
   })
   dplyr::bind_rows(result)
 }
-
-#' @rdname dot-model_group_means
-#' @noRd
-#' @export
-.model_group_means.NULL <- function(model, features, level = 0.95) .model_not_available()
 
 # Prediction ----
 
@@ -722,8 +687,3 @@
   imputed <- .matrix_imputed_features(model)[feature]
   dplyr::mutate(newdata, prediction = prediction, imputed = !is.na(imputed) & imputed)
 }
-
-#' @rdname dot-model_predict
-#' @noRd
-#' @export
-.model_predict.NULL <- function(model, newdata) .model_not_available()

@@ -76,7 +76,7 @@ test_that("failed fits are skipped without losing table schemas", {
   expect_equal(nrow(.model_nobs(model)), 0L)
   expect_equal(nrow(.model_values(model, facade$.lfqdata)), 0L)
   expect_equal(.model_fit_status(model)$failed, 12L)
-  expect_error(.model_coef(NULL), "x\\$contrast\\$intensity", class = "prolfqua_error_not_available")
+  expect_error(.facade_model(list(model = NULL)), "x\\$contrast\\$intensity", class = "prolfqua_error_not_available")
 })
 
 test_that("printing a facade is informative and does not evaluate contrasts", {

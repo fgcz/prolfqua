@@ -200,14 +200,19 @@ print.summary.ContrastsFacadeBase <- function(x, digits = 3, ...) {
   invisible(x)
 }
 
+#' The analysis' fitted model; a hurdle analysis has two and stops with a classed error
+#' @param object a fitted analysis facade
+#' @noRd
+.facade_model <- function(object) object$model %||% .model_not_available()
+
 #' @rdname prolfqua_analysis_methods
 #' @exportS3Method stats::coef
-coef.ContrastsFacadeBase <- function(object, ...) .model_coef(object$model)
+coef.ContrastsFacadeBase <- function(object, ...) .model_coef(.facade_model(object))
 
 #' @rdname prolfqua_analysis_methods
 #' @exportS3Method stats::vcov
 #' @srrstats {RE4.6} Feature-keyed covariance tables expose backend, borrowed and moderated matrix covariances.
-vcov.ContrastsFacadeBase <- function(object, ...) .model_vcov(object$model)
+vcov.ContrastsFacadeBase <- function(object, ...) .model_vcov(.facade_model(object))
 
 #' Resolve requested coefficient names or indices
 #' @param parm requested coefficient names or positive indices
@@ -236,7 +241,7 @@ confint.ContrastsFacadeBase <- function(object, parm, level = 0.95, ...) {
   if (!.is_finite_number(level) || level <= 0 || level >= 1) {
     abort_bad_argument("level", "be one finite number strictly between zero and one")
   }
-  coefficients <- .model_coef(object$model)
+  coefficients <- .model_coef(.facade_model(object))
   if (!missing(parm)) {
     terms <- unique(coefficients$term)
     parm <- .coefficient_terms(parm, terms)
@@ -251,19 +256,19 @@ confint.ContrastsFacadeBase <- function(object, parm, level = 0.95, ...) {
 #' @rdname prolfqua_analysis_methods
 #' @exportS3Method stats::formula
 #' @srrstats {RE4.4} The accessor returns the fitted specification, including nested and detection-model terms.
-formula.ContrastsFacadeBase <- function(x, ...) .model_formula(x$model)
+formula.ContrastsFacadeBase <- function(x, ...) .model_formula(.facade_model(x))
 
 #' @rdname prolfqua_analysis_methods
 #' @exportS3Method stats::nobs
 #' @srrstats {RE4.5} Feature-keyed observation counts exclude imputed responses and unavailable matrix cells.
-nobs.ContrastsFacadeBase <- function(object, ...) .model_nobs(object$model)
+nobs.ContrastsFacadeBase <- function(object, ...) .model_nobs(.facade_model(object))
 
 #' @rdname prolfqua_analysis_methods
 #' @exportS3Method stats::fitted
 #' @srrstats {RE4.9} Fitted responses retain feature, sample, factor and child identifiers on the documented fitting
 #'   scale.
 fitted.ContrastsFacadeBase <- function(object, ...) {
-  values <- .model_values(object$model, object$.lfqdata)
+  values <- .model_values(.facade_model(object), object$.lfqdata)
   values[, setdiff(names(values), "residual"), drop = FALSE]
 }
 
@@ -275,10 +280,8 @@ fitted.ContrastsFacadeBase <- function(object, ...) {
 #'   fit: methods with a limit-of-detection refit (`_impute`) predict them from the refit, others give NA. Limit: a
 #'   group absent from the whole experiment has no coefficient. Tested in test-predict.R.
 predict.ContrastsFacadeBase <- function(object, newdata = NULL, ...) {
-  if (is.null(object$model)) {
-    .model_not_available()
-  }
-  feature_id <- object$model$feature_id
+  model <- .facade_model(object)
+  feature_id <- model$feature_id
   if (is.null(newdata)) {
     input <- object$.lfqdata
     features <- dplyr::distinct(input$data_long()[, feature_id, drop = FALSE])
@@ -291,14 +294,14 @@ predict.ContrastsFacadeBase <- function(object, newdata = NULL, ...) {
   if (length(missing) > 0L) {
     abort_missing_columns(missing)
   }
-  .model_predict(object$model, newdata)
+  .model_predict(model, newdata)
 }
 
 #' @rdname prolfqua_analysis_methods
 #' @exportS3Method stats::residuals
 #' @srrstats {RE4.10} Observed response residuals and their fitting scale are documented and tested.
 residuals.ContrastsFacadeBase <- function(object, ...) {
-  values <- .model_values(object$model, object$.lfqdata)
+  values <- .model_values(.facade_model(object), object$.lfqdata)
   values[, setdiff(names(values), "fitted"), drop = FALSE]
 }
 
@@ -343,8 +346,9 @@ plot.ContrastsFacadeBase <- function(
 #' @param feature requested identifiers or NULL for selection by FDR
 #' @noRd
 .fitted_plot_features <- function(x, feature) {
-  available <- .model_nobs(x$model)
-  key <- x$model$feature_id[1]
+  model <- .facade_model(x)
+  available <- .model_nobs(model)
+  key <- model$feature_id[1]
   if (is.null(feature)) {
     contrasts <- x$get_contrasts()
     config <- x$get_config()
