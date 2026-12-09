@@ -32,6 +32,15 @@
   before; false discovery proportion 22.8%, 9.1% before);
   `"rescue_empty"` 6.2% and `"detection"` 5.4%, as before.
 
+### Documentation
+
+- The `lm_impute` vignette (`LMImputeModels`) tabulates for every
+  `lod_weight` mode which proteins are refitted, which missing values
+  enter, with which weight and value, and whether the LOD term enters:
+  the detection modes enter the LOD, with its term, in every protein
+  with missing values; `"tobit"` and `"posterior"` do so only in
+  proteins without a complete observed-data fit.
+
 ## prolfqua 1.30.0
 
 ### New features

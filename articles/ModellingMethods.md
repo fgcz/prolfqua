@@ -337,7 +337,7 @@ head(confint(analysis))
 #> 6 2kfAGV~3196 group_Ctrl     1.75      0.988     7   -0.589     4.08
 formula(analysis)
 #> medpolish ~ group_
-#> <environment: 0x5d21f2fdc860>
+#> <environment: 0x5e47fcac97f8>
 head(nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs

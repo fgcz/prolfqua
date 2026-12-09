@@ -16,13 +16,23 @@ sample censors values at low intensity, half of them at 20.5, and loses
 5% of its values at random. S1 is censored deeper, half at 21.5; S5
 loses 25% at random.
 
-| `lod_weight` | proteins refitted | weight $`P_{ij}`$ of a missing value | value $`v_{ij}`$ of a missing value |
-|----|----|----|----|
-| `"rescue"` (default) | those whose observed-data fit fails | 1 | LOD |
-| `"detection"` | every protein with missing values | curve `missing ~ x`, one $`p_0`$ | LOD |
-| `"detection_p0_sample"` | every protein with missing values | curve `missing ~ x`, $`p_0`$ per sample | LOD |
-| `"tobit"` | every protein with missing values | curve `missing ~ x + sample`, $`p_0`$ per sample | mean below the sample’s detection threshold |
-| `"posterior"` | every protein with missing values | 1 in the estimate, its information $`f_{ij}`$ in the standard errors | mean given that it is missing |
+| `lod_weight` | proteins refitted | missing values entered | weight $`P_{ij}`$ of a missing value | value $`v_{ij}`$ of a missing value | LOD term $`\tau_i^2 \mathbf a_i \mathbf a_i^\top`$ |
+|----|----|----|----|----|----|
+| `"rescue"` (default) | those without an observed-data fit, with a singular one, or with fewer coefficients than the largest fit | all | 1 | LOD | yes |
+| `"rescue_empty"` | as `"rescue"` | only those in levels without observations | 1 | LOD | yes |
+| `"detection"` | every protein with missing values | all | curve `missing ~ x`, one $`p_0`$ | LOD | yes, for every refitted protein; $`\mathbf a_i`$ shrinks with $`P_{ij}`$ |
+| `"detection_p0_sample"` | every protein with missing values | all | curve `missing ~ x`, $`p_0`$ per sample | LOD | as `"detection"` |
+| `"tobit"`, protein with a complete observed-data fit | every protein with missing values | all | curve `missing ~ x + sample`, $`p_0`$ per sample | mean below the sample’s detection threshold | no |
+| `"posterior"`, protein with a complete observed-data fit | every protein with missing values | all | 1 in the estimate, its information $`f_{ij}`$ in the standard errors | mean given that it is missing | no |
+| any curve mode, protein without a complete observed-data fit (empty group, singular fit) | as above | all | 1 | LOD | yes |
+
+A protein has a complete observed-data fit when that fit estimates every
+coefficient; only then has each of its cells a prediction $`x_{ij}`$,
+from which the curve modes compute $`P_{ij}`$ and the values of
+`"tobit"` and `"posterior"`. Without one, every missing value of the
+protein enters at the LOD with weight 1, in every mode. The LOD term,
+with $`\tau_i = \sqrt{\tau\, s_i}`$, is derived in the section *The
+refit*; it covers only the values entered at the LOD.
 
 The mode is set in the method list:
 

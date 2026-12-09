@@ -97,65 +97,119 @@ S5-S8), 20% of the proteins differ by a log2 fold change of 1. Every
 sample censors values at low intensity, half of them at 20.5, and loses
 5% of its values at random. S1 is censored deeper, half at 21.5; S5
 loses 25% at random.</p>
-<table class="table">
+<table style="width:100%;" class="table">
 <colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
 </colgroup>
 <thead><tr class="header">
 <th><code>lod_weight</code></th>
 <th>proteins refitted</th>
+<th>missing values entered</th>
 <th>weight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
 of a missing value</th>
 <th>value
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">v_{ij}</annotation></semantics></math>
 of a missing value</th>
+<th>LOD term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>𝐚</mi><mi>i</mi></msub><msubsup><mi>𝐚</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\tau_i^2 \mathbf a_i \mathbf a_i^\top</annotation></semantics></math>
+</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>
 <code>"rescue"</code> (default)</td>
-<td>those whose observed-data fit fails</td>
+<td>those without an observed-data fit, with a singular one, or with
+fewer coefficients than the largest fit</td>
+<td>all</td>
 <td>1</td>
 <td>LOD</td>
+<td>yes</td>
 </tr>
 <tr class="even">
+<td><code>"rescue_empty"</code></td>
+<td>as <code>"rescue"</code>
+</td>
+<td>only those in levels without observations</td>
+<td>1</td>
+<td>LOD</td>
+<td>yes</td>
+</tr>
+<tr class="odd">
 <td><code>"detection"</code></td>
 <td>every protein with missing values</td>
+<td>all</td>
 <td>curve <code>missing ~ x</code>, one
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
 </td>
 <td>LOD</td>
+<td>yes, for every refitted protein;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐚</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf a_i</annotation></semantics></math>
+shrinks with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
+</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>"detection_p0_sample"</code></td>
 <td>every protein with missing values</td>
+<td>all</td>
 <td>curve <code>missing ~ x</code>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
 per sample</td>
 <td>LOD</td>
+<td>as <code>"detection"</code>
+</td>
 </tr>
-<tr class="even">
-<td><code>"tobit"</code></td>
+<tr class="odd">
+<td>
+<code>"tobit"</code>, protein with a complete observed-data fit</td>
 <td>every protein with missing values</td>
+<td>all</td>
 <td>curve <code>missing ~ x + sample</code>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
 per sample</td>
 <td>mean below the sample’s detection threshold</td>
+<td>no</td>
 </tr>
-<tr class="odd">
-<td><code>"posterior"</code></td>
+<tr class="even">
+<td>
+<code>"posterior"</code>, protein with a complete observed-data
+fit</td>
 <td>every protein with missing values</td>
+<td>all</td>
 <td>1 in the estimate, its information
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">f_{ij}</annotation></semantics></math>
 in the standard errors</td>
 <td>mean given that it is missing</td>
+<td>no</td>
+</tr>
+<tr class="odd">
+<td>any curve mode, protein without a complete observed-data fit (empty
+group, singular fit)</td>
+<td>as above</td>
+<td>all</td>
+<td>1</td>
+<td>LOD</td>
+<td>yes</td>
 </tr>
 </tbody>
 </table>
+<p>A protein has a complete observed-data fit when that fit estimates
+every coefficient; only then has each of its cells a prediction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math>,
+from which the curve modes compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
+and the values of <code>"tobit"</code> and <code>"posterior"</code>.
+Without one, every missing value of the protein enters at the LOD with
+weight 1, in every mode. The LOD term, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><msqrt><mrow><mi>τ</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>i</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\tau_i = \sqrt{\tau\, s_i}</annotation></semantics></math>,
+is derived in the section <em>The refit</em>; it covers only the values
+entered at the LOD.</p>
 <p>The mode is set in the method list:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"lm_impute"</span>, lod_weight <span class="op">=</span> <span class="st">"tobit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
