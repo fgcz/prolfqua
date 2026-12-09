@@ -6,6 +6,11 @@
 #' \describe{
 #'   \item{`"robscale"`}{log2 (untransformed data only), then each sample is centred at its median and scaled by its
 #'     MAD, with the overall mean added back; with `reference`, the medians and MADs come from the reference features}
+#'   \item{`"robscale_lowcv"`}{as `"robscale"`, with the medians and MADs from the low-CV features, selected without
+#'     group labels as DIA-NN's global normalization selects them: each sample is centred on its median, and of the
+#'     features observed in every sample the half with the lowest standard deviation across samples is kept. As the
+#'     reference features are observed in every sample, a sample that detects fewer low-intensity features gets no
+#'     offset, unlike with `"robscale"`}
 #'   \item{`"vsn"`}{variance-stabilizing normalization of the intensity matrix, `vsn::justvsn()`; with fewer than 2
 #'     samples log2 only, with a warning. As for the log transforms, a zero intensity means not detected and becomes
 #'     `NA`}
@@ -16,9 +21,9 @@
 #'   \item{`"subtract_offsets"`}{subtracts one given log2 offset per sample, e.g. from external calibrants}
 #' }
 #'
-#' `"vsn"` and `"log2"` expect untransformed intensities and warn on transformed ones. `"robscale"`, `"none"`,
-#' `"center_to_reference"` and `"subtract_offsets"` work on log2 data: untransformed data are log2-transformed first,
-#' transformed data (for example from [sim_lfq_data()]) are used as they are.
+#' `"vsn"` and `"log2"` expect untransformed intensities and warn on transformed ones. `"robscale"`,
+#' `"robscale_lowcv"`, `"none"`, `"center_to_reference"` and `"subtract_offsets"` work on log2 data: untransformed
+#' data are log2-transformed first, transformed data (for example from [sim_lfq_data()]) are used as they are.
 #'
 #' @section Centring and contrasts:
 #' Centring is an explicit transformation step, never applied by a model. `"robscale"` centres each sample at its
@@ -32,8 +37,8 @@
 #'   test-centring.R.
 #'
 #' @param lfqdata [LFQData] object with the data and its configuration
-#' @param method one of `"robscale"` (default), `"vsn"`, `"log2"`, `"none"`, `"center_to_reference"`,
-#'   `"subtract_offsets"`
+#' @param method one of `"robscale"` (default), `"robscale_lowcv"`, `"vsn"`, `"log2"`, `"none"`,
+#'   `"center_to_reference"`, `"subtract_offsets"`
 #' @param reference [LFQData] subset of `lfqdata` (same transformation state), e.g. from `lfqdata$get_subset()`;
 #'   required for `"center_to_reference"`, optional for `"robscale"`
 #' @param offsets named numeric vector with one finite log2 offset per sample, named by the sample IDs; required for
@@ -46,6 +51,7 @@
 #' lfqdata <- LFQData$new(sim$data, sim$config)
 #' normalized <- transform_lfqdata(lfqdata, "robscale")
 #' normalized$response()
+#' lowcv <- transform_lfqdata(lfqdata, "robscale_lowcv")
 #' reference <- lfqdata$get_subset(head(lfqdata$hierarchy(), 5))
 #' centred <- transform_lfqdata(lfqdata, "center_to_reference", reference = reference)
 #' samples <- unique(lfqdata$data_long()[[lfqdata$sample_name()]])
@@ -55,7 +61,7 @@
 transform_lfqdata <- function(lfqdata, method = "robscale", reference = NULL, offsets = NULL) {
   method <- .arg_match_prolfqua(
     method,
-    c("robscale", "vsn", "log2", "none", "center_to_reference", "subtract_offsets"),
+    c("robscale", "robscale_lowcv", "vsn", "log2", "none", "center_to_reference", "subtract_offsets"),
     "method"
   )
   if (method == "center_to_reference" && is.null(reference)) {
@@ -87,6 +93,7 @@ transform_lfqdata <- function(lfqdata, method = "robscale", reference = NULL, of
         colname = "transformedIntensity"
       )$lfq
     },
+    robscale_lowcv = log2_unless_transformed(lfqdata)$robscale_lowcv()$lfq,
     vsn = .transform_vsn(lfqdata),
     log2 = LFQDataTransformer$new(lfqdata)$log2()$lfq,
     none = log2_unless_transformed(lfqdata)$lfq,

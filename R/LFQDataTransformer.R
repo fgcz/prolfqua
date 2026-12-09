@@ -155,6 +155,32 @@ LFQDataTransformer <- R6::R6Class(
       invisible(self)
     },
     #' @description
+    #' Robust scaling on the features with the lowest CV across all samples, selected as DIA-NN's global
+    #' normalization selects them; uses no group labels. Each sample is centred on its median over all observed
+    #' features, the features observed in every sample are ranked by the standard deviation of their centred log2
+    #' values, and the share `fraction` with the lowest one is the reference of the robust scaling (median and MAD
+    #' per sample, overall mean kept). The reference features are observed in every sample, so a sample that detects
+    #' fewer low-intensity features does not get a higher median, as it does with `robscale()`.
+    #' @param fraction share of the features observed in every sample used as reference, a number in (0, 1]
+    #' @return LFQDataTransformer (self, invisibly)
+    robscale_lowcv = function(fraction = 0.5) {
+      lowcv <- .lowcv_features(self$lfq, fraction)
+      inform_prolfqua(
+        "robscale_lowcv: ",
+        nrow(lowcv$features),
+        " low-CV features of ",
+        lowcv$n_candidates,
+        " features observed in all samples."
+      )
+      data <- self$lfq$data_long()
+      reference <- self$lfq$with_data(dplyr::semi_join(data, lowcv$features, by = names(lowcv$features)))
+      scaled <- .scale_with_subset(self$lfq, reference, preserve_mean = TRUE, colname = "transformedIntensity")
+      cfg <- self$lfq$get_config()$clone(deep = TRUE)
+      cfg$set_response(scaled$colname)
+      self$lfq <- private$.continue(scaled$data, cfg, list(method = "robscale_lowcv", fraction = fraction))
+      invisible(self)
+    },
+    #' @description
     #' center data to a reference subset
     #' @param lfqsubset LFQData subset to use as reference
     #' @return LFQDataTransformer (self)
@@ -517,6 +543,51 @@ LFQDataTransformer <- R6::R6Class(
   list(data = data, scales = scales, colname = colname %||% scaled_name)
 }
 
+
+#' The low-CV features of `robscale_lowcv()`
+#'
+#' Each sample is centred on its median over all observed features; of the features observed in every sample, the
+#' share `fraction` with the lowest standard deviation of these centred log2 values.
+#' @param lfqdata [LFQData] object with a log-transformed response
+#' @param fraction share of the features observed in every sample to keep, in (0, 1]
+#' @param call the call shown in the error header
+#' @return list with `features` (tibble of hierarchy keys) and `n_candidates` (number of features observed in every
+#'   sample)
+#' @noRd
+.lowcv_features <- function(lfqdata, fraction, call = rlang::caller_env()) {
+  if (!lfqdata$is_transformed()) {
+    abort_prolfqua(
+      "`robscale_lowcv()` needs log-transformed data.",
+      class = "prolfqua_error_bad_argument",
+      call = call
+    )
+  }
+  .assert_number(fraction, "be a number in (0, 1]", valid = function(v) v > 0 && v <= 1, call = call)
+  data <- lfqdata$data_long()
+  keys <- lfqdata$hierarchy_keys()
+  medians <- .lfqdata_robscales(lfqdata)$medians
+  features <- data[keys]
+  features$centred <- data[[lfqdata$response()]] - unname(medians[as.character(data[[lfqdata$sample_name()]])])
+  candidates <- features |>
+    dplyr::summarise(
+      n_observed = sum(!is.na(.data$centred)),
+      sd = stats::sd(.data$centred, na.rm = TRUE),
+      .by = dplyr::all_of(keys)
+    ) |>
+    dplyr::filter(.data$n_observed == length(medians))
+  if (nrow(candidates) == 0L) {
+    abort_prolfqua(
+      "`robscale_lowcv()` needs features observed in every sample; there are none.",
+      class = "prolfqua_error_bad_argument",
+      call = call
+    )
+  }
+  lowcv <- candidates |>
+    dplyr::arrange(.data$sd, dplyr::across(dplyr::all_of(keys))) |>
+    dplyr::slice_head(n = max(1L, round(fraction * nrow(candidates)))) |>
+    dplyr::select(dplyr::all_of(keys))
+  list(features = lowcv, n_candidates = nrow(candidates))
+}
 
 #' Function to normalize protein abundances by subtracting sample means of reference proteins
 #' @param df long-format protein measurements to center

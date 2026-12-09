@@ -14,8 +14,8 @@ transform_lfqdata(
 \arguments{
 \item{lfqdata}{\link{LFQData} object with the data and its configuration}
 
-\item{method}{one of \code{"robscale"} (default), \code{"vsn"}, \code{"log2"}, \code{"none"}, \code{"center_to_reference"},
-\code{"subtract_offsets"}}
+\item{method}{one of \code{"robscale"} (default), \code{"robscale_lowcv"}, \code{"vsn"}, \code{"log2"}, \code{"none"},
+\code{"center_to_reference"}, \code{"subtract_offsets"}}
 
 \item{reference}{\link{LFQData} subset of \code{lfqdata} (same transformation state), e.g. from \code{lfqdata$get_subset()};
 required for \code{"center_to_reference"}, optional for \code{"robscale"}}
@@ -34,6 +34,11 @@ the normalized column; \code{lfqdata} is not changed.
 \describe{
 \item{\code{"robscale"}}{log2 (untransformed data only), then each sample is centred at its median and scaled by its
 MAD, with the overall mean added back; with \code{reference}, the medians and MADs come from the reference features}
+\item{\code{"robscale_lowcv"}}{as \code{"robscale"}, with the medians and MADs from the low-CV features, selected without
+group labels as DIA-NN's global normalization selects them: each sample is centred on its median, and of the
+features observed in every sample the half with the lowest standard deviation across samples is kept. As the
+reference features are observed in every sample, a sample that detects fewer low-intensity features gets no
+offset, unlike with \code{"robscale"}}
 \item{\code{"vsn"}}{variance-stabilizing normalization of the intensity matrix, \code{vsn::justvsn()}; with fewer than 2
 samples log2 only, with a warning. As for the log transforms, a zero intensity means not detected and becomes
 \code{NA}}
@@ -44,9 +49,9 @@ sample; stops if a sample has no finite reference value}
 \item{\code{"subtract_offsets"}}{subtracts one given log2 offset per sample, e.g. from external calibrants}
 }
 
-\code{"vsn"} and \code{"log2"} expect untransformed intensities and warn on transformed ones. \code{"robscale"}, \code{"none"},
-\code{"center_to_reference"} and \code{"subtract_offsets"} work on log2 data: untransformed data are log2-transformed first,
-transformed data (for example from \code{\link[=sim_lfq_data]{sim_lfq_data()}}) are used as they are.
+\code{"vsn"} and \code{"log2"} expect untransformed intensities and warn on transformed ones. \code{"robscale"},
+\code{"robscale_lowcv"}, \code{"none"}, \code{"center_to_reference"} and \code{"subtract_offsets"} work on log2 data: untransformed
+data are log2-transformed first, transformed data (for example from \code{\link[=sim_lfq_data]{sim_lfq_data()}}) are used as they are.
 }
 \section{Centring and contrasts}{
 
@@ -63,6 +68,7 @@ sim <- sim_lfq_data(level = "peptide", n_proteins = 20)
 lfqdata <- LFQData$new(sim$data, sim$config)
 normalized <- transform_lfqdata(lfqdata, "robscale")
 normalized$response()
+lowcv <- transform_lfqdata(lfqdata, "robscale_lowcv")
 reference <- lfqdata$get_subset(head(lfqdata$hierarchy(), 5))
 centred <- transform_lfqdata(lfqdata, "center_to_reference", reference = reference)
 samples <- unique(lfqdata$data_long()[[lfqdata$sample_name()]])
