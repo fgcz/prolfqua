@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.28.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.29.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1032,7 +1032,7 @@ intensities:</p>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">method</span>, values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">effect</span>, <span class="va">p.value</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">limma_conflicts</span> <span class="op">&lt;-</span> <span class="va">limma_comparison</span><span class="op">$</span><span class="fu">conflicts</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Without weights, prolfqua’s <code>limma</code> reproduces plain
-limma: the largest difference is 1e-14 in the effect and 8e-14 in the
+limma: the largest difference is 1e-14 in the effect and 1e-13 in the
 p-value, and neither estimates the 2 pairs of proteins without
 observations in a group (plain limma warns about them and returns NA).
 By default prolfqua weights each protein intensity by the number of
@@ -1090,7 +1090,7 @@ per contrast, by the components that estimated them:</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.28.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.29.1</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

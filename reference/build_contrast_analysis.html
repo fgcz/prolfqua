@@ -19,7 +19,7 @@ columns and can be compared or combined."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.28.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.29.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -206,7 +206,11 @@ median covariance matrix</p></dd>
 <dt><code>lod_weight</code></dt>
 <dd><p><code>lm_impute</code>: weight P and value of each missing value.
 <code>"rescue"</code> (default) enters them at the LOD only for proteins whose fit on the observed values fails,
-usually because a group has none, with P = 1. <code>"detection"</code> enters them at the LOD for every protein with
+usually because a group has none, with P = 1, in every missing cell of that protein.
+<code>"rescue_empty"</code> refits the same proteins but enters the LOD only in the groups (for interaction terms,
+the level combinations) without observations; missing values of observed groups are left out, and a protein
+rescued only for too few residual degrees of freedom keeps its observations and the borrowed variance.
+<code>"detection"</code> enters them at the LOD for every protein with
 missing values, P from a logistic curve of missingness on the value of the protein's fit to its observed
 values at the missing cell (in <code>~ group_</code> the observed mean of the cell's group); a cell in a group
 without observations gets P = 1. P counts only missingness that depends on intensity: p0, the missing rate of
@@ -466,9 +470,9 @@ prolfquabenchmark.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   model_name estimate_type protein_Id  contrast  sigma    df  estimate   FDR</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> firth      observed      0EfVhX~5954 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  4.27<span style="color: #949494;">e</span><span style="color: #BB0000;">-16</span> 1    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> firth      observed      0EfVhX~5954 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  1.07<span style="color: #949494;">e</span><span style="color: #BB0000;">-15</span> 1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> firth      observed      0m5WN4~1448 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span> -<span style="color: #BB0000;">2.20</span><span style="color: #949494;">e</span>+ 0 0.878</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> firth      observed      7cbcrd~8305 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  4.27<span style="color: #949494;">e</span><span style="color: #BB0000;">-16</span> 1    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> firth      observed      7cbcrd~8305 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  1.07<span style="color: #949494;">e</span><span style="color: #BB0000;">-15</span> 1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> firth      observed      9VUkAq~4562 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span> -<span style="color: #BB0000;">1.35</span><span style="color: #949494;">e</span>+ 0 1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> firth      observed      At886V~3296 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span>  5.58<span style="color: #949494;">e</span><span style="color: #BB0000;">-16</span> 1    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> firth      observed      BEJI92~9143 A_vs_Ctrl     1   <span style="color: #BB0000;">Inf</span> -<span style="color: #BB0000;">1.35</span><span style="color: #949494;">e</span>+ 0 1    </span>

@@ -1,5 +1,25 @@
 # Changelog
 
+## prolfqua 1.29.1
+
+### Bug fixes
+
+- The help examples of `LFQData` and the Firth detection models called
+  `summarize_hierarchy()` on the data object, removed in 1.28.0; they
+  use `get_summariser()$summarize_hierarchy()`.
+
+## prolfqua 1.29.0
+
+### New features
+
+- `lm_impute` has `lod_weight = "rescue_empty"`: it refits the same
+  proteins as the default `"rescue"`, but enters the LOD only in the
+  groups (for interaction terms, the level combinations) without
+  observations and leaves the missing values of observed groups out; a
+  protein rescued only for too few residual degrees of freedom keeps its
+  observations with the borrowed variance. `"rescue"` still enters the
+  LOD in every missing value of a rescued protein.
+
 ## prolfqua 1.28.0
 
 ### Breaking changes

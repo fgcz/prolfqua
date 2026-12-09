@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.28.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.29.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,21 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.29.1" id="prolfqua-1291">prolfqua 1.29.1<a class="anchor" aria-label="anchor" href="#prolfqua-1291"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-29-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-29-1"></a></h3>
+<ul><li>The help examples of <code>LFQData</code> and the Firth detection models called <code>summarize_hierarchy()</code> on the data object, removed in 1.28.0; they use <code>get_summariser()$summarize_hierarchy()</code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.29.0" id="prolfqua-1290">prolfqua 1.29.0<a class="anchor" aria-label="anchor" href="#prolfqua-1290"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-29-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-29-0"></a></h3>
+<ul><li>
+<code>lm_impute</code> has <code>lod_weight = "rescue_empty"</code>: it refits the same proteins as the default <code>"rescue"</code>, but enters the LOD only in the groups (for interaction terms, the level combinations) without observations and leaves the missing values of observed groups out; a protein rescued only for too few residual degrees of freedom keeps its observations with the borrowed variance. <code>"rescue"</code> still enters the LOD in every missing value of a rescued protein.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.28.0" id="prolfqua-1280">prolfqua 1.28.0<a class="anchor" aria-label="anchor" href="#prolfqua-1280"></a></h2>
 <div class="section level3">

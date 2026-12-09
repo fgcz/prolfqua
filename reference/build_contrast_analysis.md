@@ -154,10 +154,15 @@ Reproduction code and environment details are in
 
   `lm_impute`: weight P and value of each missing value. `"rescue"`
   (default) enters them at the LOD only for proteins whose fit on the
-  observed values fails, usually because a group has none, with P = 1.
-  `"detection"` enters them at the LOD for every protein with missing
-  values, P from a logistic curve of missingness on the value of the
-  protein's fit to its observed values at the missing cell (in
+  observed values fails, usually because a group has none, with P = 1,
+  in every missing cell of that protein. `"rescue_empty"` refits the
+  same proteins but enters the LOD only in the groups (for interaction
+  terms, the level combinations) without observations; missing values of
+  observed groups are left out, and a protein rescued only for too few
+  residual degrees of freedom keeps its observations and the borrowed
+  variance. `"detection"` enters them at the LOD for every protein with
+  missing values, P from a logistic curve of missingness on the value of
+  the protein's fit to its observed values at the missing cell (in
   `~ group_` the observed mean of the cell's group); a cell in a group
   without observations gets P = 1. P counts only missingness that
   depends on intensity: p0, the missing rate of the cells in the top
@@ -461,9 +466,9 @@ head(fa_firth$get_contrasts())
 #> # A tibble: 6 × 16
 #>   model_name estimate_type protein_Id  contrast  sigma    df  estimate   FDR
 #>   <chr>      <chr>         <chr>       <chr>     <dbl> <dbl>     <dbl> <dbl>
-#> 1 firth      observed      0EfVhX~5954 A_vs_Ctrl     1   Inf  4.27e-16 1    
+#> 1 firth      observed      0EfVhX~5954 A_vs_Ctrl     1   Inf  1.07e-15 1    
 #> 2 firth      observed      0m5WN4~1448 A_vs_Ctrl     1   Inf -2.20e+ 0 0.878
-#> 3 firth      observed      7cbcrd~8305 A_vs_Ctrl     1   Inf  4.27e-16 1    
+#> 3 firth      observed      7cbcrd~8305 A_vs_Ctrl     1   Inf  1.07e-15 1    
 #> 4 firth      observed      9VUkAq~4562 A_vs_Ctrl     1   Inf -1.35e+ 0 1    
 #> 5 firth      observed      At886V~3296 A_vs_Ctrl     1   Inf  5.58e-16 1    
 #> 6 firth      observed      BEJI92~9143 A_vs_Ctrl     1   Inf -1.35e+ 0 1    

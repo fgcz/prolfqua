@@ -46,14 +46,14 @@ head(names(list_facades()))
 #> [1] "binomial_firth_nested" "binomial_nested"       "deqms"                
 #> [4] "deqms_voom"            "firth"                 "hurdle_nested"        
 list_facades()$lm_impute$params
-#>                                                                               lod 
-#>                                                                            "NULL" 
-#>                                                                     borrow_method 
-#>                                                          "c(\"sigma\", \"vcov\")" 
-#>                                                                         df_method 
-#>                                                   "c(\"observed\", \"borrowed\")" 
-#>                                                                           weights 
-#>                                                       "lfqdata$nr_children_col()" 
-#>                                                                        lod_weight 
-#> "c(\"rescue\", \"detection\", \"detection_p0_sample\", \"tobit\", \"posterior\")" 
+#>                                                                                                      lod 
+#>                                                                                                   "NULL" 
+#>                                                                                            borrow_method 
+#>                                                                                 "c(\"sigma\", \"vcov\")" 
+#>                                                                                                df_method 
+#>                                                                          "c(\"observed\", \"borrowed\")" 
+#>                                                                                                  weights 
+#>                                                                              "lfqdata$nr_children_col()" 
+#>                                                                                               lod_weight 
+#> "c(\"rescue\", \"rescue_empty\", \"detection\", \"detection_p0_sample\",      \"tobit\", \"posterior\")" 
 ```

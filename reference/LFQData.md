@@ -756,8 +756,16 @@ stopifnot("data.frame" %in% class(tmp$data))
 tmp <- lfqdata$data_wide(as.matrix = TRUE)
 stopifnot("matrix" %in% class(tmp$data))
 stopifnot(lfqdata$is_transformed())
-lfqdata$summarize_hierarchy()
-#> Error: attempt to apply non-function
+lfqdata$get_summariser()$summarize_hierarchy()
+#> # A tibble: 6 × 3
+#>   protein_Id  peptide_Id_n nr_child_exp
+#>   <chr>              <int>        <dbl>
+#> 1 0EfVhX~0087            3            3
+#> 2 BEJI92~5282            2            2
+#> 3 Fl4JiV~8625            4            4
+#> 4 HvIpHG~9079            2            2
+#> 5 JcKVfU~9653            7            7
+#> 6 SGIVBl~5782            6            6
 
 lfqdata$response()
 #> [1] "abundance"
