@@ -578,24 +578,12 @@ test_that("default density and box plots work without plotly and ggbeeswarm", {
   expect_true(any(vapply(boxplot$layers, function(l) inherits(l$position, "PositionJitterdodge"), logical(1))))
 })
 
-#' @srrstats {EA5.0a, EA5.1} Text sizes follow the ggplot2 and corrplot defaults; the remaining override, volcano
-#'   labels, defaults to 3 mm (about 8.5 pt) instead of 1 mm and stays an argument, as do corrplot `tl.cex` and
-#'   `number.cex` through `...`.
+#' @srrstats {EA5.0a, EA5.1} Text sizes follow the ggplot2 and corrplot defaults; corrplot `tl.cex` and `number.cex`
+#'   stay arguments through `...`.
 #' @noRd
 NULL
 
-test_that("volcano labels and correlation plot text use readable default sizes", {
-  dat <- data.frame(
-    fc = c(-3, 3, 0.1),
-    p.adjust = c(0.001, 0.001, 0.9),
-    condition = "a",
-    colour = "observed",
-    name = c("x", "y", "z")
-  )
-  p <- .multigroup_volcano_labelled(dat, colour = NULL, label = "name")
-  text_layer <- Filter(function(l) inherits(l$geom, "GeomTextRepel"), p$layers)
-  expect_length(text_layer, 1L)
-  expect_identical(text_layer[[1]]$aes_params$size, 3)
+test_that("correlation plot text uses the corrplot defaults", {
   expect_false(any(c("tl.cex", "number.cex") %in% names(formals(.plot_sample_correlation))))
   expect_true("..." %in% names(formals(.plot_sample_correlation)))
 })

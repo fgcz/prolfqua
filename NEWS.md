@@ -1,3 +1,10 @@
+# prolfqua 1.25.0
+
+## Breaking changes
+
+- The model objects (`build_model()`, `facade$model`) no longer have `coef_histogram()`, `coef_volcano()` and `coef_pairs()`. No package of the ecosystem called them.
+- `get_coefficients()` is one method for all model classes: the coefficients of every successful fit as `coef()` of an analysis reports them, with the Wald `statistic` and `p.value`. It no longer has the columns `is_singular` and `nr_coef`, is not grouped, includes fits that lack a coefficient, and for Firth models `statistic` is the Wald z instead of its square; estimates, standard errors and p-values are unchanged.
+
 # prolfqua 1.24.6
 
 ## Bug fixes

@@ -18,9 +18,6 @@
 #'
 #' mod$model_df
 #' mod$get_coefficients()
-#' mod$coef_histogram()
-#' mod$coef_volcano()
-#' mod$coef_pairs()
 #'
 #' @srrstats {RE4.0} Model, ModelLimma and ModelFirth retain inspectable fitted-model results.
 #' @srrstats {RE4.2} Model and other backends expose coefficient tables through get_coefficients.
@@ -66,33 +63,6 @@ Model <- R6::R6Class(
       self$model_strategy <- model_strategy
       self$model_name <- model_name
       self$feature_id <- feature_id
-    },
-    #' @description
-    #' return model coefficient table
-    get_coefficients = function() {
-      # one .fit_coef() per fit and one bind, as .model_coef.Model(); one tibble per fit was slower than the fits
-      fits <- dplyr::ungroup(.get_complete_model_fit(self$model_df))
-      coefficients <- .bind_fit_results(
-        fits,
-        c(self$feature_id, "is_singular", "nr_coef"),
-        lapply(fits$linear_model, .fit_coef),
-        # integer df keeps lm's integer residual df; lmer's double df wins in the bind
-        tibble::tibble(term = character(), estimate = double(), std.error = double(), df = integer())
-      )
-      statistic <- coefficients$estimate / coefficients$std.error
-      result <- dplyr::bind_cols(
-        coefficients[self$feature_id],
-        tibble::tibble(
-          term = coefficients$term,
-          estimate = coefficients$estimate,
-          std.error = coefficients$std.error,
-          df = coefficients$df,
-          statistic = statistic,
-          p.value = 2 * stats::pt(-abs(statistic), df = coefficients$df)
-        ),
-        coefficients[c("is_singular", "nr_coef")]
-      )
-      dplyr::group_by(result, dplyr::across(dplyr::all_of(self$feature_id)))
     }
   )
 )

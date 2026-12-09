@@ -18,7 +18,7 @@
 #'     \item{`"rfit"`}{`control`, `maxit` (default 200) and `reltol` (default `.Machine$double.eps^(3/4)`) of the
 #'       minimisation of Jaeckel's dispersion}
 #'   }
-#' @return a model object with the methods of [ModelInterface] (`$get_coefficients()` and its plots) and the table of
+#' @return a model object with the methods of [ModelInterface] (`$get_coefficients()`) and the table of
 #'   fits `$model_df`; compare models with [nested_model_test()]
 #' @family modelling
 #' @export

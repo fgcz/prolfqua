@@ -10,9 +10,6 @@
 #' mod <- build_model_glm_protein(LFQData$new(istar$data, istar$config), "~ group_")
 #' tmp <- mod$get_coefficients()
 #' stopifnot(nrow(tmp) == 30)
-#' mod$coef_histogram()
-#' mod$coef_pairs()
-#' mod$coef_volcano()
 #' @return An R6 class generator.
 #' @noRd
 
@@ -44,41 +41,6 @@ ModelFirth <- R6::R6Class(
       self$models <- models
       self$model_name <- model_name
       self$feature_id <- feature_id
-    },
-    #' @description
-    #' return model coefficient table
-    get_coefficients = function() {
-      lmermodel <- "linear_model"
-      # Extract coefficients
-      .coef_df <- function(x) {
-        object <- x
-        chi2 <- qchisq(1 - object$prob, 1)
-        out <- cbind(
-          object$coefficients,
-          diag(object$var)^0.5,
-          object$ci.lower,
-          object$ci.upper,
-          chi2,
-          object$prob,
-          dplyr::case_when(object$method.ci == "Wald" ~ 1, object$method.ci == "-" ~ 3, .default = 2)
-        )
-        dimnames(out) <- list(
-          names(object$coefficients),
-          c("estimate", "std.error", "conf.low", "conf.high", "statistic", "p.value", "method")
-        )
-        out <- data.frame(term = row.names(out), out)
-        out
-      }
-
-      model_coeff <- .model_fits(self) |>
-        dplyr::mutate(Coeffs_model = purrr::map(.data[[lmermodel]], .coef_df))
-      model_coeff <- model_coeff |>
-        dplyr::select(dplyr::all_of(self$feature_id), "Coeffs_model", "is_singular", "nr_coef")
-      model_coeff <- tidyr::unnest(model_coeff, cols = c(Coeffs_model))
-      model_coeff
     }
-  ),
-  private = list(
-    coef_pvalue = "p.value"
   )
 )

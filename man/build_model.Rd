@@ -26,7 +26,7 @@ minimisation of Jaeckel's dispersion}
 }}
 }
 \value{
-a model object with the methods of \link{ModelInterface} (\verb{$get_coefficients()} and its plots) and the table of
+a model object with the methods of \link{ModelInterface} (\verb{$get_coefficients()}) and the table of
 fits \verb{$model_df}; compare models with \code{\link[=nested_model_test]{nested_model_test()}}
 }
 \description{

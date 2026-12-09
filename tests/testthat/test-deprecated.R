@@ -1,6 +1,6 @@
 ## Deprecated arguments keep working with a deprecation warning
 
-test_that("volcano functions take `data`; `.data` warns and gives the same plot", {
+test_that("volcano_plotly takes `data`; `.data` warns and gives the same plot", {
   d <- withr::with_seed(
     1,
     data.frame(
@@ -13,10 +13,6 @@ test_that("volcano functions take `data`; `.data` warns and gives the same plot"
       name = paste0("n", 1:40)
     )
   )
-  expect_warning(old <- .multigroup_volcano_labelled(.data = d, significance = "BFDR", label = "name"), "deprecated")
-  new <- .multigroup_volcano_labelled(data = d, significance = "BFDR", label = "name")
-  expect_identical(ggplot2::layer_data(old, 1), ggplot2::layer_data(new, 1))
-
   skip_if_not_installed("plotly")
   skip_if_not_installed("crosstalk")
   saint <- list(effect = "fc", significance = "BFDR", contrast = "condition")

@@ -26,7 +26,7 @@ test_that("coefficient tables preserve lmer Satterthwaite inference", {
 })
 
 for (method in c("rlm", "rfit")) {
-  test_that(paste(method, "coefficient tables support coefficient volcano plots"), {
+  test_that(paste(method, "coefficient tables have estimates, p-values, standard errors and df"), {
     if (method == "rfit") {
       skip_if_not_installed("Rfit")
     }
@@ -35,7 +35,6 @@ for (method in c("rlm", "rfit")) {
     model <- .build_model_strategy(data, strategy("Sepal.Length ~ Species"), feature_id = "protein_Id")
     actual <- model$get_coefficients()
     expect_true(all(c("estimate", "p.value", "std.error", "df") %in% names(actual)))
-    expect_s3_class(model$coef_volcano()$plot, "ggplot")
   })
 }
 
@@ -66,21 +65,6 @@ test_that("Model (lm strategy)", {
   expect_s3_class(coefs, "data.frame")
   expect_true("estimate" %in% colnames(coefs))
   expect_true("term" %in% colnames(coefs))
-
-  # coef_histogram
-  ch <- mod$coef_histogram()
-  expect_type(ch, "list")
-  expect_s3_class(ch$plot, "ggplot")
-
-  # coef_volcano
-  cv <- mod$coef_volcano()
-  expect_type(cv, "list")
-  expect_s3_class(cv$plot, "ggplot")
-
-  # coef_pairs
-  cp <- mod$coef_pairs()
-  expect_type(cp, "list")
-  expect_s3_class(cp$plot, "data.frame")
 })
 
 test_that("get_complete_model_fit drops fits with fewer coefficients than the full design", {
@@ -90,7 +74,6 @@ test_that("get_complete_model_fit drops fits with fewer coefficients than the fu
   mod <- .build_model_strategy(bb$data, strategy_lm("abundance ~ group_"), feature_id = bb$config$hierarchy_keys())
   complete <- .get_complete_model_fit(mod$model_df)
   expect_setequal(complete$protein_Id, setdiff(unique(bb$data$protein_Id), first))
-  expect_false(first %in% mod$get_coefficients()$protein_Id)
 })
 
 test_that("strategy_rlm sigma matches the scale embedded in vcov() (moderation coherence)", {
@@ -178,17 +161,6 @@ test_that("ModelFirth", {
   expect_s3_class(coefs, "data.frame")
   expect_true("estimate" %in% colnames(coefs))
   expect_equal(nrow(coefs), 30)
-
-  ch <- mod$coef_histogram()
-  expect_type(ch, "list")
-  expect_s3_class(ch$plot, "ggplot")
-
-  cp <- mod$coef_pairs()
-  expect_type(cp, "list")
-
-  cv <- mod$coef_volcano()
-  expect_type(cv, "list")
-  expect_s3_class(cv$plot, "ggplot")
 })
 
 test_that("StrategyLogistf avoids coefficient-wise profile likelihood fits", {

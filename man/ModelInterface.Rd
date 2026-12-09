@@ -7,7 +7,7 @@
 An R6 class generator.
 }
 \description{
-Defines the methods every model class provides: coefficients, their plots and the record of the fit. \code{Model},
+Defines the methods every model class provides: coefficients and the record of the fit. \code{Model},
 \code{ModelFirth} and the limma-based models implement it.
 }
 \examples{
@@ -23,9 +23,6 @@ head(mod$get_coefficients())
   \itemize{
     \item \href{#method-ModelInterface-get_record}{\code{ModelInterface$get_record()}}
     \item \href{#method-ModelInterface-get_coefficients}{\code{ModelInterface$get_coefficients()}}
-    \item \href{#method-ModelInterface-coef_histogram}{\code{ModelInterface$coef_histogram()}}
-    \item \href{#method-ModelInterface-coef_volcano}{\code{ModelInterface$coef_volcano()}}
-    \item \href{#method-ModelInterface-coef_pairs}{\code{ModelInterface$coef_pairs()}}
     \item \href{#method-ModelInterface-clone}{\code{ModelInterface$clone()}}
   }
 }
@@ -49,59 +46,15 @@ fitting), see \code{\link{settings}} and \code{\link{provenance}}
 \if{html}{\out{<a id="method-ModelInterface-get_coefficients"></a>}}
 \if{latex}{\out{\hypertarget{method-ModelInterface-get_coefficients}{}}}
 \subsection{\code{ModelInterface$get_coefficients()}}{
-  return model coefficients
+  coefficients of every successful fit with their Wald t statistic and p-value
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{ModelInterface$get_coefficients()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    data.frame
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ModelInterface-coef_histogram"></a>}}
-\if{latex}{\out{\hypertarget{method-ModelInterface-coef_histogram}{}}}
-\subsection{\code{ModelInterface$coef_histogram()}}{
-  histogram of coefficient p-values
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ModelInterface$coef_histogram()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    list with \code{plot} (ggplot) and file \code{name}
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ModelInterface-coef_volcano"></a>}}
-\if{latex}{\out{\hypertarget{method-ModelInterface-coef_volcano}{}}}
-\subsection{\code{ModelInterface$coef_volcano()}}{
-  volcano plot of non-intercept coefficients
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ModelInterface$coef_volcano()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    list with \code{plot} (ggplot) and file \code{name}
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ModelInterface-coef_pairs"></a>}}
-\if{latex}{\out{\hypertarget{method-ModelInterface-coef_pairs}{}}}
-\subsection{\code{ModelInterface$coef_pairs()}}{
-  coefficient estimates in wide format, one column per coefficient, for a pairs plot
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ModelInterface$coef_pairs()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    list with \code{plot} (data.frame) and file \code{name}
+    data.frame with the feature columns, \code{term}, \code{estimate}, \code{std.error}, \code{df},
+\code{statistic} and \code{p.value}
   }
 }
 

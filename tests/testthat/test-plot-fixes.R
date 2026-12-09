@@ -41,19 +41,12 @@ test_that("histogram_diff() draws each contrast's own median once per panel", {
 test_that("volcano colours: up to 4 levels keep the palette, more levels still build", {
   expect_equal(.contrast_colour_values("colour", letters[1:3]), c("#000000", "#E69F00", "#0072B2", "#D55E00"))
   expect_length(.contrast_colour_values("colour", letters[1:6]), 6)
-  p <- .multigroup_volcano_labelled(.volcano_input(6), effect = "logFC", significance = "adj p", contrast = "Condition")
+  p <- .multigroup_volcano(.volcano_input(6), effect = "logFC", significance = "adj p", contrast = "Condition")
   expect_no_error(ggplot2::ggplot_build(p))
 })
 
 test_that("volcano accepts a non-syntactic significance column", {
-  p <- .multigroup_volcano_labelled(
-    .volcano_input(2),
-    effect = "logFC",
-    significance = "adj p",
-    contrast = "Condition",
-    label = "Name",
-    yintercept = 0.5
-  )
+  p <- .multigroup_volcano(.volcano_input(2), effect = "logFC", significance = "adj p", contrast = "Condition")
   built <- ggplot2::ggplot_build(p)
   expect_equal(sort(built$data[[1]]$y), sort(-log10(.volcano_input(2)[["adj p"]])))
 })

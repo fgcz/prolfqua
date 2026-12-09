@@ -197,12 +197,6 @@ test_that("contrast configuration rejects unknown fields", {
   expect_error(list_to_contrast_configuration(list(unknown_field = 1)), class = "prolfqua_error")
 })
 
-test_that("abstract model methods fail with classed errors", {
-  MinimalModel <- R6::R6Class("MinimalModel", inherit = ModelInterface)
-  model <- MinimalModel$new()
-  expect_error(model$get_coefficients(), class = "prolfqua_error")
-})
-
 test_that("abstract contrast methods fail with classed errors", {
   MinimalContrast <- R6::R6Class("MinimalContrast", inherit = ContrastsInterface)
   contrast <- MinimalContrast$new()

@@ -692,7 +692,7 @@ build_model_limma_voom_impute <- function(
 
 #' R6 class representing a limma modelling result
 #'
-#' Same API as \code{Model}: \code{get_coefficients()}, \code{coef_histogram()}, \code{coef_volcano()}.
+#' Same API as \code{Model}: \code{get_coefficients()} gives the moderated coefficients.
 #'
 #' @return An R6 class generator.
 #' @examples
@@ -705,8 +705,6 @@ build_model_limma_voom_impute <- function(
 #'
 #' coeffs <- mod$get_coefficients()
 #' head(coeffs)
-#' mod$coef_histogram()
-#' mod$coef_volcano()
 #'
 #' @noRd
 ModelLimma <- R6::R6Class(
@@ -794,39 +792,7 @@ ModelLimma <- R6::R6Class(
       self$formula <- formula
       self$lod_shift <- lod_shift
       self$lod_spread <- lod_spread
-    },
-    #' @description
-    #' return model coefficient table in long format
-    #' @return data.frame
-    get_coefficients = function() {
-      fit_eb <- limma::eBayes(self$fit, trend = self$trend, robust = self$robust)
-
-      coef_mat <- fit_eb$coefficients
-      se_mat <- fit_eb$stdev.unscaled * fit_eb$s2.post^0.5
-      t_mat <- fit_eb$t
-      p_mat <- fit_eb$p.value
-
-      ncoef <- ncol(coef_mat)
-      coef_names <- colnames(coef_mat)
-      ngenes <- nrow(coef_mat)
-
-      res_list <- vector("list", ncoef)
-      for (j in seq_len(ncoef)) {
-        df_j <- self$rowdata
-        df_j$term <- coef_names[j]
-        df_j$estimate <- coef_mat[, j]
-        df_j$std.error <- se_mat[, j]
-        df_j$statistic <- t_mat[, j]
-        df_j$p.value <- p_mat[, j]
-        res_list[[j]] <- df_j
-      }
-      result <- dplyr::bind_rows(res_list)
-      result
     }
-  ),
-  private = list(
-    volcano_colour = NULL,
-    volcano_prefix = "Coef_VolcanoPlot_"
   )
 )
 
