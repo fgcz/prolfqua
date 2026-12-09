@@ -1,5 +1,26 @@
 # Changelog
 
+## prolfqua 1.30.0
+
+### New features
+
+- `transform_lfqdata(method = "robscale_lowcv")` normalizes on the
+  low-CV features, selected without group labels as DIA-NN’s global
+  normalization selects them: each sample is centred on its median, and
+  of the features observed in every sample the half with the lowest
+  standard deviation across samples is the reference of the robust
+  scaling. The reference features are observed in every sample, so a
+  group that detects fewer low-intensity features gets a smaller offset
+  than with `"robscale"`, whose sample medians rise when the low end is
+  lost. ProteoBench single-cell peptides (DIA-NN; 240 pg human in A, 200
+  pg in B, so B detects about 1800 fewer human peptides per sample):
+  median human log2 fold change B − A, expected 0, is −0.182 with
+  `"robscale"` and −0.061 with `"robscale_lowcv"`; yeast 1.72 and 1.84.
+  Selecting by the standard deviation keeps part of the offset: in a
+  simulation where scaling on all features observed in every sample
+  leaves 0.009, `"robscale_lowcv"` leaves −0.058 and `"robscale"`
+  −0.151.
+
 ## prolfqua 1.29.1
 
 ### Bug fixes

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.29.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.30.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -162,20 +162,29 @@ the original medians.</td>
 deviations estimated from a subset of features.</td>
 </tr>
 <tr class="even">
+<td><code>transform_lfqdata(lfq, "robscale_lowcv")</code></td>
+<td>As <code>"robscale"</code>, with the medians and median absolute
+deviations estimated from the low-CV features, selected without group
+labels as DIA-NN’s global normalization selects them: the half of the
+features observed in every sample with the lowest standard deviation
+across samples. A sample that detects fewer low-intensity features gets
+a smaller offset than with <code>"robscale"</code>.</td>
+</tr>
+<tr class="odd">
 <td><code>transform_lfqdata(lfq, "vsn")</code></td>
 <td>Fit a variance-stabilizing transformation to the raw intensity
 matrix (<code><a href="https://rdrr.io/pkg/vsn/man/justvsn.html" class="external-link">vsn::justvsn()</a></code>).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>transform_lfqdata(lfq, "center_to_reference", reference = subset)</code></td>
 <td>Subtract the median of reference features per sample (see
 below).</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>transform_lfqdata(lfq, "subtract_offsets", offsets = offsets)</code></td>
 <td>Subtract one given log2 offset per sample (see below).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>transform_response(lfq, fun)</code></td>
 <td>Apply a function such as <code>asinh</code> or <code>sqrt</code> to
 every intensity.</td>
@@ -441,7 +450,7 @@ and the KS distance is small.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] prolfqua_1.29.1  BiocStyle_2.40.0</span></span>
+<span><span class="co">#&gt; [1] prolfqua_1.30.0  BiocStyle_2.40.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] sass_0.5.0          utf8_1.2.6          generics_0.1.4     </span></span>

@@ -62,6 +62,7 @@ operation that requires a particular scale.
 | `transform_lfqdata(lfq, "log2")` | Take the base-2 logarithm of each intensity; `"none"` does the same, without further normalization. |
 | `transform_lfqdata(lfq, "robscale")` | log2, then centre each sample by its median and scale by its relative median absolute deviation, restoring a common level based on the original medians. |
 | `transform_lfqdata(lfq, "robscale", reference = subset)` | As `"robscale"`, with the medians and median absolute deviations estimated from a subset of features. |
+| `transform_lfqdata(lfq, "robscale_lowcv")` | As `"robscale"`, with the medians and median absolute deviations estimated from the low-CV features, selected without group labels as DIA-NN’s global normalization selects them: the half of the features observed in every sample with the lowest standard deviation across samples. A sample that detects fewer low-intensity features gets a smaller offset than with `"robscale"`. |
 | `transform_lfqdata(lfq, "vsn")` | Fit a variance-stabilizing transformation to the raw intensity matrix ([`vsn::justvsn()`](https://rdrr.io/pkg/vsn/man/justvsn.html)). |
 | `transform_lfqdata(lfq, "center_to_reference", reference = subset)` | Subtract the median of reference features per sample (see below). |
 | `transform_lfqdata(lfq, "subtract_offsets", offsets = offsets)` | Subtract one given log2 offset per sample (see below). |
@@ -287,7 +288,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.29.1  BiocStyle_2.40.0
+#> [1] prolfqua_1.30.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          utf8_1.2.6          generics_0.1.4     

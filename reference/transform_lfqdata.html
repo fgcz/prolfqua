@@ -9,7 +9,7 @@ the normalized column; lfqdata is not changed."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.29.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.30.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,8 +78,8 @@ the normalized column; <code>lfqdata</code> is not changed.</p>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p>one of <code>"robscale"</code> (default), <code>"vsn"</code>, <code>"log2"</code>, <code>"none"</code>, <code>"center_to_reference"</code>,
-<code>"subtract_offsets"</code></p></dd>
+<dd><p>one of <code>"robscale"</code> (default), <code>"robscale_lowcv"</code>, <code>"vsn"</code>, <code>"log2"</code>, <code>"none"</code>,
+<code>"center_to_reference"</code>, <code>"subtract_offsets"</code></p></dd>
 
 
 <dt id="arg-reference">reference<a class="anchor" aria-label="anchor" href="#arg-reference"></a></dt>
@@ -103,6 +103,13 @@ required for <code>"center_to_reference"</code>, optional for <code>"robscale"</
 <dd><p>log2 (untransformed data only), then each sample is centred at its median and scaled by its
 MAD, with the overall mean added back; with <code>reference</code>, the medians and MADs come from the reference features</p></dd>
 
+<dt><code>"robscale_lowcv"</code></dt>
+<dd><p>as <code>"robscale"</code>, with the medians and MADs from the low-CV features, selected without
+group labels as DIA-NN's global normalization selects them: each sample is centred on its median, and of the
+features observed in every sample the half with the lowest standard deviation across samples is kept. As the
+reference features are observed in every sample, a sample that detects fewer low-intensity features gets no
+offset, unlike with <code>"robscale"</code></p></dd>
+
 <dt><code>"vsn"</code></dt>
 <dd><p>variance-stabilizing normalization of the intensity matrix, <code><a href="https://rdrr.io/pkg/vsn/man/justvsn.html" class="external-link">vsn::justvsn()</a></code>; with fewer than 2
 samples log2 only, with a warning. As for the log transforms, a zero intensity means not detected and becomes
@@ -122,9 +129,9 @@ sample; stops if a sample has no finite reference value</p></dd>
 <dd><p>subtracts one given log2 offset per sample, e.g. from external calibrants</p></dd>
 
 
-</dl><p><code>"vsn"</code> and <code>"log2"</code> expect untransformed intensities and warn on transformed ones. <code>"robscale"</code>, <code>"none"</code>,
-<code>"center_to_reference"</code> and <code>"subtract_offsets"</code> work on log2 data: untransformed data are log2-transformed first,
-transformed data (for example from <code><a href="sim_lfq_data.html">sim_lfq_data()</a></code>) are used as they are.</p>
+</dl><p><code>"vsn"</code> and <code>"log2"</code> expect untransformed intensities and warn on transformed ones. <code>"robscale"</code>,
+<code>"robscale_lowcv"</code>, <code>"none"</code>, <code>"center_to_reference"</code> and <code>"subtract_offsets"</code> work on log2 data: untransformed
+data are log2-transformed first, transformed data (for example from <code><a href="sim_lfq_data.html">sim_lfq_data()</a></code>) are used as they are.</p>
     </div>
     <div class="section level2">
     <h2 id="centring-and-contrasts">Centring and contrasts<a class="anchor" aria-label="anchor" href="#centring-and-contrasts"></a></h2>
@@ -165,6 +172,8 @@ estimates, standard errors or p-values.</p>
 <span class="r-in"><span><span class="va">normalized</span> <span class="op">&lt;-</span> <span class="fu">transform_lfqdata</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"robscale"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">normalized</span><span class="op">$</span><span class="fu">response</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "transformedIntensity"</span>
+<span class="r-in"><span><span class="va">lowcv</span> <span class="op">&lt;-</span> <span class="fu">transform_lfqdata</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"robscale_lowcv"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> robscale_lowcv: 16 low-CV features of 31 features observed in all samples.</span>
 <span class="r-in"><span><span class="va">reference</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_subset</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">hierarchy</span><span class="op">(</span><span class="op">)</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">centred</span> <span class="op">&lt;-</span> <span class="fu">transform_lfqdata</span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"center_to_reference"</span>, reference <span class="op">=</span> <span class="va">reference</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span><span class="op">[[</span><span class="va">lfqdata</span><span class="op">$</span><span class="fu">sample_name</span><span class="op">(</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>

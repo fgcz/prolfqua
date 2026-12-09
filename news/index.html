@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.29.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.30.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,14 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.30.0" id="prolfqua-1300">prolfqua 1.30.0<a class="anchor" aria-label="anchor" href="#prolfqua-1300"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-30-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-30-0"></a></h3>
+<ul><li>
+<code>transform_lfqdata(method = "robscale_lowcv")</code> normalizes on the low-CV features, selected without group labels as DIA-NN’s global normalization selects them: each sample is centred on its median, and of the features observed in every sample the half with the lowest standard deviation across samples is the reference of the robust scaling. The reference features are observed in every sample, so a group that detects fewer low-intensity features gets a smaller offset than with <code>"robscale"</code>, whose sample medians rise when the low end is lost. ProteoBench single-cell peptides (DIA-NN; 240 pg human in A, 200 pg in B, so B detects about 1800 fewer human peptides per sample): median human log2 fold change B − A, expected 0, is −0.182 with <code>"robscale"</code> and −0.061 with <code>"robscale_lowcv"</code>; yeast 1.72 and 1.84. Selecting by the standard deviation keeps part of the offset: in a simulation where scaling on all features observed in every sample leaves 0.009, <code>"robscale_lowcv"</code> leaves −0.058 and <code>"robscale"</code> −0.151.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.29.1" id="prolfqua-1291">prolfqua 1.29.1<a class="anchor" aria-label="anchor" href="#prolfqua-1291"></a></h2>
 <div class="section level3">

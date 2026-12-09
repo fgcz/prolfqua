@@ -25,8 +25,8 @@ transform_lfqdata(
 
 - method:
 
-  one of `"robscale"` (default), `"vsn"`, `"log2"`, `"none"`,
-  `"center_to_reference"`, `"subtract_offsets"`
+  one of `"robscale"` (default), `"robscale_lowcv"`, `"vsn"`, `"log2"`,
+  `"none"`, `"center_to_reference"`, `"subtract_offsets"`
 
 - reference:
 
@@ -52,6 +52,16 @@ with the normalized response
   log2 (untransformed data only), then each sample is centred at its
   median and scaled by its MAD, with the overall mean added back; with
   `reference`, the medians and MADs come from the reference features
+
+- `"robscale_lowcv"`:
+
+  as `"robscale"`, with the medians and MADs from the low-CV features,
+  selected without group labels as DIA-NN's global normalization selects
+  them: each sample is centred on its median, and of the features
+  observed in every sample the half with the lowest standard deviation
+  across samples is kept. As the reference features are observed in
+  every sample, a sample that detects fewer low-intensity features gets
+  no offset, unlike with `"robscale"`
 
 - `"vsn"`:
 
@@ -79,9 +89,10 @@ with the normalized response
   calibrants
 
 `"vsn"` and `"log2"` expect untransformed intensities and warn on
-transformed ones. `"robscale"`, `"none"`, `"center_to_reference"` and
-`"subtract_offsets"` work on log2 data: untransformed data are
-log2-transformed first, transformed data (for example from
+transformed ones. `"robscale"`, `"robscale_lowcv"`, `"none"`,
+`"center_to_reference"` and `"subtract_offsets"` work on log2 data:
+untransformed data are log2-transformed first, transformed data (for
+example from
 [`sim_lfq_data()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data.md))
 are used as they are.
 
@@ -125,6 +136,8 @@ lfqdata <- LFQData$new(sim$data, sim$config)
 normalized <- transform_lfqdata(lfqdata, "robscale")
 normalized$response()
 #> [1] "transformedIntensity"
+lowcv <- transform_lfqdata(lfqdata, "robscale_lowcv")
+#> robscale_lowcv: 16 low-CV features of 31 features observed in all samples.
 reference <- lfqdata$get_subset(head(lfqdata$hierarchy(), 5))
 centred <- transform_lfqdata(lfqdata, "center_to_reference", reference = reference)
 samples <- unique(lfqdata$data_long()[[lfqdata$sample_name()]])
