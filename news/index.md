@@ -1,5 +1,26 @@
 # Changelog
 
+## prolfqua 1.27.0
+
+### Breaking changes
+
+- The contrast objects no longer have `get_contrast_sides()` and
+  `contrast_summary_table()`. No analysis returned by
+  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+  could call `get_contrast_sides()` (it stopped with “not implemented”),
+  and only tests called `contrast_summary_table()`; `get_contrasts()`
+  holds the same columns.
+
+## prolfqua 1.26.1
+
+### Other changes
+
+- Facades check their input shape against the `needs` their method is
+  registered with in
+  [`register_facade()`](https://fgcz.github.io/prolfqua/reference/register_facade.md);
+  a facade class for nested input no longer declares a private `.needs`
+  field as well. The internal `unregister_facade()` is removed.
+
 ## prolfqua 1.26.0
 
 ### Breaking changes

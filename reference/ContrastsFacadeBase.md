@@ -27,10 +27,6 @@ lists:
 - set `self$model` to the fitted model and `self$contrast` to the
   contrast object the facade delegates to (e.g. `ContrastsModerated`)
 
-- set the private field `.needs` to `"nested"` if the facade takes
-  child-level input (e.g. peptides) and reports parent-level contrasts;
-  the default is `"aggregated"`
-
 The limma family, `lm`, `deqms` and `deqms_voom` additionally set
 `self$.drop_na_diff <- TRUE` to drop rows whose fold change could not be
 estimated; `get_missing()` lists them.
@@ -111,11 +107,9 @@ Other modelling:
 Inherited methods
 
 - [`ContrastsInterface$column_description()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-column_description)
-- [`ContrastsInterface$contrast_summary_table()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-contrast_summary_table)
 - [`ContrastsInterface$extra_artifacts()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-extra_artifacts)
 - [`ContrastsInterface$filter_significant()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-filter_significant)
 - [`ContrastsInterface$get_Plotter()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-get_Plotter)
-- [`ContrastsInterface$get_contrast_sides()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-get_contrast_sides)
 - [`ContrastsInterface$get_ora()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-get_ora)
 - [`ContrastsInterface$get_rank()`](https://fgcz.github.io/prolfqua/reference/ContrastsInterface.html#method-get_rank)
 

@@ -12,8 +12,6 @@ the contrasts and the design, stores a copy of the input, records the parameters
 record (resolve match.arg() choices before calling it), and returns the full model formula string
 set self$model to the fitted model and self$contrast to the contrast object the facade
 delegates to (e.g. ContrastsModerated)
-set the private field .needs to &quot;nested&quot; if the facade takes child-level input
-(e.g. peptides) and reports parent-level contrasts; the default is &quot;aggregated&quot;
 The limma family, lm, deqms and deqms_voom additionally set self$.drop_na_diff &amp;lt;- TRUE
 to drop rows whose fold change could not be estimated; get_missing() lists them."><meta property="og:description" content="The extension point for new modelling backends. Every method of build_contrast_analysis is a
 facade class that inherits from ContrastsFacadeBase; a package adds a method by writing such a class and
@@ -28,8 +26,6 @@ the contrasts and the design, stores a copy of the input, records the parameters
 record (resolve match.arg() choices before calling it), and returns the full model formula string
 set self$model to the fitted model and self$contrast to the contrast object the facade
 delegates to (e.g. ContrastsModerated)
-set the private field .needs to &quot;nested&quot; if the facade takes child-level input
-(e.g. peptides) and reports parent-level contrasts; the default is &quot;aggregated&quot;
 The limma family, lm, deqms and deqms_voom additionally set self$.drop_na_diff &amp;lt;- TRUE
 to drop rows whose fold change could not be estimated; get_missing() lists them."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -39,7 +35,7 @@ to drop rows whose fold change could not be estimated; get_missing() lists them.
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.26.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.27.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,8 +93,6 @@ the contrasts and the design, stores a copy of the input, records the parameters
 record (resolve <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code> choices before calling it), and returns the full model formula string</p></li>
 <li><p>set <code>self$model</code> to the fitted model and <code>self$contrast</code> to the contrast object the facade
 delegates to (e.g. <code>ContrastsModerated</code>)</p></li>
-<li><p>set the private field <code>.needs</code> to <code>"nested"</code> if the facade takes child-level input
-(e.g. peptides) and reports parent-level contrasts; the default is <code>"aggregated"</code></p></li>
 </ul><p>The limma family, <code>lm</code>, <code>deqms</code> and <code>deqms_voom</code> additionally set <code>self$.drop_na_diff &lt;- TRUE</code>
 to drop rows whose fold change could not be estimated; <code>get_missing()</code> lists them.</p>
     </div>
@@ -171,11 +165,9 @@ to drop rows whose fold change could not be estimated; <code>get_missing()</code
 <li><p><a href="#method-ContrastsFacadeBase-get_record"><code>ContrastsFacadeBase$get_record()</code></a></p></li>
 <li><p><a href="#method-ContrastsFacadeBase-clone"><code>ContrastsFacadeBase$clone()</code></a></p></li>
 </ul></div><p><details><summary>Inherited methods</summary><ul><li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="column_description"><a href="ContrastsInterface.html#method-column_description"><code>ContrastsInterface$column_description()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="contrast_summary_table"><a href="ContrastsInterface.html#method-contrast_summary_table"><code>ContrastsInterface$contrast_summary_table()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="extra_artifacts"><a href="ContrastsInterface.html#method-extra_artifacts"><code>ContrastsInterface$extra_artifacts()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="filter_significant"><a href="ContrastsInterface.html#method-filter_significant"><code>ContrastsInterface$filter_significant()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_Plotter"><a href="ContrastsInterface.html#method-get_Plotter"><code>ContrastsInterface$get_Plotter()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_contrast_sides"><a href="ContrastsInterface.html#method-get_contrast_sides"><code>ContrastsInterface$get_contrast_sides()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_ora"><a href="ContrastsInterface.html#method-get_ora"><code>ContrastsInterface$get_ora()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="prolfqua" data-topic="ContrastsInterface" data-id="get_rank"><a href="ContrastsInterface.html#method-get_rank"><code>ContrastsInterface$get_rank()</code></a></span></li>
 </ul></details></p><hr><a id="method-ContrastsFacadeBase-get_config"></a><div class="section">

@@ -39,9 +39,7 @@ register_facade(
   contrasts, `feature_id` equal to the hierarchy keys, *e.g.* protein
   -\> protein FC, peptide -\> peptide FC) or `"nested"` (child-level
   input, parent-level contrasts, *e.g.* peptide -\> protein FC). Any
-  other value is an error. It must match the class: a facade class for
-  nested input sets its private field `.needs = "nested"`, because the
-  class checks its input shape itself.
+  other value is an error; the facade checks its input shape against it.
 
 - package:
 

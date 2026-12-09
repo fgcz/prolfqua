@@ -28,8 +28,6 @@ An R6 class generator.
 
 - [`ContrastsInterface$get_config()`](#method-ContrastsInterface-get_config)
 
-- [`ContrastsInterface$get_contrast_sides()`](#method-ContrastsInterface-get_contrast_sides)
-
 - [`ContrastsInterface$get_contrasts()`](#method-ContrastsInterface-get_contrasts)
 
 - [`ContrastsInterface$get_plotter()`](#method-ContrastsInterface-get_plotter)
@@ -45,8 +43,6 @@ An R6 class generator.
 - [`ContrastsInterface$get_ora()`](#method-ContrastsInterface-get_ora)
 
 - [`ContrastsInterface$filter_significant()`](#method-ContrastsInterface-filter_significant)
-
-- [`ContrastsInterface$contrast_summary_table()`](#method-ContrastsInterface-contrast_summary_table)
 
 - [`ContrastsInterface$extra_artifacts()`](#method-ContrastsInterface-extra_artifacts)
 
@@ -84,16 +80,6 @@ one.
 #### Usage
 
     ContrastsInterface$get_config()
-
-------------------------------------------------------------------------
-
-### `ContrastsInterface$get_contrast_sides()`
-
-get table with sides of the contrast
-
-#### Usage
-
-    ContrastsInterface$get_contrast_sides()
 
 ------------------------------------------------------------------------
 
@@ -273,29 +259,6 @@ filtered contrast data.frame.
 
 ------------------------------------------------------------------------
 
-### `ContrastsInterface$contrast_summary_table()`
-
-Per-feature summary table for downstream report grobs. Returns a small
-data.frame with canonical column names `contrast`, `effect`, `score`,
-`fdr` regardless of backend.
-
-#### Usage
-
-    ContrastsInterface$contrast_summary_table(rounded = TRUE, digits = 3)
-
-#### Arguments
-
-- `rounded`:
-
-  if TRUE round numeric columns to `digits` significant digits
-
-- `digits`:
-
-  significant digits when `rounded` (default 3, the prolfquapp report
-  convention)
-
-------------------------------------------------------------------------
-
 ### `ContrastsInterface$extra_artifacts()`
 
 Backend-specific extra artifacts that a report should carry along with
@@ -338,7 +301,7 @@ The objects of this class are cloneable with this method.
 int <- ContrastsInterface$new()
 # get_plotter / to_wide / get_rank / get_ora / filter_significant call get_contrasts()
 # internally, which is not implemented on the bare interface, so they surface that error.
-abstract <- c("get_contrast_sides", "get_contrasts", "get_missing", "get_plotter", "to_wide",
+abstract <- c("get_contrasts", "get_missing", "get_plotter", "to_wide",
   "get_rank", "get_ora", "filter_significant")
 for (m in abstract) {
   stopifnot(inherits(try(int[[m]](), silent = TRUE), "try-error"))

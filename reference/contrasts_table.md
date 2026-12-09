@@ -114,7 +114,6 @@ xcx$get_plotter()$volcano()
 #> $FDR
 
 #> 
-stopifnot(is.null(xcx$get_contrast_sides()))
 stopifnot(is.null(xcx$get_linfct()))
 stopifnot(ncol(xcx$to_wide()) == 9)
 ```

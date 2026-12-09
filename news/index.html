@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.26.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.27.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,20 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.27.0" id="prolfqua-1270">prolfqua 1.27.0<a class="anchor" aria-label="anchor" href="#prolfqua-1270"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-1-27-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-27-0"></a></h3>
+<ul><li>The contrast objects no longer have <code>get_contrast_sides()</code> and <code>contrast_summary_table()</code>. No analysis returned by <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code> could call <code>get_contrast_sides()</code> (it stopped with “not implemented”), and only tests called <code>contrast_summary_table()</code>; <code>get_contrasts()</code> holds the same columns.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.26.1" id="prolfqua-1261">prolfqua 1.26.1<a class="anchor" aria-label="anchor" href="#prolfqua-1261"></a></h2>
+<div class="section level3">
+<h3 id="other-changes-1-26-1">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-1-26-1"></a></h3>
+<ul><li>Facades check their input shape against the <code>needs</code> their method is registered with in <code><a href="../reference/register_facade.html">register_facade()</a></code>; a facade class for nested input no longer declares a private <code>.needs</code> field as well. The internal <code>unregister_facade()</code> is removed.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.26.0" id="prolfqua-1260">prolfqua 1.26.0<a class="anchor" aria-label="anchor" href="#prolfqua-1260"></a></h2>
 <div class="section level3">
