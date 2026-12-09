@@ -245,14 +245,13 @@ StrategyRLM <- R6::R6Class(
   public = list(
     #' @field packages packages the fitting backend comes from, recorded in the model's settings
     packages = "MASS",
-    #' @description Get the robust scale estimate used by \code{vcov()}
+    #' @description Get the robust residual scale of the fit, the model's sigma
     #'
-    #' Returns \code{model$s}, the robust scale \code{MASS::rlm} builds its
-    #' \code{vcov()} / \code{summary()} standard errors from. This must match the
-    #' scale embedded in \code{vcov()} so that \code{ContrastsModerated}'s
-    #' \code{sigma / sqrt(var.post)} rescaling stays coherent; \code{stats::sigma()}
-    #' returns the ordinary-residual scale instead and would distort moderated
-    #' \code{rlm} statistics.
+    #' Returns \code{model$s}, the robust (MAD-based) residual scale of \code{MASS::rlm}, reported as the model's
+    #' \code{sigma}. Two other scales enter rlm results: \code{vcov()} uses \code{summary()$stddev}, and the
+    #' contrast tables carry \code{stats::sigma()} of the fit, by which \code{ContrastsModerated} rescales the
+    #' standard errors. Each protein keeps its ratio of the \code{vcov()} scale to that sigma; under the null this
+    #' matches a moderation on one scale within about one percentage point of the rejection rate.
     #' @param model fitted model
     sigma = function(model) model$s
   ),

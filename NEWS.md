@@ -1,3 +1,13 @@
+# prolfqua 1.23.0
+
+## Bug fixes
+
+- `transform_lfqdata(method = "vsn")`: a zero intensity means not detected and becomes `NA`, as with the log transforms, and the record lists it as "zero intensity (not detected)"; vsn mapped it to a value among the measured ones.
+- `get_aggregator("topN")`: the peptides are ranked within the unit they are aggregated into. At hierarchy depth 2 (precursors to peptides) they were ranked within the protein, so every peptide without one of the protein's top precursors was dropped. The `nr_children` of a topN aggregate counts the peptides that entered it, at most N; it counted all observed peptides, which weighted topN aggregates in the fits by peptides they do not contain.
+- `get_aggregator("lm")` and `get_aggregator("rlm")`: a protein without any observation aborted the whole aggregation; it is now handled as `"medpolish"` handles it.
+- `limma`, `limma_voom`, `limma_impute` and `limma_voom_impute`: the linear functions of the contrasts came from the data of the first complete protein, or with none complete, from the protein with the fewest missing values. When that protein missed a whole group, a contrast of that group was not computed at all; they now come from the design.
+- `limma_voom` and `limma_voom_impute`: the abundance-variance trend is fitted on the proteins that have a residual standard deviation. Proteins without residual degrees of freedom entered it as NA, which bent the trend and so the weights of every protein.
+
 # prolfqua 1.22.0
 
 ## Bug fixes

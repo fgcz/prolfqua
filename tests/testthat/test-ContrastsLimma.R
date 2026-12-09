@@ -904,3 +904,45 @@ test_that("limma contrasts and their unmoderated standard errors equal lm's for 
   expect_equal(unname(joined$std.error.unmoderated.limma), joined$std.error.unmoderated.lm)
   expect_equal(joined$df.unmoderated.limma, joined$df.unmoderated.lm)
 })
+
+test_that("limma linear functions do not depend on the data of one protein when no protein is complete", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  sim <- sim_lfq_data(n_proteins = 20, with_missing = FALSE, seed = 3)
+  lfq <- LFQData$new(sim$data, sim$config)
+  ids <- lfq$data_wide()$rowdata$protein_Id
+  data <- lfq$data_long()
+  response <- lfq$response()
+  # the first protein misses group B; every other one misses 4 values spread over the groups
+  data[[response]][data$protein_Id == ids[1] & data$group_ == "B"] <- NA
+  spread <- data$protein_Id != ids[1] & data$sampleName %in% c("A_V1", "B_V2", "Ctrl_V3", "Ctrl_V4")
+  data[[response]][spread] <- NA
+  lfq <- LFQData$new(data, lfq$get_config())
+  contrasts <- c(B_vs_Ctrl = "group_B - group_Ctrl")
+  limma <- build_contrast_analysis(lfq, "~ group_", contrasts, method = "limma")$get_contrasts()
+  lm <- suppressMessages(build_contrast_analysis(lfq, "~ group_", contrasts, method = "lm"))$get_contrasts()
+  # the dummy model came from the first protein, which has no B level: B_vs_Ctrl was not computed
+  expect_setequal(limma$protein_Id, ids[-1])
+  expect_equal(limma$estimate[match(lm$protein_Id, limma$protein_Id)], lm$estimate)
+})
+
+test_that("the vooma trend is fitted on the proteins that have a residual standard deviation", {
+  withr::local_seed(1)
+  group <- rep(c("a", "b"), each = 4)
+  design <- stats::model.matrix(~group)
+  expression <- matrix(stats::rnorm(400 * 8, 20, 1), 400, 8)
+  # one value per group: no residual degrees of freedom, sigma NA
+  expression[1:10, c(2, 3, 4, 6, 7, 8)] <- NA
+  fit <- .fit_vooma(expression, design, weights = NULL, span = 0.5, plot = FALSE)
+  preliminary <- limma::lmFit(expression, design)
+  finite <- is.finite(preliminary$sigma)
+  trend <- stats::approxfun(
+    stats::lowess(preliminary$Amean[finite], sqrt(preliminary$sigma[finite]), f = 0.5),
+    rule = 2,
+    ties = list("ordered", mean)
+  )
+  coefficients <- preliminary$coefficients
+  coefficients[is.na(coefficients)] <- 0
+  expected <- 1 / trend(coefficients %*% t(design))^4
+  # the NA standard deviations entered the lowess, which bent the trend and left NA in it
+  expect_equal(unname(fit$weights), unname(matrix(expected, nrow(expression))))
+})

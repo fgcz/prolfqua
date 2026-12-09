@@ -468,19 +468,24 @@ LFQDataTransformer <- R6::R6Class(
 #' @param lfqdata [LFQData] object with the data and its configuration
 #' @param .func function taking and returning a matrix
 #' @param .funcname name of function (used for creating new column)
-#' @return list with `data` (data.frame) and `colname` (new column name)
+#' @return list with `data` (data.frame), `colname` (new column name) and `zeros` (rows whose zero intensity became
+#'   `NA`: with `vsn::justvsn`, which takes raw intensities)
 #' @noRd
 .apply_to_response_matrix <- function(lfqdata, .func, .funcname = NULL) {
   colname <- make.names(paste(lfqdata$response(), .funcname %||% deparse(match.call()$.func), sep = "_"))
   mat <- .tidy_to_wide_config(lfqdata, as.matrix = TRUE)$data
+  data <- lfqdata$data_long()
+  response <- lfqdata$response()
+  zeros <- rep(FALSE, nrow(data))
+  if (requireNamespace("vsn", quietly = TRUE) && identical(.func, vsn::justvsn)) {
+    # vsn takes raw intensities: as for the log transforms, 0 means not detected, a missing observation
+    zeros <- !is.na(data[[response]]) & data[[response]] == 0
+    data[[response]][zeros] <- NA
+    mat[!is.na(mat) & mat == 0] <- NA
+  }
   mat <- .func(mat)
-  data <- .response_matrix_as_tibble(
-    mat,
-    colname,
-    lfqdata$get_config(),
-    lfqdata$data_long()
-  )
-  list(data = data, colname = colname)
+  data <- .response_matrix_as_tibble(mat, colname, lfqdata$get_config(), data)
+  list(data = data, colname = colname, zeros = zeros)
 }
 
 #' Scale data using a subset of the data

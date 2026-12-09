@@ -310,7 +310,8 @@ AggregateTopN <- R6::R6Class(
       ranked <- .rank_peptide_by_intensity(
         self$lfq$data_long(),
         self$lfq$response(),
-        self$lfq$hierarchy_keys()
+        self$lfq$hierarchy_keys(),
+        self$lfq$relevant_hierarchy_keys()
       )
       res_topn <- .aggregate_intensity_top_n(ranked, self$lfq, .func = .func, N = self$N)
       private$.set_result(res_topn$data, res_topn$config, list(method = "topN", N = self$N, func = self$func))

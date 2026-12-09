@@ -228,3 +228,72 @@ test_that("estimate_intensity medpolish equals stats::medpolish on the pivoted f
     expect_equal(got$medpolish, unname((mp$col + mp$overall)[got$sampleName]), tolerance = 1e-12)
   }
 })
+
+topn_raw_peptides <- function(seed = 1) {
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = seed)
+  transform_response(LFQData$new(sim$data, sim$config), function(x) 2^x, transformed = FALSE)
+}
+
+test_that("topN gives NA for a sample in which none of the top peptides is observed", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  raw <- topn_raw_peptides()
+  data <- raw$data_long()
+  protein <- data$protein_Id[1]
+  sample <- data$sampleName[1]
+  data[[raw$response()]][data$protein_Id == protein & data$sampleName == sample] <- NA
+  raw <- LFQData$new(data, raw$get_config())
+  for (func in c("sum", "mean")) {
+    proteins <- raw$get_aggregator("topN", N = 3, func = func)$aggregate()
+    rows <- proteins$data_long()
+    value <- rows[rows$protein_Id == protein & rows$sampleName == sample, ][[proteins$response()]]
+    expect_true(is.na(value) && !is.nan(value), label = func)
+  }
+})
+
+test_that("topN counts as children the peptides it aggregates", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  raw <- topn_raw_peptides()
+  proteins <- raw$get_aggregator("topN", N = 2, func = "sum")$aggregate()
+  counts <- proteins$data_long()[[proteins$nr_children_col()]]
+  peptides <- dplyr::count(raw$data_long(), protein_Id, sampleName)
+  expected <- pmin(peptides$n, 2)[match(
+    paste(proteins$data_long()$protein_Id, proteins$data_long()$sampleName),
+    paste(peptides$protein_Id, peptides$sampleName)
+  )]
+  expect_equal(counts, expected)
+})
+
+test_that("topN at hierarchy depth 2 ranks the precursors within each peptide", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  raw <- topn_raw_peptides()
+  data <- raw$data_long()
+  response <- raw$response()
+  precursors <- dplyr::bind_rows(
+    dplyr::mutate(data, precursor_Id = paste0(peptide_Id, "_2")),
+    dplyr::mutate(data, precursor_Id = paste0(peptide_Id, "_3"), !!response := .data[[response]] / 2)
+  )
+  config <- raw$get_config()
+  config$hierarchy[["precursor_Id"]] <- "precursor_Id"
+  config$hierarchy_depth <- 2
+  peptides <- LFQData$new(precursors, config)$get_aggregator("topN", N = 1, func = "sum")$aggregate()
+  # ranked within the protein, only the protein's top precursor survived: whole peptides were dropped
+  expect_setequal(unique(peptides$data_long()$peptide_Id), unique(data$peptide_Id))
+})
+
+test_that("lm and rlm aggregation handle a protein without observations as medpolish does", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = 1)
+  lfq <- LFQData$new(sim$data, sim$config)
+  data <- lfq$data_long()
+  protein <- data$protein_Id[1]
+  data[[lfq$response()]][data$protein_Id == protein] <- NA
+  lfq <- LFQData$new(data, lfq$get_config())
+  reference <- lfq$get_aggregator("medpolish")$aggregate()$data_long()
+  for (method in c("lm", "rlm")) {
+    # lm and rlm aborted the whole aggregation; rlm does not converge for one simulated protein
+    proteins <- muffle_warnings_matching(lfq$get_aggregator(method)$aggregate(), rlm_convergence_warning)
+    rows <- proteins$data_long()
+    expect_true(all(is.na(rows[[proteins$response()]][rows$protein_Id == protein])), label = method)
+    expect_setequal(unique(rows$protein_Id), unique(reference$protein_Id))
+  }
+})

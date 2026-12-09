@@ -35,7 +35,8 @@ the normalized column; \code{lfqdata} is not changed.
 \item{\code{"robscale"}}{log2 (untransformed data only), then each sample is centred at its median and scaled by its
 MAD, with the overall mean added back; with \code{reference}, the medians and MADs come from the reference features}
 \item{\code{"vsn"}}{variance-stabilizing normalization of the intensity matrix, \code{vsn::justvsn()}; with fewer than 2
-samples log2 only, with a warning}
+samples log2 only, with a warning. As for the log transforms, a zero intensity means not detected and becomes
+\code{NA}}
 \item{\code{"log2"}}{log2 only, no normalization}
 \item{\code{"none"}}{no normalization; log2 for untransformed data}
 \item{\code{"center_to_reference"}}{subtracts from each sample the median of the \code{reference} features in that

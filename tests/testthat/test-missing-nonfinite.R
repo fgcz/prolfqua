@@ -261,3 +261,19 @@ test_that("rlm on a constant or noiseless response gives the least-squares estim
     expect_equal(stats::coef(fit), stats::coef(stats::lm(abundance ~ group_, d)))
   }
 })
+
+test_that("vsn reads a zero intensity as not detected, as the log transforms do", {
+  skip_if_not_installed("vsn")
+  withr::local_options(prolfqua.verbose = FALSE)
+  sim <- sim_lfq_data(n_proteins = 100, with_missing = FALSE, seed = 1)
+  raw <- transform_response(LFQData$new(sim$data, sim$config), function(x) 2^x, transformed = FALSE)
+  data <- raw$data_long()
+  data[[raw$response()]][1] <- 0
+  raw <- LFQData$new(data, raw$get_config())
+  # vsn mapped the zero to 11.2, within the range of the measured values
+  transformed <- transform_lfqdata(raw, method = "vsn")
+  expect_true(is.na(transformed$data_long()[[transformed$response()]][1]))
+  expect_equal(sum(is.na(transformed$data_long()[[transformed$response()]])), 1L)
+  events <- provenance(transformed)
+  expect_true(any(events$event == "values set to NA" & grepl("zero intensity", events$reason)))
+})

@@ -166,9 +166,9 @@ plot_hierarchies_line_default <- function(
     )
   }
 
-  ## If there is only 1 peptide for all samples, or only one sample, use the mean response per sample directly
-  ## (model.matrix breaks on factors with 1 level)
-  if (length(unique(data$feature)) == 1L || length(usamples) == 1L) {
+  ## If there is at most 1 peptide for all samples, or at most one sample, use the mean response per sample directly
+  ## (model.matrix breaks on factors with 1 level); without any observation every sample gets NA
+  if (length(unique(data$feature)) <= 1L || length(usamples) <= 1L) {
     return(finalize(mean_y, rep(1, length(usamples))))
   }
 
@@ -414,8 +414,9 @@ plot_hierarchies_line_default <- function(
     hierarchy = config$hierarchy[seq_len(config$hierarchy_depth)]
   )
 
+  # the children counted are the top ones that entered the aggregate
   .add_nr_children(
-    ranked_data,
+    dplyr::ungroup(top_intensities),
     sum_top_intensities,
     lfqdata$relevant_hierarchy_keys(),
     lfqdata$file_name(),
@@ -535,18 +536,19 @@ nr_children_experiment <- function(
 #' @param pdata data.frame
 #' @param response character - intensity column name
 #' @param hierarchy_keys character vector - all hierarchy column names
+#' @param rank_within hierarchy columns of the aggregation target; the children are ranked within each target
 #' @return data.frame
 #' @noRd
-.rank_peptide_by_intensity <- function(pdata, response, hierarchy_keys) {
+.rank_peptide_by_intensity <- function(pdata, response, hierarchy_keys, rank_within) {
   summary_column <- "srm_meanInt"
   rank_column <- "srm_meanIntRank"
-  # mean intensity of each precursor, ranked within its protein (hierarchy_keys[1])
+  # mean intensity of each child, ranked within the unit it is aggregated into
   ranked <- pdata |>
     dplyr::group_by(across(all_of(hierarchy_keys))) |>
     dplyr::summarize(!!summary_column := mean(.data[[response]], na.rm = TRUE)) |>
-    dplyr::arrange(.data[[hierarchy_keys[1]]]) |>
-    dplyr::group_by(.data[[hierarchy_keys[1]]]) |>
-    dplyr::mutate(!!rank_column := min_rank(desc(.data[[summary_column]])))
+    dplyr::group_by(across(all_of(rank_within))) |>
+    dplyr::mutate(!!rank_column := min_rank(desc(.data[[summary_column]]))) |>
+    dplyr::ungroup()
   pdata <- dplyr::inner_join(pdata, ranked, by = hierarchy_keys, relationship = "many-to-one")
 
   inform_prolfqua("Columns added : ", summary_column, " ", rank_column)

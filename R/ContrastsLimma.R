@@ -110,7 +110,7 @@ compute_borrowed_variance_limma <- function(fit) {
 #'   \item{feature_id}{character vector of hierarchy keys}
 #'   \item{rowdata}{data.frame with one row per feature, columns = feature_id}
 #'   \item{rhs_formula}{the RHS-only formula}
-#'   \item{dummy_model}{a dummy \code{lm} fitted on one complete row}
+#'   \item{dummy_model}{a dummy \code{lm} on the sample annotation, for the linear functions}
 #' }
 #' @importFrom methods new
 #' @noRd
@@ -129,12 +129,7 @@ compute_borrowed_variance_limma <- function(fit) {
 
   elist <- new("EList", list(E = expr_matrix))
 
-  # Dummy model for linfct extraction: fit lm on one complete row
-  complete_rows <- which(rowSums(is.na(expr_matrix)) == 0)
-  if (length(complete_rows) == 0) {
-    complete_rows <- which.min(rowSums(is.na(expr_matrix)))
-  }
-  dummy_model <- .limma_dummy_model(annotation, rhs_formula, expr_matrix[complete_rows[1], ])
+  dummy_model <- .limma_dummy_model(annotation, rhs_formula)
 
   list(
     elist = elist,
@@ -235,14 +230,16 @@ compute_borrowed_variance_limma <- function(fit) {
   )
 }
 
-#' lm of one expression row on the design, used to derive the linear functions of the contrasts.
+#' lm on the sample annotation, used to derive the linear functions of the contrasts
+#'
+#' The response is synthetic and complete: the linear functions depend on the design only, not on the data of a
+#' protein, which may miss a whole factor level.
 #' @param annotation one row of annotations per sample
 #' @param rhs_formula response-free model formula
-#' @param response numeric response vector, with one value per annotation row
 #' @noRd
-.limma_dummy_model <- function(annotation, rhs_formula, response) {
+.limma_dummy_model <- function(annotation, rhs_formula) {
   dummy_data <- annotation
-  dummy_data$.response <- as.numeric(response)
+  dummy_data$.response <- as.numeric(seq_len(nrow(annotation)))
   dummy_formula <- update(rhs_formula, .response ~ .)
   lm(dummy_formula, data = dummy_data)
 }
@@ -355,7 +352,6 @@ compute_borrowed_variance_limma <- function(fit) {
     E,
     fitted$weights,
     observed,
-    dummy_model = .limma_dummy_model(setup$annotation, setup$rhs_formula, imputed$expression[1, ]),
     imputed_proteins = setup$rowdata[failed, setup$feature_id[1], drop = TRUE],
     lod_shift = lod_shift,
     lod_spread = lod_spread
@@ -478,9 +474,11 @@ compute_borrowed_variance_limma <- function(fit) {
   )
   mean_expression <- preliminary_fit$Amean
   sigma <- sqrt(preliminary_fit$sigma)
+  # proteins without residual degrees of freedom have no standard deviation; lowess would take the NA in
+  finite <- is.finite(sigma) & is.finite(mean_expression)
   lowess_trend <- stats::lowess(
-    mean_expression,
-    sigma,
+    mean_expression[finite],
+    sigma[finite],
     f = span
   )
   trend_function <- stats::approxfun(
