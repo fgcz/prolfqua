@@ -154,10 +154,6 @@ test_that("errors carry class prolfqua_error", {
     prolfqua::register_facade(name = 1, class = "X", needs = "aggregated"),
     class = "prolfqua_error_bad_argument"
   )
-  expect_error(
-    .contrasts_linfct(data.frame(protein_Id = c("p1", "p2")), linfct = list(1)),
-    class = "prolfqua_error"
-  )
 })
 
 test_that("plot_pca rejects a PC argument of the wrong length", {

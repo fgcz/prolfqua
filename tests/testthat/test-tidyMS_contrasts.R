@@ -22,10 +22,7 @@ test_that("linfct_matrix_contrasts reports failed contrasts and keeps the valid 
   linfct <- .linfct_from_model(.sim_make_model_lm("parallel3"), as_list = FALSE)
   contrasts <- c(valid = "group_A - group_Ctrl", invalid = "nonexistent_group - group_Ctrl")
   expect_warning(
-    expect_message(
-      res <- .linfct_matrix_contrasts(linfct, contrasts, p.message = TRUE),
-      "valid=group_A - group_Ctrl"
-    ),
+    res <- .linfct_matrix_contrasts(linfct, contrasts),
     "computed 1/2 contrasts; failed 1: invalid"
   )
   expect_identical(rownames(res), "valid")
@@ -153,13 +150,6 @@ test_that("compute_contrast follows the weighted design of an rlm fit whose IRLS
   expect_equal(res$estimate[1:2], c(22.36527 - 22.41270, 21.48429 - 22.36527), tolerance = 1e-6)
   # the `a` observations carry no weight, so contrasts with `a` are not estimable
   expect_true(is.na(res$estimate[3]))
-})
-
-test_that("linfct_matrix_contrasts names an unnamed contrast contrast_<i>", {
-  linfct <- .linfct_from_model(.sim_make_model_lm("parallel3"), as_list = FALSE)
-  res <- expect_no_warning(.linfct_matrix_contrasts(linfct, c("group_A - group_Ctrl", AB = "group_A - group_B")))
-  expect_identical(rownames(res), c("contrast_1", "AB"))
-  expect_equal(res["contrast_1", ], linfct["group_A", ] - linfct["group_Ctrl", ])
 })
 
 test_that("an infinite variance of an unused coefficient does not reach the contrast (rfit on small groups)", {

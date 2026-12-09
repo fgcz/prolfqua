@@ -77,7 +77,7 @@ test_that("single-row rasters warn with the plotting function name", {
 test_that("failed contrasts report how many proteins were dropped", {
   models <- tibble::tibble(protein_Id = "p1", linear_model = list(NULL), is_singular = TRUE, sigma = 1, df.residual = 3)
   expect_warning(
-    .contrasts_linfct(models, matrix(1), contrastfun = function(...) NA),
+    .contrasts_linfct(models, list(matrix(1)), contrastfun = function(...) NA),
     "contrasts_linfct: dropped 1 of 1 proteins"
   )
 })

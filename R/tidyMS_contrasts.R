@@ -124,23 +124,16 @@ parse_contrast_sides <- function(contrasts) {
 #'
 #' @param linfct linear functions as created by linfct_from_model
 #' @param contrasts named character vector of contrasts to determine linear functions for
-#' @param p.message print messages default FALSE
 #' @return a matrix with one row per computable contrast and one column per model coefficient
 #'
 #' @noRd
-.linfct_matrix_contrasts <- function(linfct, contrasts, p.message = FALSE) {
+.linfct_matrix_contrasts <- function(linfct, contrasts) {
   # one coefficient vector per group; computed contrasts join them so later contrasts can use earlier ones
   terms <- stats::setNames(lapply(seq_len(nrow(linfct)), function(i) linfct[i, ]), rownames(linfct))
   computed <- character(0)
   failures <- list()
   for (i in seq_along(contrasts)) {
     contrast_name <- names(contrasts)[i]
-    if (is.null(contrast_name) || !nzchar(contrast_name)) {
-      contrast_name <- paste0("contrast_", i)
-    }
-    if (p.message) {
-      message(contrast_name, "=", contrasts[i], "\n")
-    }
     value <- .eval_contrast(contrasts[[i]], terms)
     if (is.character(value)) {
       failures[[length(failures) + 1]] <- list(contrast = contrast_name, message = value)
@@ -470,55 +463,37 @@ pivot_model_contrasts_to_wide <- function(
 #'   failed are dropped with a warning
 #' @noRd
 .contrasts_linfct <- function(models, linfct, feature_id = "protein_Id", contrastfun = .compute_lmer_contrast) {
-  modelcol <- "linear_model"
-
-  # Normalize: if linfct is a matrix, replicate it for each model
-  if (inherits(linfct, "matrix")) {
-    linfct <- rep(list(linfct), nrow(models))
-  }
-  if (!is.list(linfct) || length(linfct) != nrow(models)) {
-    abort_prolfqua("`linfct` must be a matrix or a list with one element per model.")
-  }
-
   pb <- .make_progress(nrow(models), label = "contrasts")
-  computed <- purrr::map2(models[[modelcol]], linfct, function(model, l) {
-    res <- .fit_capturing_warnings(contrastfun, model, linfct = l)
+  computed <- purrr::map2(models$linear_model, linfct, function(model, l) {
     pb$tick()
-    res
+    .fit_capturing_warnings(contrastfun, model, linfct = l)
   })
-  interaction_models <- purrr::map(computed, "fit")
-  contrast_warnings <- as.character(unlist(purrr::map(computed, "warnings")))
-  interaction_model_matrix <- models
-  interaction_model_matrix$contrast <- interaction_models
-
-  failed <- purrr::map_lgl(interaction_models, is.logical)
-  n_failed <- sum(failed)
-  if (n_failed > 0) {
-    failed_ids <- interaction_model_matrix[[feature_id[1]]][failed]
-    reasons <- table(contrast_warnings)
+  models$contrast <- purrr::map(computed, "fit")
+  failed <- purrr::map_lgl(models$contrast, is.logical)
+  if (any(failed)) {
+    reasons <- table(as.character(unlist(purrr::map(computed, "warnings"))))
     rlang::warn(
       paste0(
         "contrasts_linfct: dropped ",
-        n_failed,
+        sum(failed),
         " of ",
-        nrow(interaction_model_matrix),
+        nrow(models),
         " proteins with failed contrasts: ",
-        toString(failed_ids),
+        toString(models[[feature_id[1]]][failed]),
         if (length(reasons) > 0L) paste0(". Reasons: ", toString(paste0(names(reasons), " (", reasons, ")")))
       ),
       class = "prolfqua_fit_failed"
     )
   }
-
-  contrasts <- interaction_model_matrix[!failed, ] |>
-    dplyr::select(all_of(c(feature_id, "contrast"))) |>
+  # sigma and df of the model next to the contrast columns, which may hold their own sigma and df
+  models[!failed, ] |>
+    dplyr::ungroup() |>
+    dplyr::select(dplyr::all_of(c(
+      feature_id,
+      "contrast",
+      "is_singular",
+      sigma.model = "sigma",
+      df.residual.model = "df.residual"
+    ))) |>
     tidyr::unnest(cols = "contrast")
-
-  # take sigma and df from somewhere else.
-  model_infos <- models |>
-    dplyr::select(all_of(c(feature_id, "is_singular", "sigma.model" = "sigma", "df.residual.model" = "df.residual"))) |>
-
-    dplyr::distinct()
-  contrasts <- dplyr::inner_join(contrasts, model_infos, by = feature_id, relationship = "many-to-one")
-  ungroup(contrasts)
 }
