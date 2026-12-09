@@ -208,7 +208,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    prolfqua_1.24.0  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    prolfqua_1.24.2  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         

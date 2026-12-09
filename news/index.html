@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,32 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.24.2" id="prolfqua-1242">prolfqua 1.24.2<a class="anchor" aria-label="anchor" href="#prolfqua-1242"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-24-2">Performance<a class="anchor" aria-label="anchor" href="#performance-1-24-2"></a></h3>
+<p>Results are unchanged (checked with <code>all.equal</code>):</p>
+<ul><li>
+<code>ropecaV2_nested</code>: the terms of the null distribution of an even number of peptides that do not depend on the number are computed once, and the protein medians for all proteins at once; the protein summary 1.77 to 0.35 s, <code>get_contrasts()</code> 4.37 to 2.55 s at 2000 peptide-level proteins.</li>
+<li>
+<code>deqms</code>: the variance trend is fitted without the exact trace of the smoother matrix, which DEqMS does not use; <code>get_contrasts()</code> 2.10 to 1.82 s at 6000 proteins.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.24.1" id="prolfqua-1241">prolfqua 1.24.1<a class="anchor" aria-label="anchor" href="#prolfqua-1241"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-24-1">Performance<a class="anchor" aria-label="anchor" href="#performance-1-24-1"></a></h3>
+<p>Results are unchanged (checked with <code>all.equal</code>); 2000 simulated proteins:</p>
+<ul><li>
+<code>get_contrasts()</code>: the linear functions of fits that miss a factor level are built once per pattern of coefficients and levels (<code>get_linfct()</code> 0.78 to 0.11 s), and each fit’s contrast table without <code><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame()</a></code> (<code>lm</code> 1.09 to 0.82 s, <code>lm_impute</code> 1.00 to 0.72 s).</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> and <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> of an analysis: 0.67 to 0.12 s, 1.29 to 0.11 s and 0.87 to 0.29 s.</li>
+<li>
+<code>get_aggregator("lm")</code> and <code>"rlm"</code>: 3.95 to 1.97 s and 5.13 to 2.82 s (1000 peptide-level proteins: one feature key is no longer united).</li>
+<li>
+<code>get_stats()$power_t_test()</code>: the smallest resolvable standard deviation is computed once per effect size, not per row; 9.4 to 5.4 s at 1000 peptide-level proteins.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.24.0" id="prolfqua-1240">prolfqua 1.24.0<a class="anchor" aria-label="anchor" href="#prolfqua-1240"></a></h2>
 <div class="section level3">

@@ -1,5 +1,42 @@
 # Changelog
 
+## prolfqua 1.24.2
+
+### Performance
+
+Results are unchanged (checked with `all.equal`):
+
+- `ropecaV2_nested`: the terms of the null distribution of an even
+  number of peptides that do not depend on the number are computed once,
+  and the protein medians for all proteins at once; the protein summary
+  1.77 to 0.35 s, `get_contrasts()` 4.37 to 2.55 s at 2000 peptide-level
+  proteins.
+- `deqms`: the variance trend is fitted without the exact trace of the
+  smoother matrix, which DEqMS does not use; `get_contrasts()` 2.10 to
+  1.82 s at 6000 proteins.
+
+## prolfqua 1.24.1
+
+### Performance
+
+Results are unchanged (checked with `all.equal`); 2000 simulated
+proteins:
+
+- `get_contrasts()`: the linear functions of fits that miss a factor
+  level are built once per pattern of coefficients and levels
+  (`get_linfct()` 0.78 to 0.11 s), and each fit’s contrast table without
+  [`data.frame()`](https://rdrr.io/r/base/data.frame.html) (`lm` 1.09 to
+  0.82 s, `lm_impute` 1.00 to 0.72 s).
+- [`coef()`](https://rdrr.io/r/stats/coef.html),
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html) and
+  [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) of an
+  analysis: 0.67 to 0.12 s, 1.29 to 0.11 s and 0.87 to 0.29 s.
+- `get_aggregator("lm")` and `"rlm"`: 3.95 to 1.97 s and 5.13 to 2.82 s
+  (1000 peptide-level proteins: one feature key is no longer united).
+- `get_stats()$power_t_test()`: the smallest resolvable standard
+  deviation is computed once per effect size, not per row; 9.4 to 5.4 s
+  at 1000 peptide-level proteins.
+
 ## prolfqua 1.24.0
 
 ### Breaking changes
