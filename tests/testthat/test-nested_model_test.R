@@ -149,3 +149,14 @@ test_that("lm vs lmer halves the chi-squared p-value of the random effect", {
   expect_equal(last_step_args(res)$complete$method, "lmer")
   expect_error(nested_model_test(m$lmer_null, m$lm), "differ in their fixed effects", class = "prolfqua_error")
 })
+
+test_that("models fitted with different weights stop: their F test compares different residual sums of squares", {
+  m <- two_factor_models()
+  data <- m$lfq$data_long()
+  weighted <- .build_model_strategy(
+    data,
+    strategy_lm(paste(m$lfq$response(), "~ Treatment"), weights = "nrPeptides"),
+    feature_id = m$lfq$feature_id()
+  )
+  expect_error(nested_model_test(m$both, weighted), "different weights", class = "prolfqua_error")
+})

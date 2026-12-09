@@ -622,18 +622,21 @@
 #' @export
 .model_group_means.ModelLimma <- function(model, features, level = 0.95) {
   linear <- .linfct_from_model(model$dummy_model)$linfct_interactions
-  fit <- limma::contrasts.fit(model$fit, t(linear))
-  fit <- limma::eBayes(fit, trend = model$trend, robust = model$robust)
+  # each protein's means and unscaled standard deviations from its own observed, weighted rows, as for the contrasts
+  exact <- .limma_protein_contrasts(model, linear)
+  fit <- limma::eBayes(model$fit, trend = model$trend, robust = model$robust)
   selected <- model$rowdata[[model$feature_id[1]]] %in% features & rowSums(!is.finite(model$fit$coefficients)) == 0L
+  quantile <- stats::qt((1 + level) / 2, fit$df.total[selected])
   result <- lapply(seq_len(nrow(linear)), function(i) {
-    table <- limma::topTable(fit, coef = i, number = Inf, sort.by = "none", confint = level)
+    estimate <- exact$estimate[selected, i]
+    margin <- quantile * sqrt(fit$s2.post[selected]) * exact$stdev_unscaled[selected, i]
     dplyr::bind_cols(
       model$rowdata[selected, , drop = FALSE],
       tibble::tibble(
         group = rep(rownames(linear)[i], sum(selected)),
-        estimate = table$logFC[selected],
-        conf.low = table$CI.L[selected],
-        conf.high = table$CI.R[selected]
+        estimate = unname(estimate),
+        conf.low = unname(estimate - margin),
+        conf.high = unname(estimate + margin)
       )
     )
   })

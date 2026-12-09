@@ -375,3 +375,19 @@ test_that("binomial_firth_nested facade takes its residual df from the samples",
     "requires LFQData with additional hierarchy"
   )
 })
+
+test_that("a zero intensity counts as not detected on untransformed data, as the log transforms read it", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 5, with_missing = FALSE, seed = 2)
+  logged <- LFQData$new(sim$data, sim$config)
+  raw <- transform_response(logged, function(x) 2^x, transformed = FALSE)
+  data <- raw$data_long()
+  data[[raw$response()]][1] <- 0
+  raw <- LFQData$new(data, raw$get_config())
+  expect_identical(.encode_bin_resp(raw)$bin_resp[1], 0L)
+  # on the log scale 0 is a measured value
+  data <- logged$data_long()
+  data[[logged$response()]][1] <- 0
+  logged <- LFQData$new(data, logged$get_config())
+  expect_identical(.encode_bin_resp(logged)$bin_resp[1], 1L)
+})

@@ -270,7 +270,8 @@ test_that("LFQDataStats power methods equal power.t.test on the protein and quan
   per_protein <- stats$power_t_test(delta = 1)
   row <- per_protein[which.max(per_protein$sd), ]
   expect_equal(row$N_exact, stats::power.t.test(delta = 1, sd = row$sd, power = 0.8)$n, tolerance = 1e-6)
-  expect_equal(nrow(per_protein), nrow(stats::na.omit(stats$stats())))
+  within <- stats$stats()[stats$stats()$interaction != "All", ]
+  expect_equal(nrow(per_protein), nrow(stats::na.omit(within)))
 
   quantiles <- stats$power_t_test_quantiles(probs = c(0.5, 0.9), delta = 1)
   expect_true(all(quantiles$probs %in% c(0.5, 0.9)))

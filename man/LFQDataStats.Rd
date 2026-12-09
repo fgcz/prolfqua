@@ -291,7 +291,7 @@ information}
 \if{html}{\out{<a id="method-LFQDataStats-power_t_test_quantiles"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQDataStats-power_t_test_quantiles}{}}}
 \subsection{\code{LFQDataStats$power_t_test_quantiles()}}{
-  compute sample size for entire dataset
+  compute sample sizes for quantiles of the within-group standard deviations of all features
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQDataStats$power_t_test_quantiles(
@@ -319,7 +319,7 @@ computed}
 \if{html}{\out{<a id="method-LFQDataStats-power_t_test"></a>}}
 \if{latex}{\out{\hypertarget{method-LFQDataStats-power_t_test}{}}}
 \subsection{\code{LFQDataStats$power_t_test()}}{
-  compute sample for each protein
+  compute sample sizes for each protein and group, from its within-group standard deviation
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LFQDataStats$power_t_test(delta = c(0.59, 1, 2), power = 0.8, sig.level = 0.05)}

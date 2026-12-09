@@ -387,8 +387,8 @@ AggregateTopN <- R6::R6Class(
 #'
 #' limpa's iterative steps run with limpa's defaults: \code{limpa::dpc()} estimates the detection probability curve
 #' in 2 iterations on a subset of 2000 rows, and \code{limpa::dpcQuant()} optimises each protein with its own
-#' settings. Only the slope bound \code{dpc_slope} is exposed. limpa returns no convergence status for these fits, so
-#' a changed setting could not be checked; the fit status of limpa analyses reports \code{not_converged} as NA.
+#' settings, with the estimated DPC. limpa returns no convergence status for these fits, so a changed setting could not
+#' be checked; the fit status of limpa analyses reports \code{not_converged} as NA.
 #'
 #' @return An R6 class generator.
 #' @family LFQData
@@ -407,8 +407,6 @@ AggregateLimpa <- R6::R6Class(
   public = list(
     #' @field dpc_result estimated DPC object from limpa::dpc
     dpc_result = NULL,
-    #' @field dpc_slope DPC slope parameter (default 0.8)
-    dpc_slope = 0.8,
     #' @field impute_only if TRUE use dpcQuantByRow (no aggregation)
     impute_only = FALSE,
 
@@ -416,9 +414,8 @@ AggregateLimpa <- R6::R6Class(
     #' initialize
     #' @param lfq LFQData with log2-transformed intensities
     #' @param prefix default "protein"
-    #' @param dpc_slope DPC slope parameter passed to limpa (default 0.8)
     #' @param impute_only if TRUE, use dpcQuantByRow instead of dpcQuant
-    initialize = function(lfq, prefix = "protein", dpc_slope = 0.8, impute_only = FALSE) {
+    initialize = function(lfq, prefix = "protein", impute_only = FALSE) {
       rlang::check_installed("limpa", reason = "for AggregateLimpa.")
       if (!impute_only) {
         .check_aggregatable(lfq)
@@ -426,7 +423,6 @@ AggregateLimpa <- R6::R6Class(
       .assert_model_input(lfq)
       self$lfq <- lfq$clone(deep = TRUE)
       self$prefix <- prefix
-      self$dpc_slope <- dpc_slope
       self$impute_only <- impute_only
     },
 
@@ -444,7 +440,6 @@ AggregateLimpa <- R6::R6Class(
         elist <- limpa::dpcQuantByRow(
           expr_matrix,
           dpc = self$dpc_result,
-          dpc.slope = self$dpc_slope,
           verbose = FALSE
         )
         # Restore rownames from input (dpcQuantByRow uses integer IDs internally)
@@ -457,7 +452,6 @@ AggregateLimpa <- R6::R6Class(
           expr_matrix,
           protein.id = protein_ids,
           dpc = self$dpc_result,
-          dpc.slope = self$dpc_slope,
           verbose = FALSE
         )
       }
@@ -466,7 +460,7 @@ AggregateLimpa <- R6::R6Class(
       private$.set_result(
         res$data,
         res$config,
-        list(method = "limpa", dpc_slope = self$dpc_slope, impute_only = self$impute_only)
+        list(method = "limpa", impute_only = self$impute_only)
       )
     },
 

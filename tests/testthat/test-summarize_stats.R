@@ -59,3 +59,12 @@ test_that("get_stats() drops to the first factor when every design cell has one 
   expect_false("Background" %in% colnames(result))
   expect_true(all(result$nrReplicates[result$Treatment != "All"] == 2))
 })
+
+test_that("power uses the within-group standard deviations, not the sd over all samples", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  sim <- sim_lfq_data(n_proteins = 50, with_missing = FALSE, seed = 1)
+  stats <- LFQData$new(sim$data, sim$config)$get_stats()
+  # the "All" rows take the sd over all samples, which includes the differences between the groups
+  expect_false("All" %in% stats$power_t_test_quantiles()$group_)
+  expect_false("All" %in% stats$power_t_test()$group_)
+})

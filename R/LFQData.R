@@ -523,7 +523,7 @@ LFQData <- R6::R6Class(
     #' get Aggregator
     #' @param method aggregation method: "medpolish", "rlm" or "lm" (\code{\link{AggregateLinearModel}} with that
     #'   strategy), "topN", or "limpa"
-    #' @param ... passed to aggregator constructor (e.g. prefix, N, func, dpc_slope)
+    #' @param ... passed to aggregator constructor (e.g. prefix, N, func)
     #' @return AggregateMedpolish, AggregateLinearModel, AggregateTopN, or AggregateLimpa
     get_aggregator = function(method = "medpolish", ...) {
       method <- .arg_match_prolfqua(method, c("medpolish", "rlm", "lm", "topN", "limpa"), "method")

@@ -826,7 +826,7 @@ changes nothing; renaming to another existing column is an error.
     \describe{
       \item{\code{method}}{aggregation method: "medpolish", "rlm" or "lm" (\code{\link{AggregateLinearModel}} with that
 strategy), "topN", or "limpa"}
-      \item{\code{...}}{passed to aggregator constructor (e.g. prefix, N, func, dpc_slope)}
+      \item{\code{...}}{passed to aggregator constructor (e.g. prefix, N, func)}
     }
     \if{html}{\out{</div>}}
   }

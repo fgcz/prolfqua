@@ -75,11 +75,12 @@
 #'       proteins keep \code{n_observed - p} residual degrees of freedom, the entered values add none. The column
 #'       \code{lod_weight_sum} of the results sums P per protein; in the curve modes a missing value counts P typical
 #'       observations of its protein}
-#'     \item{\code{prefix}, \code{dpc_slope}}{\code{limpa_nested}: name of the protein level (default
-#'       \code{"protein"}) and the slope of limpa's detection probability curve (default 0.8)}
+#'     \item{\code{prefix}}{\code{limpa_nested}: name of the protein level (default \code{"protein"})}
 #'     \item{\code{prior_count}}{\code{binomial_nested}: symmetric pseudo-count of detections (default 0.1)}
 #'     \item{\code{binomial_bound}}{\code{binomial_nested}, \code{binomial_firth_nested}: bound the posterior
-#'       dispersion below by one (default \code{TRUE})}
+#'       dispersion below by one (default \code{TRUE}). With \code{FALSE} the dispersion prior can collapse towards
+#'       zero when many proteins have the same detection pattern; in null simulations of the review of 1.17.1, 6 of 12
+#'       runs gave a false discovery}
 #'     \item{\code{control}}{\code{rlm}, \code{rfit}, \code{rfit_impute}, \code{lmer_nested}, \code{firth},
 #'       \code{binomial_nested}, \code{binomial_firth_nested}: named list of convergence controls merged over the
 #'       defaults; see the section Convergence controls}

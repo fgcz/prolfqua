@@ -12,7 +12,8 @@ nested_model_test(
 )
 }
 \arguments{
-\item{complete, reduced}{models from \code{\link[=build_model]{build_model()}} with \code{method = "lm"} or \code{"lmer"}, fitted on the same data.
+\item{complete, reduced}{models from \code{\link[=build_model]{build_model()}} with \code{method = "lm"} or \code{"lmer"}, fitted on the same data
+with the same weights.
 Without \code{reduced}, \code{complete} is compared with its intercept-only model, refitted to the same data with the
 same method, weights, controls and random effects: the test whether any fixed effect besides the intercept
 differs from zero. For a one-factor model this is the F-test of the factor.}
@@ -47,7 +48,8 @@ reference is \eqn{F(q, n - p + d_0)}, the moderated F-test of limma; the p-value
 \code{anova()}.}
 \item{\code{"lmer"} and \code{"lmer"}, same random effects}{likelihood ratio test (LRT) of the fixed effects. Both models
 are refitted by maximum likelihood (ML), \eqn{LR = 2 (\ell_1 - \ell_0)} is compared with \eqn{\chi^2(q)}, as
-in \code{anova()} of two \code{lmer} fits.}
+in \code{anova()} of two \code{lmer} fits. The \eqn{\chi^2} reference is asymptotic and anti-conservative with few
+samples.}
 \item{\code{"lm"} and \code{"lmer"}, same fixed effects, one variance component}{LRT of the variance component. The
 variance is zero under the null hypothesis, on the boundary of its range, so \eqn{LR} follows a 50:50 mixture
 of \eqn{\chi^2(0)} and \eqn{\chi^2(1)}: the p-value is half the \eqn{\chi^2(1)} p-value (Self and Liang

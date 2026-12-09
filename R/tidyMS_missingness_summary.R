@@ -9,11 +9,16 @@
 #' @param lfqdata [LFQData] object with the data and its configuration
 #' @param name column name for binary response
 #' @return a tibble of the long-format data with an added integer column `name`: 1 if the response is observed,
-#'   0 if it is `NA`
+#'   0 if it is `NA` or, on untransformed intensities, 0 (not detected, as the log transforms read it)
 #' @noRd
 .encode_bin_resp <- function(lfqdata, name = "bin_resp") {
   pdata <- lfqdata$data_long()
-  pdata[[name]] <- as.integer(!is.na(pdata[[lfqdata$response()]]))
+  response <- pdata[[lfqdata$response()]]
+  detected <- !is.na(response)
+  if (!lfqdata$is_transformed()) {
+    detected <- detected & response != 0
+  }
+  pdata[[name]] <- as.integer(detected)
   pdata
 }
 

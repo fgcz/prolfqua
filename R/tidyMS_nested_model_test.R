@@ -16,7 +16,8 @@
 #'     `anova()`.}
 #'   \item{`"lmer"` and `"lmer"`, same random effects}{likelihood ratio test (LRT) of the fixed effects. Both models
 #'     are refitted by maximum likelihood (ML), \eqn{LR = 2 (\ell_1 - \ell_0)} is compared with \eqn{\chi^2(q)}, as
-#'     in `anova()` of two `lmer` fits.}
+#'     in `anova()` of two `lmer` fits. The \eqn{\chi^2} reference is asymptotic and anti-conservative with few
+#'     samples.}
 #'   \item{`"lm"` and `"lmer"`, same fixed effects, one variance component}{LRT of the variance component. The
 #'     variance is zero under the null hypothesis, on the boundary of its range, so \eqn{LR} follows a 50:50 mixture
 #'     of \eqn{\chi^2(0)} and \eqn{\chi^2(1)}: the p-value is half the \eqn{\chi^2(1)} p-value (Self and Liang
@@ -30,7 +31,8 @@
 #' example when missing values remove a factor level) are not tested; they are listed in [provenance()] and
 #' reported in one message. Comparisons that fail keep their row with `NA` and are reported in a warning.
 #'
-#' @param complete,reduced models from [build_model()] with `method = "lm"` or `"lmer"`, fitted on the same data.
+#' @param complete,reduced models from [build_model()] with `method = "lm"` or `"lmer"`, fitted on the same data
+#'   with the same weights.
 #'   Without `reduced`, `complete` is compared with its intercept-only model, refitted to the same data with the
 #'   same method, weights, controls and random effects: the test whether any fixed effect besides the intercept
 #'   differs from zero. For a one-factor model this is the F-test of the factor.
@@ -65,7 +67,8 @@
 #' mod_lm <- build_model(lfq_pep, "~ group_", method = "lm")
 #' head(nested_model_test(mod_lmer, mod_lm))
 #' @srrstats {G5.2, G5.2a} Each pair the test cannot handle stops with its own message (not nested, different
-#'   observations, rlm/rfit, lm vs lmer differing in fixed effects); test-nested_model_test.R triggers each.
+#'   observations, different weights, rlm/rfit, lm vs lmer differing in fixed effects); test-nested_model_test.R
+#'   triggers each.
 #' @srrstats {RE4.11} nested_model_test() returns the statistic, both degrees of freedom and the p-value of the
 #'   F-test or LRT per feature, and records the test and reference distribution in its settings.
 #' @family modelling
@@ -98,6 +101,7 @@ nested_model_test <- function(complete, reduced = NULL, moderate = TRUE, p.adjus
   nesting <- rep(NA_character_, nrow(fits))
   nesting[usable] <- purrr::map2_chr(fits$fit_a[usable], fits$fit_b[usable], .nesting_relation)
   .abort_on_nesting(nesting, ids, "different observations", "The models were fitted to different observations")
+  .abort_on_nesting(nesting, ids, "different weights", "The models were fitted with different weights")
   .abort_on_nesting(nesting, ids, "not nested", "Neither model is nested in the other")
   swap <- .nested_swap(test, nesting[usable], inherits(reduced$model_strategy, "StrategyLmer"))
   if (swap) {
@@ -301,13 +305,19 @@ nested_model_test <- function(complete, reduced = NULL, moderate = TRUE, p.adjus
 
 #' How the fixed-effect designs of two fits relate
 #' @param fit_a,fit_b fits of one feature
-#' @return `"equal"`, `"b_in_a"`, `"a_in_b"`, `"not nested"` or `"different observations"`
+#' @return `"equal"`, `"b_in_a"`, `"a_in_b"`, `"not nested"`, `"different observations"` or `"different weights"`
 #' @noRd
 .nesting_relation <- function(fit_a, fit_b) {
   xa <- .fixed_design(fit_a)
   xb <- .fixed_design(fit_b)
   if (nrow(xa) != nrow(xb)) {
     return("different observations")
+  }
+  # unweighted fits have no weights, which count as 1
+  weights_a <- stats::weights(fit_a) %||% rep(1, nrow(xa))
+  weights_b <- stats::weights(fit_b) %||% rep(1, nrow(xb))
+  if (!isTRUE(all.equal(unname(weights_a), unname(weights_b)))) {
+    return("different weights")
   }
   rank_a <- qr(xa)$rank
   rank_b <- qr(xb)$rank

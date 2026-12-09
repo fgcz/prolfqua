@@ -419,8 +419,6 @@ ContrastsLimpaNestedFacade <- R6::R6Class(
     #' @param modelstr model formula string (e.g. "~ group_")
     #' @param contrasts named character vector of contrasts
     #' @param prefix prefix for the aggregated hierarchy level (default "protein")
-    #' @param dpc_slope DPC slope parameter passed to \code{\link{AggregateLimpa}}
-    #'   (default 0.8)
     #' @param plot logical; if TRUE, plot the vooma mean-variance trend
     #' @param span lowess smoother span (NULL = auto)
     #' @param trend,robust passed to \code{\link[limma]{eBayes}}, see \code{strategy_limpa}
@@ -429,14 +427,13 @@ ContrastsLimpaNestedFacade <- R6::R6Class(
       modelstr,
       contrasts,
       prefix = "protein",
-      dpc_slope = 0.8,
       plot = FALSE,
       span = NULL,
       trend = FALSE,
       robust = FALSE
     ) {
       private$.setup(lfqdata, contrasts, "limpa_nested", modelstr)
-      lfq_agg <- AggregateLimpa$new(lfqdata, prefix = prefix, dpc_slope = dpc_slope)$aggregate()
+      lfq_agg <- AggregateLimpa$new(lfqdata, prefix = prefix)$aggregate()
       # get_missing() compares against the aggregated protein-level data.
       self$.lfqdata <- lfq_agg
       strat <- strategy_limpa(

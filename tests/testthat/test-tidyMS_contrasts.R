@@ -177,3 +177,22 @@ test_that("level means are exact for level names with regex characters and for f
     expect_equal(drop(linfct %*% stats::coef(fit)), means)
   }
 })
+
+test_that("avg_abundance is the mean of the groups a contrast compares, also for interactions and chained contrasts", {
+  data <- data.frame(
+    g = rep(c("a", "b", "c", "d"), each = 3),
+    y = c(1, 2, 3, 11, 12, 13, 21, 22, 23, 41, 42, 43)
+  )
+  fit <- stats::lm(y ~ g, data = data)
+  contrasts <- c(
+    ab = "ga - gb",
+    cd = "gc - gd",
+    interaction = "(ga - gb) - (gc - gd)",
+    chained = "ab - cd"
+  )
+  linfct <- .linfct(fit, contrasts)
+  avg <- drop(linfct[paste0("avg_", names(contrasts)), ] %*% stats::coef(fit))
+  means <- c(a = 2, b = 12, c = 22, d = 42)
+  # the substitution of " - " by " + " gave (a + b + c + d) / 2 for the interaction
+  expect_equal(unname(avg), c(7, 32, 19.5, 19.5))
+})

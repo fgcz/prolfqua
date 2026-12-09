@@ -202,7 +202,7 @@ LFQDataStats <- R6::R6Class(
       .plot_stdv_vs_mean(self$stats(), self$lfq$relevant_factor_keys(), size = size)
     },
     #' @description
-    #' compute sample size for entire dataset
+    #' compute sample sizes for quantiles of the within-group standard deviations of all features
     #' @param probs numeric vector of probabilities in \[0, 1\]: the quantiles of the sd for which sample sizes are
     #'   computed
     #' @param delta numeric vector of positive effect sizes (differences on the response scale)
@@ -220,12 +220,14 @@ LFQDataStats <- R6::R6Class(
           "be transformed, e.g. with `transform_lfqdata()`, before `power_t_test_quantiles()`"
         )
       }
-      res <- self$stats_quantiles(probs)
+      # within-group standard deviations only: the "All" rows take the sd over all samples, group differences included
+      within <- self$stats()[self$stats()$interaction != "All", ]
+      res <- .summarize_stats_quantiles(within, self$lfq$relevant_factor_keys(), stats = self$stat, probs = probs)
       res <- .lfq_power_t_test_quantiles(res$long, delta = delta, power = power, sig.level = sig.level)
       res
     },
     #' @description
-    #' compute sample for each protein
+    #' compute sample sizes for each protein and group, from its within-group standard deviation
     #' @param delta numeric vector of positive effect sizes (differences on the response scale)
     #' @param power one number in (0, 1), the power of the test
     #' @param sig.level one number in (0, 1), the significance level
@@ -239,7 +241,7 @@ LFQDataStats <- R6::R6Class(
       }
 
       res <- .lfq_power_t_test_proteins(
-        self$stats(),
+        self$stats()[self$stats()$interaction != "All", ],
         delta = delta,
         power = power,
         sig.level = sig.level,

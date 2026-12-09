@@ -946,3 +946,25 @@ test_that("the vooma trend is fitted on the proteins that have a residual standa
   # the NA standard deviations entered the lowess, which bent the trend and left NA in it
   expect_equal(unname(fit$weights), unname(matrix(expected, nrow(expression))))
 })
+
+test_that("limma group means and their intervals come from each protein's own observed, weighted rows", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  sim <- sim_lfq_data(n_proteins = 30, weight_missing = 0.5, seed = 4)
+  lfq <- LFQData$new(sim$data, sim$config)
+  facade <- build_contrast_analysis(lfq, "~ group_", c(A_vs_Ctrl = "group_A - group_Ctrl"), method = "limma")
+  model <- facade$model
+  data <- lfq$data_long()
+  counts <- dplyr::summarise(data, n_obs = sum(!is.na(abundance)), .by = "protein_Id")
+  protein <- counts$protein_Id[counts$n_obs < max(counts$n_obs) & counts$n_obs > 9][1]
+  means <- .model_group_means(model, protein)
+  rows <- data[data$protein_Id == protein & !is.na(data$abundance), ]
+  fit <- limma::eBayes(model$fit, trend = model$trend, robust = model$robust)
+  i <- which(model$rowdata$protein_Id == protein)
+  for (g in unique(rows$group_)) {
+    weight <- sum(rows$nrPeptides[rows$group_ == g])
+    expected <- stats::qt(0.975, fit$df.total[i]) * sqrt(fit$s2.post[i]) / sqrt(weight)
+    mean_row <- means[means$group == paste0("group_", g), ]
+    # contrasts.fit used one coefficient correlation for all proteins
+    expect_equal((mean_row$conf.high - mean_row$conf.low) / 2, expected, tolerance = 1e-8)
+  }
+})

@@ -21,8 +21,8 @@ The output LFQData contains three value columns:
 
 limpa's iterative steps run with limpa's defaults: \code{limpa::dpc()} estimates the detection probability curve
 in 2 iterations on a subset of 2000 rows, and \code{limpa::dpcQuant()} optimises each protein with its own
-settings. Only the slope bound \code{dpc_slope} is exposed. limpa returns no convergence status for these fits, so
-a changed setting could not be checked; the fit status of limpa analyses reports \code{not_converged} as NA.
+settings, with the estimated DPC. limpa returns no convergence status for these fits, so a changed setting could not
+be checked; the fit status of limpa analyses reports \code{not_converged} as NA.
 }
 \examples{
 \dontshow{if (requireNamespace("limpa", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -59,8 +59,6 @@ Other LFQData:
   \describe{
     \item{\code{dpc_result}}{estimated DPC object from limpa::dpc}
 
-    \item{\code{dpc_slope}}{DPC slope parameter (default 0.8)}
-
     \item{\code{impute_only}}{if TRUE use dpcQuantByRow (no aggregation)}
   }
   \if{html}{\out{</div>}}
@@ -82,12 +80,7 @@ Other LFQData:
   initialize
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{AggregateLimpa$new(
-  lfq,
-  prefix = "protein",
-  dpc_slope = 0.8,
-  impute_only = FALSE
-)}
+    \preformatted{AggregateLimpa$new(lfq, prefix = "protein", impute_only = FALSE)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -95,7 +88,6 @@ Other LFQData:
     \describe{
       \item{\code{lfq}}{LFQData with log2-transformed intensities}
       \item{\code{prefix}}{default "protein"}
-      \item{\code{dpc_slope}}{DPC slope parameter passed to limpa (default 0.8)}
       \item{\code{impute_only}}{if TRUE, use dpcQuantByRow instead of dpcQuant}
     }
     \if{html}{\out{</div>}}

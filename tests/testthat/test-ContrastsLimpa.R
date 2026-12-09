@@ -293,3 +293,14 @@ test_that("limpa and limpa_nested equal limpa's own dpcQuant + dpcDE pipeline", 
   expect_equal(with_span$p.value, reference_span[with_span$protein_Id, "P.Value"], tolerance = 1e-8)
   expect_gt(max(abs(with_span$p.value - reference[with_span$protein_Id, "P.Value"])), 1e-6)
 })
+
+test_that("the record of a limpa aggregation lists no DPC slope: limpa uses its estimated DPC", {
+  skip_if_not_installed("limpa")
+  withr::local_options(prolfqua.verbose = FALSE)
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 30, seed = 1)
+  proteins <- LFQData$new(sim$data, sim$config)$get_aggregator("limpa", prefix = "protein")$aggregate()
+  steps <- settings(proteins)
+  args <- steps$args[[which(steps$call == "aggregate")]]
+  # dpc.slope reaches limpa only when no DPC is given; it was recorded although it had no effect
+  expect_false("dpc_slope" %in% names(args))
+})

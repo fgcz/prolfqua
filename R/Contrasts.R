@@ -6,13 +6,17 @@
 .linfct <- function(model, contrast, avg = TRUE) {
   linfct <- .linfct_from_model(model, as_list = FALSE)
   linfct <- unique(linfct) # needed for single factor models
+  # each contrast as weights on the groups (factor levels and cells), then on the coefficients
+  groups <- diag(nrow(linfct))
+  dimnames(groups) <- list(rownames(linfct), rownames(linfct))
+  group_weights <- .linfct_matrix_contrasts(groups, contrast)
+  linfct_a <- group_weights %*% linfct
   if (avg) {
-    namtmp <- paste0("avg_", names(contrast))
-    cntr_avg <- paste0("(", gsub(" - ", " + ", contrast, fixed = TRUE), ")/2")
-    names(cntr_avg) <- namtmp
-    contrast <- c(contrast, cntr_avg)
+    # avg_<contrast>: the mean of the groups the contrast compares, each with the share of its absolute weight
+    shares <- abs(group_weights) / rowSums(abs(group_weights))
+    rownames(shares) <- sprintf("avg_%s", rownames(shares))
+    linfct_a <- rbind(linfct_a, shares %*% linfct)
   }
-  linfct_a <- .linfct_matrix_contrasts(linfct, contrast)
   linfct_a
 }
 

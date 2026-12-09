@@ -1,3 +1,18 @@
+# prolfqua 1.24.0
+
+## Breaking changes
+
+- `AggregateLimpa` and `limpa_nested` no longer take `dpc_slope`. limpa uses the slope only without an estimated detection probability curve, and prolfqua always passes the estimated one, so the argument had no effect; the record listed it all the same.
+
+## Bug fixes
+
+- `avg_abundance` is the mean of the groups a contrast compares, each weighted by the share of its absolute weight in the contrast. It was built by replacing `-` with `+` and halving: right for `A - B`, but the sum of four group means over 2 for an interaction `(A - B) - (C - D)`, and a difference of differences for a contrast of earlier contrasts.
+- Detection models (`binomial_nested`, `binomial_firth_nested`, `hurdle_nested`, `firth`) count a zero intensity on untransformed data as not detected, as the log transforms read it; it counted as detected.
+- `nested_model_test()` stops for models fitted with different weights, whose F-test compares residual sums of squares on different scales; it tested them.
+- `get_stats()$power_t_test_quantiles()` and `$power_t_test()` use the within-group standard deviations only. They also gave sample sizes for an "All" group, whose standard deviation over all samples includes the differences between the groups; prolfquapp's QC report showed it as a group.
+- `plot(<analysis>, type = "fitted")` of limma analyses: group means and their intervals come from each protein's own observed, weighted rows, as the contrasts do since 1.9.6; they used `limma::contrasts.fit()`'s one coefficient correlation for all proteins, wrong for proteins with missing values or other weights.
+- Help: `binomial_bound = FALSE` can let the dispersion prior collapse; the likelihood ratio test of `nested_model_test()` is anti-conservative with few samples.
+
 # prolfqua 1.23.0
 
 ## Bug fixes
