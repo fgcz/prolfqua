@@ -170,14 +170,14 @@ fa <- build_contrast_analysis(lfqprot, "~ group_", contrasts, method = "lm_imput
 res <- fa$get_contrasts()
 head(res[, c("protein_Id", "contrast", "estimate", "p.value", "FDR")])
 #> # A tibble: 6 × 5
-#>   protein_Id  contrast  estimate     p.value        FDR
-#>   <chr>       <chr>        <dbl>       <dbl>      <dbl>
-#> 1 0EfVhX~3967 A_vs_Ctrl     3.11 0.0000944   0.000305  
-#> 2 0m5WN4~6025 A_vs_Ctrl     2.26 0.0000124   0.0000459 
-#> 3 0YSKpy~2865 A_vs_Ctrl    -2.11 0.00577     0.00945   
-#> 4 3QLHfm~8938 A_vs_Ctrl     3.45 0.00243     0.00458   
-#> 5 3QYop0~7543 A_vs_Ctrl    -4.01 0.000000126 0.00000126
-#> 6 76k03k~7094 A_vs_Ctrl    -1.60 0.00309     0.00551
+#>   protein_Id  contrast  estimate  p.value      FDR
+#>   <chr>       <chr>        <dbl>    <dbl>    <dbl>
+#> 1 0EfVhX~3967 A_vs_Ctrl    2.08  4.19e- 4 3.49e- 3
+#> 2 0m5WN4~6025 A_vs_Ctrl   -2.52  3.01e-13 1.51e-11
+#> 3 0YSKpy~2865 A_vs_Ctrl   -1.25  7.59e- 2 2.92e- 1
+#> 4 3QLHfm~8938 A_vs_Ctrl   -0.353 6.80e- 1 8.82e- 1
+#> 5 3QYop0~7543 A_vs_Ctrl    0.446 1.56e- 1 4.54e- 1
+#> 6 76k03k~7094 A_vs_Ctrl    0.496 2.26e- 1 5.38e- 1
 ```
 
 ``` r
@@ -231,7 +231,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.20.0  BiocStyle_2.40.0
+#> [1] prolfqua_1.21.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       

@@ -215,8 +215,8 @@ The objects of this class are cloneable with this method.
 istar <- prolfqua::sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
+#> build_lfqdata: added 30 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 
 agg <- lfqdata$get_aggregator("limpa", prefix = "protein")
@@ -226,16 +226,16 @@ agg$lfq_agg$data_wide()
 #> # A tibble: 10 × 13
 #>    protein_Id   A_V1  A_V2  A_V3  A_V4  B_V1  B_V2  B_V3  B_V4 Ctrl_V1 Ctrl_V2
 #>    <chr>       <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>   <dbl>   <dbl>
-#>  1 0EfVhX~0087  18.1 -3.42 17.8  -6.08  23.4  22.5  23.1  25.7   17.4     20.5
-#>  2 7cbcrd~5725  29.1 29.1  28.3  26.6   13.0  20.9  20.3  20.4   18.4     15.0
-#>  3 9VUkAq~4703  16.8 16.9  18.5  18.3   16.1  12.8  17.0  17.2   24.8     27.3
-#>  4 BEJI92~5282  17.6 18.4   1.94  1.94  20.5  19.5  19.5  18.7    1.79    20.2
-#>  5 CGzoYe~2147  23.3 23.4  24.1  23.1   13.8  30.0  29.8  29.8   27.3     30.5
-#>  6 DoWup2~5896  23.4 23.5  22.5  22.6   18.0  18.1  18.0  17.3   18.7     18.8
-#>  7 Fl4JiV~8625  19.3 19.8  18.8  -1.28  22.1  22.6  23.3  22.7   20.0     18.3
-#>  8 HvIpHG~9079  15.8 18.1  16.3  17.6   24.2  24.7  24.5  24.2   22.2     22.1
-#>  9 JcKVfU~9653  32.1 32.6  32.6  33.0   37.9  38.0  37.7  39.1   35.4     34.5
-#> 10 SGIVBl~5782  24.7 24.1  26.2  25.6   25.8  25.1  25.5  25.9   25.2     24.1
+#>  1 0EfVhX~0087  24.8  23.7  21.8  23.4  29.1  28.9  30.3  28.7    25.3    24.6
+#>  2 7cbcrd~5725  19.3  20.1  19.1  18.9  14.8  17.2  16.4  16.4    16.4    16.4
+#>  3 9VUkAq~4703  23.9  25.5  24.1  25.3  25.7  25.5  25.3  27.6    24.7    25.2
+#>  4 BEJI92~5282  19.9  19.2  18.4  20.9  19.4  19.7  19.5  19.7    21.0    19.2
+#>  5 CGzoYe~2147  33.9  35.0  34.4  35.4  34.5  34.4  34.4  35.3    34.2    34.8
+#>  6 DoWup2~5896  18.1  19.6  20.9  18.1  20.3  19.8  18.1  18.4    20.7    18.1
+#>  7 Fl4JiV~8625  24.5  24.0  23.9  26.3  24.5  24.4  23.5  24.3    23.1    23.8
+#>  8 HvIpHG~9079  24.9  24.8  23.5  23.4  28.9  25.8  27.8  28.5    23.7    24.6
+#>  9 JcKVfU~9653  34.6  34.4  34.1  33.9  34.6  34.4  34.7  34.0    34.3    33.8
+#> 10 SGIVBl~5782  22.3  22.0  21.7  21.6  22.3  23.0  23.0  22.7    22.5    22.8
 #> # ℹ 2 more variables: Ctrl_V3 <dbl>, Ctrl_V4 <dbl>
 #> 
 #> $annotation

@@ -549,8 +549,8 @@ The objects of this class are cloneable with this method.
 istar <- sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
+#> build_lfqdata: added 30 rows with NA response for feature and sample combinations absent from the input.
 
 lfqdata <- LFQData$new(
  istar$data,
@@ -560,9 +560,9 @@ lfqplotter <- lfqdata$get_plotter()
 stopifnot(methods::is(lfqplotter$heatmap(), "Heatmap"))
 stopifnot(methods::is(lfqplotter$heatmap_cor(), "Heatmap"))
 stopifnot("ggplot" %in% class(lfqplotter$pca()))
-#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_aggregator('limpa', impute_only = TRUE)$aggregate().
+#> PCA: removed 15 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_aggregator('limpa', impute_only = TRUE)$aggregate().
 stopifnot("plotly" %in%  class(lfqplotter$pca_plotly()))
-#> PCA: removed 16 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_aggregator('limpa', impute_only = TRUE)$aggregate().
+#> PCA: removed 15 of 28 features with missing values. To keep all features, impute missing values first, e.g. lfqdata$get_aggregator('limpa', impute_only = TRUE)$aggregate().
 tmp <- lfqplotter$boxplots()
 stopifnot("ggplot" %in%  class(tmp$boxplot[[1]]))
 stopifnot("ggplot" %in% class(lfqplotter$missingness_histogram()))

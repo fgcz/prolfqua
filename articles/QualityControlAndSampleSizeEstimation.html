@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,9 +112,9 @@ the intensities of each sample occupy their columns.</p>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 3 × 8</span></span></span>
 <span><span class="co">##   protein_Id  peptide_Id  A_V1  A_V2  A_V3  A_V4  B_V1  B_V2</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~0087 ahQLlQY7    26.9  25.2  26.1  25.2  26.1  26.2</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0EfVhX~0087 dJkdz7so    <span style="color: #BB0000;">NA</span>    16.1  14.7  <span style="color: #BB0000;">NA</span>    25.7  23.9</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0EfVhX~0087 ITLb4x1q    19.4  <span style="color: #BB0000;">NA</span>    18.2  18.9  28.9  27.3</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~0087 ahQLlQY7    28.5  26.4  25.4  26.6  32.2  31.0</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0EfVhX~0087 dJkdz7so    22.2  21.7  19.0  20.1  27.1  27.6</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0EfVhX~0087 ITLb4x1q    <span style="color: #BB0000;">NA</span>    22.7  20.2  22.9  28.8  28.7</span></span></code></pre>
 <div class="section level3">
 <h3 id="visualization-of-not-normalized-data">Visualization of not normalized data<a class="anchor" aria-label="anchor" href="#visualization-of-not-normalized-data"></a>
 </h3>
@@ -164,6 +164,7 @@ dependency between NAs (and the number of NAs for each protein) with
 respect to the protein intensity.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lfqplotter</span><span class="op">$</span><span class="fu">missingness_histogram</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## Warning: Groups with fewer than two data points have been dropped.</span></span></code></pre>
 <div class="figure">
 <img src="QualityControlAndSampleSizeEstimation_files/figure-html/missingnessHist-1.png" class="r-plt" alt="Intensity distribution of proteins depending on # of missing values" width="700"><p class="caption">
 Intensity distribution of proteins depending on # of missing values
@@ -177,7 +178,7 @@ Intensity distribution of proteins depending on # of missing values
 </h2>
 <p>Other important statistics that can be easily calculated from the
 object are coefficient of variation, means and standard deviations.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="va">lfqdata</span><span class="op">$</span><span class="fu">get_stats</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/format_table.html">format_table</a></span><span class="op">(</span> <span class="va">stats</span><span class="op">$</span><span class="fu">stats_quantiles</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">wide</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"quantile of "</span>,<span class="va">stats</span><span class="op">$</span><span class="va">stat</span> <span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -192,42 +193,42 @@ object are coefficient of variation, means and standard deviations.</p>
 <tbody>
 <tr class="odd">
 <td align="right">0.10</td>
-<td align="right">0.3426819</td>
-<td align="right">1.527052</td>
-<td align="right">0.2939349</td>
+<td align="right">0.4693907</td>
+<td align="right">0.842111</td>
 <td align="right">0.2776198</td>
+<td align="right">0.4845162</td>
 </tr>
 <tr class="even">
 <td align="right">0.25</td>
-<td align="right">0.6036974</td>
-<td align="right">3.256445</td>
-<td align="right">0.6206895</td>
+<td align="right">0.7384788</td>
+<td align="right">0.935620</td>
 <td align="right">0.5313911</td>
+<td align="right">0.6590268</td>
 </tr>
 <tr class="odd">
 <td align="right">0.50</td>
-<td align="right">0.9342297</td>
-<td align="right">4.275625</td>
-<td align="right">0.8069387</td>
-<td align="right">0.8583059</td>
+<td align="right">0.9381310</td>
+<td align="right">1.103362</td>
+<td align="right">0.8547067</td>
+<td align="right">0.9869512</td>
 </tr>
 <tr class="even">
 <td align="right">0.75</td>
-<td align="right">1.2563478</td>
-<td align="right">4.979931</td>
-<td align="right">1.0825495</td>
-<td align="right">1.0868079</td>
+<td align="right">1.4535223</td>
+<td align="right">1.465203</td>
+<td align="right">1.2928411</td>
+<td align="right">1.2724419</td>
 </tr>
 <tr class="odd">
 <td align="right">0.90</td>
-<td align="right">1.3343174</td>
-<td align="right">5.613875</td>
-<td align="right">1.5380522</td>
-<td align="right">1.5101422</td>
+<td align="right">1.6026367</td>
+<td align="right">2.499961</td>
+<td align="right">1.6495366</td>
+<td align="right">1.5319351</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span><span class="op">$</span><span class="fu">density_median</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="QualityControlAndSampleSizeEstimation_files/figure-html/cvDistr-1.png" class="r-plt" alt="Distribution of CV's" width="700"><p class="caption">
@@ -236,7 +237,7 @@ Distribution of CV’s
 </div>
 <p>In the next figure we show the dependency of the standard deviation
 with respect to the mean intensity of the proteins.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stdm_raw</span> <span class="op">&lt;-</span> <span class="va">stats</span><span class="op">$</span><span class="fu">stdv_vs_mean</span><span class="op">(</span>size <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_log10</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -255,13 +256,13 @@ transforming it and then z-scaling. The
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>o</mi><msub><mi>g</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">log_2</annotation></semantics></math>
 stabilizes the variance, while the z-scaling removes systematic
 differences from the samples.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">transformed</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/transform_lfqdata.html">transform_lfqdata</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"robscale"</span><span class="op">)</span></span>
 <span><span class="va">transformed</span><span class="op">$</span><span class="fu">is_transformed</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] TRUE</span></span></code></pre>
 <p>Again we want to look into the distribution of the intensities in our
 samples after normalization.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pl</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">get_plotter</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">pl</span><span class="op">$</span><span class="fu">intensity_distribution_density</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
@@ -271,7 +272,7 @@ Normalized intensities.
 </div>
 <p>plots matrix scatter plot in the upper right matrix and some
 statistics in the lower left matrix.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pl</span><span class="op">$</span><span class="fu">pairs_smooth</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="QualityControlAndSampleSizeEstimation_files/figure-html/plotScatterMatrix-1.png" class="r-plt" alt="Scatterplot matrix" width="700"><p class="caption">
@@ -280,7 +281,7 @@ Scatterplot matrix
 </div>
 <pre><code><span><span class="co">## NULL</span></span></code></pre>
 <p>plots protein heatmap:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="va">pl</span><span class="op">$</span><span class="fu">heatmap</span><span class="op">(</span><span class="op">)</span> </span>
 <span><span class="va">p</span> </span></code></pre></div>
 <div class="figure" style="text-align: 5">
@@ -290,16 +291,16 @@ Heatmap, Rows - proteins, Columns - samples
 </div>
 <p>We can also look at the correlation among the samples or look at a
 PCA plot.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">hc</span> <span class="op">&lt;-</span> <span class="va">pl</span><span class="op">$</span><span class="fu">heatmap_cor</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hc</span> <span class="op">&lt;-</span> <span class="va">pl</span><span class="op">$</span><span class="fu">heatmap_cor</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">hc</span></span></code></pre></div>
 <div class="figure" style="text-align: 5">
 <img src="QualityControlAndSampleSizeEstimation_files/figure-html/plotHeatmapCor-1.png" class="r-plt" alt="Heatmap based on sample correlations, Rows - samples, Columns - samples" width="700"><p class="caption">
 Heatmap based on sample correlations, Rows - samples, Columns - samples
 </p>
 </div>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pl</span><span class="op">$</span><span class="fu">pca</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: 5">
 <img src="QualityControlAndSampleSizeEstimation_files/figure-html/doPCA-1.png" class="r-plt" alt="Principal component analysis for all samples" width="700"><p class="caption">
@@ -307,7 +308,7 @@ Principal component analysis for all samples
 </p>
 </div>
 <p>prints the standard deviations:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">get_stats</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/format_table.html">format_table</a></span><span class="op">(</span><span class="va">stats</span><span class="op">$</span><span class="fu">stats_quantiles</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">wide</span>, <span class="st">"Standard deviations"</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -322,43 +323,43 @@ Principal component analysis for all samples
 <tbody>
 <tr class="odd">
 <td align="right">0.10</td>
-<td align="right">0.4939361</td>
-<td align="right">1.873711</td>
-<td align="right">0.6137534</td>
-<td align="right">0.5459301</td>
+<td align="right">0.7456273</td>
+<td align="right">1.137786</td>
+<td align="right">0.4300077</td>
+<td align="right">0.7493718</td>
 </tr>
 <tr class="even">
 <td align="right">0.25</td>
-<td align="right">1.1912848</td>
-<td align="right">2.899245</td>
-<td align="right">0.9670949</td>
-<td align="right">0.8536917</td>
+<td align="right">1.0229597</td>
+<td align="right">1.453483</td>
+<td align="right">0.6347183</td>
+<td align="right">1.0283841</td>
 </tr>
 <tr class="odd">
 <td align="right">0.50</td>
-<td align="right">1.3592962</td>
-<td align="right">4.010474</td>
-<td align="right">1.4009208</td>
-<td align="right">1.0511466</td>
+<td align="right">1.5764336</td>
+<td align="right">1.707414</td>
+<td align="right">0.8939939</td>
+<td align="right">1.2766130</td>
 </tr>
 <tr class="even">
 <td align="right">0.75</td>
-<td align="right">2.1016002</td>
-<td align="right">5.137076</td>
-<td align="right">1.9340965</td>
-<td align="right">1.4177795</td>
+<td align="right">2.2614407</td>
+<td align="right">2.507742</td>
+<td align="right">1.3029904</td>
+<td align="right">1.6742759</td>
 </tr>
 <tr class="odd">
 <td align="right">0.90</td>
-<td align="right">3.2345637</td>
-<td align="right">6.628333</td>
-<td align="right">2.4342805</td>
-<td align="right">1.5386551</td>
+<td align="right">3.3500866</td>
+<td align="right">2.833818</td>
+<td align="right">1.7345377</td>
+<td align="right">3.0780445</td>
 </tr>
 </tbody>
 </table>
 <p>plots density of the standard deviation</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span><span class="op">$</span><span class="fu">density_median</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="QualityControlAndSampleSizeEstimation_files/figure-html/sddensity-1.png" class="r-plt" alt="Density of the standard deviation" width="700"><p class="caption">
@@ -367,7 +368,7 @@ Density of the standard deviation
 </div>
 <p>Check for heteroskedasticity. After transformation, the standard
 deviation should be independent of the mean intensity.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stdm_trans</span> <span class="op">&lt;-</span> <span class="va">stats</span><span class="op">$</span><span class="fu">stdv_vs_mean</span><span class="op">(</span>size <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_log10</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">stdm_trans</span></span></code></pre></div>
 <div class="figure">
@@ -375,7 +376,7 @@ deviation should be independent of the mean intensity.</p>
 Scatter plot of sd vs mean of protein intensity
 </p>
 </div>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#gridExtra::grid.arrange(stdm_raw, stdm_trans, nrow=1)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -390,10 +391,10 @@ samples are necessary per group to quantify properly a two-fold change
 significance level of 0.05.</p>
 <p>First, we need to filter our data for <code>group_</code> <em>A</em>
 only.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">transformedA</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">with_data</span><span class="op">(</span><span class="va">transformed</span><span class="op">$</span><span class="fu">data_long</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">group_</span> <span class="op">==</span> <span class="st">"A"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="va">transformedA</span><span class="op">$</span><span class="fu">get_stats</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span><span class="op">$</span><span class="fu">density</span><span class="op">(</span>ggstat <span class="op">=</span> <span class="st">"ecdf"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="QualityControlAndSampleSizeEstimation_files/figure-html/plot_sd_ecdf-1.png" class="r-plt" alt="Empirical cumulative density function of the standard deviation for all the proteins in the dataset." width="700"><p class="caption">
@@ -401,11 +402,7 @@ Empirical cumulative density function of the standard deviation for all
 the proteins in the dataset.
 </p>
 </div>
-<p>The table indicates that for this kind of data - if a two-fold change
-for 90% of all the proteins should be accurately quantified with a power
-of 0.8 (at 0.05 significance level) one would need to have 10 samples in
-each group.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sampleSize</span> <span class="op">&lt;-</span> <span class="va">stats</span><span class="op">$</span><span class="fu">power_t_test_quantiles</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">group_</span> <span class="op">!=</span> <span class="st">"All"</span><span class="op">)</span></span>
 <span><span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/format_table.html">format_table</a></span><span class="op">(</span><span class="va">sampleSize</span>, <span class="st">"Sample sizes. delta - Effect size, N - samplesize"</span><span class="op">)</span></span></code></pre></div>
@@ -424,144 +421,148 @@ each group.</p>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.10</td>
-<td align="right">0.4939361</td>
-<td align="right">0.4939361</td>
-<td align="right">12.042439</td>
-<td align="right">13</td>
+<td align="right">0.7456273</td>
+<td align="right">0.7456273</td>
+<td align="right">26.067396</td>
+<td align="right">27</td>
 <td align="right">0.59</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.25</td>
-<td align="right">1.1912848</td>
-<td align="right">1.1912848</td>
-<td align="right">64.972223</td>
-<td align="right">65</td>
+<td align="right">1.0229597</td>
+<td align="right">1.0229597</td>
+<td align="right">48.169527</td>
+<td align="right">49</td>
 <td align="right">0.59</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.50</td>
-<td align="right">1.3592962</td>
-<td align="right">1.3592962</td>
-<td align="right">84.293618</td>
-<td align="right">85</td>
+<td align="right">1.5764336</td>
+<td align="right">1.5764336</td>
+<td align="right">113.037278</td>
+<td align="right">114</td>
 <td align="right">0.59</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.75</td>
-<td align="right">2.1016002</td>
-<td align="right">2.1016002</td>
-<td align="right">200.139462</td>
-<td align="right">201</td>
+<td align="right">2.2614407</td>
+<td align="right">2.2614407</td>
+<td align="right">231.588056</td>
+<td align="right">232</td>
 <td align="right">0.59</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.90</td>
-<td align="right">3.2345637</td>
-<td align="right">3.2345637</td>
-<td align="right">472.770034</td>
-<td align="right">473</td>
+<td align="right">3.3500866</td>
+<td align="right">3.3500866</td>
+<td align="right">507.073092</td>
+<td align="right">508</td>
 <td align="right">0.59</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.10</td>
-<td align="right">0.4939361</td>
-<td align="right">0.4939361</td>
-<td align="right">4.999623</td>
-<td align="right">5</td>
+<td align="right">0.7456273</td>
+<td align="right">0.7456273</td>
+<td align="right">9.787526</td>
+<td align="right">10</td>
 <td align="right">1.00</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.25</td>
-<td align="right">1.1912848</td>
-<td align="right">1.1912848</td>
-<td align="right">23.278143</td>
-<td align="right">24</td>
+<td align="right">1.0229597</td>
+<td align="right">1.0229597</td>
+<td align="right">17.441386</td>
+<td align="right">18</td>
 <td align="right">1.00</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.50</td>
-<td align="right">1.3592962</td>
-<td align="right">1.3592962</td>
-<td align="right">29.995839</td>
-<td align="right">30</td>
+<td align="right">1.5764336</td>
+<td align="right">1.5764336</td>
+<td align="right">39.994597</td>
+<td align="right">40</td>
 <td align="right">1.00</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.75</td>
-<td align="right">2.1016002</td>
-<td align="right">2.1016002</td>
-<td align="right">70.306030</td>
-<td align="right">71</td>
+<td align="right">2.2614407</td>
+<td align="right">2.2614407</td>
+<td align="right">81.251740</td>
+<td align="right">82</td>
 <td align="right">1.00</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.90</td>
-<td align="right">3.2345637</td>
-<td align="right">3.2345637</td>
-<td align="right">165.202147</td>
-<td align="right">166</td>
+<td align="right">3.3500866</td>
+<td align="right">3.3500866</td>
+<td align="right">177.142713</td>
+<td align="right">178</td>
 <td align="right">1.00</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.10</td>
-<td align="right">0.4939361</td>
-<td align="right">0.4939361</td>
-<td align="right">2.394022</td>
-<td align="right">3</td>
+<td align="right">0.7456273</td>
+<td align="right">0.7456273</td>
+<td align="right">3.461065</td>
+<td align="right">4</td>
 <td align="right">2.00</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.25</td>
-<td align="right">1.1912848</td>
-<td align="right">1.1912848</td>
-<td align="right">6.681135</td>
-<td align="right">7</td>
+<td align="right">1.0229597</td>
+<td align="right">1.0229597</td>
+<td align="right">5.264605</td>
+<td align="right">6</td>
 <td align="right">2.00</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.50</td>
-<td align="right">1.3592962</td>
-<td align="right">1.3592962</td>
-<td align="right">8.330305</td>
-<td align="right">9</td>
+<td align="right">1.5764336</td>
+<td align="right">1.5764336</td>
+<td align="right">10.802965</td>
+<td align="right">11</td>
 <td align="right">2.00</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.75</td>
-<td align="right">2.1016002</td>
-<td align="right">2.1016002</td>
-<td align="right">18.344931</td>
-<td align="right">19</td>
+<td align="right">2.2614407</td>
+<td align="right">2.2614407</td>
+<td align="right">21.074901</td>
+<td align="right">22</td>
 <td align="right">2.00</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.90</td>
-<td align="right">3.2345637</td>
-<td align="right">3.2345637</td>
-<td align="right">42.041350</td>
-<td align="right">43</td>
+<td align="right">3.3500866</td>
+<td align="right">3.3500866</td>
+<td align="right">45.025108</td>
+<td align="right">46</td>
 <td align="right">2.00</td>
 </tr>
 </tbody>
 </table>
+<p>The table indicates that for this kind of data - if a two-fold change
+for 90% of all the proteins should be accurately quantified with a power
+of 0.8 (at 0.05 significance level) one would need to have 178 samples
+in each group.</p>
 <p>The table summarises visually how many samples are needed for
 different expected differences (in log2-scale) and different portions of
 all proteins.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sampleSize</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">probs</span><span class="op">)</span> , y <span class="op">=</span> <span class="va">N</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">delta</span><span class="op">)</span> <span class="op">+</span></span>
@@ -576,17 +577,17 @@ the standard deviation.
 <p>It is also possible to get the statistics for each protein in each
 group. The information includes group size, number of observations,
 standard deviation, variance, mean.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stats</span><span class="op">$</span><span class="fu">stats</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 6 × 11</span></span></span>
-<span><span class="co">##   protein_Id  peptide_Id group_ nrReplicates nrMeasured nrNAs    sd    var</span></span>
-<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~0087 ITLb4x1q   A                 4          3     1 2.36  5.56  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0EfVhX~0087 ahQLlQY7   A                 4          4     0 1.27  1.61  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0EfVhX~0087 dJkdz7so   A                 4          2     2 1.71  2.91  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">4</span> 7cbcrd~5725 D5dQ4nKk   A                 4          4     0 1.31  1.71  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">5</span> 9VUkAq~4703 eIC06D7g   A                 4          4     0 1.77  3.13  </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">6</span> BEJI92~5282 HBkZvdhT   A                 4          2     2 0.283 0.080<span style="text-decoration: underline;">0</span></span></span>
+<span><span class="co">##   protein_Id  peptide_Id group_ nrReplicates nrMeasured nrNAs    sd   var</span></span>
+<span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">1</span> 0EfVhX~0087 ITLb4x1q   A                 4          3     1 1.65  2.73 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">2</span> 0EfVhX~0087 ahQLlQY7   A                 4          4     0 0.942 0.888</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">3</span> 0EfVhX~0087 dJkdz7so   A                 4          4     0 1.59  2.52 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">4</span> 7cbcrd~5725 D5dQ4nKk   A                 4          4     0 1.04  1.08 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">5</span> 9VUkAq~4703 eIC06D7g   A                 4          3     1 1.39  1.93 </span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">6</span> BEJI92~5282 HBkZvdhT   A                 4          3     1 1.03  1.06 </span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 3 more variables: meanAbundance &lt;dbl&gt;, medianAbundance &lt;dbl&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   interaction &lt;chr&gt;</span></span></span></code></pre>
 <p>You can also estimate the sample size needed to perform differential
@@ -594,7 +595,7 @@ expression analysis for each protein, given the <code>power</code>,
 <code>delta</code>, and <code>sig.level</code>. The next figure shows
 the distribution of needed sample sizes for all proteins with a power of
 0.8 at significance level 0.05 for a two fold change (delta = 1).</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">stats</span><span class="op">$</span><span class="fu">power_t_test</span><span class="op">(</span>delta <span class="op">=</span> <span class="fl">1</span>,power <span class="op">=</span> <span class="fl">0.8</span>, sig.level <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">x</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">group_</span> <span class="op">==</span> <span class="st">"A"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu">desc</span><span class="op">(</span><span class="va">N</span><span class="op">)</span>,<span class="va">protein_Id</span><span class="op">)</span></span>
 <span><span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/format_table.html">format_table</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">7</span>,<span class="op">]</span>, caption <span class="op">=</span> <span class="st">"Sample size for each protein"</span><span class="op">)</span></span></code></pre></div>
@@ -635,19 +636,51 @@ the distribution of needed sample sizes for all proteins with a power of
 <tbody>
 <tr class="odd">
 <td align="left">JcKVfU~9653</td>
-<td align="left">9LMQBevj</td>
+<td align="left">PxGWyMJ2</td>
 <td align="left">A</td>
 <td align="right">4</td>
 <td align="right">4</td>
 <td align="right">0</td>
-<td align="right">5.036749</td>
-<td align="right">25.368845</td>
-<td align="right">44.64600</td>
-<td align="right">43.41979</td>
+<td align="right">5.137918</td>
+<td align="right">26.398202</td>
+<td align="right">42.72761</td>
+<td align="right">43.02208</td>
 <td align="left">group_A</td>
 <td align="right">1</td>
-<td align="right">399.19666</td>
-<td align="right">400</td>
+<td align="right">415.35519</td>
+<td align="right">416</td>
+</tr>
+<tr class="even">
+<td align="left">JcKVfU~9653</td>
+<td align="left">JLyXRwSB</td>
+<td align="left">A</td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right">0</td>
+<td align="right">4.733966</td>
+<td align="right">22.410431</td>
+<td align="right">47.36502</td>
+<td align="right">48.54939</td>
+<td align="left">group_A</td>
+<td align="right">1</td>
+<td align="right">352.75648</td>
+<td align="right">353</td>
+</tr>
+<tr class="odd">
+<td align="left">CGzoYe~2147</td>
+<td align="left">mjHSHhoe</td>
+<td align="left">A</td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right">0</td>
+<td align="right">3.806193</td>
+<td align="right">14.487107</td>
+<td align="right">36.57072</td>
+<td align="right">37.36518</td>
+<td align="left">group_A</td>
+<td align="right">1</td>
+<td align="right">228.37948</td>
+<td align="right">229</td>
 </tr>
 <tr class="even">
 <td align="left">JcKVfU~9653</td>
@@ -656,98 +689,66 @@ the distribution of needed sample sizes for all proteins with a power of
 <td align="right">4</td>
 <td align="right">4</td>
 <td align="right">0</td>
-<td align="right">3.868930</td>
-<td align="right">14.968616</td>
-<td align="right">42.89034</td>
-<td align="right">41.27921</td>
+<td align="right">3.154612</td>
+<td align="right">9.951579</td>
+<td align="right">32.31884</td>
+<td align="right">33.18996</td>
 <td align="left">group_A</td>
 <td align="right">1</td>
-<td align="right">235.93794</td>
-<td align="right">236</td>
+<td align="right">157.18365</td>
+<td align="right">158</td>
 </tr>
 <tr class="odd">
-<td align="left">HvIpHG~9079</td>
-<td align="left">opjydeWJ</td>
-<td align="left">A</td>
-<td align="right">4</td>
-<td align="right">3</td>
-<td align="right">1</td>
-<td align="right">3.508539</td>
-<td align="right">12.309845</td>
-<td align="right">16.82195</td>
-<td align="right">16.25812</td>
-<td align="left">group_A</td>
-<td align="right">1</td>
-<td align="right">194.20203</td>
-<td align="right">195</td>
-</tr>
-<tr class="even">
 <td align="left">JcKVfU~9653</td>
-<td align="left">PxGWyMJ2</td>
+<td align="left">zYlugPP9</td>
 <td align="left">A</td>
 <td align="right">4</td>
 <td align="right">4</td>
 <td align="right">0</td>
-<td align="right">2.960589</td>
-<td align="right">8.765085</td>
-<td align="right">32.35269</td>
-<td align="right">31.55814</td>
+<td align="right">2.938960</td>
+<td align="right">8.637486</td>
+<td align="right">28.15056</td>
+<td align="right">26.97787</td>
 <td align="left">group_A</td>
 <td align="right">1</td>
-<td align="right">138.55912</td>
-<td align="right">139</td>
+<td align="right">136.55621</td>
+<td align="right">137</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">JcKVfU~9653</td>
-<td align="left">JLyXRwSB</td>
+<td align="left">PxFbkh7d</td>
 <td align="left">A</td>
 <td align="right">4</td>
 <td align="right">4</td>
 <td align="right">0</td>
-<td align="right">2.885081</td>
-<td align="right">8.323693</td>
-<td align="right">43.85650</td>
-<td align="right">42.96309</td>
+<td align="right">2.555797</td>
+<td align="right">6.532097</td>
+<td align="right">34.92933</td>
+<td align="right">35.81244</td>
 <td align="left">group_A</td>
 <td align="right">1</td>
-<td align="right">131.63061</td>
-<td align="right">132</td>
+<td align="right">103.50848</td>
+<td align="right">104</td>
 </tr>
-<tr class="even">
-<td align="left">0EfVhX~0087</td>
-<td align="left">ITLb4x1q</td>
+<tr class="odd">
+<td align="left">JcKVfU~9653</td>
+<td align="left">9LMQBevj</td>
 <td align="left">A</td>
 <td align="right">4</td>
-<td align="right">3</td>
-<td align="right">1</td>
-<td align="right">2.357804</td>
-<td align="right">5.559240</td>
-<td align="right">17.87984</td>
-<td align="right">18.35806</td>
+<td align="right">4</td>
+<td align="right">0</td>
+<td align="right">2.367080</td>
+<td align="right">5.603067</td>
+<td align="right">35.75243</td>
+<td align="right">35.78227</td>
 <td align="left">group_A</td>
 <td align="right">1</td>
-<td align="right">88.23833</td>
+<td align="right">88.92622</td>
 <td align="right">89</td>
-</tr>
-<tr class="odd">
-<td align="left">Fl4JiV~8625</td>
-<td align="left">KpyeEoiy</td>
-<td align="left">A</td>
-<td align="right">4</td>
-<td align="right">4</td>
-<td align="right">0</td>
-<td align="right">2.127148</td>
-<td align="right">4.524760</td>
-<td align="right">20.13361</td>
-<td align="right">19.88787</td>
-<td align="left">group_A</td>
-<td align="right">1</td>
-<td align="right">72.00166</td>
-<td align="right">73</td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">|&gt;</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">N</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html" class="external-link">geom_histogram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">delta</span><span class="op">)</span> <span class="op">+</span></span>
@@ -769,7 +770,7 @@ target average power into a per-test significance level <span class="citation">(
 threshold to the existing protein or SD-quantile methods. Here we plan
 differences of 0.05 and 0.1 on the transformed response scale, within
 the range of this pilot’s within-group variation.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fu">prolfqua</span><span class="fu">::</span><span class="fu"><a href="../reference/fdr_sig_level.html">fdr_sig_level</a></span><span class="op">(</span>fdr <span class="op">=</span> <span class="fl">0.05</span>, pi0 <span class="op">=</span> <span class="fl">0.95</span>, power <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
 <span><span class="va">fdr_quantiles</span> <span class="op">&lt;-</span> <span class="va">stats</span><span class="op">$</span><span class="fu">power_t_test_quantiles</span><span class="op">(</span></span>
 <span>  delta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.1</span><span class="op">)</span>, power <span class="op">=</span> <span class="fl">0.8</span>, sig.level <span class="op">=</span> <span class="va">alpha</span></span>
@@ -791,91 +792,91 @@ the range of this pilot’s within-group variation.</p>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.10</td>
-<td align="right">0.4939361</td>
-<td align="right">0.4939361</td>
-<td align="right">2972.916</td>
-<td align="right">2973</td>
+<td align="right">0.7456273</td>
+<td align="right">0.7456273</td>
+<td align="right">6771.622</td>
+<td align="right">6772</td>
 <td align="right">0.05</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.25</td>
-<td align="right">1.1912848</td>
-<td align="right">1.1912848</td>
-<td align="right">17281.801</td>
-<td align="right">17282</td>
+<td align="right">1.0229597</td>
+<td align="right">1.0229597</td>
+<td align="right">12743.709</td>
+<td align="right">12744</td>
 <td align="right">0.05</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.50</td>
-<td align="right">1.3592962</td>
-<td align="right">1.3592962</td>
-<td align="right">22499.477</td>
-<td align="right">22500</td>
+<td align="right">1.5764336</td>
+<td align="right">1.5764336</td>
+<td align="right">30261.047</td>
+<td align="right">30262</td>
 <td align="right">0.05</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.75</td>
-<td align="right">2.1016002</td>
-<td align="right">2.1016002</td>
-<td align="right">53779.669</td>
-<td align="right">53780</td>
+<td align="right">2.2614407</td>
+<td align="right">2.2614407</td>
+<td align="right">62270.987</td>
+<td align="right">62271</td>
 <td align="right">0.05</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.90</td>
-<td align="right">3.2345637</td>
-<td align="right">3.2345637</td>
-<td align="right">127390.902</td>
-<td align="right">127391</td>
+<td align="right">3.3500866</td>
+<td align="right">3.3500866</td>
+<td align="right">136652.797</td>
+<td align="right">136653</td>
 <td align="right">0.05</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.10</td>
-<td align="right">0.4939361</td>
-<td align="right">0.4939361</td>
-<td align="right">744.986</td>
-<td align="right">745</td>
+<td align="right">0.7456273</td>
+<td align="right">0.7456273</td>
+<td align="right">1694.661</td>
+<td align="right">1695</td>
 <td align="right">0.10</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.25</td>
-<td align="right">1.1912848</td>
-<td align="right">1.1912848</td>
-<td align="right">4322.206</td>
-<td align="right">4323</td>
+<td align="right">1.0229597</td>
+<td align="right">1.0229597</td>
+<td align="right">3187.683</td>
+<td align="right">3188</td>
 <td align="right">0.10</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.50</td>
-<td align="right">1.3592962</td>
-<td align="right">1.3592962</td>
-<td align="right">5626.625</td>
-<td align="right">5627</td>
+<td align="right">1.5764336</td>
+<td align="right">1.5764336</td>
+<td align="right">7567.017</td>
+<td align="right">7568</td>
 <td align="right">0.10</td>
 </tr>
 <tr class="odd">
 <td align="left">A</td>
 <td align="right">0.75</td>
-<td align="right">2.1016002</td>
-<td align="right">2.1016002</td>
-<td align="right">13446.673</td>
-<td align="right">13447</td>
+<td align="right">2.2614407</td>
+<td align="right">2.2614407</td>
+<td align="right">15569.502</td>
+<td align="right">15570</td>
 <td align="right">0.10</td>
 </tr>
 <tr class="even">
 <td align="left">A</td>
 <td align="right">0.90</td>
-<td align="right">3.2345637</td>
-<td align="right">3.2345637</td>
-<td align="right">31849.481</td>
-<td align="right">31850</td>
+<td align="right">3.3500866</td>
+<td align="right">3.3500866</td>
+<td align="right">34164.954</td>
+<td align="right">34165</td>
 <td align="right">0.10</td>
 </tr>
 </tbody>
@@ -889,7 +890,7 @@ over this prior and the planned distribution of true non-null effects.
 the standard error of an estimated mean. Supply effects on the same
 scale as the transformed response. Neither effects nor <code>pi0</code>
 are estimated from the pilot.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pilot_plan</span> <span class="op">&lt;-</span> <span class="va">transformed</span><span class="op">$</span><span class="fu">get_stats</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="fu">power_fdr_pilot</span><span class="op">(</span></span>
 <span>  delta_mean <span class="op">=</span> <span class="fl">0.1</span>, delta_se <span class="op">=</span> <span class="fl">0.02</span>, fdr <span class="op">=</span> <span class="fl">0.05</span>, power <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>  pi0 <span class="op">=</span> <span class="fl">0.95</span>, max_n <span class="op">=</span> <span class="fl">100</span></span>
@@ -899,13 +900,13 @@ are estimated from the pilot.</p>
 <span><span class="co">## [1] NA</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $power_achieved</span></span>
-<span><span class="co">## [1] 0.005394878</span></span>
+<span><span class="co">## [1] 0.005718926</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $var_prior</span></span>
-<span><span class="co">## [1] 2.139561</span></span>
+<span><span class="co">## [1] 2.025205</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $df_prior</span></span>
-<span><span class="co">## [1] 8.018024</span></span>
+<span><span class="co">## [1] 3.997282</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $n_features_used</span></span>
 <span><span class="co">## [1] 28</span></span></code></pre>
@@ -917,7 +918,7 @@ matrix-derived pilot estimates, call
 <code>prolfqua::power_fdr_prior_n(var, df, ...)</code> directly with
 unweighted, unmoderated per-feature variance estimates and their
 residual degrees of freedom.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pilot_plan</span><span class="op">$</span><span class="va">power_curve</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">power</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0.8</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -944,7 +945,7 @@ not a guarantee for each realized experiment.</p>
 <div class="section level2">
 <h2 id="session-info">Session Info<a class="anchor" aria-label="anchor" href="#session-info"></a>
 </h2>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">## Platform: x86_64-pc-linux-gnu</span></span>
@@ -973,7 +974,7 @@ not a guarantee for each realized experiment.</p>
 <span><span class="co">##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          </span></span>
 <span><span class="co">##  [4] farver_2.1.2          S7_1.0.1              fastmap_1.2.0        </span></span>
 <span><span class="co">##  [7] promises_1.5.0        digest_0.6.39         mime_0.13            </span></span>
-<span><span class="co">## [10] prolfqua_1.20.0       lifecycle_1.0.5       cluster_2.1.8.3      </span></span>
+<span><span class="co">## [10] prolfqua_1.21.0       lifecycle_1.0.5       cluster_2.1.8.3      </span></span>
 <span><span class="co">## [13] statmod_1.5.2         magrittr_2.0.5        compiler_4.6.2       </span></span>
 <span><span class="co">## [16] rlang_1.3.0           sass_0.5.0            tools_4.6.2          </span></span>
 <span><span class="co">## [19] utf8_1.2.6            yaml_2.3.12           data.table_1.18.6.1  </span></span>

@@ -121,11 +121,11 @@ head(aligned, 3)
 ```
 
     ## # A tibble: 3 × 10
-    ##   protein_Id  contrast  method effect statistic  p.value      FDR estimate_type
-    ##   <chr>       <chr>     <chr>   <dbl>     <dbl>    <dbl>    <dbl> <chr>        
-    ## 1 0CubNR~0890 A_vs_Ctrl lm       10.4      12.3 1.42e- 8 1.70e- 7 observed     
-    ## 2 0CubNR~0890 A_vs_Ctrl rlm      10.4      15.8 6.48e-12 1.69e-10 observed     
-    ## 3 0CubNR~0890 A_vs_Ctrl rfit     10.6      11.9 2.04e- 9 3.18e- 8 observed     
+    ##   protein_Id  contrast  method effect statistic p.value    FDR estimate_type
+    ##   <chr>       <chr>     <chr>   <dbl>     <dbl>   <dbl>  <dbl> <chr>        
+    ## 1 0CubNR~0890 A_vs_Ctrl lm       1.36      1.80 0.0719  0.299  observed     
+    ## 2 0CubNR~0890 A_vs_Ctrl rlm      1.36      2.66 0.0195  0.0961 observed     
+    ## 3 0CubNR~0890 A_vs_Ctrl rfit     1.50      3.55 0.00362 0.0260 observed     
     ## # ℹ 2 more variables: status <chr>, family <chr>
 
 ``` r
@@ -181,8 +181,8 @@ comparison$coverage() |>
 | not_estimated_by | pairs |
 |:---|---:|
 | (none) | 102 |
-| lmer_nested | 55 |
-| lm, rlm, rfit, limma, limma_voom, deqms, deqms_voom, lmer_nested, ropeca_nested, ropecaV2_nested | 3 |
+| lmer_nested | 56 |
+| lm, rlm, rfit, limma, limma_voom, deqms, deqms_voom, rfit_impute, lmer_nested, ropeca_nested, ropecaV2_nested | 2 |
 
 Protein and contrast pairs, by the methods that do not estimate them.
 
@@ -210,8 +210,8 @@ provenance(analyses$lmer_nested)[, c("call", "event", "n", "reason")]
     ##   call                    event                   n reason                      
     ##   <chr>                   <chr>               <int> <chr>                       
     ## 1 build_model             fit failed             29 Error: grouping factors mus…
-    ## 2 build_model             fit singular           50 coefficients not estimable …
-    ## 3 build_model             responses dropped     391 NA response (missing observ…
+    ## 2 build_model             fit singular           26 coefficients not estimable …
+    ## 3 build_model             responses dropped     394 NA response (missing observ…
     ## 4 build_contrast_analysis features not tested    29 absent from contrast A_vs_C…
     ## 5 build_contrast_analysis features not tested    29 absent from contrast B_vs_C…
 
@@ -222,7 +222,7 @@ gap <- aligned |>
 ```
 
 `lm` and the other methods that model only the observed intensities do
-not estimate 3 pairs, because their proteins have no observation in a
+not estimate 2 pairs, because their proteins have no observation in a
 group:
 
 ``` r
@@ -233,11 +233,9 @@ lfq_protein$data_long() |>
   knitr::kable(digits = 2, caption = "Per-sample protein intensities (log2, median polish) of the proteins that lm cannot estimate.")
 ```
 
-| protein_Id | A_V1 | A_V2 | A_V3 | A_V4 | B_V1 | B_V2 | B_V3 | B_V4 | Ctrl_V1 | Ctrl_V2 | Ctrl_V3 | Ctrl_V4 |
-|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 8mS8sK~0150 | NA | NA | NA | NA | 14.38 | NA | NA | 13.52 | NA | NA | 10.35 | 11.74 |
-| DTCi0N~0734 | NA | NA | NA | NA | NA | 20.73 | 20.42 | 19.41 | NA | 16.69 | 16.75 | 18.54 |
-| OrL0ux~1369 | NA | NA | NA | 13.7 | NA | NA | NA | NA | 17.45 | 16.56 | NA | 15.77 |
+| protein_Id  | A_V1 | A_V2 | A_V3 |  A_V4 | B_V1 | B_V2 | B_V3 | B_V4 | Ctrl_V1 | Ctrl_V2 | Ctrl_V3 | Ctrl_V4 |
+|:------------|-----:|-----:|-----:|------:|-----:|-----:|-----:|-----:|--------:|--------:|--------:|--------:|
+| K5kb92~4717 |   NA |   NA |   NA | 11.21 |   NA |   NA |   NA |   NA |      NA |      NA |      NA |      NA |
 
 Per-sample protein intensities (log2, median polish) of the proteins
 that lm cannot estimate.
@@ -262,7 +260,7 @@ c(
 ```
 
     ##             effect effect_and_p_value 
-    ##                160                156
+    ##                160                158
 
 The pairs that several methods share are the intersection of their
 `$pairs()`. The detection models estimate log odds of detection; the
@@ -328,8 +326,8 @@ lowest <- correlations |>
 
 The effects agree more closely than the statistics, which also depend on
 each method’s standard error and degrees of freedom. The lowest
-correlation of the effects is 0.87 (deqms_voom and limpa), that of the
-statistics 0.83 (rlm and limpa).
+correlation of the effects is 0.98 (rlm and ropeca_nested), that of the
+statistics 0.84 (deqms_voom and ropeca_nested).
 
 ``` r
 ggplot(correlations, aes(x = method_1, y = method_2, fill = r)) +
@@ -360,9 +358,8 @@ fewest <- dplyr::slice_min(calls, significant, n = 1, with_ties = FALSE)
 most <- dplyr::slice_max(calls, significant, n = 1, with_ties = FALSE)
 ```
 
-At FDR 0.1 the intensity methods call between 49 (lmer_nested) and 127
-(ropecaV2_nested) of the 160 pairs significant; the detection models
-call 0.
+At FDR 0.1 the intensity methods call between 22 (lmer_nested) and 36
+(rlm) of the 160 pairs significant; the detection models call 0.
 
 ``` r
 aligned |>
@@ -394,7 +391,7 @@ another), `significance_conflict` (significant in one, tested but not
 significant in another) and `coverage_conflict` (significant in one, not
 estimated by another). The detection models call no pair significant
 here, so with them nearly every pair significant in an intensity method
-would be a significance conflict (138 of 160 pairs). The conflicts are
+would be a significance conflict (41 of 160 pairs). The conflicts are
 therefore counted among the intensity methods only.
 
 ``` r
@@ -408,7 +405,7 @@ conflicts |>
 
 | sign_conflict | significance_conflict | coverage_conflict | pairs |
 |--------------:|----------------------:|------------------:|------:|
-|             1 |                    78 |                47 |   160 |
+|             0 |                    14 |                16 |   160 |
 
 Protein and contrast pairs with each kind of conflict among the
 intensity methods.
@@ -423,16 +420,13 @@ sign_rows <- intensity_aligned |>
 knitr::kable(sign_rows, digits = 3, caption = "Significant calls of the pairs that are up in one method and down in another.")
 ```
 
-| protein_Id  | contrast  | method          | effect |   FDR | status |
-|:------------|:----------|:----------------|-------:|------:|:-------|
-| l6ixC6~8472 | A_vs_Ctrl | limpa           |  1.431 | 0.007 | up     |
-| l6ixC6~8472 | A_vs_Ctrl | limpa_nested    |  1.431 | 0.007 | up     |
-| l6ixC6~8472 | A_vs_Ctrl | ropecaV2_nested | -0.614 | 0.091 | down   |
+| protein_Id | contrast | method | effect | FDR | status |
+|------------|----------|--------|--------|-----|--------|
 
 Significant calls of the pairs that are up in one method and down in
 another.
 
-All of these calls have an absolute log2 fold change of at most 1.43.
+All of these calls have an absolute log2 fold change of at most -.
 
 ### Significant in one method, not in another
 
@@ -448,27 +442,27 @@ intensity_aligned |>
   ))
 ```
 
-| method            | down | not estimated | not significant |  up |
-|:------------------|-----:|--------------:|----------------:|----:|
-| lm                |   26 |             2 |              25 |  25 |
-| rlm               |   24 |             2 |              29 |  23 |
-| rfit              |   20 |             2 |              38 |  18 |
-| limma             |   26 |             2 |              25 |  25 |
-| limma_voom        |   27 |             2 |              25 |  24 |
-| deqms             |   28 |             2 |              25 |  23 |
-| deqms_voom        |   25 |             2 |              30 |  21 |
-| limpa             |   26 |             0 |              38 |  14 |
-| limpa_nested      |   26 |             0 |              38 |  14 |
-| lm_impute         |   26 |             0 |              28 |  24 |
-| limma_impute      |   26 |             0 |              28 |  24 |
-| limma_voom_impute |   25 |             0 |              32 |  21 |
-| rfit_impute       |   20 |             0 |              41 |  17 |
-| lmer_nested       |    9 |            18 |              42 |   9 |
-| ropeca_nested     |   21 |             2 |              37 |  18 |
-| ropecaV2_nested   |   40 |             2 |               9 |  27 |
-| hurdle_nested     |   20 |             0 |              43 |  15 |
+| method            | down | not significant |  up | not estimated |
+|:------------------|-----:|----------------:|----:|--------------:|
+| lm                |    3 |               7 |   4 |             0 |
+| rlm               |    6 |               5 |   3 |             0 |
+| rfit              |    1 |              11 |   2 |             0 |
+| limma             |    3 |               7 |   4 |             0 |
+| limma_voom        |    3 |               8 |   3 |             0 |
+| deqms             |    2 |              11 |   1 |             0 |
+| deqms_voom        |    3 |               7 |   4 |             0 |
+| limpa             |    4 |               8 |   2 |             0 |
+| limpa_nested      |    4 |               8 |   2 |             0 |
+| lm_impute         |    3 |               7 |   4 |             0 |
+| limma_impute      |    3 |               7 |   4 |             0 |
+| limma_voom_impute |    3 |               8 |   3 |             0 |
+| rfit_impute       |    1 |              11 |   2 |             0 |
+| lmer_nested       |    2 |               3 |   0 |             9 |
+| ropeca_nested     |    0 |              14 |   0 |             0 |
+| ropecaV2_nested   |    5 |               6 |   3 |             0 |
+| hurdle_nested     |    2 |               9 |   3 |             0 |
 
-Status in each method of the 78 pairs that are significant in some
+Status in each method of the 14 pairs that are significant in some
 intensity methods and tested but not significant in others.
 
 ### Significant in one method, not estimated by another
@@ -481,18 +475,9 @@ intensity_aligned |>
   knitr::kable(caption = "Pairs significant in some intensity method that a method does not estimate.")
 ```
 
-| method          | pairs |
-|:----------------|------:|
-| deqms           |     2 |
-| deqms_voom      |     2 |
-| limma           |     2 |
-| limma_voom      |     2 |
-| lm              |     2 |
-| lmer_nested     |    47 |
-| rfit            |     2 |
-| rlm             |     2 |
-| ropecaV2_nested |     2 |
-| ropeca_nested   |     2 |
+| method      | pairs |
+|:------------|------:|
+| lmer_nested |    16 |
 
 Pairs significant in some intensity method that a method does not
 estimate.
@@ -511,27 +496,18 @@ intensity_aligned |>
 
 | protein_Id | contrast | method | estimate_type | effect | p.value | FDR | status |
 |:---|:---|:---|:---|---:|---:|---:|:---|
-| 8mS8sK~0150 | A_vs_Ctrl | limpa | observed | -1.597 | 0.425 | 0.576 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | limpa_nested | observed | -1.597 | 0.425 | 0.576 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | lm_impute | lod_imputed | 0.462 | 0.936 | 0.960 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | limma_impute | lod_imputed | 0.462 | 0.936 | 0.960 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | limma_voom_impute | lod_imputed | 0.462 | 0.935 | 0.959 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | rfit_impute | lod_imputed | 0.050 | 0.993 | 0.993 | not significant |
-| 8mS8sK~0150 | A_vs_Ctrl | hurdle_nested | lod_imputed | 0.462 | 0.511 | 0.638 | not significant |
-| DTCi0N~0734 | A_vs_Ctrl | limpa | observed | -5.083 | 0.039 | 0.079 | down |
-| DTCi0N~0734 | A_vs_Ctrl | limpa_nested | observed | -5.083 | 0.039 | 0.079 | down |
-| DTCi0N~0734 | A_vs_Ctrl | lm_impute | lod_imputed | -4.017 | 0.643 | 0.740 | not significant |
-| DTCi0N~0734 | A_vs_Ctrl | limma_impute | lod_imputed | -4.017 | 0.643 | 0.740 | not significant |
-| DTCi0N~0734 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -4.017 | 0.638 | 0.740 | not significant |
-| DTCi0N~0734 | A_vs_Ctrl | rfit_impute | lod_imputed | -4.775 | 0.574 | 0.740 | not significant |
-| DTCi0N~0734 | A_vs_Ctrl | hurdle_nested | lod_imputed | -4.017 | 0.218 | 0.329 | not significant |
-| OrL0ux~1369 | B_vs_Ctrl | limpa | observed | -5.238 | 0.013 | 0.021 | down |
-| OrL0ux~1369 | B_vs_Ctrl | limpa_nested | observed | -5.238 | 0.013 | 0.021 | down |
-| OrL0ux~1369 | B_vs_Ctrl | lm_impute | lod_imputed | -3.466 | 0.689 | 0.706 | not significant |
-| OrL0ux~1369 | B_vs_Ctrl | limma_impute | lod_imputed | -3.466 | 0.689 | 0.706 | not significant |
-| OrL0ux~1369 | B_vs_Ctrl | limma_voom_impute | lod_imputed | -3.466 | 0.684 | 0.692 | not significant |
-| OrL0ux~1369 | B_vs_Ctrl | rfit_impute | lod_imputed | -3.800 | 0.653 | 0.670 | not significant |
-| OrL0ux~1369 | B_vs_Ctrl | hurdle_nested | lod_imputed | -3.466 | 0.230 | 0.274 | not significant |
+| K5kb92~4717 | A_vs_Ctrl | limpa | observed | 0.725 | 0.355 | 0.811 | not significant |
+| K5kb92~4717 | A_vs_Ctrl | limpa_nested | observed | 0.725 | 0.355 | 0.811 | not significant |
+| K5kb92~4717 | A_vs_Ctrl | lm_impute | lod_imputed | -0.429 | 0.864 | 0.986 | not significant |
+| K5kb92~4717 | A_vs_Ctrl | limma_impute | lod_imputed | -0.429 | 0.864 | 0.987 | not significant |
+| K5kb92~4717 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -0.429 | 0.861 | 0.986 | not significant |
+| K5kb92~4717 | A_vs_Ctrl | hurdle_nested | lod_imputed | -0.429 | 0.755 | 0.950 | not significant |
+| K5kb92~4717 | B_vs_Ctrl | limpa | observed | 0.000 | 1.000 | 1.000 | not significant |
+| K5kb92~4717 | B_vs_Ctrl | limpa_nested | observed | 0.000 | 1.000 | 1.000 | not significant |
+| K5kb92~4717 | B_vs_Ctrl | lm_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
+| K5kb92~4717 | B_vs_Ctrl | limma_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
+| K5kb92~4717 | B_vs_Ctrl | limma_voom_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
+| K5kb92~4717 | B_vs_Ctrl | hurdle_nested | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
 
 Estimates of the pairs lm cannot estimate. estimate_type lod_imputed:
 the missing group set to the limit of detection.
@@ -557,7 +533,7 @@ contrast_matrix <- limma::makeContrasts(
 fit <- limma::eBayes(limma::contrasts.fit(limma::lmFit(wide$data, design), contrast_matrix))
 ```
 
-    ## Warning: Partial NA coefficients for 3 probe(s)
+    ## Warning: Partial NA coefficients for 1 probe(s)
 
 ``` r
 plain_limma <- dplyr::bind_rows(lapply(colnames(contrast_matrix), function(name) {
@@ -567,14 +543,14 @@ plain_limma <- dplyr::bind_rows(lapply(colnames(contrast_matrix), function(name)
 head(plain_limma, 3)
 ```
 
-    ##    protein_Id comparison     logFC  AveExpr         t      P.Value    adj.P.Val
-    ## 1 0CubNR~0890  A_vs_Ctrl 10.411918 23.82473 15.118936 2.597408e-10 4.051956e-09
-    ## 2 2FL9I1~1644  A_vs_Ctrl -5.300333 19.20371 -9.216533 1.054334e-07 1.174829e-06
-    ## 3 2kfAGV~9316  A_vs_Ctrl -1.779947 14.69769 -1.724538 1.136556e-01 1.723937e-01
+    ##    protein_Id comparison      logFC  AveExpr          t      P.Value  adj.P.Val
+    ## 1 0CubNR~0890  A_vs_Ctrl  1.3576651 27.61037  2.8165657 0.0138665868 0.07824717
+    ## 2 2FL9I1~1644  A_vs_Ctrl  0.3035574 19.08123  0.8740746 0.3970145754 0.78333528
+    ## 3 2kfAGV~9316  A_vs_Ctrl -2.0415325 17.25951 -6.0250420 0.0000329543 0.00075579
     ##           B
-    ## 1 12.681859
-    ## 2  7.969578
-    ## 3 -4.604557
+    ## 1 -3.503336
+    ## 2 -6.420797
+    ## 3  2.505100
 
 ``` r
 limma_columns <- ContrastConfiguration$new(
@@ -599,8 +575,8 @@ knitr::kable(limma_comparison$coverage())
 
 | estimated_by                           | pairs |
 |:---------------------------------------|------:|
-| plain_limma & limma_unweighted & limma |   157 |
-| none                                   |     3 |
+| plain_limma & limma_unweighted & limma |   158 |
+| none                                   |     2 |
 
 ``` r
 limma_wide <- limma_comparison$aligned() |>
@@ -610,17 +586,17 @@ limma_conflicts <- limma_comparison$conflicts()
 ```
 
 Without weights, prolfqua’s `limma` reproduces plain limma: the largest
-difference is 2e-14 in the effect and 2e-14 in the p-value, and neither
-estimates the 3 pairs of proteins without observations in a group (plain
+difference is 1e-14 in the effect and 8e-14 in the p-value, and neither
+estimates the 2 pairs of proteins without observations in a group (plain
 limma warns about them and returns NA). By default prolfqua weights each
 protein intensity by the number of peptides behind it (`nr_children`);
-this shifts the estimates by up to 1.69, and 8 pairs are significant
+this shifts the estimates by up to 0.29, and 4 pairs are significant
 with one of the two and not with the other.
 
 ## Notes on single methods
 
 `ropecaV2_nested` estimates the correlation of the peptides of a protein
-from the residuals, here 0.05, so that proteins with many peptides are
+from the residuals, here 0.01, so that proteins with many peptides are
 not reported as more significant.
 
 `hurdle_nested` joins an intensity model (`lm_impute`) and a detection
@@ -638,10 +614,10 @@ analyses$hurdle_nested$get_contrasts() |>
     ## # A tibble: 4 × 3
     ##   contrast  hurdle_components pairs
     ##   <chr>     <chr>             <int>
-    ## 1 A_vs_Ctrl both                 66
-    ## 2 A_vs_Ctrl intensity            14
-    ## 3 B_vs_Ctrl both                 66
-    ## 4 B_vs_Ctrl intensity            14
+    ## 1 A_vs_Ctrl both                 65
+    ## 2 A_vs_Ctrl intensity            15
+    ## 3 B_vs_Ctrl both                 65
+    ## 4 B_vs_Ctrl intensity            15
 
 ## Session Info
 
@@ -670,7 +646,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.20.0
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.21.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

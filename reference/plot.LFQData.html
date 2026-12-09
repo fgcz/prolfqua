@@ -9,7 +9,7 @@ transformed. Other plots are available from x$get_plotter()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,20 +103,20 @@ transformed. Other plots are available from <code>x$get_plotter()</code>.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">istar</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_lfq_data.html">sim_lfq_data</a></span><span class="op">(</span>level <span class="op">=</span> <span class="st">"peptide"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> creating sampleName from file_name column</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> build_lfqdata: added 30 rows with NA response for feature and sample combinations absent from the input.</span>
 <span class="r-in"><span><span class="va">lfqdata</span> <span class="op">&lt;-</span> <span class="va"><a href="LFQData.html">LFQData</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">istar</span><span class="op">$</span><span class="va">data</span>, <span class="va">istar</span><span class="op">$</span><span class="va">config</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">lfqdata</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> LFQData: 12 samples</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Response: abundance (transformed) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Hierarchy: protein_Id 10, peptide_Id 28 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Samples per group_: A 4, B 4, Ctrl 4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Response range: 13.8 to 48.5; missing 36 of 336 (10.7%)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Response range: 14.3 to 46.3; missing 30 of 336 (8.93%)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Record: 1 steps; 0 failures and 0 other events; see settings() and provenance() </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">lfqdata</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 36 rows containing non-finite outside the scale range</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 30 rows containing non-finite outside the scale range</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`stat_ydensity()`).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 36 rows containing non-finite outside the scale range</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Removed 30 rows containing non-finite outside the scale range</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> (`stat_summary()`).</span>
 <span class="r-plt img"><img src="plot.LFQData-1.png" alt="" width="700" height="433"></span>
 </code></pre></div>

@@ -31,9 +31,9 @@ lfqdata$data_wide()$data[1:3,1:8]
     ## # A tibble: 3 × 8
     ##   protein_Id  peptide_Id  A_V1  A_V2  A_V3  A_V4  B_V1  B_V2
     ##   <chr>       <chr>      <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
-    ## 1 0EfVhX~0087 ahQLlQY7    26.9  25.2  26.1  25.2  26.1  26.2
-    ## 2 0EfVhX~0087 dJkdz7so    NA    16.1  14.7  NA    25.7  23.9
-    ## 3 0EfVhX~0087 ITLb4x1q    19.4  NA    18.2  18.9  28.9  27.3
+    ## 1 0EfVhX~0087 ahQLlQY7    28.5  26.4  25.4  26.6  32.2  31.0
+    ## 2 0EfVhX~0087 dJkdz7so    22.2  21.7  19.0  20.1  27.1  27.6
+    ## 3 0EfVhX~0087 ITLb4x1q    NA    22.7  20.2  22.9  28.8  28.7
 
 ### Visualization of not normalized data
 
@@ -100,6 +100,8 @@ protein intensity.
 lfqplotter$missingness_histogram()
 ```
 
+    ## Warning: Groups with fewer than two data points have been dropped.
+
 ![Intensity distribution of proteins depending on \# of missing
 values](QualityControlAndSampleSizeEstimation_files/figure-html/missingnessHist-1.png)
 
@@ -117,11 +119,11 @@ prolfqua::format_table( stats$stats_quantiles()$wide, paste0("quantile of ",stat
 
 | probs |         A |      All |         B |      Ctrl |
 |------:|----------:|---------:|----------:|----------:|
-|  0.10 | 0.3426819 | 1.527052 | 0.2939349 | 0.2776198 |
-|  0.25 | 0.6036974 | 3.256445 | 0.6206895 | 0.5313911 |
-|  0.50 | 0.9342297 | 4.275625 | 0.8069387 | 0.8583059 |
-|  0.75 | 1.2563478 | 4.979931 | 1.0825495 | 1.0868079 |
-|  0.90 | 1.3343174 | 5.613875 | 1.5380522 | 1.5101422 |
+|  0.10 | 0.4693907 | 0.842111 | 0.2776198 | 0.4845162 |
+|  0.25 | 0.7384788 | 0.935620 | 0.5313911 | 0.6590268 |
+|  0.50 | 0.9381310 | 1.103362 | 0.8547067 | 0.9869512 |
+|  0.75 | 1.4535223 | 1.465203 | 1.2928411 | 1.2724419 |
+|  0.90 | 1.6026367 | 2.499961 | 1.6495366 | 1.5319351 |
 
 quantile of sd
 
@@ -235,11 +237,11 @@ prolfqua::format_table(stats$stats_quantiles()$wide, "Standard deviations")
 
 | probs |         A |      All |         B |      Ctrl |
 |------:|----------:|---------:|----------:|----------:|
-|  0.10 | 0.4939361 | 1.873711 | 0.6137534 | 0.5459301 |
-|  0.25 | 1.1912848 | 2.899245 | 0.9670949 | 0.8536917 |
-|  0.50 | 1.3592962 | 4.010474 | 1.4009208 | 1.0511466 |
-|  0.75 | 2.1016002 | 5.137076 | 1.9340965 | 1.4177795 |
-|  0.90 | 3.2345637 | 6.628333 | 2.4342805 | 1.5386551 |
+|  0.10 | 0.7456273 | 1.137786 | 0.4300077 | 0.7493718 |
+|  0.25 | 1.0229597 | 1.453483 | 0.6347183 | 1.0283841 |
+|  0.50 | 1.5764336 | 1.707414 | 0.8939939 | 1.2766130 |
+|  0.75 | 2.2614407 | 2.507742 | 1.3029904 | 1.6742759 |
+|  0.90 | 3.3500866 | 2.833818 | 1.7345377 | 3.0780445 |
 
 Standard deviations
 
@@ -299,11 +301,6 @@ dataset.](QualityControlAndSampleSizeEstimation_files/figure-html/plot_sd_ecdf-1
 Empirical cumulative density function of the standard deviation for all
 the proteins in the dataset.
 
-The table indicates that for this kind of data - if a two-fold change
-for 90% of all the proteins should be accurately quantified with a power
-of 0.8 (at 0.05 significance level) one would need to have 10 samples in
-each group.
-
 ``` r
 sampleSize <- stats$power_t_test_quantiles() |> 
   dplyr::filter(group_ != "All")
@@ -312,23 +309,28 @@ prolfqua::format_table(sampleSize, "Sample sizes. delta - Effect size, N - sampl
 
 | group\_ | probs | quantiles | sdtrimmed |    N_exact |   N | delta |
 |:--------|------:|----------:|----------:|-----------:|----:|------:|
-| A       |  0.10 | 0.4939361 | 0.4939361 |  12.042439 |  13 |  0.59 |
-| A       |  0.25 | 1.1912848 | 1.1912848 |  64.972223 |  65 |  0.59 |
-| A       |  0.50 | 1.3592962 | 1.3592962 |  84.293618 |  85 |  0.59 |
-| A       |  0.75 | 2.1016002 | 2.1016002 | 200.139462 | 201 |  0.59 |
-| A       |  0.90 | 3.2345637 | 3.2345637 | 472.770034 | 473 |  0.59 |
-| A       |  0.10 | 0.4939361 | 0.4939361 |   4.999623 |   5 |  1.00 |
-| A       |  0.25 | 1.1912848 | 1.1912848 |  23.278143 |  24 |  1.00 |
-| A       |  0.50 | 1.3592962 | 1.3592962 |  29.995839 |  30 |  1.00 |
-| A       |  0.75 | 2.1016002 | 2.1016002 |  70.306030 |  71 |  1.00 |
-| A       |  0.90 | 3.2345637 | 3.2345637 | 165.202147 | 166 |  1.00 |
-| A       |  0.10 | 0.4939361 | 0.4939361 |   2.394022 |   3 |  2.00 |
-| A       |  0.25 | 1.1912848 | 1.1912848 |   6.681135 |   7 |  2.00 |
-| A       |  0.50 | 1.3592962 | 1.3592962 |   8.330305 |   9 |  2.00 |
-| A       |  0.75 | 2.1016002 | 2.1016002 |  18.344931 |  19 |  2.00 |
-| A       |  0.90 | 3.2345637 | 3.2345637 |  42.041350 |  43 |  2.00 |
+| A       |  0.10 | 0.7456273 | 0.7456273 |  26.067396 |  27 |  0.59 |
+| A       |  0.25 | 1.0229597 | 1.0229597 |  48.169527 |  49 |  0.59 |
+| A       |  0.50 | 1.5764336 | 1.5764336 | 113.037278 | 114 |  0.59 |
+| A       |  0.75 | 2.2614407 | 2.2614407 | 231.588056 | 232 |  0.59 |
+| A       |  0.90 | 3.3500866 | 3.3500866 | 507.073092 | 508 |  0.59 |
+| A       |  0.10 | 0.7456273 | 0.7456273 |   9.787526 |  10 |  1.00 |
+| A       |  0.25 | 1.0229597 | 1.0229597 |  17.441386 |  18 |  1.00 |
+| A       |  0.50 | 1.5764336 | 1.5764336 |  39.994597 |  40 |  1.00 |
+| A       |  0.75 | 2.2614407 | 2.2614407 |  81.251740 |  82 |  1.00 |
+| A       |  0.90 | 3.3500866 | 3.3500866 | 177.142713 | 178 |  1.00 |
+| A       |  0.10 | 0.7456273 | 0.7456273 |   3.461065 |   4 |  2.00 |
+| A       |  0.25 | 1.0229597 | 1.0229597 |   5.264605 |   6 |  2.00 |
+| A       |  0.50 | 1.5764336 | 1.5764336 |  10.802965 |  11 |  2.00 |
+| A       |  0.75 | 2.2614407 | 2.2614407 |  21.074901 |  22 |  2.00 |
+| A       |  0.90 | 3.3500866 | 3.3500866 |  45.025108 |  46 |  2.00 |
 
 Sample sizes. delta - Effect size, N - samplesize
+
+The table indicates that for this kind of data - if a two-fold change
+for 90% of all the proteins should be accurately quantified with a power
+of 0.8 (at 0.05 significance level) one would need to have 178 samples
+in each group.
 
 The table summarises visually how many samples are needed for different
 expected differences (in log2-scale) and different portions of all
@@ -358,14 +360,14 @@ stats$stats() |> head()
 ```
 
     ## # A tibble: 6 × 11
-    ##   protein_Id  peptide_Id group_ nrReplicates nrMeasured nrNAs    sd    var
-    ##   <chr>       <chr>      <chr>         <int>      <int> <int> <dbl>  <dbl>
-    ## 1 0EfVhX~0087 ITLb4x1q   A                 4          3     1 2.36  5.56  
-    ## 2 0EfVhX~0087 ahQLlQY7   A                 4          4     0 1.27  1.61  
-    ## 3 0EfVhX~0087 dJkdz7so   A                 4          2     2 1.71  2.91  
-    ## 4 7cbcrd~5725 D5dQ4nKk   A                 4          4     0 1.31  1.71  
-    ## 5 9VUkAq~4703 eIC06D7g   A                 4          4     0 1.77  3.13  
-    ## 6 BEJI92~5282 HBkZvdhT   A                 4          2     2 0.283 0.0800
+    ##   protein_Id  peptide_Id group_ nrReplicates nrMeasured nrNAs    sd   var
+    ##   <chr>       <chr>      <chr>         <int>      <int> <int> <dbl> <dbl>
+    ## 1 0EfVhX~0087 ITLb4x1q   A                 4          3     1 1.65  2.73 
+    ## 2 0EfVhX~0087 ahQLlQY7   A                 4          4     0 0.942 0.888
+    ## 3 0EfVhX~0087 dJkdz7so   A                 4          4     0 1.59  2.52 
+    ## 4 7cbcrd~5725 D5dQ4nKk   A                 4          4     0 1.04  1.08 
+    ## 5 9VUkAq~4703 eIC06D7g   A                 4          3     1 1.39  1.93 
+    ## 6 BEJI92~5282 HBkZvdhT   A                 4          3     1 1.03  1.06 
     ## # ℹ 3 more variables: meanAbundance <dbl>, medianAbundance <dbl>,
     ## #   interaction <chr>
 
@@ -383,13 +385,13 @@ prolfqua::format_table(x[1:7,], caption = "Sample size for each protein")
 
 | protein_Id | peptide_Id | group\_ | nrReplicates | nrMeasured | nrNAs | sd | var | meanAbundance | medianAbundance | interaction | delta | N_exact | N |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|:---|---:|---:|---:|
-| JcKVfU~9653 | 9LMQBevj | A | 4 | 4 | 0 | 5.036749 | 25.368845 | 44.64600 | 43.41979 | group_A | 1 | 399.19666 | 400 |
-| JcKVfU~9653 | sxCTNN1v | A | 4 | 4 | 0 | 3.868930 | 14.968616 | 42.89034 | 41.27921 | group_A | 1 | 235.93794 | 236 |
-| HvIpHG~9079 | opjydeWJ | A | 4 | 3 | 1 | 3.508539 | 12.309845 | 16.82195 | 16.25812 | group_A | 1 | 194.20203 | 195 |
-| JcKVfU~9653 | PxGWyMJ2 | A | 4 | 4 | 0 | 2.960589 | 8.765085 | 32.35269 | 31.55814 | group_A | 1 | 138.55912 | 139 |
-| JcKVfU~9653 | JLyXRwSB | A | 4 | 4 | 0 | 2.885081 | 8.323693 | 43.85650 | 42.96309 | group_A | 1 | 131.63061 | 132 |
-| 0EfVhX~0087 | ITLb4x1q | A | 4 | 3 | 1 | 2.357804 | 5.559240 | 17.87984 | 18.35806 | group_A | 1 | 88.23833 | 89 |
-| Fl4JiV~8625 | KpyeEoiy | A | 4 | 4 | 0 | 2.127148 | 4.524760 | 20.13361 | 19.88787 | group_A | 1 | 72.00166 | 73 |
+| JcKVfU~9653 | PxGWyMJ2 | A | 4 | 4 | 0 | 5.137918 | 26.398202 | 42.72761 | 43.02208 | group_A | 1 | 415.35519 | 416 |
+| JcKVfU~9653 | JLyXRwSB | A | 4 | 4 | 0 | 4.733966 | 22.410431 | 47.36502 | 48.54939 | group_A | 1 | 352.75648 | 353 |
+| CGzoYe~2147 | mjHSHhoe | A | 4 | 4 | 0 | 3.806193 | 14.487107 | 36.57072 | 37.36518 | group_A | 1 | 228.37948 | 229 |
+| JcKVfU~9653 | sxCTNN1v | A | 4 | 4 | 0 | 3.154612 | 9.951579 | 32.31884 | 33.18996 | group_A | 1 | 157.18365 | 158 |
+| JcKVfU~9653 | zYlugPP9 | A | 4 | 4 | 0 | 2.938960 | 8.637486 | 28.15056 | 26.97787 | group_A | 1 | 136.55621 | 137 |
+| JcKVfU~9653 | PxFbkh7d | A | 4 | 4 | 0 | 2.555797 | 6.532097 | 34.92933 | 35.81244 | group_A | 1 | 103.50848 | 104 |
+| JcKVfU~9653 | 9LMQBevj | A | 4 | 4 | 0 | 2.367080 | 5.603067 | 35.75243 | 35.78227 | group_A | 1 | 88.92622 | 89 |
 
 Sample size for each protein
 
@@ -428,16 +430,16 @@ prolfqua::format_table(fdr_quantiles, "FDR planning: samples per group by SD qua
 
 | group\_ | probs | quantiles | sdtrimmed |    N_exact |      N | delta |
 |:--------|------:|----------:|----------:|-----------:|-------:|------:|
-| A       |  0.10 | 0.4939361 | 0.4939361 |   2972.916 |   2973 |  0.05 |
-| A       |  0.25 | 1.1912848 | 1.1912848 |  17281.801 |  17282 |  0.05 |
-| A       |  0.50 | 1.3592962 | 1.3592962 |  22499.477 |  22500 |  0.05 |
-| A       |  0.75 | 2.1016002 | 2.1016002 |  53779.669 |  53780 |  0.05 |
-| A       |  0.90 | 3.2345637 | 3.2345637 | 127390.902 | 127391 |  0.05 |
-| A       |  0.10 | 0.4939361 | 0.4939361 |    744.986 |    745 |  0.10 |
-| A       |  0.25 | 1.1912848 | 1.1912848 |   4322.206 |   4323 |  0.10 |
-| A       |  0.50 | 1.3592962 | 1.3592962 |   5626.625 |   5627 |  0.10 |
-| A       |  0.75 | 2.1016002 | 2.1016002 |  13446.673 |  13447 |  0.10 |
-| A       |  0.90 | 3.2345637 | 3.2345637 |  31849.481 |  31850 |  0.10 |
+| A       |  0.10 | 0.7456273 | 0.7456273 |   6771.622 |   6772 |  0.05 |
+| A       |  0.25 | 1.0229597 | 1.0229597 |  12743.709 |  12744 |  0.05 |
+| A       |  0.50 | 1.5764336 | 1.5764336 |  30261.047 |  30262 |  0.05 |
+| A       |  0.75 | 2.2614407 | 2.2614407 |  62270.987 |  62271 |  0.05 |
+| A       |  0.90 | 3.3500866 | 3.3500866 | 136652.797 | 136653 |  0.05 |
+| A       |  0.10 | 0.7456273 | 0.7456273 |   1694.661 |   1695 |  0.10 |
+| A       |  0.25 | 1.0229597 | 1.0229597 |   3187.683 |   3188 |  0.10 |
+| A       |  0.50 | 1.5764336 | 1.5764336 |   7567.017 |   7568 |  0.10 |
+| A       |  0.75 | 2.2614407 | 2.2614407 |  15569.502 |  15570 |  0.10 |
+| A       |  0.90 | 3.3500866 | 3.3500866 |  34164.954 |  34165 |  0.10 |
 
 FDR planning: samples per group by SD quantile
 
@@ -462,13 +464,13 @@ pilot_plan[c("N", "power_achieved", "var_prior", "df_prior", "n_features_used")]
     ## [1] NA
     ## 
     ## $power_achieved
-    ## [1] 0.005394878
+    ## [1] 0.005718926
     ## 
     ## $var_prior
-    ## [1] 2.139561
+    ## [1] 2.025205
     ## 
     ## $df_prior
-    ## [1] 8.018024
+    ## [1] 3.997282
     ## 
     ## $n_features_used
     ## [1] 28
@@ -541,7 +543,7 @@ sessionInfo()
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
     ##  [4] farver_2.1.2          S7_1.0.1              fastmap_1.2.0        
     ##  [7] promises_1.5.0        digest_0.6.39         mime_0.13            
-    ## [10] prolfqua_1.20.0       lifecycle_1.0.5       cluster_2.1.8.3      
+    ## [10] prolfqua_1.21.0       lifecycle_1.0.5       cluster_2.1.8.3      
     ## [13] statmod_1.5.2         magrittr_2.0.5        compiler_4.6.2       
     ## [16] rlang_1.3.0           sass_0.5.0            tools_4.6.2          
     ## [19] utf8_1.2.6            yaml_2.3.12           data.table_1.18.6.1  

@@ -134,8 +134,8 @@ The objects of this class are cloneable with this method.
 istar <- prolfqua::sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
+#> build_lfqdata: added 30 rows with NA response for feature and sample combinations absent from the input.
 data <- istar$data |> dplyr::filter(protein_Id %in% sample(protein_Id, 100))
 lfqdata <- LFQData$new(data, istar$config)
 lfqTrans <- transform_lfqdata(lfqdata$clone(), "robscale")

@@ -47,19 +47,19 @@ Other LFQData:
 istar <- sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
+#> build_lfqdata: added 30 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(istar$data, istar$config)
 lfqdata
 #> LFQData: 12 samples
 #> Response: abundance (transformed) 
 #> Hierarchy: protein_Id 10, peptide_Id 28 
 #> Samples per group_: A 4, B 4, Ctrl 4
-#> Response range: 13.8 to 48.5; missing 36 of 336 (10.7%)
+#> Response range: 14.3 to 46.3; missing 30 of 336 (8.93%)
 #> Record: 1 steps; 0 failures and 0 other events; see settings() and provenance() 
 plot(lfqdata)
-#> Warning: Removed 36 rows containing non-finite outside the scale range
+#> Warning: Removed 30 rows containing non-finite outside the scale range
 #> (`stat_ydensity()`).
-#> Warning: Removed 36 rows containing non-finite outside the scale range
+#> Warning: Removed 30 rows containing non-finite outside the scale range
 #> (`stat_summary()`).
 ```

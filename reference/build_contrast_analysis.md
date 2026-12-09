@@ -401,8 +401,8 @@ head(fa_deqms$get_contrasts())
 istar_pep <- sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
+#> build_lfqdata: added 30 rows with NA response for feature and sample combinations absent from the input.
 lfqdata_pep <- LFQData$new(istar_pep$data, istar_pep$config)
 
 fa_lmer <- build_contrast_analysis(
@@ -414,40 +414,38 @@ fa_lmer <- build_contrast_analysis(
 #> boundary (singular) fit: see help('isSingular')
 #> boundary (singular) fit: see help('isSingular')
 #> boundary (singular) fit: see help('isSingular')
-#> boundary (singular) fit: see help('isSingular')
-#> boundary (singular) fit: see help('isSingular')
 #> Warning: build_model: 4 fit failed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): Error: grouping factors must have > 1 sampled level
 #> See provenance().
-#> build_model: 5 fit singular (e.g. 0EfVhX~0087, Fl4JiV~8625, HvIpHG~9079, JcKVfU~9653, SGIVBl~5782): coefficients not estimable or fewer than 2 residual df
-#> build_model: 32 responses dropped (e.g. 0EfVhX~0087, BEJI92~5282, Fl4JiV~8625, HvIpHG~9079, SGIVBl~5782): NA response (missing observation) left out of the fit
+#> build_model: 3 fit singular (e.g. BEJI92~5282, JcKVfU~9653, SGIVBl~5782): coefficients not estimable or fewer than 2 residual df
+#> build_model: 20 responses dropped (e.g. 0EfVhX~0087, BEJI92~5282, Fl4JiV~8625, HvIpHG~9079, JcKVfU~9653, ...): NA response (missing observation) left out of the fit
 #> See provenance().
 head(fa_lmer$get_contrasts())
 #> # A tibble: 6 × 16
 #>   model_name  estimate_type protein_Id  contrast  estimate avg_abundance
 #>   <chr>       <chr>         <chr>       <chr>        <dbl>         <dbl>
-#> 1 lmer_nested observed      0EfVhX~0087 A_vs_Ctrl    0.367          20.5
-#> 2 lmer_nested observed      BEJI92~5282 A_vs_Ctrl    4.27           18.9
-#> 3 lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl   -0.476          21.0
-#> 4 lmer_nested observed      HvIpHG~9079 A_vs_Ctrl   -5.44           21.4
-#> 5 lmer_nested observed      JcKVfU~9653 A_vs_Ctrl   -2.14           33.7
-#> 6 lmer_nested observed      SGIVBl~5782 A_vs_Ctrl    0.444          26.1
+#> 1 lmer_nested observed      0EfVhX~0087 A_vs_Ctrl   -1.59           24.0
+#> 2 lmer_nested observed      BEJI92~5282 A_vs_Ctrl   -0.452          19.9
+#> 3 lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl    0.949          24.3
+#> 4 lmer_nested observed      HvIpHG~9079 A_vs_Ctrl    0.355          23.9
+#> 5 lmer_nested observed      JcKVfU~9653 A_vs_Ctrl    0.122          34.2
+#> 6 lmer_nested observed      SGIVBl~5782 A_vs_Ctrl   -0.717          22.3
 #> # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <dbl>,
 #> #   std.error <dbl>, statistic <dbl>, df <dbl>, p.value <dbl>, conf.low <dbl>,
 #> #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
 
 fa_ropeca <- build_contrast_analysis(lfqdata_pep, "~ group_", contrasts, method = "ropeca_nested")
-#> build_model: 36 responses dropped (e.g. 0EfVhX~0087~ITLb4x1q, 0EfVhX~0087~ahQLlQY7, 0EfVhX~0087~dJkdz7so, 7cbcrd~5725~D5dQ4nKk, 9VUkAq~4703~eIC06D7g, ...): NA response (missing observation) left out of the fit
+#> build_model: 30 responses dropped (e.g. 0EfVhX~0087~ITLb4x1q, 7cbcrd~5725~D5dQ4nKk, 9VUkAq~4703~eIC06D7g, BEJI92~5282~HBkZvdhT, BEJI92~5282~qQ1GK8Un, ...): NA response (missing observation) left out of the fit
 #> See provenance().
 head(fa_ropeca$get_contrasts())
 #> # A tibble: 6 × 14
-#>   model_name    estimate_type protein_Id contrast avg_abundance estimate     FDR
-#>   <chr>         <chr>         <chr>      <chr>            <dbl>    <dbl>   <dbl>
-#> 1 ropeca_nested observed      0EfVhX~00… A_vs_Ct…          19.3   -0.988 1.93e-1
-#> 2 ropeca_nested observed      7cbcrd~57… A_vs_Ct…          23.7   11.8   3.88e-5
-#> 3 ropeca_nested observed      9VUkAq~47… A_vs_Ct…          22.7   -9.25  4.22e-6
-#> 4 ropeca_nested observed      BEJI92~52… A_vs_Ct…          19.0    3.74  1.86e-3
-#> 5 ropeca_nested observed      CGzoYe~21… A_vs_Ct…          27.2   -5.84  5.23e-5
-#> 6 ropeca_nested observed      DoWup2~58… A_vs_Ct…          21.6    4.41  1.18e-6
+#>   model_name    estimate_type protein_Id  contrast  avg_abundance estimate   FDR
+#>   <chr>         <chr>         <chr>       <chr>             <dbl>    <dbl> <dbl>
+#> 1 ropeca_nested observed      0EfVhX~0087 A_vs_Ctrl          22.5   -1.62  0.109
+#> 2 ropeca_nested observed      7cbcrd~5725 A_vs_Ctrl          18.0    3.56  0.109
+#> 3 ropeca_nested observed      9VUkAq~4703 A_vs_Ctrl          25.0   -0.245 0.998
+#> 4 ropeca_nested observed      BEJI92~5282 A_vs_Ctrl          19.9   -0.465 0.998
+#> 5 ropeca_nested observed      CGzoYe~2147 A_vs_Ctrl          34.6    0.221 0.998
+#> 6 ropeca_nested observed      DoWup2~5896 A_vs_Ctrl          20.4    0.136 0.998
 #> # ℹ 7 more variables: statistic <dbl>, std.error <dbl>, df <int>,
 #> #   p.value <dbl>, conf.low <dbl>, conf.high <dbl>, sigma <dbl>
 

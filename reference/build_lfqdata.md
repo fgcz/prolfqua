@@ -88,7 +88,7 @@ Other configuration:
 data <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)$data
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
 data$sampleName <- NULL
 set.seed(1234)
 

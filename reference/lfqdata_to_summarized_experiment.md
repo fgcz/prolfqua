@@ -48,8 +48,8 @@ Other LFQData:
 istar <- prolfqua::sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
+#> build_lfqdata: added 30 rows with NA response for feature and sample combinations absent from the input.
 data <- istar$data
 lfqdata <- LFQData$new(data, istar$config)
 lfqdata$data_wide()
@@ -57,16 +57,16 @@ lfqdata$data_wide()
 #> # A tibble: 28 × 14
 #>    protein_Id peptide_Id  A_V1  A_V2  A_V3  A_V4  B_V1  B_V2  B_V3  B_V4 Ctrl_V1
 #>    <chr>      <chr>      <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>   <dbl>
-#>  1 0EfVhX~00… ITLb4x1q    19.4  NA    18.2  18.9  28.9  27.3  29.9  30.4    20.1
-#>  2 0EfVhX~00… ahQLlQY7    26.9  25.2  26.1  25.2  26.1  26.2  24.5  NA      23.7
-#>  3 0EfVhX~00… dJkdz7so    NA    16.1  14.7  NA    25.7  23.9  25.5  25.1    NA  
-#>  4 7cbcrd~57… D5dQ4nKk    30.4  30.4  29.6  27.8  NA    21.6  20.9  21.0    18.8
-#>  5 9VUkAq~47… eIC06D7g    17.1  17.3  19.0  18.8  16.4  NA    17.4  17.5    25.8
-#>  6 BEJI92~52… HBkZvdhT    18.1  17.9  NA    NA    19.1  19.2  18.7  18.7    NA  
-#>  7 BEJI92~52… qQ1GK8Un    21.7  24.0  24.7  24.8  28.6  25.8  26.2  24.0    16.0
-#>  8 CGzoYe~21… mjHSHhoe    24.1  24.2  25.0  23.8  NA    31.3  31.1  31.1    28.4
-#>  9 DoWup2~58… KVUnZ6oZ    24.2  24.4  23.3  23.4  18.4  18.5  18.4  17.7    19.2
-#> 10 Fl4JiV~86… GsUIOl6Q    20.2  20.1  20.3  NA    25.0  25.5  24.9  25.1    17.5
+#>  1 0EfVhX~00… ITLb4x1q    NA    22.7  20.2  22.9  28.8  28.7  29.5  28.1    NA  
+#>  2 0EfVhX~00… ahQLlQY7    28.5  26.4  25.4  26.6  32.2  31.0  33.0  31.5    28.2
+#>  3 0EfVhX~00… dJkdz7so    22.2  21.7  19.0  20.1  27.1  27.6  29.3  27.2    23.6
+#>  4 7cbcrd~57… D5dQ4nKk    19.7  20.7  19.4  19.2  14.3  17.2  NA    NA      NA  
+#>  5 9VUkAq~47… eIC06D7g    NA    25.5  23.8  25.3  25.8  25.6  25.3  28.1    24.5
+#>  6 BEJI92~52… HBkZvdhT    19.9  20.0  18.3  NA    19.6  19.2  18.7  19.2    21.4
+#>  7 BEJI92~52… qQ1GK8Un    19.9  18.3  NA    21.4  NA    20.2  20.2  20.1    20.8
+#>  8 CGzoYe~21… mjHSHhoe    33.8  35.1  34.4  35.5  34.5  34.3  34.4  35.5    34.1
+#>  9 DoWup2~58… KVUnZ6oZ    NA    19.7  21.3  NA    20.5  19.9  NA    18.2    21.0
+#> 10 Fl4JiV~86… GsUIOl6Q    NA    21.0  21.1  24.0  21.0  20.9  NA    NA      19.6
 #> # ℹ 18 more rows
 #> # ℹ 3 more variables: Ctrl_V2 <dbl>, Ctrl_V3 <dbl>, Ctrl_V4 <dbl>
 #> 

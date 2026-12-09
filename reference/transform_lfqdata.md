@@ -118,8 +118,8 @@ Other LFQData:
 sim <- sim_lfq_data(level = "peptide", n_proteins = 20)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> build_lfqdata: added 110 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
+#> build_lfqdata: added 114 rows with NA response for feature and sample combinations absent from the input.
 lfqdata <- LFQData$new(sim$data, sim$config)
 normalized <- transform_lfqdata(lfqdata, "robscale")
 normalized$response()

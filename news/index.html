@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,18 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.21.0" id="prolfqua-1210">prolfqua 1.21.0<a class="anchor" aria-label="anchor" href="#prolfqua-1210"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-21-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-21-0"></a></h3>
+<ul><li>
+<code>sim_lfq_data(level = "peptide")</code> drew each peptide’s abundance anew in every group, so the peptides of a protein without fold change differed between the groups: after median polish, <code>lm</code> gave p &lt; 0.05 for 72% of these null proteins. Each peptide now has one abundance, shifted by its protein’s fold changes, and the null proteins reject at about the nominal rate. Simulated peptide data change, and with them the examples and vignettes built on them.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> of the analyses on limma models left out a protein with an empty group, although <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> reports its estimable coefficients; it now lists their covariance.</li>
+<li>limma moderation: a protein without residual variance stayed out of the prior but still added its residual degrees of freedom to the pooled degrees of freedom that cap the total degrees of freedom of the other proteins. It no longer does; with a large prior the other proteins’ p-values changed in the fourth significant digit.</li>
+<li>Vignette “Quality control and sample size estimation”: the number of samples for a two-fold change at 90% of the proteins is read from its table (178 for this simulation); the text stated 10, also with the former simulation (166).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.20.0" id="prolfqua-1200">prolfqua 1.20.0<a class="anchor" aria-label="anchor" href="#prolfqua-1200"></a></h2>
 <p>Estimates refit at the limit of detection carry the uncertainty of the LOD in their standard errors: under the null the <code>_impute</code> methods reject at the nominal rate or below, where the rescue rejected 17-27% of its contrasts.</p>

@@ -267,8 +267,8 @@ The objects of this class are cloneable with this method.
 istar <- prolfqua::sim_lfq_data(level = "peptide")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> build_lfqdata: added 36 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
+#> build_lfqdata: added 30 rows with NA response for feature and sample combinations absent from the input.
 
 data <- istar$data
 lfqdata <- LFQData$new(data, istar$config)
@@ -299,32 +299,32 @@ sum$hierarchy_counts_sample("wide")
 #> # A tibble: 12 × 3
 #>    sampleName protein_Id peptide_Id
 #>    <chr>           <int>      <int>
-#>  1 A_V1               10         23
+#>  1 A_V1                8         24
 #>  2 A_V2               10         26
-#>  3 A_V3               10         25
-#>  4 A_V4               10         23
-#>  5 B_V1                8         26
-#>  6 B_V2                9         26
-#>  7 B_V3               10         27
-#>  8 B_V4               10         26
-#>  9 Ctrl_V1            10         24
-#> 10 Ctrl_V2            10         25
-#> 11 Ctrl_V3             9         24
-#> 12 Ctrl_V4            10         25
+#>  3 A_V3               10         26
+#>  4 A_V4                9         25
+#>  5 B_V1               10         25
+#>  6 B_V2               10         27
+#>  7 B_V3                8         25
+#>  8 B_V4                9         26
+#>  9 Ctrl_V1             9         23
+#> 10 Ctrl_V2             8         25
+#> 11 Ctrl_V3            10         28
+#> 12 Ctrl_V4             9         26
 sum$hierarchy_counts_sample("long")
 #> # A tibble: 24 × 3
 #>    sampleName key           nr
 #>    <chr>      <chr>      <int>
-#>  1 A_V1       protein_Id    10
-#>  2 A_V1       peptide_Id    23
+#>  1 A_V1       protein_Id     8
+#>  2 A_V1       peptide_Id    24
 #>  3 A_V2       protein_Id    10
 #>  4 A_V2       peptide_Id    26
 #>  5 A_V3       protein_Id    10
-#>  6 A_V3       peptide_Id    25
-#>  7 A_V4       protein_Id    10
-#>  8 A_V4       peptide_Id    23
-#>  9 B_V1       protein_Id     8
-#> 10 B_V1       peptide_Id    26
+#>  6 A_V3       peptide_Id    26
+#>  7 A_V4       protein_Id     9
+#>  8 A_V4       peptide_Id    25
+#>  9 B_V1       protein_Id    10
+#> 10 B_V1       peptide_Id    25
 #> # ℹ 14 more rows
 sum$plot_hierarchy_counts_sample()
 
@@ -333,19 +333,19 @@ sum$plot_hierarchy_counts_sample()
 tmp <- sum$interaction_missing_stats()
 
 sum$missingness_per_group()
-#> # A tibble: 3 × 6
-#>   group_ nrReplicates   `0`   `1`   `2`   `3`
-#>   <chr>         <int> <int> <int> <int> <int>
-#> 1 A                 4    19     5     2     2
-#> 2 B                 4    21     7    NA    NA
-#> 3 Ctrl              4    17     8     3    NA
+#> # A tibble: 3 × 5
+#>   group_ nrReplicates   `0`   `1`   `2`
+#>   <chr>         <int> <int> <int> <int>
+#> 1 A                 4    18     9     1
+#> 2 B                 4    21     5     2
+#> 3 Ctrl              4    20     6     2
 sum$missingness_per_group_cumsum()
-#> # A tibble: 3 × 6
-#>   group_ nrReplicates   `0`   `1`   `2`   `3`
-#>   <chr>         <int> <int> <int> <int> <int>
-#> 1 A                 4    19    24    26    28
-#> 2 B                 4    21    28    NA    NA
-#> 3 Ctrl              4    17    25    28    NA
+#> # A tibble: 3 × 5
+#>   group_ nrReplicates   `0`   `1`   `2`
+#>   <chr>         <int> <int> <int> <int>
+#> 1 A                 4    18    27    28
+#> 2 B                 4    21    26    28
+#> 3 Ctrl              4    20    26    28
 sum$plot_missingness_per_group()
 
 sum$plot_missingness_per_group_cumsum()
@@ -356,16 +356,16 @@ sum$percentage_abundance()
 #> # A tibble: 112 × 15
 #>    protein_Id  peptide_Id group_ nrReplicates nrMeasured nrNAs    sd   var
 #>    <chr>       <chr>      <chr>         <int>      <int> <int> <dbl> <dbl>
-#>  1 BEJI92~5282 HBkZvdhT   All              12          8     4  1.35  1.82
-#>  2 DoWup2~5896 KVUnZ6oZ   All              12         12     0  2.55  6.48
-#>  3 Fl4JiV~8625 KpyeEoiy   All              12         10     2  1.30  1.68
-#>  4 0EfVhX~0087 dJkdz7so   All              12          9     3  4.36 19.0 
-#>  5 Fl4JiV~8625 fv2Ck8hz   All              12          8     4  4.31 18.6 
-#>  6 9VUkAq~4703 eIC06D7g   All              12         11     1  4.97 24.7 
-#>  7 Fl4JiV~8625 GsUIOl6Q   All              12         10     2  3.29 10.8 
-#>  8 HvIpHG~9079 opjydeWJ   All              12         10     2  3.16  9.99
-#>  9 SGIVBl~5782 03kMlNn1   All              12          9     3  1.24  1.53
-#> 10 BEJI92~5282 qQ1GK8Un   All              12         11     1  3.69 13.6 
+#>  1 7cbcrd~5725 D5dQ4nKk   All              12          8     4 2.29  5.24 
+#>  2 SGIVBl~5782 gyTlZxnW   All              12         10     2 0.814 0.662
+#>  3 BEJI92~5282 HBkZvdhT   All              12         11     1 0.865 0.748
+#>  4 BEJI92~5282 qQ1GK8Un   All              12         10     2 0.948 0.899
+#>  5 DoWup2~5896 KVUnZ6oZ   All              12          7     5 1.03  1.05 
+#>  6 SGIVBl~5782 DkJUzQFD   All              12         10     2 1.23  1.51 
+#>  7 Fl4JiV~8625 GsUIOl6Q   All              12          9     3 1.21  1.47 
+#>  8 SGIVBl~5782 03kMlNn1   All              12         10     2 0.827 0.684
+#>  9 HvIpHG~9079 lWjJPCzZ   All              12         11     1 1.96  3.84 
+#> 10 Fl4JiV~8625 wajUl0YS   All              12         12     0 0.897 0.805
 #> # ℹ 102 more rows
 #> # ℹ 7 more variables: meanAbundance <dbl>, medianAbundance <dbl>,
 #> #   interaction <chr>, id <int>, abundance_percent <dbl>,

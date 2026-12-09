@@ -170,7 +170,7 @@ hist(res$p.value, breaks = 20)
 pep <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
 lfq_pep <- LFQData$new(pep$data, pep$config)
 mod_lmer <- build_model(lfq_pep, "~ group_ + (1 | peptide_Id)", method = "lmer")
 #> Warning: build_model: 4 fit failed (e.g. 7cbcrd~5725, 9VUkAq~4703, CGzoYe~2147, DoWup2~5896): Error: grouping factors must have > 1 sampled level
@@ -182,12 +182,12 @@ head(nested_model_test(mod_lmer, mod_lm))
 #> # A tibble: 6 × 7
 #> # Record:   4 steps; 1 failures and 1 other events; see settings() and
 #> #   provenance()
-#>   protein_Id  test         statistic   df1   df2     p.value         FDR
-#>   <chr>       <chr>            <dbl> <dbl> <dbl>       <dbl>       <dbl>
-#> 1 0EfVhX~0087 LRT_boundary      10.6     1    NA  0.000573    0.000859  
-#> 2 7cbcrd~5725 LRT_boundary      NA      NA    NA NA          NA         
-#> 3 9VUkAq~4703 LRT_boundary      NA      NA    NA NA          NA         
-#> 4 BEJI92~5282 LRT_boundary      21.6     1    NA  0.00000166  0.00000998
-#> 5 CGzoYe~2147 LRT_boundary      NA      NA    NA NA          NA         
-#> 6 DoWup2~5896 LRT_boundary      NA      NA    NA NA          NA         
+#>   protein_Id  test         statistic   df1   df2   p.value       FDR
+#>   <chr>       <chr>            <dbl> <dbl> <dbl>     <dbl>     <dbl>
+#> 1 0EfVhX~0087 LRT_boundary   51.9        1    NA  2.97e-13  4.46e-13
+#> 2 7cbcrd~5725 LRT_boundary   NA         NA    NA NA        NA       
+#> 3 9VUkAq~4703 LRT_boundary   NA         NA    NA NA        NA       
+#> 4 BEJI92~5282 LRT_boundary    0.0206     1    NA  4.43e- 1  4.43e- 1
+#> 5 CGzoYe~2147 LRT_boundary   NA         NA    NA NA        NA       
+#> 6 DoWup2~5896 LRT_boundary   NA         NA    NA NA        NA       
 ```

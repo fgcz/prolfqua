@@ -3,10 +3,11 @@
 Simulated protein or peptide intensities with missing values that are
 more likely at low intensity, returned with a matching
 [AnalysisConfiguration](https://fgcz.github.io/prolfqua/reference/AnalysisConfiguration.md),
-ready for `LFQData$new()`. Protein abundances are log-normal and
-multiplied by group-specific fold changes for down-, up- and
-not-regulated proteins; at peptide level each protein gets a geometric
-number of peptides.
+ready for `LFQData$new()`. Protein abundances are log-normal and shifted
+by group-specific fold changes for down-, up- and not-regulated
+proteins; at peptide level each protein gets a geometric number of
+peptides, each with its own abundance, shifted by the protein's fold
+changes.
 
 ## Usage
 
@@ -89,18 +90,18 @@ stopifnot(nrow(xp$data) == nrow(x$data))
 pep <- sim_lfq_data(level = "peptide", n_proteins = 5)
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column
-#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, mean, N, avg_peptide_abd, Replicate.
-#> build_lfqdata: added 39 rows with NA response for feature and sample combinations absent from the input.
+#> build_lfqdata: dropped 6 unconfigured columns: average_prot_abundance, sd, avg_peptide_abd, mean, N, Replicate.
+#> build_lfqdata: added 49 rows with NA response for feature and sample combinations absent from the input.
 head(pep$data)
 #> # A tibble: 6 × 8
 #>   sample sampleName group_ protein_Id  peptide_Id abundance qValue nr_children
 #>   <chr>  <chr>      <chr>  <chr>       <chr>          <dbl>  <dbl>       <dbl>
-#> 1 A_V1   A_V1       A      0EfVhX~1732 4nKkahQL        15.6      0           1
-#> 2 A_V1   A_V1       A      0EfVhX~1732 4x1qdJkd        20.1      0           1
-#> 3 A_V1   A_V1       A      0EfVhX~1732 E5qEzbzN        21.9      0           1
-#> 4 A_V1   A_V1       A      0EfVhX~1732 PCzZHBkZ        22.8      0           1
-#> 5 A_V1   A_V1       A      0EfVhX~1732 TMcjZyZR        18.7      0           1
-#> 6 A_V1   A_V1       A      0EfVhX~1732 YQZQD5dQ        17.9      0           1
+#> 1 A_V1   A_V1       A      0EfVhX~1732 4nKkahQL        20.3      0           1
+#> 2 A_V1   A_V1       A      0EfVhX~1732 4x1qdJkd        28.6      0           1
+#> 3 A_V1   A_V1       A      0EfVhX~1732 E5qEzbzN        18.3      0           1
+#> 4 A_V1   A_V1       A      0EfVhX~1732 PCzZHBkZ        NA       NA          NA
+#> 5 A_V1   A_V1       A      0EfVhX~1732 TMcjZyZR        NA       NA          NA
+#> 6 A_V1   A_V1       A      0EfVhX~1732 YQZQD5dQ        NA       NA          NA
 two <- sim_lfq_data(design = "two_factor")
 #> `protein_Id`: columns `proteinID`, `idtype2` united with separator '~'.
 #> creating sampleName from file_name column

@@ -58,20 +58,18 @@ analyses <- lapply(names(facades), function(method) {
 })
 #> Warning: build_model: 8 fit failed (e.g. 2kfAGV~3196, f0Cvvj~0425, fylZqB~9801, GpgE28~7718, KVkccD~9390, ...): Error: grouping factors must have > 1 sampled level
 #> See provenance().
-#> Warning: build_model: 1 fit warning (e.g. joOg0p~8820): 'rlm' failed to converge in 20 steps
+#> Warning: build_model: 1 fit failed (e.g. f0Cvvj~0425): Error: rfit fit has fewer than 2 residual degrees of freedom
 #> See provenance().
-#> Warning: build_model: 1 fit failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts<-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels
-#> See provenance().
-#> build_model: 1 fit failed (e.g. joOg0p~8820~zzRiJpQz): Error in `contrasts<-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]): contrasts can be applied only to factors with 2 or more levels
+#> Warning: build_model: 1 fit warning (e.g. GpgE28~7718): 'rlm' failed to converge in 20 steps
 #> See provenance().
 names(analyses) <- names(facades)
 results <- lapply(analyses, function(fa) fa$get_contrasts())
 #> Warning: moderated_p_deqms_long: condition messages in 1/1 groups.
-#> contrast=A_vs_Ctrl (pseudoinverse used at -0.01585; neighborhood radius 1.6008;
-#> reciprocal condition number 0; There are other near singularities as well. 1)
+#> contrast=A_vs_Ctrl (pseudoinverse used at 1; neighborhood radius 1; reciprocal
+#> condition number 8.1468e-17)
 #> Warning: moderated_p_deqms_long: condition messages in 1/1 groups.
-#> contrast=A_vs_Ctrl (pseudoinverse used at -0.01585; neighborhood radius 1.6008;
-#> reciprocal condition number 0; There are other near singularities as well. 1)
+#> contrast=A_vs_Ctrl (pseudoinverse used at 1; neighborhood radius 1; reciprocal
+#> condition number 8.1468e-17)
 ```
 
 The warnings come from single proteins: `lmer_nested` cannot fit a
@@ -89,8 +87,8 @@ provenance(analyses$lmer_nested)[, c("call", "event", "n", "reason")]
 #>   call                    event                   n reason                      
 #>   <chr>                   <chr>               <int> <chr>                       
 #> 1 build_model             fit failed              8 Error: grouping factors mus…
-#> 2 build_model             fit singular           12 coefficients not estimable …
-#> 3 build_model             responses dropped      84 NA response (missing observ…
+#> 2 build_model             fit singular            8 coefficients not estimable …
+#> 3 build_model             responses dropped      74 NA response (missing observ…
 #> 4 build_contrast_analysis features not tested     8 absent from contrast A_vs_C…
 ```
 
@@ -133,24 +131,24 @@ knitr::kable(overview, row.names = FALSE)
 |:---|:---|---:|---:|:---|
 | binomial_firth_nested | nested | 20 | 0 | binomial_nested with Firth bias reduction |
 | binomial_nested | nested | 20 | 0 | quasibinomial model, peptide detection counts |
-| deqms | aggregated | 20 | 14 | limma with DEqMS peptide-count variance moderation |
-| deqms_voom | aggregated | 20 | 13 | deqms with vooma precision weights |
+| deqms | aggregated | 19 | 3 | limma with DEqMS peptide-count variance moderation |
+| deqms_voom | aggregated | 19 | 3 | deqms with vooma precision weights |
 | firth | aggregated | 20 | 0 | Firth logistic regression, protein detection |
-| hurdle_nested | nested | 20 | 14 | lm_impute intensity + binomial_firth_nested detection |
-| limma | aggregated | 20 | 14 | limma, empirical-Bayes moderated variances |
-| limma_impute | aggregated | 20 | 14 | limma with LOD imputation |
-| limma_voom | aggregated | 20 | 14 | limma with vooma precision weights |
-| limma_voom_impute | aggregated | 20 | 14 | limma_voom with LOD imputation |
-| limpa | aggregated | 20 | 12 | limma on limpa DPC-quantified proteins |
-| limpa_nested | nested | 20 | 12 | limpa, DPC quantification from peptides |
-| lm | aggregated | 20 | 14 | linear model per protein |
-| lm_impute | aggregated | 20 | 14 | lm; groups without observations imputed at the limit of detection (LOD) |
-| lmer_nested | nested | 12 | 5 | mixed model, peptide and sample random effects |
-| rfit | aggregated | 20 | 14 | rank-based regression (Rfit) |
-| rfit_impute | aggregated | 20 | 14 | rfit with LOD imputation |
-| rlm | aggregated | 20 | 14 | robust linear model (MASS::rlm) |
-| ropeca_nested | nested | 20 | 14 | peptide fold changes summarised per protein (ROPECA) |
-| ropecaV2_nested | nested | 20 | 16 | ROPECA with an exact, correlation-aware null for the median peptide z-score |
+| hurdle_nested | nested | 20 | 3 | lm_impute intensity + binomial_firth_nested detection |
+| limma | aggregated | 19 | 3 | limma, empirical-Bayes moderated variances |
+| limma_impute | aggregated | 20 | 3 | limma with LOD imputation |
+| limma_voom | aggregated | 19 | 3 | limma with vooma precision weights |
+| limma_voom_impute | aggregated | 20 | 3 | limma_voom with LOD imputation |
+| limpa | aggregated | 20 | 5 | limma on limpa DPC-quantified proteins |
+| limpa_nested | nested | 20 | 5 | limpa, DPC quantification from peptides |
+| lm | aggregated | 19 | 3 | linear model per protein |
+| lm_impute | aggregated | 20 | 3 | lm; groups without observations imputed at the limit of detection (LOD) |
+| lmer_nested | nested | 12 | 4 | mixed model, peptide and sample random effects |
+| rfit | aggregated | 18 | 3 | rank-based regression (Rfit) |
+| rfit_impute | aggregated | 20 | 3 | rfit with LOD imputation |
+| rlm | aggregated | 19 | 3 | robust linear model (MASS::rlm) |
+| ropeca_nested | nested | 19 | 4 | peptide fold changes summarised per protein (ROPECA) |
+| ropecaV2_nested | nested | 19 | 5 | ROPECA with an exact, correlation-aware null for the median peptide z-score |
 
 The detection models (`firth`, `binomial_nested`,
 `binomial_firth_nested`) test differences in how often a protein or its
@@ -199,26 +197,26 @@ knitr::kable(one, digits = 3)
 
 | method                | estimate | p.value |   FDR |
 |:----------------------|---------:|--------:|------:|
-| binomial_firth_nested |    0.000 |   1.000 | 1.000 |
-| binomial_nested       |    0.000 |   1.000 | 1.000 |
-| deqms                 |   -8.679 |   0.000 | 0.000 |
-| deqms_voom            |   -8.679 |   0.000 | 0.000 |
+| binomial_firth_nested |   -0.923 |   0.363 | 0.964 |
+| binomial_nested       |   -0.963 |   0.355 | 0.959 |
+| deqms                 |   -2.489 |   0.000 | 0.001 |
+| deqms_voom            |   -2.495 |   0.000 | 0.000 |
 | firth                 |    0.000 |   1.000 | 1.000 |
-| hurdle_nested         |   -8.679 |   0.000 | 0.000 |
-| limma                 |   -8.679 |   0.000 | 0.000 |
-| limma_impute          |   -8.679 |   0.000 | 0.000 |
-| limma_voom            |   -8.679 |   0.000 | 0.000 |
-| limma_voom_impute     |   -8.679 |   0.000 | 0.000 |
-| limpa                 |   -4.880 |   0.017 | 0.042 |
-| limpa_nested          |   -4.880 |   0.017 | 0.042 |
-| lm                    |   -8.679 |   0.000 | 0.000 |
-| lm_impute             |   -8.679 |   0.000 | 0.000 |
-| lmer_nested           |   -4.903 |   0.001 | 0.003 |
-| rfit                  |   -8.535 |   0.000 | 0.000 |
-| rfit_impute           |   -8.535 |   0.000 | 0.000 |
-| rlm                   |   -8.679 |   0.000 | 0.000 |
-| ropeca_nested         |   -9.572 |   0.000 | 0.000 |
-| ropecaV2_nested       |   -9.572 |   0.000 | 0.000 |
+| hurdle_nested         |   -2.489 |   0.000 | 0.000 |
+| limma                 |   -2.489 |   0.000 | 0.000 |
+| limma_impute          |   -2.489 |   0.000 | 0.000 |
+| limma_voom            |   -2.489 |   0.000 | 0.000 |
+| limma_voom_impute     |   -2.489 |   0.000 | 0.000 |
+| limpa                 |   -2.339 |   0.000 | 0.000 |
+| limpa_nested          |   -2.339 |   0.000 | 0.000 |
+| lm                    |   -2.489 |   0.000 | 0.000 |
+| lm_impute             |   -2.489 |   0.000 | 0.000 |
+| lmer_nested           |   -2.377 |   0.000 | 0.000 |
+| rfit                  |   -2.513 |   0.000 | 0.000 |
+| rfit_impute           |   -2.513 |   0.000 | 0.000 |
+| rlm                   |   -2.495 |   0.000 | 0.000 |
+| ropeca_nested         |   -2.347 |   0.000 | 0.000 |
+| ropecaV2_nested       |   -2.347 |   0.000 | 0.000 |
 
 ## Comparing methods
 
@@ -250,8 +248,8 @@ knitr::kable(comparison$coverage())
 
 | estimated_by                          | pairs |
 |:--------------------------------------|------:|
-| lm & limma & lm_impute & limma_impute |    19 |
-| lm_impute & limma_impute              |     1 |
+| lm & limma & lm_impute & limma_impute |    18 |
+| lm_impute & limma_impute              |     2 |
 
 ``` r
 conflicts <- comparison$conflicts()
@@ -282,69 +280,69 @@ print(analysis)
 #> # A tibble: 1 × 6
 #>   features fitted failed singular imputed not_converged
 #>      <int>  <int>  <int>    <int>   <int>         <int>
-#> 1       20     20      0        0       0             0
-#> Record: 4 steps; 0 failures and 1 other events; see settings() and provenance() 
+#> 1       20     20      0        1       0             0
+#> Record: 4 steps; 0 failures and 2 other events; see settings() and provenance() 
 #> Coefficient preview:
 #> # A tibble: 6 × 5
 #>   protein_Id  term        estimate std.error    df
 #>   <chr>       <chr>          <dbl>     <dbl> <dbl>
-#> 1 0CubNR~5740 (Intercept)    25.2      1.02      9
-#> 2 0CubNR~5740 group_B        -2.43     1.4       9
-#> 3 0CubNR~5740 group_Ctrl      2.06     1.38      9
-#> 4 2kfAGV~3196 (Intercept)    25.2      0.505     8
-#> 5 2kfAGV~3196 group_B        -3.43     0.715     8
-#> 6 2kfAGV~3196 group_Ctrl     -3.52     0.772     8
+#> 1 0CubNR~5740 (Intercept)   22.8       0.333     9
+#> 2 0CubNR~5740 group_B       -0.419     0.47      9
+#> 3 0CubNR~5740 group_Ctrl    -0.537     0.47      9
+#> 4 2kfAGV~3196 (Intercept)   19.7       0.699     7
+#> 5 2kfAGV~3196 group_B        0.827     1.21      7
+#> 6 2kfAGV~3196 group_Ctrl     1.75      0.988     7
 summary(analysis)
 #> prolfqua analysis summary: lm 
 #> Formula: medpolish ~ group_ 
 #> # A tibble: 1 × 6
 #>   features fitted failed singular imputed not_converged
 #>      <int>  <int>  <int>    <int>   <int>         <int>
-#> 1       20     20      0        0       0             0
+#> 1       20     20      0        1       0             0
 #> # A tibble: 1 × 8
 #>   contrast  estimated missing significant    up  down median_sigma median_df
 #>   <chr>         <int>   <int>       <int> <int> <int>        <dbl>     <dbl>
-#> 1 A_vs_Ctrl        20       0          13     8     5         1.04      12.6
-#> Record: 4 steps; 0 failures and 1 other events; see settings() and provenance()
+#> 1 A_vs_Ctrl        19       1           3     2     1         1.16      8140
+#> Record: 4 steps; 0 failures and 3 other events; see settings() and provenance()
 head(coef(analysis))
 #> # A tibble: 6 × 5
 #>   protein_Id  term        estimate std.error    df
 #>   <chr>       <chr>          <dbl>     <dbl> <dbl>
-#> 1 0CubNR~5740 (Intercept)    25.2      1.02      9
-#> 2 0CubNR~5740 group_B        -2.43     1.40      9
-#> 3 0CubNR~5740 group_Ctrl      2.06     1.38      9
-#> 4 2kfAGV~3196 (Intercept)    25.2      0.505     8
-#> 5 2kfAGV~3196 group_B        -3.43     0.715     8
-#> 6 2kfAGV~3196 group_Ctrl     -3.52     0.772     8
+#> 1 0CubNR~5740 (Intercept)   22.8       0.333     9
+#> 2 0CubNR~5740 group_B       -0.419     0.470     9
+#> 3 0CubNR~5740 group_Ctrl    -0.537     0.470     9
+#> 4 2kfAGV~3196 (Intercept)   19.7       0.699     7
+#> 5 2kfAGV~3196 group_B        0.827     1.21      7
+#> 6 2kfAGV~3196 group_Ctrl     1.75      0.988     7
 head(vcov(analysis))
 #> # A tibble: 6 × 4
 #>   protein_Id  term        term2       covariance
 #>   <chr>       <chr>       <chr>            <dbl>
-#> 1 0CubNR~5740 (Intercept) (Intercept)       1.03
-#> 2 0CubNR~5740 group_B     (Intercept)      -1.03
-#> 3 0CubNR~5740 group_Ctrl  (Intercept)      -1.03
-#> 4 0CubNR~5740 (Intercept) group_B          -1.03
-#> 5 0CubNR~5740 group_B     group_B           1.97
-#> 6 0CubNR~5740 group_Ctrl  group_B           1.03
+#> 1 0CubNR~5740 (Intercept) (Intercept)      0.111
+#> 2 0CubNR~5740 group_B     (Intercept)     -0.111
+#> 3 0CubNR~5740 group_Ctrl  (Intercept)     -0.111
+#> 4 0CubNR~5740 (Intercept) group_B         -0.111
+#> 5 0CubNR~5740 group_B     group_B          0.221
+#> 6 0CubNR~5740 group_Ctrl  group_B          0.111
 head(confint(analysis))
 #> # A tibble: 6 × 7
 #>   protein_Id  term        estimate std.error    df conf.low conf.high
 #>   <chr>       <chr>          <dbl>     <dbl> <dbl>    <dbl>     <dbl>
-#> 1 0CubNR~5740 (Intercept)    25.2      1.02      9    23.0     27.5  
-#> 2 0CubNR~5740 group_B        -2.43     1.40      9    -5.61     0.743
-#> 3 0CubNR~5740 group_Ctrl      2.06     1.38      9    -1.05     5.17 
-#> 4 2kfAGV~3196 (Intercept)    25.2      0.505     8    24.0     26.4  
-#> 5 2kfAGV~3196 group_B        -3.43     0.715     8    -5.08    -1.78 
-#> 6 2kfAGV~3196 group_Ctrl     -3.52     0.772     8    -5.30    -1.74
+#> 1 0CubNR~5740 (Intercept)   22.8       0.333     9   22.0      23.5  
+#> 2 0CubNR~5740 group_B       -0.419     0.470     9   -1.48      0.646
+#> 3 0CubNR~5740 group_Ctrl    -0.537     0.470     9   -1.60      0.527
+#> 4 2kfAGV~3196 (Intercept)   19.7       0.699     7   18.1      21.4  
+#> 5 2kfAGV~3196 group_B        0.827     1.21      7   -2.03      3.69 
+#> 6 2kfAGV~3196 group_Ctrl     1.75      0.988     7   -0.589     4.08
 formula(analysis)
 #> medpolish ~ group_
-#> <environment: 0x56c9dfdcd4c8>
+#> <environment: 0x611567d6dc90>
 head(nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs
 #>   <chr>       <dbl>
 #> 1 0CubNR~5740    12
-#> 2 2kfAGV~3196    11
+#> 2 2kfAGV~3196    10
 #> 3 2yQxtd~5011    12
 #> 4 5VOuRp~9970    12
 #> 5 DOwxjj~3330    12
@@ -353,22 +351,22 @@ head(fitted(analysis))
 #> # A tibble: 6 × 6
 #>   protein_Id  sampleName group_ response fitted imputed
 #>   <chr>       <chr>      <chr>     <dbl>  <dbl> <lgl>  
-#> 1 0CubNR~5740 A_V1       A          28.5   25.2 FALSE  
-#> 2 0CubNR~5740 A_V2       A          25.0   25.2 FALSE  
-#> 3 0CubNR~5740 A_V3       A          21.6   25.2 FALSE  
-#> 4 0CubNR~5740 A_V4       A          27.9   25.2 FALSE  
-#> 5 0CubNR~5740 B_V1       B          23.9   22.8 FALSE  
-#> 6 0CubNR~5740 B_V2       B          24.2   22.8 FALSE
+#> 1 0CubNR~5740 A_V1       A          23.7   22.8 FALSE  
+#> 2 0CubNR~5740 A_V2       A          23.3   22.8 FALSE  
+#> 3 0CubNR~5740 A_V3       A          21.6   22.8 FALSE  
+#> 4 0CubNR~5740 A_V4       A          22.4   22.8 FALSE  
+#> 5 0CubNR~5740 B_V1       B          22.5   22.4 FALSE  
+#> 6 0CubNR~5740 B_V2       B          22.4   22.4 FALSE
 head(residuals(analysis))
 #> # A tibble: 6 × 6
 #>   protein_Id  sampleName group_ response residual imputed
 #>   <chr>       <chr>      <chr>     <dbl>    <dbl> <lgl>  
-#> 1 0CubNR~5740 A_V1       A          28.5    3.21  FALSE  
-#> 2 0CubNR~5740 A_V2       A          25.0   -0.262 FALSE  
-#> 3 0CubNR~5740 A_V3       A          21.6   -3.62  FALSE  
-#> 4 0CubNR~5740 A_V4       A          27.9    2.60  FALSE  
-#> 5 0CubNR~5740 B_V1       B          23.9    1.12  FALSE  
-#> 6 0CubNR~5740 B_V2       B          24.2    1.39  FALSE
+#> 1 0CubNR~5740 A_V1       A          23.7   0.977  FALSE  
+#> 2 0CubNR~5740 A_V2       A          23.3   0.563  FALSE  
+#> 3 0CubNR~5740 A_V3       A          21.6  -1.13   FALSE  
+#> 4 0CubNR~5740 A_V4       A          22.4  -0.405  FALSE  
+#> 5 0CubNR~5740 B_V1       B          22.5   0.164  FALSE  
+#> 6 0CubNR~5740 B_V2       B          22.4   0.0727 FALSE
 plot(analysis)
 ```
 
@@ -403,10 +401,12 @@ settings(analysis)[, c("call", "args")]
 #> 3 build_model             <named list [5]>
 #> 4 build_contrast_analysis <named list [4]>
 provenance(analysis)[, c("call", "event", "n", "reason")]
-#> # A tibble: 1 × 4
-#>   call        event                 n reason                                    
-#>   <chr>       <chr>             <int> <chr>                                     
-#> 1 build_model responses dropped    22 NA response (missing observation) left ou…
+#> # A tibble: 3 × 4
+#>   call                    event                   n reason                      
+#>   <chr>                   <chr>               <int> <chr>                       
+#> 1 build_model             fit singular            1 coefficients not estimable …
+#> 2 build_model             responses dropped      24 NA response (missing observ…
+#> 3 build_contrast_analysis features not tested     1 absent from contrast A_vs_C…
 record_file <- write_record(analysis, tempfile(fileext = ".json"))
 names(jsonlite::read_json(record_file))
 #> [1] "schema_version" "steps"          "events"
@@ -483,7 +483,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.20.0  BiocStyle_2.40.0
+#> [1] prolfqua_1.21.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

@@ -155,12 +155,12 @@ head(dataLongFormat)
     ## # A tibble: 6 × 5
     ##   sample group_ protein_Id  peptide_Id abundance
     ##   <chr>  <chr>  <chr>       <chr>          <dbl>
-    ## 1 A_V1   A      0EfVhX~5954 jsxCTNN1        30.0
-    ## 2 A_V1   A      0m5WN4~1448 UwJbtbRY        17.0
-    ## 3 A_V1   A      0m5WN4~1448 wpHqGLYB        18.8
-    ## 4 A_V1   A      7cbcrd~8305 O9LMQBev        29.0
-    ## 5 A_V1   A      9VUkAq~4562 6mb5eKpF        12.9
-    ## 6 A_V1   A      9VUkAq~4562 AYQOqCVO        15.9
+    ## 1 A_V1   A      0EfVhX~5954 jsxCTNN1        24.6
+    ## 2 A_V1   A      0m5WN4~1448 UwJbtbRY        16.2
+    ## 3 A_V1   A      0m5WN4~1448 wpHqGLYB        16.3
+    ## 4 A_V1   A      7cbcrd~8305 O9LMQBev        25.9
+    ## 5 A_V1   A      9VUkAq~4562 6mb5eKpF        20.9
+    ## 6 A_V1   A      9VUkAq~4562 AYQOqCVO        21.8
 
 The sample is in the column `sample` and the intensity in `abundance`.
 Each row is one peptide, so it counts as one child of its protein:
@@ -273,7 +273,7 @@ sessionInfo()
     ##  [7] magrittr_2.0.5      evaluate_1.0.5      grid_4.6.2         
     ## [10] RColorBrewer_1.1-3  bookdown_0.48       fastmap_1.2.0      
     ## [13] jsonlite_2.0.0      ggrepel_0.9.8       limma_3.68.5       
-    ## [16] prolfqua_1.20.0     BiocManager_1.30.27 purrr_1.2.2        
+    ## [16] prolfqua_1.21.0     BiocManager_1.30.27 purrr_1.2.2        
     ## [19] scales_1.4.0        textshaping_1.1.0   jquerylib_0.1.4    
     ## [22] cli_3.6.6           rlang_1.3.0         withr_3.0.3        
     ## [25] cachem_1.1.0        yaml_2.3.12         otel_0.3.0         
