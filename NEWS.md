@@ -1,3 +1,12 @@
+# prolfqua 1.24.2
+
+## Performance
+
+Results are unchanged (checked with `all.equal`):
+
+- `ropecaV2_nested`: the terms of the null distribution of an even number of peptides that do not depend on the number are computed once, and the protein medians for all proteins at once; the protein summary 1.77 to 0.35 s, `get_contrasts()` 4.37 to 2.55 s at 2000 peptide-level proteins.
+- `deqms`: the variance trend is fitted without the exact trace of the smoother matrix, which DEqMS does not use; `get_contrasts()` 2.10 to 1.82 s at 6000 proteins.
+
 # prolfqua 1.24.1
 
 ## Performance

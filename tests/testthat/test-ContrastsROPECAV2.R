@@ -42,7 +42,7 @@ test_that(".median_normal_sf matches simulated medians of normals", {
     medians <- apply(matrix(stats::rnorm(4e4 * n), ncol = n), 1, stats::median)
     q <- stats::quantile(medians, c(0.95, 0.99), names = FALSE)
     expect_true(
-      all(abs(.median_normal_sf(q, n) - c(0.05, 0.01)) < 0.004),
+      all(abs(.median_normal_sf(q, n, .median_normal_grid()) - c(0.05, 0.01)) < 0.004),
       info = paste("n =", n)
     )
   }
@@ -69,7 +69,11 @@ test_that(".ropeca_v2_pvalue reduces to the peptide test and to the independent 
   z <- c(-3, -1, 0, 0.5, 2.5)
   expect_equal(.ropeca_v2_pvalue(z, rep(1, 5), 0.3), 2 * stats::pnorm(-abs(z)), tolerance = 1e-6)
   m <- c(0.2, 1, 2)
-  expect_equal(.ropeca_v2_pvalue(m, rep(4, 3), 0), pmin(1, 2 * .median_normal_sf(m, 4)), tolerance = 1e-8)
+  expect_equal(
+    .ropeca_v2_pvalue(m, rep(4, 3), 0),
+    pmin(1, 2 * .median_normal_sf(m, 4, .median_normal_grid())),
+    tolerance = 1e-8
+  )
 })
 
 test_that(".ropeca_v2_rho estimates the within-protein peptide correlation", {

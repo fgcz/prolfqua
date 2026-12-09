@@ -65,6 +65,28 @@
   resp
 }
 
+#' Median of `y` per group with `na.rm = TRUE`, computed for all groups at once; NA for groups without values
+#'
+#' @param y numeric values
+#' @param group integer group index of each element of `y`, 1 to `n_groups`
+#' @param n_groups number of groups
+#' @noRd
+.group_median <- function(y, group, n_groups) {
+  observed <- !is.na(y)
+  y_obs <- y[observed]
+  g_obs <- group[observed]
+  n_measured <- tabulate(g_obs, n_groups)
+  # values sorted within groups, groups in index order
+  sorted <- y_obs[order(g_obs, y_obs)]
+  start <- cumsum(c(0L, n_measured))[seq_len(n_groups)]
+  median_g <- rep(NA_real_, n_groups)
+  has <- which(n_measured > 0)
+  lower <- sorted[start[has] + (n_measured[has] + 1L) %/% 2L]
+  upper <- sorted[start[has] + n_measured[has] %/% 2L + 1L]
+  median_g[has] <- (lower + upper) / 2
+  median_g
+}
+
 #' Counts, sd, var, mean and median of `y` per group, computed for all groups at once
 #'
 #' Same values as `n()`, `sum(!is.na(y))`, `sd()`, `var()`, `mean()` and `median()` with `na.rm = TRUE` per group:
@@ -87,14 +109,7 @@
   mean_g <- group_sum(y_obs) / n_measured
   var_g <- group_sum((y_obs - mean_g[g_obs])^2) / (n_measured - 1)
   var_g[n_measured < 2] <- NA_real_
-  # medians: values sorted within groups, groups in index order
-  sorted <- y_obs[order(g_obs, y_obs)]
-  start <- cumsum(c(0L, n_measured))[seq_len(n_groups)]
-  median_g <- rep(NA_real_, n_groups)
-  has <- which(n_measured > 0)
-  lower <- sorted[start[has] + (n_measured[has] + 1L) %/% 2L]
-  upper <- sorted[start[has] + n_measured[has] %/% 2L + 1L]
-  median_g[has] <- (lower + upper) / 2
+  median_g <- .group_median(y, group, n_groups)
   tibble::tibble(
     nrReplicates = n,
     nrMeasured = n_measured,

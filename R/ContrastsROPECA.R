@@ -236,35 +236,47 @@ ContrastsROPECA <- R6::R6Class(
 #' interpolated on the log scale.
 #' @param u normal-score threshold
 #' @param n number of independent normal observations in each median
+#' @param grid integration grid from \code{.median_normal_grid()}
 #' @noRd
-.median_normal_sf <- function(u, n) {
+.median_normal_sf <- function(u, n, grid) {
   if (n %% 2 == 1) {
     k <- (n + 1) / 2
     return(stats::pbeta(stats::pnorm(-u), k, k))
   }
-  # the u grid is every second point of the a grid, so each upper limit u is a node
+  k <- n / 2
+  log_c <- lgamma(n + 1) - lgamma(k) - lgamma(n - k + 1)
+  n_u <- length(grid$u)
+  log_integrand <- log_c +
+    (k - 1) * rep(grid$log_cdf_a, each = n_u) +
+    (n - k) * grid$log_sf_reflected +
+    rep(grid$log_density_a, each = n_u)
+  integrand <- exp(log_integrand) * grid$below_u
+  # trapezoid rule from the first a node to u
+  integral <- grid$step *
+    (rowSums(integrand) - integrand[, 1] / 2 - integrand[cbind(seq_len(n_u), grid$u_index)] / 2)
+  upper_order_stat <- stats::pbeta(stats::pnorm(-grid$u), n - k + 1, k)
+  log_sf <- log(upper_order_stat + integral)
+  exp(stats::approx(grid$u, log_sf, xout = u, rule = 2)$y)
+}
+
+#' Integration grid of \code{.median_normal_sf()} for even n: the terms of the integrand that do not depend on n.
+#'
+#' The u grid is every second point of the a grid, so each upper limit u is a node.
+#' @noRd
+.median_normal_grid <- function() {
   step <- 0.01
   grid_a <- seq(-10, 8, by = step)
   u_index <- seq(201, length(grid_a), by = 2)
   grid_u <- grid_a[u_index]
-  k <- n / 2
-  log_c <- lgamma(n + 1) - lgamma(k) - lgamma(n - k + 1)
-  log_integrand <- outer(
-    grid_u,
-    grid_a,
-    function(u, a) {
-      log_c +
-        (k - 1) * stats::pnorm(a, log.p = TRUE) +
-        (n - k) * stats::pnorm(2 * u - a, lower.tail = FALSE, log.p = TRUE) +
-        stats::dnorm(a, log = TRUE)
-    }
+  list(
+    step = step,
+    u = grid_u,
+    u_index = u_index,
+    log_cdf_a = stats::pnorm(grid_a, log.p = TRUE),
+    log_sf_reflected = outer(grid_u, grid_a, function(u, a) stats::pnorm(2 * u - a, lower.tail = FALSE, log.p = TRUE)),
+    log_density_a = stats::dnorm(grid_a, log = TRUE),
+    below_u = outer(u_index, seq_along(grid_a), ">=")
   )
-  integrand <- exp(log_integrand) * outer(u_index, seq_along(grid_a), ">=")
-  # trapezoid rule from the first a node to u
-  integral <- step * (rowSums(integrand) - integrand[, 1] / 2 - integrand[cbind(seq_along(u_index), u_index)] / 2)
-  upper_order_stat <- stats::pbeta(stats::pnorm(-grid_u), n - k + 1, k)
-  log_sf <- log(upper_order_stat + integral)
-  exp(stats::approx(grid_u, log_sf, xout = u, rule = 2)$y)
 }
 
 #' Standard normal score of a t-statistic with df degrees of freedom: the
@@ -289,11 +301,12 @@ ContrastsROPECA <- R6::R6Class(
 #' @srrstats {G5.6a} Numerical recovery and null-calibration tests use explicit tolerances.
 .ropeca_v2_pvalue <- function(median_z, n, rho) {
   rule <- .gauss_hermite_normal()
+  grid <- .median_normal_grid()
   p <- rep(NA_real_, length(median_z))
   for (size in unique(n[!is.na(median_z)])) {
     selected <- which(n == size & !is.na(median_z))
     u <- outer(abs(median_z[selected]), sqrt(rho) * rule$nodes, "-") / sqrt(1 - rho)
-    tail <- matrix(.median_normal_sf(as.vector(u), size), nrow = length(selected))
+    tail <- matrix(.median_normal_sf(as.vector(u), size, grid), nrow = length(selected))
     p[selected] <- pmin(1, 2 * as.vector(tail %*% rule$weights))
   }
   p
@@ -401,17 +414,17 @@ ContrastsROPECA <- R6::R6Class(
   peptides <- peptide_contrasts |>
     dplyr::filter(!is.na(.data$estimate), !is.na(.data$statistic), !is.na(.data$df)) |>
     dplyr::mutate(z = .peptide_z(.data$statistic, .data$df))
-  # sigma is computed before estimate is replaced by its median
-  res <- peptides |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(c(protein_cols, "contrast")))) |>
-    dplyr::summarise(
-      avg_abundance = stats::median(.data$avg_abundance, na.rm = TRUE),
-      sigma = stats::mad(.data$estimate),
-      estimate = stats::median(.data$estimate),
-      median_z = stats::median(.data$z),
-      n_peptides = dplyr::n(),
-      .groups = "drop"
-    )
+  grouped <- dplyr::group_by(peptides, dplyr::across(dplyr::all_of(c(protein_cols, "contrast"))))
+  group <- dplyr::group_indices(grouped)
+  n_groups <- dplyr::n_groups(grouped)
+  res <- dplyr::group_keys(grouped)
+  estimate <- .group_median(peptides$estimate, group, n_groups)
+  res$avg_abundance <- .group_median(peptides$avg_abundance, group, n_groups)
+  # stats::mad(): 1.4826 times the median absolute deviation from the median
+  res$sigma <- 1.4826 * .group_median(abs(peptides$estimate - estimate[group]), group, n_groups)
+  res$estimate <- estimate
+  res$median_z <- .group_median(peptides$z, group, n_groups)
+  res$n_peptides <- tabulate(group, n_groups)
   res$p.value <- .ropeca_v2_pvalue(res$median_z, res$n_peptides, rho)
   res$statistic <- sign(res$median_z) * stats::qnorm(res$p.value / 2, lower.tail = FALSE)
   res$std.error <- ifelse(.is_zero(res$statistic), NA_real_, abs(res$estimate / res$statistic))

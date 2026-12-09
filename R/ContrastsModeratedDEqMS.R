@@ -58,10 +58,12 @@ find_d0_deqms <- function(mean_myfct) {
   }
 
   # Fit variance ~ count curve using LOESS
+  # the trace of the smoother matrix is not used; computed exactly its cost grows with the square of the proteins
   loess_fit <- stats::loess(
     logvar ~ log2count,
     data = data.frame(logvar = logvar[ok], log2count = log2count[ok]),
-    span = loess_span
+    span = loess_span,
+    control = stats::loess.control(trace.hat = "approximate")
   )
 
   # Predict for all proteins (including those not used in fit)
