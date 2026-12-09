@@ -110,30 +110,22 @@ ContrastsInterface <- R6::R6Class(
     get_rank = function(score = NULL) {
       contrasts <- self$get_contrasts()
       cfg <- self$get_config()
-      feature_id <- private$feature_columns(cfg)
-      contrast_col <- cfg$contrast_col
-      effect_col <- cfg$effect_col
-      pvalue_col <- cfg$pvalue_col
       if (is.null(score)) {
-        if (cfg$has_pvalue() && all(c(effect_col, pvalue_col) %in% colnames(contrasts))) {
-          contrasts$.rank_score <- sign(contrasts[[effect_col]]) *
-            (-log10(contrasts[[pvalue_col]]))
-          score_col_internal <- ".rank_score"
-        } else {
-          score_col_internal <- effect_col
+        score <- cfg$effect_col
+        if (cfg$has_pvalue() && all(c(cfg$effect_col, cfg$pvalue_col) %in% colnames(contrasts))) {
+          contrasts$.rank_score <- sign(contrasts[[cfg$effect_col]]) * -log10(contrasts[[cfg$pvalue_col]])
+          score <- ".rank_score"
         }
-      } else {
-        score_col_internal <- score
       }
-      .stop_if_missing_columns(contrasts, c(feature_id, contrast_col, score_col_internal), "create rank table")
-      rank_table <- contrasts |>
+      feature_id <- private$feature_columns(cfg)
+      .stop_if_missing_columns(contrasts, c(feature_id, cfg$contrast_col, score), "create rank table")
+      contrasts |>
         dplyr::select(
           dplyr::all_of(feature_id),
-          contrast = dplyr::all_of(contrast_col),
-          score = dplyr::all_of(score_col_internal)
+          contrast = dplyr::all_of(cfg$contrast_col),
+          score = dplyr::all_of(score)
         ) |>
         dplyr::filter(!is.na(.data$score))
-      rank_table
     },
     #' @description
     #' get ORA input table - features passing the FDR and absolute
@@ -143,20 +135,9 @@ ContrastsInterface <- R6::R6Class(
     #' @param diff_threshold absolute effect-size threshold
     #' @return filtered contrast data.frame for ORA input.
     get_ora = function(up = TRUE, FDR_threshold = 0.05, diff_threshold = 1) {
-      contrasts <- self$get_contrasts()
       cfg <- self$get_config()
-      effect_col <- cfg$effect_col
-      fdr_col <- cfg$fdr_col
-      required <- c(private$feature_columns(cfg), cfg$contrast_col, fdr_col, effect_col)
-      .stop_if_missing_columns(contrasts, required, "create ORA table")
-      direction <- if (up) 1 else -1
-      ora <- contrasts[
-        contrasts[[fdr_col]] < FDR_threshold &
-          !is.na(contrasts[[fdr_col]]) &
-          direction * contrasts[[effect_col]] > diff_threshold &
-          !is.na(contrasts[[effect_col]]),
-      ]
-      ora
+      required <- c(private$feature_columns(cfg), cfg$contrast_col)
+      private$significant(FDR_threshold, diff_threshold, if (up) identity else `-`, required, "create ORA table")
     },
     #' @description
     #' Filter contrast rows that pass the FDR and effect-size threshold.
@@ -171,21 +152,8 @@ ContrastsInterface <- R6::R6Class(
     #' @param diff_threshold effect-size threshold
     #' @return filtered contrast data.frame.
     filter_significant = function(FDR_threshold = 0.05, diff_threshold = 1) {
-      contrasts <- self$get_contrasts()
-      cfg <- self$get_config()
-      fdr_col <- cfg$fdr_col
-      effect_col <- cfg$effect_col
-      .stop_if_missing_columns(contrasts, c(fdr_col, effect_col), "filter significant contrasts")
-      effect_predicate <- if (isTRUE(cfg$significance_directional)) {
-        contrasts[[effect_col]] > diff_threshold
-      } else {
-        abs(contrasts[[effect_col]]) > diff_threshold
-      }
-      keep <- contrasts[[fdr_col]] < FDR_threshold &
-        !is.na(contrasts[[fdr_col]]) &
-        effect_predicate &
-        !is.na(contrasts[[effect_col]])
-      contrasts[keep, , drop = FALSE]
+      effect <- if (isTRUE(self$get_config()$significance_directional)) identity else abs
+      private$significant(FDR_threshold, diff_threshold, effect, character(), "filter significant contrasts")
     },
     #' @description
     #' Per-feature summary table for downstream report grobs. Returns a
@@ -252,6 +220,14 @@ ContrastsInterface <- R6::R6Class(
     volcano_scores = c("p.value", "FDR"),
     feature_columns = function(cfg) {
       if (length(cfg$feature_id) == 0) self$feature_id else cfg$feature_id
+    },
+    # rows below the FDR threshold whose transformed effect exceeds diff_threshold; NA in either is not significant
+    significant = function(FDR_threshold, diff_threshold, effect, required, action) {
+      contrasts <- self$get_contrasts()
+      cfg <- self$get_config()
+      .stop_if_missing_columns(contrasts, c(required, cfg$fdr_col, cfg$effect_col), action)
+      keep <- contrasts[[cfg$fdr_col]] < FDR_threshold & effect(contrasts[[cfg$effect_col]]) > diff_threshold
+      contrasts[which(keep), , drop = FALSE]
     }
   )
 )
