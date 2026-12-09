@@ -76,8 +76,6 @@ Other LFQData:
 
 - [`LFQData$feature_id()`](#method-LFQData-feature_id)
 
-- [`LFQData$subject_id()`](#method-LFQData-subject_id)
-
 - [`LFQData$is_transformed()`](#method-LFQData-is_transformed)
 
 - [`LFQData$remove_small_intensities()`](#method-LFQData-remove_small_intensities)
@@ -117,18 +115,6 @@ Other LFQData:
 - [`LFQData$data_long()`](#method-LFQData-data_long)
 
 - [`LFQData$rename_response()`](#method-LFQData-rename_response)
-
-- [`LFQData$hierarchy_counts()`](#method-LFQData-hierarchy_counts)
-
-- [`LFQData$summarize_hierarchy()`](#method-LFQData-summarize_hierarchy)
-
-- [`LFQData$get_Plotter()`](#method-LFQData-get_Plotter)
-
-- [`LFQData$get_Summariser()`](#method-LFQData-get_Summariser)
-
-- [`LFQData$get_Stats()`](#method-LFQData-get_Stats)
-
-- [`LFQData$get_Aggregator()`](#method-LFQData-get_Aggregator)
 
 - [`LFQData$get_plotter()`](#method-LFQData-get_plotter)
 
@@ -345,16 +331,6 @@ get feature ID columns
 #### Usage
 
     LFQData$feature_id()
-
-------------------------------------------------------------------------
-
-### `LFQData$subject_id()`
-
-deprecated, use `feature_id()`
-
-#### Usage
-
-    LFQData$subject_id()
 
 ------------------------------------------------------------------------
 
@@ -667,82 +643,6 @@ new LFQData; this one is unchanged
 
 ------------------------------------------------------------------------
 
-### `LFQData$hierarchy_counts()`
-
-deprecated, use `get_summariser()$hierarchy_counts()`
-
-#### Usage
-
-    LFQData$hierarchy_counts()
-
-------------------------------------------------------------------------
-
-### `LFQData$summarize_hierarchy()`
-
-deprecated, use `get_summariser()$summarize_hierarchy()`
-
-#### Usage
-
-    LFQData$summarize_hierarchy()
-
-#### Returns
-
-data.frame
-
-------------------------------------------------------------------------
-
-### `LFQData$get_Plotter()`
-
-deprecated, use `get_plotter()`
-
-#### Usage
-
-    LFQData$get_Plotter()
-
-------------------------------------------------------------------------
-
-### `LFQData$get_Summariser()`
-
-deprecated, use `get_summariser()`
-
-#### Usage
-
-    LFQData$get_Summariser()
-
-------------------------------------------------------------------------
-
-### `LFQData$get_Stats()`
-
-deprecated, use `get_stats()`
-
-#### Usage
-
-    LFQData$get_Stats(stats = c("everything", "interaction", "all"))
-
-#### Arguments
-
-- `stats`:
-
-  as in `get_stats()`
-
-------------------------------------------------------------------------
-
-### `LFQData$get_Aggregator()`
-
-deprecated, use `get_aggregator()`
-
-#### Usage
-
-    LFQData$get_Aggregator(method = "medpolish", ...)
-
-#### Arguments
-
-- `method, ...`:
-
-  as in `get_aggregator()`
-
-------------------------------------------------------------------------
-
 ### `LFQData$get_plotter()`
 
 get Plotter
@@ -857,16 +757,7 @@ tmp <- lfqdata$data_wide(as.matrix = TRUE)
 stopifnot("matrix" %in% class(tmp$data))
 stopifnot(lfqdata$is_transformed())
 lfqdata$summarize_hierarchy()
-#> Warning: Method `$summarize_hierarchy()` of LFQData is deprecated; use `$get_summariser()$summarize_hierarchy()`.
-#> # A tibble: 6 × 2
-#>   protein_Id  peptide_Id_n
-#>   <chr>              <int>
-#> 1 0EfVhX~0087            3
-#> 2 BEJI92~5282            2
-#> 3 Fl4JiV~8625            4
-#> 4 HvIpHG~9079            2
-#> 5 JcKVfU~9653            7
-#> 6 SGIVBl~5782            6
+#> Error: attempt to apply non-function
 
 lfqdata$response()
 #> [1] "abundance"

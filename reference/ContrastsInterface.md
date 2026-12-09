@@ -32,8 +32,6 @@ An R6 class generator.
 
 - [`ContrastsInterface$get_plotter()`](#method-ContrastsInterface-get_plotter)
 
-- [`ContrastsInterface$get_Plotter()`](#method-ContrastsInterface-get_Plotter)
-
 - [`ContrastsInterface$to_wide()`](#method-ContrastsInterface-to_wide)
 
 - [`ContrastsInterface$get_missing()`](#method-ContrastsInterface-get_missing)
@@ -122,23 +120,6 @@ for the contrast results
 #### Returns
 
 [`ContrastsPlotter`](https://fgcz.github.io/prolfqua/reference/ContrastsPlotter.md)
-
-------------------------------------------------------------------------
-
-### `ContrastsInterface$get_Plotter()`
-
-deprecated, use `get_plotter()`
-
-#### Usage
-
-    ContrastsInterface$get_Plotter(...)
-
-#### Arguments
-
-- `...`:
-
-  arguments of `get_plotter()`, whose defaults differ between contrast
-  classes
 
 ------------------------------------------------------------------------
 

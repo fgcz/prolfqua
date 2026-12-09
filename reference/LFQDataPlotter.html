@@ -13,7 +13,7 @@ Create various visualization of the LFQData"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.27.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.28.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -202,8 +202,7 @@ per-feature sd, so the most variable set and the clustering would differ between
 <span>  max_rownames_chars <span class="op">=</span> <span class="fl">60</span>,</span>
 <span>  max_sample_label_chars <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  n_most_variable <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  row_order <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  <span class="va">top_n</span></span>
+<span>  row_order <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
@@ -228,9 +227,6 @@ Labels keep their suffix because sample prefixes are often shared.</p></dd>
       <dt><code>row_order</code></dt>
 <dd><p>feature IDs (rownames of <code>LFQData$data_wide()</code>) to show, in this order, without row
 clustering; default <code>NULL</code> selects and clusters the most variable features.</p></dd>
-
-      <dt><code>top_n</code></dt>
-<dd><p>deprecated, use <code>n_most_variable</code></p></dd>
 
 
 </dl><p></p></div>

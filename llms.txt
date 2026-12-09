@@ -375,8 +375,6 @@ is a facade class.
   : Registry of available contrast facade classes
 - [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md)
   : Merge contrast results coming from two different model.
-- [`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md)
-  : Pivot long-format model contrasts to wide format (deprecated)
 - [`impute_from_model()`](https://fgcz.github.io/prolfqua/reference/impute_from_model.md)
   : Fill missing responses with predictions from per-feature linear
   models

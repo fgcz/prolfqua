@@ -114,8 +114,7 @@ of the same name.
       avg_abundance_col = "avg_abundance",
       supports_dea_qc = TRUE,
       needs_saint_annotation = FALSE,
-      significance_directional = FALSE,
-      subject_id
+      significance_directional = FALSE
     )
 
 #### Arguments
@@ -164,10 +163,6 @@ of the same name.
 - `significance_directional`:
 
   one-sided filter on effect column
-
-- `subject_id`:
-
-  deprecated, use `feature_id`
 
 ------------------------------------------------------------------------
 

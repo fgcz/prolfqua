@@ -1,5 +1,29 @@
 # Changelog
 
+## prolfqua 1.28.0
+
+### Breaking changes
+
+- Removed the deprecated interfaces, without a further deprecation
+  period: the functions `pivot_model_contrasts_to_wide()` (use
+  `$to_wide()`), `table_facade()` (use
+  [`format_table()`](https://fgcz.github.io/prolfqua/reference/format_table.md))
+  and `nr_children_experiment()` (use
+  `get_summariser()$summarize_hierarchy()`); the LFQData methods
+  `subject_id()`, `hierarchy_counts()`, `summarize_hierarchy()`,
+  `get_Plotter()`, `get_Summariser()`, `get_Stats()` and
+  `get_Aggregator()`, and `get_Plotter()` of the contrast objects; the
+  arguments `.data`, `proteinID` and `group` of
+  [`volcano_plotly()`](https://fgcz.github.io/prolfqua/reference/volcano_plotly.md),
+  `fcthresh`, `modelName`, `diff`, `avg.abundance`, `group` and
+  `subject_id` of `ContrastsPlotter$new()`, `subject_id` of
+  [`contrasts_table()`](https://fgcz.github.io/prolfqua/reference/contrasts_table.md)
+  and `ContrastConfiguration$new()`, `subject` of
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of an
+  analysis and `top_n` of `get_plotter()$heatmap()`. Saved contrast
+  configurations with the key `subject_id` are still read. No maintained
+  package of the ecosystem used them.
+
 ## prolfqua 1.27.0
 
 ### Breaking changes
@@ -807,20 +831,17 @@ deprecation warning; renamed result columns change without warning.
   `significance = "FDR"`, `contrast = "contrast"`,
   `feature_id = "protein_Id"`); they were those of SAINT results.
   `proteinID` is `feature_id`, `group` is `crosstalk_group`.
-- [`table_facade()`](https://fgcz.github.io/prolfqua/reference/table_facade.md)
-  is
+- `table_facade()` is
   [`format_table()`](https://fgcz.github.io/prolfqua/reference/format_table.md).
 - `hierarchy_counts()` moves to the summariser,
   `lfqdata$get_summariser()$hierarchy_counts()`.
-  `LFQData$summarize_hierarchy()` and
-  [`nr_children_experiment()`](https://fgcz.github.io/prolfqua/reference/nr_children_experiment.md)
-  are replaced by `lfqdata$get_summariser()$summarize_hierarchy()`,
-  which adds the column `nr_child_exp`, the largest number of observed
+  `LFQData$summarize_hierarchy()` and `nr_children_experiment()` are
+  replaced by `lfqdata$get_summariser()$summarize_hierarchy()`, which
+  adds the column `nr_child_exp`, the largest number of observed
   children in any sample.
-- [`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md)
-  is deprecated; use the `$to_wide()` method of the contrasts. Its
-  defaults now match the contrast tables (`contrast`, `estimate`,
-  `p.value`, `FDR`).
+- `pivot_model_contrasts_to_wide()` is deprecated; use the `$to_wide()`
+  method of the contrasts. Its defaults now match the contrast tables
+  (`contrast`, `estimate`, `p.value`, `FDR`).
 
 ### Other changes
 
@@ -1156,9 +1177,7 @@ deprecation warning; renamed result columns change without warning.
   1.0.0; earlier versions lacked functions and arguments prolfqua
   already used (joins pass `relationship =`, added in dplyr 1.1.1).
 - `table_facade(kable = FALSE)` returns the data frame instead of
-  `NULL`.
-  [`table_facade()`](https://fgcz.github.io/prolfqua/reference/table_facade.md)
-  and `plot_sample_correlation()` (also
+  `NULL`. `table_facade()` and `plot_sample_correlation()` (also
   `LFQDataPlotter$sample_correlation()`) name the Suggests package to
   install (knitr, corrplot) instead of failing with “there is no package
   called …”, and every help-page example runs without the Suggests
@@ -1409,7 +1428,7 @@ deprecation warning; renamed result columns change without warning.
   (`summary_ROPECA_median_p_scaled()`), and the misspelt
   `missigness_histogram()` and `LFQDataPlotter$missigness_histogram()`
   to `missingness_histogram()`. The old names still work and warn; see
-  [`?"prolfqua-deprecated"`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md).
+  `?"prolfqua-deprecated"`.
 - Simulator arguments renamed: `Nprot` to `n_proteins`, `N` to
   `n_per_group`, `PEPTIDE` to `peptide`, `TWO` to `two_factor` in
   [`sim_lfq_data()`](https://fgcz.github.io/prolfqua/reference/sim_lfq_data.md),
@@ -1434,11 +1453,10 @@ deprecation warning; renamed result columns change without warning.
   `compute_contrast()`, `linfct_from_model()`:
   [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
   and `Contrasts$get_linfct()`. The full list, grouped by route, is in
-  [`?"prolfqua-deprecated"`](https://fgcz.github.io/prolfqua/reference/prolfqua-deprecated.md).
-  This includes `lfq_power_t_test_quantiles()`,
-  `summary_ropeca_median_p_scaled()` and `missingness_histogram()`, the
-  new names of three functions renamed above; their old names now point
-  to the R6 methods as well.
+  `?"prolfqua-deprecated"`. This includes
+  `lfq_power_t_test_quantiles()`, `summary_ropeca_median_p_scaled()` and
+  `missingness_histogram()`, the new names of three functions renamed
+  above; their old names now point to the R6 methods as well.
 - `script_copy_helper_vec()` and `separate_hierarchy()` moved to
   prolfquapp; `get_contrast()` is deprecated without replacement (only
   prolfquatakeoutmissing used it, which has its own copy); for
@@ -1513,7 +1531,7 @@ deprecation warning; renamed result columns change without warning.
 - Every public help page has a description, and the return values of the
   contrast generators,
   [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
-  [`pivot_model_contrasts_to_wide()`](https://fgcz.github.io/prolfqua/reference/pivot_model_contrasts_to_wide.md),
+  `pivot_model_contrasts_to_wide()`,
   [`volcano_plotly()`](https://fgcz.github.io/prolfqua/reference/volcano_plotly.md)
   and 15 other functions say what they return. The contrast generator
   examples and the article “Contrasts from factors” use neutral level
@@ -2095,8 +2113,7 @@ deprecation warning; renamed result columns change without warning.
   (`prolfqua_error_bad_argument`) instead of a warning.
 - `nr_features_experiment()` writes its count to `nr_features_exp` by
   default instead of `nr_child_exp`, the column of
-  [`nr_children_experiment()`](https://fgcz.github.io/prolfqua/reference/nr_children_experiment.md),
-  so the two counts can be joined.
+  `nr_children_experiment()`, so the two counts can be joined.
 - `LFQData$rename_response()` stops with `prolfqua_error_bad_argument`
   when the new name is another existing column; before, it printed a
   message and left the data unchanged. Renaming to the current response
@@ -2107,11 +2124,10 @@ deprecation warning; renamed result columns change without warning.
 
 - The functions that count hierarchy entries (`hierarchy_counts()`,
   `summarize_hierarchy()`, `HierarchyCountsSample`, `nr_obs_sample()`,
-  [`nr_children_experiment()`](https://fgcz.github.io/prolfqua/reference/nr_children_experiment.md),
-  `nr_features_experiment()`) link to each other as the “hierarchy
-  counting” family, and each states whether it counts per sample or per
-  experiment, and observed values only or all entries. `nr_obs_sample()`
-  has a title that says what it computes.
+  `nr_children_experiment()`, `nr_features_experiment()`) link to each
+  other as the “hierarchy counting” family, and each states whether it
+  counts per sample or per experiment, and observed values only or all
+  entries. `nr_obs_sample()` has a title that says what it computes.
 
 ## prolfqua 1.9.0
 
@@ -2634,9 +2650,8 @@ prolfquasaint, prolfquabenchmark, ptm-pipeline).
   no longer cap positive FDR/p-value scores at `1e-4` by default.
 - Renamed `LFQData$to_wide()` to `data_wide()` and removed deprecated
   compatibility wrappers.
-- Split `nr_obs_experiment()` into
-  [`nr_children_experiment()`](https://fgcz.github.io/prolfqua/reference/nr_children_experiment.md)
-  and `nr_features_experiment()`.
+- Split `nr_obs_experiment()` into `nr_children_experiment()` and
+  `nr_features_experiment()`.
 - Made `LFQData` data/config internals private and moved callers to
   accessor methods.
 - Refactored transformer and aggregation helpers around current

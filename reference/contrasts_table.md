@@ -14,8 +14,7 @@ contrasts_table(
   contrastsdf,
   feature_id = "protein_Id",
   model_name = "ContrastTable",
-  config = NULL,
-  subject_id
+  config = NULL
 )
 ```
 
@@ -39,10 +38,6 @@ contrasts_table(
   [ContrastConfiguration](https://fgcz.github.io/prolfqua/reference/ContrastConfiguration.md)
   describing the result columns; default `NULL` builds an LM-flavoured
   one on demand
-
-- subject_id:
-
-  deprecated, use `feature_id`
 
 ## Value
 

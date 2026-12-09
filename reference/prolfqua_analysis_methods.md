@@ -43,14 +43,7 @@ predict(object, newdata = NULL, ...)
 residuals(object, ...)
 
 # S3 method for class 'ContrastsFacadeBase'
-plot(
-  x,
-  type = c("fitted", "volcano", "ma"),
-  feature = NULL,
-  level = 0.95,
-  ...,
-  subject
-)
+plot(x, type = c("fitted", "volcano", "ma"), feature = NULL, level = 0.95, ...)
 ```
 
 ## Arguments
@@ -105,10 +98,6 @@ plot(
   character vector of identifiers from the first model feature column
   for fitted plots; `NULL` selects up to six by FDR in the first
   contrast.
-
-- subject:
-
-  deprecated, use `feature`
 
 ## Value
 
@@ -254,7 +243,7 @@ head(stats::confint(analysis))
 #> 6 2kfAGV~7674 group_Ctrl     0.123     0.863     9    -1.83      2.07
 stats::formula(analysis)
 #> abundance ~ group_
-#> <environment: 0x5db543926098>
+#> <environment: 0x60bce3a3c730>
 head(stats::nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs

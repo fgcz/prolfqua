@@ -178,8 +178,7 @@ between the two heatmaps.
       max_rownames_chars = 60,
       max_sample_label_chars = 20,
       n_most_variable = 1000,
-      row_order = NULL,
-      top_n
+      row_order = NULL
     )
 
 #### Arguments
@@ -212,10 +211,6 @@ between the two heatmaps.
   feature IDs (rownames of `LFQData$data_wide()`) to show, in this
   order, without row clustering; default `NULL` selects and clusters the
   most variable features.
-
-- `top_n`:
-
-  deprecated, use `n_most_variable`
 
 #### Returns
 

@@ -118,13 +118,7 @@ create ContrastsPlotter
       estimate = "estimate",
       contrast = "contrast",
       avg_abundance = "avg_abundance",
-      crosstalk_group = "contrast_plots",
-      fcthresh,
-      modelName,
-      diff,
-      avg.abundance,
-      group,
-      subject_id
+      crosstalk_group = "contrast_plots"
     )
 
 #### Arguments
@@ -179,11 +173,6 @@ create ContrastsPlotter
 
   crosstalk group linking the plotly plots (brushing), default
   "contrast_plots"
-
-- `fcthresh, modelName, diff, avg.abundance, group, subject_id`:
-
-  deprecated, use `fc_threshold`, `color`, `estimate`, `avg_abundance`,
-  `crosstalk_group` and `feature_id`
 
 ------------------------------------------------------------------------
 
