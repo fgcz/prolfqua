@@ -1,3 +1,10 @@
+# prolfqua 1.31.0
+
+## Behaviour changes
+
+- `lm_impute`, in every `lod_weight` mode, and `rfit_impute` enter the LOD rows of a refit protein with the unknown level tau_i = sqrt(tau * s_i) instead of the dataset's tau: the geometric mean of tau, the spread of the values near the LOD, and s_i, the protein's residual standard deviation of a typical observation from its observed values (the standard deviation of the refit's variance where these leave no residual degrees of freedom). A protein whose observations vary little gets a smaller LOD term in its standard errors. `limma_impute` and `limma_voom_impute` keep the dataset's tau. Simulated null proteins with intensity-dependent loss (1000 proteins, 2 x 4 and 3 x 4 samples), imputed contrasts with p <= 0.05: `"rescue"` 0.0% and 0.0% before, 5.8% and 1.7% now; `"rescue_empty"` 0.0% and 2.2% before, 2.9% and 4.9% now; `"posterior"` 7.4% and 3.8% before, 8.5% and 7.0% now.
+- Benchmark (prolfquabenchmark 0.3.22), pAUC_10 of `lm_impute`: SingleCell_DIANN 67.8 before, 86.8 now (`"tobit"` 68.9 and 87.9, `"posterior"` 67.7 and 87.3); CPTAC_MaxQuant 68.9 and 74.2; the IonStar datasets 1.4 to 4.1 points higher. The false discovery proportion at an FDR of 5% stays at most 4.7% for `"rescue"` on IonStar and CPTAC (`"posterior"` on IonStar_MaxQuant_protein: 6.4%, 2.3% before). Calibration simulation, true nulls with p < 0.05 among the contrasts of an empty group: 0.0% before in every mode, now 5.2% (2 x 4) and 3.8% (3 x 4) with `"rescue"`, 3.8% to 8.2% across the modes. In a paired design with values lost at random (subject SD 2), `"rescue"`, which enters the LOD also in the missing values of observed groups, rejects 13.5% of the partly missing nulls (7.7% before; false discovery proportion 22.8%, 9.1% before); `"rescue_empty"` 6.2% and `"detection"` 5.4%, as before.
+
 # prolfqua 1.30.0
 
 ## New features

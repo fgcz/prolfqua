@@ -493,7 +493,7 @@ build_model_impute <- function(
 #' squares (all P in the curve modes). A refit feature's residual variance is its weighted residual sum of squares over
 #' `n_observed - p` degrees of freedom: the entered rows add no degrees of freedom. Below 2 residual degrees of freedom
 #' the variance is borrowed as `impute_refit_singular()` borrows it, with `borrow_method` and `df_method`. The rows
-#' entered at the LOD add `.lod_spread_vcov()` to the covariance.
+#' entered at the LOD add `.lod_spread_vcov()` to the covariance, with the feature's tau of `.feature_lod_spread()`.
 #' @inheritParams impute_refit_singular
 #' @param lfqdata [LFQData] the model was fitted on
 #' @param detection result of `.detection_probability()`: `p_missing`, `value`, `fit_weight`, `information` and
@@ -562,6 +562,7 @@ build_model_impute <- function(
       information = information,
       residual_weight = residual_weight,
       p_sum = sum(cell$p_missing[missing]),
+      typical = typical,
       n_observed = sum(!missing),
       p = length(stats::coefficients(refit$fit))
     )
@@ -588,7 +589,8 @@ build_model_impute <- function(
         df <- if (df_method == "observed") max(df, 1) else borrowed$df
         vcov <- if (borrowed$method == "sigma") sigma^2 * cov_unscaled else borrowed$vcov
       }
-      lod_vcov <- .lod_spread_vcov(r$fit, r$at_lod, lod_spread, vcov)
+      feature_spread <- .feature_lod_spread(lod_spread, r$fit, !r$missing, r$typical, sigma / sqrt(r$typical))
+      lod_vcov <- .lod_spread_vcov(r$fit, r$at_lod, feature_spread, vcov)
       list(
         model = new_imputed_model(
           r$fit,
@@ -1033,8 +1035,9 @@ impute_refit_singular <- function(
       imputed_rows <- imputed_rows[!missing | imputed_rows]
     }
     # A row entered at the LOD counts as a typical observation of the protein, whatever the scale of the weights
+    typical <- .typical_weight(dat, response, weights)
     if (!is.null(weights)) {
-      dat[[weights]][imputed_rows] <- .typical_weight(dat, response, weights)
+      dat[[weights]][imputed_rows] <- typical
     }
     # Missing responses enter at the LOD; observed responses stay as they are, also below the LOD
     dat[[response]][imputed_rows] <- lod
@@ -1047,7 +1050,8 @@ impute_refit_singular <- function(
     }
     df <- if (df_method == "observed") max(n_observed - length(stats::coefficients(refit$fit)), 1) else borrowed$df
     vcov <- if (borrowed$method == "sigma") borrowed$sigma^2 * .cov_unscaled(refit$fit) else borrowed$vcov
-    lod_vcov <- .lod_spread_vcov(refit$fit, imputed_rows, lod_spread, vcov)
+    feature_spread <- .feature_lod_spread(lod_spread, refit$fit, !imputed_rows, typical, borrowed$sigma / sqrt(typical))
+    lod_vcov <- .lod_spread_vcov(refit$fit, imputed_rows, feature_spread, vcov)
     list(
       model = new_imputed_model(
         refit$fit,
@@ -1159,7 +1163,7 @@ impute_refit_singular <- function(
 #' of the coefficients per unit shift of these rows: the fit's weighted least squares on their indicator.
 #' @param fit refit with the LOD rows
 #' @param lod_rows logical, the rows of the fit's data entered at the LOD
-#' @param lod_spread tau
+#' @param lod_spread the feature's tau (`.feature_lod_spread()`)
 #' @param vcov covariance the term is added to; gives the order of the coefficients
 #' @noRd
 .lod_spread_vcov <- function(fit, lod_rows, lod_spread, vcov) {
@@ -1170,6 +1174,32 @@ impute_refit_singular <- function(
   lod_vcov <- lod_spread^2 * tcrossprod(shift)
   dimnames(lod_vcov) <- list(names(shift), names(shift))
   lod_vcov[rownames(vcov), colnames(vcov), drop = FALSE]
+}
+
+#' The unknown level of the LOD rows of one refit feature: sqrt(tau * s)
+#'
+#' The geometric mean of the dataset's tau and s, the residual standard deviation of a typical observation of the
+#' feature, so the LOD rows of a feature whose observations vary little are entered with a smaller unknown level. s
+#' comes from the observed rows alone, regressed on the refit's design; without residual degrees of freedom there it
+#' is `fallback_sd`.
+#' @param lod_spread tau of the dataset (`.lod_spread()`)
+#' @param fit the refit
+#' @param observed logical, the rows of the fit's data with an observed response
+#' @param typical_weight weight of a typical observation of the feature (`.typical_weight()`)
+#' @param fallback_sd standard deviation of a typical observation without residual degrees of freedom
+#' @return the feature's tau
+#' @noRd
+.feature_lod_spread <- function(lod_spread, fit, observed, typical_weight, fallback_sd) {
+  design <- stats::model.matrix(stats::terms(fit), fit$model)
+  root_weight <- sqrt(stats::weights(fit) %||% rep(1, nrow(design)))
+  response <- stats::model.response(fit$model)
+  observed_qr <- qr((root_weight * design)[observed, , drop = FALSE])
+  df <- sum(observed) - observed_qr$rank
+  if (df < 1) {
+    return(sqrt(lod_spread * fallback_sd))
+  }
+  residuals <- qr.resid(observed_qr, (root_weight * response)[observed])
+  sqrt(lod_spread * sqrt(sum(residuals^2) / df / typical_weight))
 }
 
 

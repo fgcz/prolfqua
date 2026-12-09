@@ -191,15 +191,15 @@ $$
 
 with $\tilde r_{ij}$ the residuals of the refit, and $\mathbf D_i$, $\mathbf W_i$ the design and weights of all its rows. With $n_i - p < 2$, $\tilde\sigma_i$ is borrowed: the median $\hat\sigma$ of the proteins with an observed-data fit (`borrow_method = "sigma"`), or their element-wise median covariance matrix (`"vcov"`). The degrees of freedom are then $\max(n_i - p, 1)$ (`df_method = "observed"`) or the median of those proteins (`"borrowed"`).
 
-The rows entered at the LOD share one error, the distance of the unknown means from the LOD, with standard deviation $\tau$. The coefficients move by $\mathbf a_i$ per unit shift of these rows, the weighted least-squares fit of the refit's design on the indicator of its LOD rows, so their covariance gains a term:
+The rows entered at the LOD share one error, the distance of the unknown means from the LOD, with standard deviation $\tau_i = \sqrt{\tau\, s_i}$: the geometric mean of the dataset's $\tau$ and $s_i$, the residual standard deviation of a typical observation of the protein, from its observed values regressed on the refit's design. A protein whose observations vary little gets a smaller $\tau_i$. Without residual degrees of freedom among the observed values, $s_i$ is the standard deviation the refit's variance uses, $\tilde\sigma_i / \sqrt{\bar w_i}$. The coefficients move by $\mathbf a_i$ per unit shift of the LOD rows, the weighted least-squares fit of the refit's design on the indicator of these rows, so their covariance gains a term:
 
 $$
-\widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 \left(\mathbf D_i^\top \mathbf W_i \mathbf D_i\right)^{-1} + \tau^2\, \mathbf a_i \mathbf a_i^\top .
+\widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 \left(\mathbf D_i^\top \mathbf W_i \mathbf D_i\right)^{-1} + \tau_i^2\, \mathbf a_i \mathbf a_i^\top .
 $$
 
-A contrast of an empty group against a complete one gains $\tau^2$; a contrast of two groups without LOD rows, or of two groups that are both entirely at the LOD, gains nothing.
+A contrast of an empty group against a complete one gains $\tau_i^2$; a contrast of two groups without LOD rows, or of two groups that are both entirely at the LOD, gains nothing.
 
-Contrasts $\mathbf c^\top \tilde{\boldsymbol\beta}_i$ are tested as for `lm`: limma's empirical Bayes moderation squeezes the variances $\tilde\sigma_i^2$ towards a common prior before the $t$-test. The term $\tau^2 (\mathbf c^\top \mathbf a_i)^2$ is added after the moderation, unchanged. A borrowed $\tilde\sigma_i$ has no degrees of freedom of its own: its moderated variance is the prior, with the prior's degrees of freedom, and it does not enter the estimate of the prior. `limma_impute` and `limma_voom_impute` do the same.
+Contrasts $\mathbf c^\top \tilde{\boldsymbol\beta}_i$ are tested as for `lm`: limma's empirical Bayes moderation squeezes the variances $\tilde\sigma_i^2$ towards a common prior before the $t$-test. The term $\tau_i^2 (\mathbf c^\top \mathbf a_i)^2$ is added after the moderation, unchanged. A borrowed $\tilde\sigma_i$ has no degrees of freedom of its own: its moderated variance is the prior, with the prior's degrees of freedom, and it does not enter the estimate of the prior. `limma_impute` and `limma_voom_impute` do the same, with the dataset's $\tau$ in place of $\tau_i$.
 
 # rescue
 

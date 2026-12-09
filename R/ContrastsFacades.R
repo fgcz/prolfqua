@@ -198,9 +198,10 @@ ContrastsLimmaFacade <- R6::R6Class(
 #' missing groups) are recovered by imputing missing values with the limit of
 #' detection (LOD) and refitting. The variance is borrowed from successful fits
 #' and degrees of freedom are corrected so that inference is not artificially
-#' precise from the constant imputation. As in \code{lm_impute}, the variance of a refit contrast gains
+#' precise from the constant imputation. The variance of a refit contrast gains
 #' tau^2 (c'a)^2, the spread of the values near the LOD times the contrast's shift per unit shift of the LOD cells,
-#' after the moderation, and a borrowed standard deviation has no degrees of freedom of its own in the moderation.
+#' after the moderation (\code{lm_impute} uses each protein's own sqrt(tau * s) in place of tau), and a borrowed
+#' standard deviation has no degrees of freedom of its own in the moderation.
 #'
 #' @return An R6 class generator.
 #' @examples
@@ -545,8 +546,11 @@ ContrastsRfitFacade <- R6::R6Class(
 #' Proteins whose initial lm fit fails or produces NA coefficients are
 #' re-fitted after imputing missing values with the limit of detection (LOD).
 #' The covariance matrix is borrowed from successful fits so that the
-#' variance is not underestimated by the constant imputation, and gains tau^2 a a', with tau the spread of the values
-#' near the LOD around it and a the shift of the coefficients per unit shift of the rows at the LOD. The moderation
+#' variance is not underestimated by the constant imputation, and gains tau_i^2 a a', with a the shift of the
+#' coefficients per unit shift of the rows at the LOD and tau_i = sqrt(tau * s), the geometric mean of tau, the spread
+#' of the values near the LOD around it, and s, the protein's residual standard deviation of a typical observation from
+#' its observed values (the standard deviation of the refit's variance where these leave no residual degrees of
+#' freedom): the LOD rows of a protein whose observations vary little have a smaller unknown level. The moderation
 #' leaves that term unscaled; a borrowed standard deviation has no degrees of freedom of its own there.
 #'
 #' With \code{lod_weight = "detection"}, \code{"detection_p0_sample"} or \code{"tobit"}, every protein with missing
