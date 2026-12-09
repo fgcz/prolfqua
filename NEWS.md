@@ -1,3 +1,9 @@
+# prolfqua 1.24.3
+
+## Performance
+
+- `lm_impute` with `lod_weight` "detection", "detection_p0_sample", "tobit" or "posterior": every protein is completed to all samples in one join, not one join and one table per protein; the build at 2000 proteins takes 5.14 to 2.22 s, 5.17 to 2.14 s, 5.27 to 2.24 s and 5.81 to 3.11 s. Results are unchanged (checked with `all.equal`).
+
 # prolfqua 1.24.2
 
 ## Performance

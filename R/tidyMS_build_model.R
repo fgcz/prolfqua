@@ -272,30 +272,32 @@ build_model_impute <- function(
   # the fits' residual variance is per unit weight; an observation of weight w has variance sigma^2 / w
   observation_sd <- model_df$sigma /
     sqrt(vapply(model_df$data, function(d) .typical_weight(d, response, weights), numeric(1)))
-  cells <- dplyr::bind_rows(lapply(seq_len(nrow(model_df)), function(i) {
-    dat <- dplyr::left_join(sample_template, model_df$data[[i]], by = colnames(sample_template))
+  completed <- .complete_cells(model_df, feature_id, sample_template)
+  frame <- as.data.frame(completed)
+  n_samples <- nrow(sample_template)
+  predictable <- rep(FALSE, nrow(frame))
+  x <- rep(lod, nrow(frame))
+  for (i in which(model_df$has_model_fit)) {
     fit <- model_df$linear_model[[i]]
-    predictable <- rep(FALSE, nrow(dat))
-    if (model_df$has_model_fit[i] && !anyNA(stats::coefficients(fit))) {
-      predictable <- Reduce(
-        `&`,
-        lapply(names(fit$xlevels), function(v) dat[[v]] %in% fit$xlevels[[v]]),
-        rep(TRUE, nrow(dat))
-      )
+    if (anyNA(stats::coefficients(fit))) {
+      next
     }
-    x <- rep(lod, nrow(dat))
-    if (any(predictable)) {
-      x[predictable] <- stats::predict(fit, newdata = dat[predictable, , drop = FALSE])
+    rows <- (i - 1L) * n_samples + seq_len(n_samples)
+    dat <- frame[rows, , drop = FALSE]
+    known <- Reduce(`&`, lapply(names(fit$xlevels), function(v) dat[[v]] %in% fit$xlevels[[v]]), rep(TRUE, n_samples))
+    predictable[rows] <- known
+    if (any(known)) {
+      x[rows[known]] <- stats::predict(fit, newdata = dat[known, , drop = FALSE])
     }
-    tibble::tibble(
-      model_df[rep(i, nrow(dat)), feature_id],
-      !!sample_name := dat[[sample_name]],
-      missing = is.na(dat[[response]]),
-      predictable = predictable,
-      x = x,
-      sigma = observation_sd[i]
-    )
-  }))
+  }
+  cells <- tibble::tibble(
+    completed[feature_id],
+    !!sample_name := completed[[sample_name]],
+    missing = is.na(completed[[response]]),
+    predictable = predictable,
+    x = x,
+    sigma = rep(observation_sd, each = n_samples)
+  )
   cells$value <- lod
   cells$at_lod <- TRUE
   columns <- c(feature_id, sample_name, "p_missing", "value", "at_lod", "fit_weight", "information", "residual_weight")
@@ -522,12 +524,17 @@ build_model_impute <- function(
   ids <- .key_ids(model_df, feature_id)
   cell_columns <- c(sample_name, "p_missing", "value", "at_lod", "fit_weight", "information", "residual_weight")
   by_feature <- split(detection[cell_columns], .unite_keys(detection, feature_id))
+  completed <- .complete_cells(model_df, feature_id, sample_template)
+  completed <- completed[setdiff(colnames(completed), feature_id)]
+  n_samples <- nrow(sample_template)
+  missing_cells <- is.na(completed[[response]])
   refits <- lapply(seq_len(nrow(model_df)), function(i) {
-    dat <- dplyr::left_join(sample_template, model_df$data[[i]], by = colnames(sample_template))
-    missing <- is.na(dat[[response]])
+    rows <- (i - 1L) * n_samples + seq_len(n_samples)
+    missing <- missing_cells[rows]
     if (!any(missing) && !needs_impute[i]) {
       return(NULL)
     }
+    dat <- completed[rows, ]
     cell <- by_feature[[ids[i]]][match(dat[[sample_name]], by_feature[[ids[i]]][[sample_name]]), ]
     observed_weight <- if (is.null(weights)) rep(1, nrow(dat)) else dat[[weights]]
     typical <- .typical_weight(dat, response, weights)
@@ -636,6 +643,20 @@ build_model_impute <- function(
 .resolve_lod_spread <- function(lod, lfqdata) {
   config <- lfqdata$get_config()
   .lod_spread(lfqdata$data_long(), c(config$hierarchy_keys(), config$factor_keys_depth()), lfqdata$response(), lod)
+}
+
+#' Every feature of `model_df` in every sample: `model_df$data` joined to `.sample_template()`, all features at once
+#'
+#' Rows are ordered by feature as in `model_df`, then by sample as in `sample_template`; the response of a sample
+#' without observation is NA.
+#' @param model_df table with the feature keys and the nested observed `data` per feature
+#' @param feature_id column names identifying the features
+#' @param sample_template result of `.sample_template()`
+#' @noRd
+.complete_cells <- function(model_df, feature_id, sample_template) {
+  observed <- tidyr::unnest(dplyr::ungroup(model_df)[c(feature_id, "data")], "data")
+  grid <- tidyr::expand_grid(dplyr::ungroup(model_df)[feature_id], sample_template)
+  dplyr::left_join(grid, observed, by = c(feature_id, colnames(sample_template)))
 }
 
 #' One row per sample holding the annotation columns (file, sample, factors), which do not vary per
