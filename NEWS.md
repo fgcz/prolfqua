@@ -1,3 +1,9 @@
+# prolfqua 1.27.0
+
+## Breaking changes
+
+- The contrast objects no longer have `get_contrast_sides()` and `contrast_summary_table()`. No analysis returned by `build_contrast_analysis()` could call `get_contrast_sides()` (it stopped with "not implemented"), and only tests called `contrast_summary_table()`; `get_contrasts()` holds the same columns.
+
 # prolfqua 1.26.1
 
 ## Other changes

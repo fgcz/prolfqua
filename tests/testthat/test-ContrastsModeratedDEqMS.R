@@ -128,11 +128,6 @@ test_that("ContrastsModeratedDEqMS get_contrasts(all = TRUE) adds the moderated 
 test_that("ContrastsModeratedDEqMS delegates to the wrapped contrasts", {
   fx <- deqms_fixture()
   muffle_warnings_matching(loess_ties_warning, expr = {
-    # get_contrast_sides delegates correctly
-    cs <- fx$deqms$get_contrast_sides()
-    expect_s3_class(cs, "data.frame")
-    expect_true(all(c("group_1", "group_2") %in% colnames(cs)))
-
     # get_linfct delegates
     expect_identical(fx$deqms$get_linfct(), fx$contrast$get_linfct())
 

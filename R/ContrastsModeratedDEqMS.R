@@ -259,7 +259,6 @@ find_d0_deqms <- function(mean_myfct) {
 #' imp <- ContrastsLMImputeFacade$new(lProt, "~ group_", Contr)$contrast
 #' merged <- merge_contrasts_results(deqms, imp)
 #'
-#' cs <- deqms$get_contrast_sides()
 #' cslf <- deqms$get_linfct()
 #' ctrwide <- deqms$to_wide()
 #' cp <- deqms$get_plotter()
@@ -326,11 +325,6 @@ ContrastsModeratedDEqMS <- R6::R6Class(
       self$loess_span <- loess_span
       self$model_name <- model_name
       self$p.adjust <- p.adjust
-    },
-    #' @description
-    #' get both sides of contrasts
-    get_contrast_sides = function() {
-      self$Contrast$get_contrast_sides()
     },
     #' @description
     #' get linear functions from contrasts

@@ -16,7 +16,7 @@ so they behave the same for every modelling backend. Contrast objects are usuall
 int <- ContrastsInterface$new()
 # get_plotter / to_wide / get_rank / get_ora / filter_significant call get_contrasts()
 # internally, which is not implemented on the bare interface, so they surface that error.
-abstract <- c("get_contrast_sides", "get_contrasts", "get_missing", "get_plotter", "to_wide",
+abstract <- c("get_contrasts", "get_missing", "get_plotter", "to_wide",
   "get_rank", "get_ora", "filter_significant")
 for (m in abstract) {
   stopifnot(inherits(try(int[[m]](), silent = TRUE), "try-error"))
@@ -39,7 +39,6 @@ can resolve column names without hard-coding them.}
   \itemize{
     \item \href{#method-ContrastsInterface-get_record}{\code{ContrastsInterface$get_record()}}
     \item \href{#method-ContrastsInterface-get_config}{\code{ContrastsInterface$get_config()}}
-    \item \href{#method-ContrastsInterface-get_contrast_sides}{\code{ContrastsInterface$get_contrast_sides()}}
     \item \href{#method-ContrastsInterface-get_contrasts}{\code{ContrastsInterface$get_contrasts()}}
     \item \href{#method-ContrastsInterface-get_plotter}{\code{ContrastsInterface$get_plotter()}}
     \item \href{#method-ContrastsInterface-get_Plotter}{\code{ContrastsInterface$get_Plotter()}}
@@ -48,7 +47,6 @@ can resolve column names without hard-coding them.}
     \item \href{#method-ContrastsInterface-get_rank}{\code{ContrastsInterface$get_rank()}}
     \item \href{#method-ContrastsInterface-get_ora}{\code{ContrastsInterface$get_ora()}}
     \item \href{#method-ContrastsInterface-filter_significant}{\code{ContrastsInterface$filter_significant()}}
-    \item \href{#method-ContrastsInterface-contrast_summary_table}{\code{ContrastsInterface$contrast_summary_table()}}
     \item \href{#method-ContrastsInterface-extra_artifacts}{\code{ContrastsInterface$extra_artifacts()}}
     \item \href{#method-ContrastsInterface-column_description}{\code{ContrastsInterface$column_description()}}
     \item \href{#method-ContrastsInterface-clone}{\code{ContrastsInterface$clone()}}
@@ -79,18 +77,6 @@ LM-flavoured default on demand if a subclass has not set one.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{ContrastsInterface$get_config()}
-    \if{html}{\out{</div>}}
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ContrastsInterface-get_contrast_sides"></a>}}
-\if{latex}{\out{\hypertarget{method-ContrastsInterface-get_contrast_sides}{}}}
-\subsection{\code{ContrastsInterface$get_contrast_sides()}}{
-  get table with sides of the contrast
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ContrastsInterface$get_contrast_sides()}
     \if{html}{\out{</div>}}
   }
 }
@@ -271,29 +257,6 @@ is one-sided (\code{effect > diff_threshold}).
   }
   \subsection{Returns}{
     filtered contrast data.frame.
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ContrastsInterface-contrast_summary_table"></a>}}
-\if{latex}{\out{\hypertarget{method-ContrastsInterface-contrast_summary_table}{}}}
-\subsection{\code{ContrastsInterface$contrast_summary_table()}}{
-  Per-feature summary table for downstream report grobs. Returns a
-small data.frame with canonical column names
-\code{contrast}, \code{effect}, \code{score}, \code{fdr}
-regardless of backend.
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ContrastsInterface$contrast_summary_table(rounded = TRUE, digits = 3)}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Arguments}{
-    \if{html}{\out{<div class="arguments">}}
-    \describe{
-      \item{\code{rounded}}{if TRUE round numeric columns to \code{digits} significant digits}
-      \item{\code{digits}}{significant digits when \code{rounded} (default 3, the prolfquapp report convention)}
-    }
-    \if{html}{\out{</div>}}
   }
 }
 

@@ -203,21 +203,6 @@ test_that("ContrastsLimma to_wide works", {
   expect_true(ncol(wide) > 2)
 })
 
-test_that("ContrastsLimma get_contrast_sides works", {
-  istar <- prolfqua::sim_lfq_data(n_proteins = 20)
-  lProt <- prolfqua::LFQData$new(istar$data, istar$config)
-  lProt <- lProt$rename_response("transformedIntensity")
-
-  strat <- strategy_limma("transformedIntensity ~ group_")
-  mod <- build_model_limma(lProt, strat)
-  Contr <- c("A_vs_Ctrl" = "group_A - group_Ctrl", "B_vs_Ctrl" = "group_B - group_Ctrl")
-  contr_limma <- ContrastsLimma$new(mod, Contr)
-
-  sides <- contr_limma$get_contrast_sides()
-  expect_equal(nrow(sides), 2)
-  expect_true(all(c("group_1", "group_2") %in% colnames(sides)))
-})
-
 test_that("merge_contrasts_results works with ContrastsLimma", {
   istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0.3)
   lProt <- prolfqua::LFQData$new(istar$data, istar$config)

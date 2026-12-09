@@ -25,7 +25,6 @@
 #' contrasts <- c(Avs = "group_A - group_B", AvsCtrl = "group_A - group_Ctrl")
 #'
 #' ctr <- ContrastsFirth$new(modi,contrasts)
-#' ctr$get_contrast_sides()
 #' ctr$get_linfct()
 #' ctr$get_contrasts()
 #' pl <- ctr$get_plotter()

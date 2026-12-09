@@ -64,10 +64,6 @@ test_that("analysis print and summary round to digits and show column classes", 
   summary_out <- capture.output(print(summary(fit), digits = 2))
   expect_true(any(grepl("<int>", summary_out)) && any(grepl("<dbl>", summary_out)))
   expect_s3_class(summary(fit)$per_contrast, "tbl_df")
-  table3 <- fit$contrast$contrast_summary_table()
-  table6 <- fit$contrast$contrast_summary_table(digits = 6)
-  expect_equal(table3$effect, signif(table6$effect, 3))
-  expect_false(isTRUE(all.equal(table3$effect, table6$effect, tolerance = 0)))
 })
 
 test_that("duplicate sample and hierarchy keys are rejected at data, model and aggregation entry", {

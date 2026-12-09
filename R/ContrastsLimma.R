@@ -966,11 +966,6 @@ ContrastsLimma <- R6::R6Class(
       self$p.adjust <- p.adjust
     },
     #' @description
-    #' get both sides of contrasts
-    get_contrast_sides = function() {
-      parse_contrast_sides(self$contrasts)
-    },
-    #' @description
     #' get linear functions from contrasts
     #' @param global ignored; kept for compatibility with `Contrasts$get_linfct(global = )`
     #' @param avg logical, also compute avg_abundance linfct

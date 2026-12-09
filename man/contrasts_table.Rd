@@ -42,7 +42,6 @@ xcx <- contrasts_table(fa$get_contrasts(), feature_id = fa$contrast$feature_id,
   model_name = "TableTest")
 xcx$get_contrasts()
 xcx$get_plotter()$volcano()
-stopifnot(is.null(xcx$get_contrast_sides()))
 stopifnot(is.null(xcx$get_linfct()))
 stopifnot(ncol(xcx$to_wide()) == 9)
 }

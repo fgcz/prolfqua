@@ -188,7 +188,6 @@
 #' stopifnot(all(x$avg_abundance > 0))
 #' stopifnot(all(x$FDR > 0 & x$FDR < 1))
 #'
-#' x <- contrastX$get_contrast_sides()
 #' xd <- contrastX$column_description()
 #' modelFunction <-
 #'   strategy_lm("abundance  ~ group_")
@@ -244,11 +243,6 @@ Contrasts <- R6::R6Class(
       self$model_name <- model_name
       self$feature_id <- model$feature_id
       self$p.adjust <- p.adjust
-    },
-    #' @description
-    #' get both sides of contrasts
-    get_contrast_sides = function() {
-      parse_contrast_sides(self$contrasts)
     },
     #' @description
     #' get linear functions from contrasts

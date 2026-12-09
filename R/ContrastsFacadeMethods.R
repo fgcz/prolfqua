@@ -112,7 +112,7 @@ NULL
 #' @exportS3Method base::print
 #' @srrstats {RE4.17} Printing shows the model specification, fit counts and coefficients without evaluating contrasts.
 #' @srrstats {EA4.1, EA5.2} `print()` of analyses, their summaries and LFQData rounds printed numbers to `digits`
-#'   significant digits (default 3); `contrast_summary_table(digits = )` does the same for report tables.
+#'   significant digits (default 3).
 print.ContrastsFacadeBase <- function(x, digits = 3, ...) {
   cat("prolfqua analysis:", x$facade_name, "(", class(x)[1], ")\n")
   .print_analysis_formulas(.facade_formulas(x))

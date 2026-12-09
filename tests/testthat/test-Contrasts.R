@@ -36,11 +36,6 @@ test_that("Contrasts (Wald test)", {
     expect_true(all(x$p.value > 0 & x$p.value < 1))
     expect_true(all(x$FDR > 0 & x$FDR <= 1))
 
-    # get_contrast_sides
-    cs <- contrastX$get_contrast_sides()
-    expect_s3_class(cs, "data.frame")
-    expect_true(all(c("group_1", "group_2") %in% colnames(cs)))
-
     # column_description
     cd <- contrastX$column_description()
     expect_s3_class(cd, "data.frame")
@@ -116,9 +111,6 @@ test_that("ContrastsROPECA", {
 
   pl <- ropeca$get_plotter()
   expect_s3_class(pl, "ContrastsPlotter")
-
-  # Delegates
-  expect_s3_class(ropeca$get_contrast_sides(), "data.frame")
 })
 
 test_that("summary_ropeca_median_p_scaled counts only peptides with a p-value", {
@@ -219,7 +211,6 @@ test_that("ContrastsTable (passive container)", {
   x <- ct$get_contrasts()
   expect_s3_class(x, "data.frame")
 
-  expect_null(ct$get_contrast_sides())
   expect_null(ct$get_linfct())
 
   tw <- ct$to_wide()

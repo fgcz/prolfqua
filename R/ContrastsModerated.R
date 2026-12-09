@@ -37,7 +37,6 @@
 #' stopifnot(all(dim(merged$merged$get_contrasts()) == c(50, 16)))
 #' stopifnot(all(dim(merged$same$get_contrasts()) == c(49, 16)))
 #'
-#' cs <- contrast$get_contrast_sides()
 #' cslf <- contrast$get_linfct()
 #' ctr <- contrast$get_contrasts()
 #' ctrwide <- contrast$to_wide()
@@ -87,11 +86,6 @@ ContrastsModerated <- R6::R6Class(
       self$p.adjust <- p.adjust
       self$variance_floor <- variance_floor
       self$config <- Contrast$get_config()
-    },
-    #' @description
-    #' get both sides of contrasts
-    get_contrast_sides = function() {
-      self$Contrast$get_contrast_sides()
     },
     #' @description
     #' get linear functions from contrasts

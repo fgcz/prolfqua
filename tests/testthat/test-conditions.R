@@ -196,7 +196,6 @@ test_that("contrast configuration rejects unknown fields", {
 test_that("abstract contrast methods fail with classed errors", {
   MinimalContrast <- R6::R6Class("MinimalContrast", inherit = ContrastsInterface)
   contrast <- MinimalContrast$new()
-  expect_error(contrast$get_contrast_sides(), class = "prolfqua_error")
   expect_error(contrast$get_contrasts(), class = "prolfqua_error")
   expect_error(contrast$get_missing(), class = "prolfqua_error")
 })

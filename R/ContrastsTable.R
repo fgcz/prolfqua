@@ -37,12 +37,6 @@ ContrastsTable <- R6::R6Class(
       self$config <- config
       private$.record <- record
     },
-    #' @description
-    #' return sides of contrast
-    #' @return data.frame
-    get_contrast_sides = function() {
-      NULL
-    },
     #' @description not implemented
     get_linfct = function() {
       NULL
@@ -115,7 +109,6 @@ ContrastsTable <- R6::R6Class(
 #'   model_name = "TableTest")
 #' xcx$get_contrasts()
 #' xcx$get_plotter()$volcano()
-#' stopifnot(is.null(xcx$get_contrast_sides()))
 #' stopifnot(is.null(xcx$get_linfct()))
 #' stopifnot(ncol(xcx$to_wide()) == 9)
 contrasts_table <- function(

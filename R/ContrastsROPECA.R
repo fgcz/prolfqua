@@ -79,7 +79,6 @@
 #'  pl <- contrast$get_plotter()
 #'  contrast$to_wide()
 #'  contrast$get_linfct()
-#'  contrast$get_contrast_sides()
 #'  pl$histogram()
 #'  pl$ma_plot()
 #'
@@ -111,12 +110,6 @@ ContrastsROPECA <- R6::R6Class(
       self$model_name <- model_name
       self$feature_id <- Contrast$feature_id
       self$p.adjust <- p.adjust
-    },
-    #' @description
-    #' show names of contrasts
-    #' @return data.frame
-    get_contrast_sides = function() {
-      self$Contrast$get_contrast_sides()
     },
     #' @description
     #' get linear function used to determine contrasts
@@ -502,12 +495,6 @@ ContrastsROPECAV2 <- R6::R6Class(
       self$model_name <- model_name
       self$feature_id <- Contrast$feature_id
       self$p.adjust <- p.adjust
-    },
-    #' @description
-    #' show names of contrasts
-    #' @return data.frame
-    get_contrast_sides = function() {
-      self$Contrast$get_contrast_sides()
     },
     #' @description
     #' get linear function used to determine contrasts

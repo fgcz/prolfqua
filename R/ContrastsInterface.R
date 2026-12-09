@@ -11,7 +11,7 @@
 #' int <- ContrastsInterface$new()
 #' # get_plotter / to_wide / get_rank / get_ora / filter_significant call get_contrasts()
 #' # internally, which is not implemented on the bare interface, so they surface that error.
-#' abstract <- c("get_contrast_sides", "get_contrasts", "get_missing", "get_plotter", "to_wide",
+#' abstract <- c("get_contrasts", "get_missing", "get_plotter", "to_wide",
 #'   "get_rank", "get_ora", "filter_significant")
 #' for (m in abstract) {
 #'   stopifnot(inherits(try(int[[m]](), silent = TRUE), "try-error"))
@@ -46,11 +46,6 @@ ContrastsInterface <- R6::R6Class(
         self$config <- ContrastConfiguration$new(feature_id = feature_id)
       }
       self$config
-    },
-    #' @description
-    #' get table with sides of the contrast
-    get_contrast_sides = function() {
-      abort_prolfqua("`get_contrast_sides()` is not implemented for this class.")
     },
     #' @description
     #' get table with contrast results (similar to limma topTable function)
@@ -154,34 +149,6 @@ ContrastsInterface <- R6::R6Class(
     filter_significant = function(FDR_threshold = 0.05, diff_threshold = 1) {
       effect <- if (isTRUE(self$get_config()$significance_directional)) identity else abs
       private$significant(FDR_threshold, diff_threshold, effect, character(), "filter significant contrasts")
-    },
-    #' @description
-    #' Per-feature summary table for downstream report grobs. Returns a
-    #' small data.frame with canonical column names
-    #' \code{contrast}, \code{effect}, \code{score}, \code{fdr}
-    #' regardless of backend.
-    #' @param rounded if TRUE round numeric columns to `digits` significant digits
-    #' @param digits significant digits when `rounded` (default 3, the prolfquapp report convention)
-    contrast_summary_table = function(rounded = TRUE, digits = 3) {
-      contrasts <- self$get_contrasts()
-      cfg <- self$get_config()
-      contrast_col <- cfg$contrast_col
-      effect_col <- cfg$effect_col
-      score_col <- cfg$score_col
-      fdr_col <- cfg$fdr_col
-      .stop_if_missing_columns(contrasts, c(contrast_col, effect_col, score_col, fdr_col), "build contrast summary")
-      res <- data.frame(
-        contrast = contrasts[[contrast_col]],
-        effect = contrasts[[effect_col]],
-        score = contrasts[[score_col]],
-        fdr = contrasts[[fdr_col]],
-        stringsAsFactors = FALSE
-      )
-      if (isTRUE(rounded)) {
-        numeric_cols <- c("effect", "score", "fdr")
-        res[numeric_cols] <- lapply(res[numeric_cols], function(x) if (is.numeric(x)) signif(x, digits) else x)
-      }
-      res
     },
     #' @description
     #' Backend-specific extra artifacts that a report should carry
