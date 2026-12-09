@@ -167,3 +167,13 @@ test_that("an infinite variance of an unused coefficient does not reach the cont
   V <- matrix(c(Inf, 0, 0, 2), 2)
   expect_equal(prolfqua:::.contrast_variance(linfct, V), c(2, Inf))
 })
+
+test_that("level means are exact for level names with regex characters and for formulas without intercept", {
+  data <- data.frame(g = rep(c("a.b", "a-b", "ab"), each = 4), y = c(1, 2, 3, 4, 11, 12, 13, 14, 21, 22, 23, 24))
+  means <- c("ga-b" = 12.5, "ga.b" = 2.5, gab = 22.5)
+  for (formula in list(y ~ g, y ~ 0 + g)) {
+    fit <- stats::lm(formula, data = data)
+    linfct <- .linfct_from_model(fit)$linfct_factors
+    expect_equal(drop(linfct %*% stats::coef(fit)), means)
+  }
+})
