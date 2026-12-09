@@ -319,7 +319,7 @@ compute_borrowed_variance_limma <- function(fit) {
     return(.record_limma_fits(model, setup, lfqdata, strategy, fit_warnings = captured$warnings))
   }
 
-  lod <- .resolve_lod(lod, lfqdata)
+  lod <- lod %||% MissingHelpers$new(lfqdata)$get_lod()
   borrowed <- compute_borrowed_variance_limma(fit)
   imputed <- .impute_limma_data(setup$expr_matrix, weights, lod)
   fitted_lod <- fit_fun(imputed$expression, setup$design, weights = imputed$weights)

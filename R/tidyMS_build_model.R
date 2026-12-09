@@ -156,6 +156,8 @@ build_model <- function(lfqdata, modelstr, method = "lm", ...) {
 #'   imputation, model-based imputation, detection models), stated in ?prolfqua; dropped responses are reported.
 #' @srrstats {G2.14c} The imputation builder refits missing groups at the LOD and borrows variance from successful
 #'   fits.
+#' @srrstats {G5.8a} Empty LOD/contrast/plot cases are tested; zero-row inputs to fitting and aggregation raise a
+#'   classed error (test-missing-nonfinite.R).
 #' @noRd
 build_model_impute <- function(
   lfqdata,
@@ -187,7 +189,7 @@ build_model_impute <- function(
   on_misalign <- match.arg(on_misalign)
   lod_weight <- match.arg(lod_weight)
   model <- .build_model_core(lfqdata, model_strategy, lfqdata$feature_id(), model_name)
-  lod <- .resolve_lod(lod, lfqdata)
+  lod <- lod %||% MissingHelpers$new(lfqdata)$get_lod()
   lod_spread <- .resolve_lod_spread(lod, lfqdata)
 
   if (lod_weight == "rescue") {
@@ -608,19 +610,6 @@ build_model_impute <- function(
     needs_impute[refit_idx]
   )
   .store_refits(model_df, refit_idx, stored)
-}
-
-#' The limit of detection: `lod` if given, else estimated from the data.
-#' @param lod limit of detection on the response scale
-#' @param lfqdata [LFQData] object with the data and its configuration
-#' @noRd
-#' @srrstats {G5.8a} Empty LOD/contrast/plot cases are tested; zero-row inputs to fitting and aggregation raise a
-#'   classed error (test-missing-nonfinite.R).
-.resolve_lod <- function(lod, lfqdata) {
-  if (!is.null(lod)) {
-    return(lod)
-  }
-  MissingHelpers$new(lfqdata)$get_lod()
 }
 
 #' tau of `lod` on the data of `lfqdata`, its groups formed as `MissingHelpers$get_lod()` forms them
@@ -1162,14 +1151,10 @@ impute_refit_singular <- function(
 #'   more than one residual degree of freedom
 #' @noRd
 .get_complete_model_fit <- function(complete_models) {
-  complete_models <- complete_models |> dplyr::filter(.data$has_model_fit)
+  fitted <- dplyr::filter(complete_models, .data$has_model_fit)
   # One maximum over all fits: model_df is grouped by feature, so max() inside filter() would be per fit.
-  max_coef <- max(complete_models$nr_coef_not_NA)
-  complete_models <- complete_models |>
-    dplyr::filter(.data$nr_coef_not_NA == max_coef) |>
-    dplyr::arrange(dplyr::desc(.data$nr_coef_not_NA))
-  complete_models <- complete_models |> dplyr::filter(df.residual > 1)
-  complete_models
+  max_coef <- max(fitted$nr_coef_not_NA)
+  dplyr::filter(fitted, .data$nr_coef_not_NA == max_coef, .data$df.residual > 1)
 }
 
 #' Fit one model per feature with a modelling strategy
@@ -1286,20 +1271,15 @@ impute_refit_singular <- function(
   for (reason in unique(errors[!fitted])) {
     log$record("fit failed", ids[!fitted & errors == reason], reason)
   }
-  if ("fit_warnings" %in% colnames(model_df)) {
-    warned <- tibble::tibble(
-      id = rep(ids, lengths(model_df$fit_warnings)),
-      warning = as.character(unlist(model_df$fit_warnings))
-    )
-    for (reason in unique(warned$warning)) {
-      log$record("fit warning", warned$id[warned$warning == reason], reason)
-    }
+  warned <- tibble::tibble(
+    id = rep(ids, lengths(model_df$fit_warnings)),
+    warning = as.character(unlist(model_df$fit_warnings))
+  )
+  for (reason in unique(warned$warning)) {
+    log$record("fit warning", warned$id[warned$warning == reason], reason)
   }
-  if ("converged" %in% colnames(model_df)) {
-    warned_ids <- if ("fit_warnings" %in% colnames(model_df)) ids[lengths(model_df$fit_warnings) > 0L] else character(0)
-    silent <- fitted & !is.na(model_df$converged) & !model_df$converged & !ids %in% warned_ids
-    log$record("fit not converged", ids[silent], "iteration limit reached without convergence")
-  }
+  silent <- fitted & !is.na(model_df$converged) & !model_df$converged & lengths(model_df$fit_warnings) == 0L
+  log$record("fit not converged", ids[silent], "iteration limit reached without convergence")
   singular <- fitted & !is.na(model_df$is_singular) & model_df$is_singular
   log$record("fit singular", ids[singular], "coefficients not estimable or fewer than 2 residual df")
   if ("imputed" %in% colnames(model_df)) {

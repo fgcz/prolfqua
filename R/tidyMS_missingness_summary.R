@@ -24,47 +24,18 @@
 
 # Functions - Missingness ----
 
-#' Split a contrast "LHS - RHS" into its left/right side expressions, used by
-#'
-#' get_contrast() to derive group_1 / group_2. Returns NULL for anything that is
-#' not a top-level binary minus (get_contrast() rejects those).
-#' @param contrast one contrast expression string
-#' @noRd
-.contrast_sides_expr <- function(contrast) {
-  expr <- rlang::parse_expr(contrast)
-  if (rlang::is_call(expr, "-") && length(expr) == 3L) {
-    list(lhs = expr[[2]], rhs = expr[[3]], full = expr)
-  } else {
-    NULL
-  }
-}
-
-
 #' Histogram summarizing missingness
 #' @param lfqdata [LFQData] object with the data and its configuration
-#' @param showempty show empty values
 #' @param factors factor columns to use
 #' @param alpha transparency
 #' @return a ggplot object with density plots of the mean intensity per number of missing values, faceted by
 #'   factor levels
 #' @noRd
-.missingness_histogram <- function(lfqdata, showempty = FALSE, factors = lfqdata$relevant_factor_keys(), alpha = 0.1) {
+.missingness_histogram <- function(lfqdata, factors = lfqdata$relevant_factor_keys(), alpha = 0.1) {
   missing_percent <- .summarize_stats(lfqdata, factor_key = factors)
   missing_percent <- missing_percent |>
     dplyr::ungroup() |>
     dplyr::mutate(nrNAs = as.factor(.data$nrNAs))
-
-  if (showempty) {
-    offset <- if (lfqdata$is_transformed()) 1 else 20
-    missing_percent <- missing_percent |>
-      dplyr::mutate(
-        meanAbundance = ifelse(
-          is.na(.data$meanAbundance),
-          min(.data$meanAbundance, na.rm = TRUE) - offset,
-          .data$meanAbundance
-        )
-      )
-  }
 
   mean_abundance <- paste0("mean_", lfqdata$response())
   missing_percent <- dplyr::rename(missing_percent, !!mean_abundance := "meanAbundance")
