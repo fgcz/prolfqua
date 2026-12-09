@@ -19,7 +19,7 @@ columns and can be compared or combined."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -221,16 +221,17 @@ proteins keep <code>n_observed - p</code> residual degrees of freedom, the enter
 <code>lod_weight_sum</code> of the results sums P per protein; in the curve modes a missing value counts P typical
 observations of its protein</p></dd>
 
-<dt><code>prefix</code>, <code>dpc_slope</code></dt>
-<dd><p><code>limpa_nested</code>: name of the protein level (default
-<code>"protein"</code>) and the slope of limpa's detection probability curve (default 0.8)</p></dd>
+<dt><code>prefix</code></dt>
+<dd><p><code>limpa_nested</code>: name of the protein level (default <code>"protein"</code>)</p></dd>
 
 <dt><code>prior_count</code></dt>
 <dd><p><code>binomial_nested</code>: symmetric pseudo-count of detections (default 0.1)</p></dd>
 
 <dt><code>binomial_bound</code></dt>
 <dd><p><code>binomial_nested</code>, <code>binomial_firth_nested</code>: bound the posterior
-dispersion below by one (default <code>TRUE</code>)</p></dd>
+dispersion below by one (default <code>TRUE</code>). With <code>FALSE</code> the dispersion prior can collapse towards
+zero when many proteins have the same detection pattern; in null simulations of the review of 1.17.1, 6 of 12
+runs gave a false discovery</p></dd>
 
 <dt><code>control</code></dt>
 <dd><p><code>rlm</code>, <code>rfit</code>, <code>rfit_impute</code>, <code>lmer_nested</code>, <code>firth</code>,
@@ -289,7 +290,11 @@ models;</p></li>
 <li><p>any fixed-effect design and contrast, not only two groups;</p></li>
 <li><p><code>n</code> is capped at 10, so proteins with more peptides get larger p-values than in PECA;</p></li>
 <li><p>with an even number of peptides, the median is taken of the signed p-values, not of the t-statistics.</p></li>
-</ul><p>The test is conservative under the null hypothesis; <code>ropecaV2_nested</code> is the calibrated variant.</p>
+</ul><p>The beta law of the median p-value holds for independent peptides, and there the test is conservative. The
+peptides of a protein share its sample-to-sample variation, and then the test is anti-conservative: in
+prolfquabenchmark's calibration simulation 1.4% of the null proteins reach p &lt; 0.05 with independent peptides, 7.8%
+when the shared part is half of the residual variance and 11.7% at 80% (<code>ropecaV2_nested</code> 5.4%, 5.6% and 5.1%).
+Use <code>ropecaV2_nested</code>, which allows for the correlation.</p>
 <p>On the IonStar data (<code>data_ionstar</code>, dilutions a and e, 767 peptides observed in all 8 samples, 123 proteins),
 <code>ropeca_nested</code> and <code>PECA::PECA_df(test = "t", type = "median")</code> give the same fold changes (largest difference
 1e-14) and the same p-values for the 58 proteins with an odd number of peptides up to 10 (largest difference
@@ -428,17 +433,17 @@ prolfquabenchmark.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fa_lmer</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 16</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   model_name  estimate_type protein_Id  contrast  estimate avg_abundance</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> lmer_nested observed      0EfVhX~0087 A_vs_Ctrl   -<span style="color: #BB0000;">1.59</span>           24.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> lmer_nested observed      BEJI92~5282 A_vs_Ctrl   -<span style="color: #BB0000;">0.452</span>          19.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl    0.949          24.3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> lmer_nested observed      HvIpHG~9079 A_vs_Ctrl    0.355          23.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> lmer_nested observed      JcKVfU~9653 A_vs_Ctrl    0.122          34.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> lmer_nested observed      SGIVBl~5782 A_vs_Ctrl   -<span style="color: #BB0000;">0.717</span>          22.3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   std.error &lt;dbl&gt;, statistic &lt;dbl&gt;, df &lt;dbl&gt;, p.value &lt;dbl&gt;, conf.low &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   conf.high &lt;dbl&gt;, sigma &lt;dbl&gt;, FDR &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   model_name  estimate_type protein_Id  contrast  estimate   FDR std.error    df</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> lmer_nested observed      0EfVhX~0087 A_vs_Ctrl   -<span style="color: #BB0000;">1.59</span>  0.139     0.640  8.61</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> lmer_nested observed      BEJI92~5282 A_vs_Ctrl   -<span style="color: #BB0000;">0.452</span> 0.642     0.535  6.53</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl    0.949 0.233     0.549  9.43</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> lmer_nested observed      HvIpHG~9079 A_vs_Ctrl    0.355 0.660     0.782  9.41</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> lmer_nested observed      JcKVfU~9653 A_vs_Ctrl    0.122 0.660     0.275 74.0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> lmer_nested observed      SGIVBl~5782 A_vs_Ctrl   -<span style="color: #BB0000;">0.717</span> 0.139     0.352 57.0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 8 more variables: statistic &lt;dbl&gt;, conf.low &lt;dbl&gt;, conf.high &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   p.value &lt;dbl&gt;, sigma &lt;dbl&gt;, avg_abundance &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   std.error.unmoderated &lt;dbl&gt;, df.unmoderated &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fa_ropeca</span> <span class="op">&lt;-</span> <span class="fu">build_contrast_analysis</span><span class="op">(</span><span class="va">lfqdata_pep</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="st">"ropeca_nested"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 30 responses dropped (e.g. 0EfVhX~0087~ITLb4x1q, 7cbcrd~5725~D5dQ4nKk, 9VUkAq~4703~eIC06D7g, BEJI92~5282~HBkZvdhT, BEJI92~5282~qQ1GK8Un, ...): NA response (missing observation) left out of the fit</span>

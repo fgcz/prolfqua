@@ -394,20 +394,20 @@ if (length(lm_missing_proteins_2f) > 0) {
 | lm_impute | lod_imputed | OL8MSr~2761 | T_C_gv_KO | 13.637 | 0.090 | 0.984 | 0.057 | 1.573 | 72.726 | 0.955 | -3.046 | 3.225 | 1.032 | FALSE | FALSE |
 | limma_impute | lod_imputed | OL8MSr~2761 | T_C_gv_WT | 14.107 | -0.837 | 0.870 | -0.290 | 2.881 | 72.726 | 0.772 | -6.580 | 4.906 | 1.032 | TRUE | FALSE |
 | lm_impute | lod_imputed | OL8MSr~2761 | T_C_gv_WT | 14.107 | -0.837 | 0.870 | -0.290 | 2.881 | 72.726 | 0.772 | -6.580 | 4.906 | 1.032 | TRUE | FALSE |
-| limma_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | -0.374 | -0.927 | 0.793 | -0.534 | 1.734 | 72.726 | 0.595 | -4.383 | 2.530 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | -0.374 | -0.927 | 0.793 | -0.534 | 1.734 | 72.726 | 0.595 | -4.383 | 2.530 | 1.032 | TRUE | FALSE |
+| limma_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | 13.872 | -0.927 | 0.793 | -0.534 | 1.734 | 72.726 | 0.595 | -4.383 | 2.530 | 1.032 | TRUE | FALSE |
+| lm_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | 13.872 | -0.927 | 0.793 | -0.534 | 1.734 | 72.726 | 0.595 | -4.383 | 2.530 | 1.032 | TRUE | FALSE |
 | limma_impute | lod_imputed | jgbMl3~3222 | T_C_gv_KO | 14.087 | 0.795 | 0.806 | 0.506 | 1.573 | 72.726 | 0.615 | -2.340 | 3.931 | 1.032 | TRUE | FALSE |
 | lm_impute | lod_imputed | jgbMl3~3222 | T_C_gv_KO | 14.087 | 0.795 | 0.806 | 0.506 | 1.573 | 72.726 | 0.615 | -2.340 | 3.931 | 1.032 | TRUE | FALSE |
 | limma_impute | lod_imputed | jgbMl3~3222 | T_C_gv_WT | 15.631 | -0.057 | 0.981 | -0.037 | 1.573 | 72.726 | 0.971 | -3.193 | 3.078 | 1.032 | FALSE | FALSE |
 | lm_impute | lod_imputed | jgbMl3~3222 | T_C_gv_WT | 15.631 | -0.057 | 0.981 | -0.037 | 1.573 | 72.726 | 0.971 | -3.193 | 3.078 | 1.032 | FALSE | FALSE |
-| limma_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 0.369 | -0.853 | 0.686 | -0.826 | 1.032 | 72.726 | 0.411 | -2.910 | 1.204 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 0.369 | -0.853 | 0.686 | -0.826 | 1.032 | 72.726 | 0.411 | -2.910 | 1.204 | 1.032 | TRUE | FALSE |
+| limma_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 14.859 | -0.853 | 0.686 | -0.826 | 1.032 | 72.726 | 0.411 | -2.910 | 1.204 | 1.032 | TRUE | FALSE |
+| lm_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 14.859 | -0.853 | 0.686 | -0.826 | 1.032 | 72.726 | 0.411 | -2.910 | 1.204 | 1.032 | TRUE | FALSE |
 | limma_impute | lod_imputed | wn4DUY~0174 | T_C_gv_KO | 16.240 | -2.835 | 0.723 | -0.668 | 4.244 | 72.726 | 0.506 | -11.294 | 5.624 | 1.032 | FALSE | FALSE |
 | lm_impute | lod_imputed | wn4DUY~0174 | T_C_gv_KO | 16.240 | -2.835 | 0.723 | -0.668 | 4.244 | 72.726 | 0.506 | -11.294 | 5.624 | 1.032 | FALSE | FALSE |
 | limma_impute | lod_imputed | wn4DUY~0174 | T_C_gv_WT | 14.862 | 2.345 | 0.656 | 0.814 | 2.881 | 72.726 | 0.418 | -3.397 | 8.088 | 1.032 | TRUE | FALSE |
 | lm_impute | lod_imputed | wn4DUY~0174 | T_C_gv_WT | 14.862 | 2.345 | 0.656 | 0.814 | 2.881 | 72.726 | 0.418 | -3.397 | 8.088 | 1.032 | TRUE | FALSE |
-| limma_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | -0.245 | 5.181 | 0.729 | 0.735 | 7.044 | 72.726 | 0.464 | -8.860 | 19.221 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | -0.245 | 5.181 | 0.729 | 0.735 | 7.044 | 72.726 | 0.464 | -8.860 | 19.221 | 1.032 | TRUE | FALSE |
+| limma_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | 15.551 | 5.181 | 0.729 | 0.735 | 7.044 | 72.726 | 0.464 | -8.860 | 19.221 | 1.032 | TRUE | FALSE |
+| lm_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | 15.551 | 5.181 | 0.729 | 0.735 | 7.044 | 72.726 | 0.464 | -8.860 | 19.221 | 1.032 | TRUE | FALSE |
 
 Contrast estimates from lm_impute and limma_impute for proteins that
 plain lm could not estimate
@@ -480,9 +480,9 @@ summary(fa_lmer_2f)
     ## # A tibble: 3 × 8
     ##   contrast   estimated missing significant    up  down median_sigma median_df
     ##   <chr>          <int>   <int>       <int> <int> <int>        <dbl>     <dbl>
-    ## 1 T_C_gv_WT         60      20          19    19     0        0.944      8150
-    ## 2 T_C_gv_KO         60      20          16    13     3        0.947      8150
-    ## 3 WT_KO_comp        60      20          19    12     7        0.946      8150
+    ## 1 T_C_gv_WT         60      20          19    19     0        0.937      13.6
+    ## 2 T_C_gv_KO         60      20          16    13     3        0.937      13.4
+    ## 3 WT_KO_comp        60      20          19    12     7        0.937      13.2
     ## Record: 3 steps; 5 failures and 8 other events; see settings() and provenance()
 
 ``` r
@@ -697,7 +697,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.21.0  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.24.0  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

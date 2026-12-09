@@ -11,8 +11,8 @@ observation count (in config$nr_children) - number of observed precursors
 
 limpa's iterative steps run with limpa's defaults: limpa::dpc() estimates the detection probability curve
 in 2 iterations on a subset of 2000 rows, and limpa::dpcQuant() optimises each protein with its own
-settings. Only the slope bound dpc_slope is exposed. limpa returns no convergence status for these fits, so
-a changed setting could not be checked; the fit status of limpa analyses reports not_converged as NA."><meta property="og:description" content="Aggregates peptide/precursor intensities to protein level using limpa's
+settings, with the estimated DPC. limpa returns no convergence status for these fits, so a changed setting could not
+be checked; the fit status of limpa analyses reports not_converged as NA."><meta property="og:description" content="Aggregates peptide/precursor intensities to protein level using limpa's
 probabilistic DPC-based quantification (limpa::dpcQuant).
 With impute_only = TRUE, performs same-level imputation without
 aggregation using limpa::dpcQuantByRow.
@@ -24,8 +24,8 @@ observation count (in config$nr_children) - number of observed precursors
 
 limpa's iterative steps run with limpa's defaults: limpa::dpc() estimates the detection probability curve
 in 2 iterations on a subset of 2000 rows, and limpa::dpcQuant() optimises each protein with its own
-settings. Only the slope bound dpc_slope is exposed. limpa returns no convergence status for these fits, so
-a changed setting could not be checked; the fit status of limpa analyses reports not_converged as NA."></head><body>
+settings, with the estimated DPC. limpa returns no convergence status for these fits, so a changed setting could not
+be checked; the fit status of limpa analyses reports not_converged as NA."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -33,7 +33,7 @@ a changed setting could not be checked; the fit status of limpa analyses reports
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,8 +88,8 @@ aggregation using <code><a href="https://rdrr.io/pkg/limpa/man/dpcQuant.html" cl
 <li><p>observation count (in <code>config$nr_children</code>) - number of observed precursors</p></li>
 </ul><p>limpa's iterative steps run with limpa's defaults: <code><a href="https://rdrr.io/pkg/limpa/man/dpc.html" class="external-link">limpa::dpc()</a></code> estimates the detection probability curve
 in 2 iterations on a subset of 2000 rows, and <code><a href="https://rdrr.io/pkg/limpa/man/dpcQuant.html" class="external-link">limpa::dpcQuant()</a></code> optimises each protein with its own
-settings. Only the slope bound <code>dpc_slope</code> is exposed. limpa returns no convergence status for these fits, so
-a changed setting could not be checked; the fit status of limpa analyses reports <code>not_converged</code> as NA.</p>
+settings, with the estimated DPC. limpa returns no convergence status for these fits, so a changed setting could not
+be checked; the fit status of limpa analyses reports <code>not_converged</code> as NA.</p>
     </div>
 
 
@@ -123,10 +123,6 @@ a changed setting could not be checked; the fit status of limpa analyses reports
 <dd><p>estimated DPC object from limpa::dpc</p></dd>
 
 
-    <dt><code>dpc_slope</code></dt>
-<dd><p>DPC slope parameter (default 0.8)</p></dd>
-
-
     <dt><code>impute_only</code></dt>
 <dd><p>if TRUE use dpcQuantByRow (no aggregation)</p></dd>
 
@@ -147,12 +143,7 @@ a changed setting could not be checked; the fit status of limpa analyses reports
 <h3 id="aggregatelimpa-new-"><code>AggregateLimpa$new()</code><a class="anchor" aria-label="anchor" href="#aggregatelimpa-new-"></a></h3>
 <p>initialize</p><div class="section">
 <h4 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va"><a href="../reference/AggregateLimpa.html">AggregateLimpa</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span></span>
-<span>  <span class="va">lfq</span>,</span>
-<span>  prefix <span class="op">=</span> <span class="st">"protein"</span>,</span>
-<span>  dpc_slope <span class="op">=</span> <span class="fl">0.8</span>,</span>
-<span>  impute_only <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va"><a href="../reference/AggregateLimpa.html">AggregateLimpa</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">lfq</span>, prefix <span class="op">=</span> <span class="st">"protein"</span>, impute_only <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>lfq</code></dt>
@@ -160,9 +151,6 @@ a changed setting could not be checked; the fit status of limpa analyses reports
 
       <dt><code>prefix</code></dt>
 <dd><p>default "protein"</p></dd>
-
-      <dt><code>dpc_slope</code></dt>
-<dd><p>DPC slope parameter passed to limpa (default 0.8)</p></dd>
 
       <dt><code>impute_only</code></dt>
 <dd><p>if TRUE, use dpcQuantByRow instead of dpcQuant</p></dd>

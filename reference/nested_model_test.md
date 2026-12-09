@@ -26,12 +26,12 @@ nested_model_test(
 
   models from
   [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
-  with `method = "lm"` or `"lmer"`, fitted on the same data. Without
-  `reduced`, `complete` is compared with its intercept-only model,
-  refitted to the same data with the same method, weights, controls and
-  random effects: the test whether any fixed effect besides the
-  intercept differs from zero. For a one-factor model this is the F-test
-  of the factor.
+  with `method = "lm"` or `"lmer"`, fitted on the same data with the
+  same weights. Without `reduced`, `complete` is compared with its
+  intercept-only model, refitted to the same data with the same method,
+  weights, controls and random effects: the test whether any fixed
+  effect besides the intercept differs from zero. For a one-factor model
+  this is the F-test of the factor.
 
 - moderate:
 
@@ -81,6 +81,8 @@ The test depends on the two models:
   refitted by maximum likelihood (ML), \\LR = 2 (\ell_1 - \ell_0)\\ is
   compared with \\\chi^2(q)\\, as in
   [`anova()`](https://rdrr.io/r/stats/anova.html) of two `lmer` fits.
+  The \\\chi^2\\ reference is asymptotic and anti-conservative with few
+  samples.
 
 - `"lm"` and `"lmer"`, same fixed effects, one variance component:
 

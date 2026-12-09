@@ -812,7 +812,7 @@ get Aggregator
 
 - `...`:
 
-  passed to aggregator constructor (e.g. prefix, N, func, dpc_slope)
+  passed to aggregator constructor (e.g. prefix, N, func)
 
 #### Returns
 

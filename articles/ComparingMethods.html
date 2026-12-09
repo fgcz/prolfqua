@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -581,7 +581,7 @@ one method, down in another), <code>significance_conflict</code>
 <code>coverage_conflict</code> (significant in one, not estimated by
 another). The detection models call no pair significant here, so with
 them nearly every pair significant in an intensity method would be a
-significance conflict (41 of 160 pairs). The conflicts are therefore
+significance conflict (42 of 160 pairs). The conflicts are therefore
 counted among the intensity methods only.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">intensity_comparison</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/ContrastsComparison.html">ContrastsComparison</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span><span class="va">analyses</span><span class="op">[</span><span class="va">intensity</span><span class="op">]</span>, fdr_threshold <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
@@ -601,7 +601,7 @@ intensity methods.</caption>
 </tr></thead>
 <tbody><tr class="odd">
 <td align="right">0</td>
-<td align="right">14</td>
+<td align="right">15</td>
 <td align="right">16</td>
 <td align="right">160</td>
 </tr></tbody>
@@ -645,7 +645,7 @@ down in another.</caption>
 <span>    <span class="st">" pairs that are significant in some intensity methods and tested but not significant in others."</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>Status in each method of the 14 pairs that are significant in
+<caption>Status in each method of the 15 pairs that are significant in
 some intensity methods and tested but not significant in
 others.</caption>
 <thead><tr class="header">
@@ -659,42 +659,42 @@ others.</caption>
 <tr class="odd">
 <td align="left">lm</td>
 <td align="right">3</td>
-<td align="right">7</td>
+<td align="right">8</td>
 <td align="right">4</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">rlm</td>
 <td align="right">6</td>
-<td align="right">5</td>
+<td align="right">6</td>
 <td align="right">3</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">rfit</td>
 <td align="right">1</td>
-<td align="right">11</td>
+<td align="right">12</td>
 <td align="right">2</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">limma</td>
 <td align="right">3</td>
-<td align="right">7</td>
+<td align="right">8</td>
 <td align="right">4</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_voom</td>
-<td align="right">3</td>
-<td align="right">8</td>
+<td align="right">2</td>
+<td align="right">10</td>
 <td align="right">3</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">deqms</td>
 <td align="right">2</td>
-<td align="right">11</td>
+<td align="right">12</td>
 <td align="right">1</td>
 <td align="right">0</td>
 </tr>
@@ -702,76 +702,76 @@ others.</caption>
 <td align="left">deqms_voom</td>
 <td align="right">3</td>
 <td align="right">7</td>
-<td align="right">4</td>
+<td align="right">5</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">limpa</td>
 <td align="right">4</td>
-<td align="right">8</td>
+<td align="right">9</td>
 <td align="right">2</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">limpa_nested</td>
 <td align="right">4</td>
-<td align="right">8</td>
+<td align="right">9</td>
 <td align="right">2</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">lm_impute</td>
 <td align="right">3</td>
-<td align="right">7</td>
+<td align="right">8</td>
 <td align="right">4</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">limma_impute</td>
 <td align="right">3</td>
-<td align="right">7</td>
+<td align="right">8</td>
 <td align="right">4</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">limma_voom_impute</td>
-<td align="right">3</td>
-<td align="right">8</td>
+<td align="right">2</td>
+<td align="right">10</td>
 <td align="right">3</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">rfit_impute</td>
 <td align="right">1</td>
-<td align="right">11</td>
+<td align="right">12</td>
 <td align="right">2</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">lmer_nested</td>
 <td align="right">2</td>
-<td align="right">3</td>
+<td align="right">4</td>
 <td align="right">0</td>
 <td align="right">9</td>
 </tr>
 <tr class="odd">
 <td align="left">ropeca_nested</td>
 <td align="right">0</td>
-<td align="right">14</td>
+<td align="right">15</td>
 <td align="right">0</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
 <td align="left">ropecaV2_nested</td>
 <td align="right">5</td>
-<td align="right">6</td>
+<td align="right">7</td>
 <td align="right">3</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
 <td align="left">hurdle_nested</td>
 <td align="right">2</td>
-<td align="right">9</td>
+<td align="right">10</td>
 <td align="right">3</td>
 <td align="right">0</td>
 </tr>
@@ -878,8 +878,8 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="left">limma_voom_impute</td>
 <td align="left">lod_imputed</td>
 <td align="right">-0.429</td>
-<td align="right">0.861</td>
-<td align="right">0.986</td>
+<td align="right">0.862</td>
+<td align="right">0.987</td>
 <td align="left">not significant</td>
 </tr>
 <tr class="even">
@@ -1090,7 +1090,7 @@ per contrast, by the components that estimated them:</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.21.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.24.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

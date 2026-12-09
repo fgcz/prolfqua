@@ -15,7 +15,7 @@ model."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,8 @@ model.</p>
 
 
 <dl><dt id="arg-complete-reduced">complete, reduced<a class="anchor" aria-label="anchor" href="#arg-complete-reduced"></a></dt>
-<dd><p>models from <code><a href="build_model.html">build_model()</a></code> with <code>method = "lm"</code> or <code>"lmer"</code>, fitted on the same data.
+<dd><p>models from <code><a href="build_model.html">build_model()</a></code> with <code>method = "lm"</code> or <code>"lmer"</code>, fitted on the same data
+with the same weights.
 Without <code>reduced</code>, <code>complete</code> is compared with its intercept-only model, refitted to the same data with the
 same method, weights, controls and random effects: the test whether any fixed effect besides the intercept
 differs from zero. For a one-factor model this is the F-test of the factor.</p></dd>
@@ -119,7 +120,8 @@ reference is \(F(q, n - p + d_0)\), the moderated F-test of limma; the p-values 
 <dt><code>"lmer"</code> and <code>"lmer"</code>, same random effects</dt>
 <dd><p>likelihood ratio test (LRT) of the fixed effects. Both models
 are refitted by maximum likelihood (ML), \(LR = 2 (\ell_1 - \ell_0)\) is compared with \(\chi^2(q)\), as
-in <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> of two <code>lmer</code> fits.</p></dd>
+in <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> of two <code>lmer</code> fits. The \(\chi^2\) reference is asymptotic and anti-conservative with few
+samples.</p></dd>
 
 <dt><code>"lm"</code> and <code>"lmer"</code>, same fixed effects, one variance component</dt>
 <dd><p>LRT of the variance component. The

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,52 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.24.0" id="prolfqua-1240">prolfqua 1.24.0<a class="anchor" aria-label="anchor" href="#prolfqua-1240"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-1-24-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-24-0"></a></h3>
+<ul><li>
+<code>AggregateLimpa</code> and <code>limpa_nested</code> no longer take <code>dpc_slope</code>. limpa uses the slope only without an estimated detection probability curve, and prolfqua always passes the estimated one, so the argument had no effect; the record listed it all the same.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-24-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-24-0"></a></h3>
+<ul><li>
+<code>avg_abundance</code> is the mean of the groups a contrast compares, each weighted by the share of its absolute weight in the contrast. It was built by replacing <code>-</code> with <code>+</code> and halving: right for <code>A - B</code>, but the sum of four group means over 2 for an interaction <code>(A - B) - (C - D)</code>, and a difference of differences for a contrast of earlier contrasts.</li>
+<li>Detection models (<code>binomial_nested</code>, <code>binomial_firth_nested</code>, <code>hurdle_nested</code>, <code>firth</code>) count a zero intensity on untransformed data as not detected, as the log transforms read it; it counted as detected.</li>
+<li>
+<code><a href="../reference/nested_model_test.html">nested_model_test()</a></code> stops for models fitted with different weights, whose F-test compares residual sums of squares on different scales; it tested them.</li>
+<li>
+<code>get_stats()$power_t_test_quantiles()</code> and <code>$power_t_test()</code> use the within-group standard deviations only. They also gave sample sizes for an “All” group, whose standard deviation over all samples includes the differences between the groups; prolfquapp’s QC report showed it as a group.</li>
+<li>
+<code>plot(&lt;analysis&gt;, type = "fitted")</code> of limma analyses: group means and their intervals come from each protein’s own observed, weighted rows, as the contrasts do since 1.9.6; they used <code><a href="https://rdrr.io/pkg/limma/man/contrasts.fit.html" class="external-link">limma::contrasts.fit()</a></code>’s one coefficient correlation for all proteins, wrong for proteins with missing values or other weights.</li>
+<li>Help: <code>binomial_bound = FALSE</code> can let the dispersion prior collapse; the likelihood ratio test of <code><a href="../reference/nested_model_test.html">nested_model_test()</a></code> is anti-conservative with few samples.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.23.0" id="prolfqua-1230">prolfqua 1.23.0<a class="anchor" aria-label="anchor" href="#prolfqua-1230"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-23-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-23-0"></a></h3>
+<ul><li>
+<code>transform_lfqdata(method = "vsn")</code>: a zero intensity means not detected and becomes <code>NA</code>, as with the log transforms, and the record lists it as “zero intensity (not detected)”; vsn mapped it to a value among the measured ones.</li>
+<li>
+<code>get_aggregator("topN")</code>: the peptides are ranked within the unit they are aggregated into. At hierarchy depth 2 (precursors to peptides) they were ranked within the protein, so every peptide without one of the protein’s top precursors was dropped. The <code>nr_children</code> of a topN aggregate counts the peptides that entered it, at most N; it counted all observed peptides, which weighted topN aggregates in the fits by peptides they do not contain.</li>
+<li>
+<code>get_aggregator("lm")</code> and <code>get_aggregator("rlm")</code>: a protein without any observation aborted the whole aggregation; it is now handled as <code>"medpolish"</code> handles it.</li>
+<li>
+<code>limma</code>, <code>limma_voom</code>, <code>limma_impute</code> and <code>limma_voom_impute</code>: the linear functions of the contrasts came from the data of the first complete protein, or with none complete, from the protein with the fewest missing values. When that protein missed a whole group, a contrast of that group was not computed at all; they now come from the design.</li>
+<li>
+<code>limma_voom</code> and <code>limma_voom_impute</code>: the abundance-variance trend is fitted on the proteins that have a residual standard deviation. Proteins without residual degrees of freedom entered it as NA, which bent the trend and so the weights of every protein.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.22.0" id="prolfqua-1220">prolfqua 1.22.0<a class="anchor" aria-label="anchor" href="#prolfqua-1220"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-22-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-22-0"></a></h3>
+<ul><li>
+<code>lmer_nested</code> reports lmerTest’s Satterthwaite tests as they are. The variance moderation applied to them added limma’s prior degrees of freedom (about 8000) to the Satterthwaite degrees of freedom, which made the tests z-tests: with a random sample effect, 8.6% of the null proteins reached p &lt; 0.05 (lmerTest 5.2%) and the 95% intervals covered 91%. The degrees of freedom and p-values now equal those of <code><a href="https://rdrr.io/pkg/lmerTest/man/contest.html" class="external-link">lmerTest::contest()</a></code>.</li>
+<li>Help of <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code>: <code>ropeca_nested</code> was called conservative. That holds for independent peptides only (1.4% of the null proteins at p &lt; 0.05 in prolfquabenchmark’s calibration simulation); when the peptides of a protein share sample-to-sample variation it is anti-conservative (7.8% and 11.7% with half and 80% of the residual variance shared; <code>ropecaV2_nested</code> 5.6% and 5.1%). The help recommends <code>ropecaV2_nested</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.21.0" id="prolfqua-1210">prolfqua 1.21.0<a class="anchor" aria-label="anchor" href="#prolfqua-1210"></a></h2>
 <div class="section level3">

@@ -57,7 +57,8 @@ with the normalized response
 
   variance-stabilizing normalization of the intensity matrix,
   [`vsn::justvsn()`](https://rdrr.io/pkg/vsn/man/justvsn.html); with
-  fewer than 2 samples log2 only, with a warning
+  fewer than 2 samples log2 only, with a warning. As for the log
+  transforms, a zero intensity means not detected and becomes `NA`
 
 - `"log2"`:
 

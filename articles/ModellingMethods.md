@@ -143,7 +143,7 @@ knitr::kable(overview, row.names = FALSE)
 | limpa_nested | nested | 20 | 5 | limpa, DPC quantification from peptides |
 | lm | aggregated | 19 | 3 | linear model per protein |
 | lm_impute | aggregated | 20 | 3 | lm; groups without observations imputed at the limit of detection (LOD) |
-| lmer_nested | nested | 12 | 4 | mixed model, peptide and sample random effects |
+| lmer_nested | nested | 12 | 3 | mixed model, peptide and sample random effects |
 | rfit | aggregated | 18 | 3 | rank-based regression (Rfit) |
 | rfit_impute | aggregated | 20 | 3 | rfit with LOD imputation |
 | rlm | aggregated | 19 | 3 | robust linear model (MASS::rlm) |
@@ -336,7 +336,7 @@ head(confint(analysis))
 #> 6 2kfAGV~3196 group_Ctrl     1.75      0.988     7   -0.589     4.08
 formula(analysis)
 #> medpolish ~ group_
-#> <environment: 0x611567d6dc90>
+#> <environment: 0x653151e8e738>
 head(nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs
@@ -483,7 +483,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.21.0  BiocStyle_2.40.0
+#> [1] prolfqua_1.24.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

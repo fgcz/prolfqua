@@ -1,5 +1,95 @@
 # Changelog
 
+## prolfqua 1.24.0
+
+### Breaking changes
+
+- `AggregateLimpa` and `limpa_nested` no longer take `dpc_slope`. limpa
+  uses the slope only without an estimated detection probability curve,
+  and prolfqua always passes the estimated one, so the argument had no
+  effect; the record listed it all the same.
+
+### Bug fixes
+
+- `avg_abundance` is the mean of the groups a contrast compares, each
+  weighted by the share of its absolute weight in the contrast. It was
+  built by replacing `-` with `+` and halving: right for `A - B`, but
+  the sum of four group means over 2 for an interaction
+  `(A - B) - (C - D)`, and a difference of differences for a contrast of
+  earlier contrasts.
+- Detection models (`binomial_nested`, `binomial_firth_nested`,
+  `hurdle_nested`, `firth`) count a zero intensity on untransformed data
+  as not detected, as the log transforms read it; it counted as
+  detected.
+- [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
+  stops for models fitted with different weights, whose F-test compares
+  residual sums of squares on different scales; it tested them.
+- `get_stats()$power_t_test_quantiles()` and `$power_t_test()` use the
+  within-group standard deviations only. They also gave sample sizes for
+  an “All” group, whose standard deviation over all samples includes the
+  differences between the groups; prolfquapp’s QC report showed it as a
+  group.
+- `plot(<analysis>, type = "fitted")` of limma analyses: group means and
+  their intervals come from each protein’s own observed, weighted rows,
+  as the contrasts do since 1.9.6; they used
+  [`limma::contrasts.fit()`](https://rdrr.io/pkg/limma/man/contrasts.fit.html)’s
+  one coefficient correlation for all proteins, wrong for proteins with
+  missing values or other weights.
+- Help: `binomial_bound = FALSE` can let the dispersion prior collapse;
+  the likelihood ratio test of
+  [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
+  is anti-conservative with few samples.
+
+## prolfqua 1.23.0
+
+### Bug fixes
+
+- `transform_lfqdata(method = "vsn")`: a zero intensity means not
+  detected and becomes `NA`, as with the log transforms, and the record
+  lists it as “zero intensity (not detected)”; vsn mapped it to a value
+  among the measured ones.
+- `get_aggregator("topN")`: the peptides are ranked within the unit they
+  are aggregated into. At hierarchy depth 2 (precursors to peptides)
+  they were ranked within the protein, so every peptide without one of
+  the protein’s top precursors was dropped. The `nr_children` of a topN
+  aggregate counts the peptides that entered it, at most N; it counted
+  all observed peptides, which weighted topN aggregates in the fits by
+  peptides they do not contain.
+- `get_aggregator("lm")` and `get_aggregator("rlm")`: a protein without
+  any observation aborted the whole aggregation; it is now handled as
+  `"medpolish"` handles it.
+- `limma`, `limma_voom`, `limma_impute` and `limma_voom_impute`: the
+  linear functions of the contrasts came from the data of the first
+  complete protein, or with none complete, from the protein with the
+  fewest missing values. When that protein missed a whole group, a
+  contrast of that group was not computed at all; they now come from the
+  design.
+- `limma_voom` and `limma_voom_impute`: the abundance-variance trend is
+  fitted on the proteins that have a residual standard deviation.
+  Proteins without residual degrees of freedom entered it as NA, which
+  bent the trend and so the weights of every protein.
+
+## prolfqua 1.22.0
+
+### Bug fixes
+
+- `lmer_nested` reports lmerTest’s Satterthwaite tests as they are. The
+  variance moderation applied to them added limma’s prior degrees of
+  freedom (about 8000) to the Satterthwaite degrees of freedom, which
+  made the tests z-tests: with a random sample effect, 8.6% of the null
+  proteins reached p \< 0.05 (lmerTest 5.2%) and the 95% intervals
+  covered 91%. The degrees of freedom and p-values now equal those of
+  [`lmerTest::contest()`](https://rdrr.io/pkg/lmerTest/man/contest.html).
+- Help of
+  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md):
+  `ropeca_nested` was called conservative. That holds for independent
+  peptides only (1.4% of the null proteins at p \< 0.05 in
+  prolfquabenchmark’s calibration simulation); when the peptides of a
+  protein share sample-to-sample variation it is anti-conservative (7.8%
+  and 11.7% with half and 80% of the residual variance shared;
+  `ropecaV2_nested` 5.6% and 5.1%). The help recommends
+  `ropecaV2_nested`.
+
 ## prolfqua 1.21.0
 
 ### Bug fixes

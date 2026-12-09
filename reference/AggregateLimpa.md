@@ -22,10 +22,10 @@ limpa's iterative steps run with limpa's defaults:
 [`limpa::dpc()`](https://rdrr.io/pkg/limpa/man/dpc.html) estimates the
 detection probability curve in 2 iterations on a subset of 2000 rows,
 and [`limpa::dpcQuant()`](https://rdrr.io/pkg/limpa/man/dpcQuant.html)
-optimises each protein with its own settings. Only the slope bound
-`dpc_slope` is exposed. limpa returns no convergence status for these
-fits, so a changed setting could not be checked; the fit status of limpa
-analyses reports `not_converged` as NA.
+optimises each protein with its own settings, with the estimated DPC.
+limpa returns no convergence status for these fits, so a changed setting
+could not be checked; the fit status of limpa analyses reports
+`not_converged` as NA.
 
 ## Value
 
@@ -58,10 +58,6 @@ Other LFQData:
 
   estimated DPC object from limpa::dpc
 
-- `dpc_slope`:
-
-  DPC slope parameter (default 0.8)
-
 - `impute_only`:
 
   if TRUE use dpcQuantByRow (no aggregation)
@@ -88,12 +84,7 @@ initialize
 
 #### Usage
 
-    AggregateLimpa$new(
-      lfq,
-      prefix = "protein",
-      dpc_slope = 0.8,
-      impute_only = FALSE
-    )
+    AggregateLimpa$new(lfq, prefix = "protein", impute_only = FALSE)
 
 #### Arguments
 
@@ -104,10 +95,6 @@ initialize
 - `prefix`:
 
   default "protein"
-
-- `dpc_slope`:
-
-  DPC slope parameter passed to limpa (default 0.8)
 
 - `impute_only`:
 

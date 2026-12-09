@@ -226,7 +226,8 @@ ggplot
 
 ### `LFQDataStats$power_t_test_quantiles()`
 
-compute sample size for entire dataset
+compute sample sizes for quantiles of the within-group standard
+deviations of all features
 
 #### Usage
 
@@ -261,7 +262,8 @@ compute sample size for entire dataset
 
 ### `LFQDataStats$power_t_test()`
 
-compute sample for each protein
+compute sample sizes for each protein and group, from its within-group
+standard deviation
 
 #### Usage
 

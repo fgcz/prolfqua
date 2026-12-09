@@ -9,7 +9,7 @@ the normalized column; lfqdata is not changed."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,7 +105,8 @@ MAD, with the overall mean added back; with <code>reference</code>, the medians 
 
 <dt><code>"vsn"</code></dt>
 <dd><p>variance-stabilizing normalization of the intensity matrix, <code><a href="https://rdrr.io/pkg/vsn/man/justvsn.html" class="external-link">vsn::justvsn()</a></code>; with fewer than 2
-samples log2 only, with a warning</p></dd>
+samples log2 only, with a warning. As for the log transforms, a zero intensity means not detected and becomes
+<code>NA</code></p></dd>
 
 <dt><code>"log2"</code></dt>
 <dd><p>log2 only, no normalization</p></dd>

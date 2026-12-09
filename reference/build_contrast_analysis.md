@@ -176,10 +176,9 @@ Reproduction code and environment details are in
   sums P per protein; in the curve modes a missing value counts P
   typical observations of its protein
 
-- `prefix`, `dpc_slope`:
+- `prefix`:
 
-  `limpa_nested`: name of the protein level (default `"protein"`) and
-  the slope of limpa's detection probability curve (default 0.8)
+  `limpa_nested`: name of the protein level (default `"protein"`)
 
 - `prior_count`:
 
@@ -188,7 +187,10 @@ Reproduction code and environment details are in
 - `binomial_bound`:
 
   `binomial_nested`, `binomial_firth_nested`: bound the posterior
-  dispersion below by one (default `TRUE`)
+  dispersion below by one (default `TRUE`). With `FALSE` the dispersion
+  prior can collapse towards zero when many proteins have the same
+  detection pattern; in null simulations of the review of 1.17.1, 6 of
+  12 runs gave a false discovery
 
 - `control`:
 
@@ -271,8 +273,13 @@ ROPECA:
 - with an even number of peptides, the median is taken of the signed
   p-values, not of the t-statistics.
 
-The test is conservative under the null hypothesis; `ropecaV2_nested` is
-the calibrated variant.
+The beta law of the median p-value holds for independent peptides, and
+there the test is conservative. The peptides of a protein share its
+sample-to-sample variation, and then the test is anti-conservative: in
+prolfquabenchmark's calibration simulation 1.4% of the null proteins
+reach p \< 0.05 with independent peptides, 7.8% when the shared part is
+half of the residual variance and 11.7% at 80% (`ropecaV2_nested` 5.4%,
+5.6% and 5.1%). Use `ropecaV2_nested`, which allows for the correlation.
 
 On the IonStar data (`data_ionstar`, dilutions a and e, 767 peptides
 observed in all 8 samples, 123 proteins), `ropeca_nested` and
@@ -421,17 +428,17 @@ fa_lmer <- build_contrast_analysis(
 #> See provenance().
 head(fa_lmer$get_contrasts())
 #> # A tibble: 6 × 16
-#>   model_name  estimate_type protein_Id  contrast  estimate avg_abundance
-#>   <chr>       <chr>         <chr>       <chr>        <dbl>         <dbl>
-#> 1 lmer_nested observed      0EfVhX~0087 A_vs_Ctrl   -1.59           24.0
-#> 2 lmer_nested observed      BEJI92~5282 A_vs_Ctrl   -0.452          19.9
-#> 3 lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl    0.949          24.3
-#> 4 lmer_nested observed      HvIpHG~9079 A_vs_Ctrl    0.355          23.9
-#> 5 lmer_nested observed      JcKVfU~9653 A_vs_Ctrl    0.122          34.2
-#> 6 lmer_nested observed      SGIVBl~5782 A_vs_Ctrl   -0.717          22.3
-#> # ℹ 10 more variables: std.error.unmoderated <dbl>, df.unmoderated <dbl>,
-#> #   std.error <dbl>, statistic <dbl>, df <dbl>, p.value <dbl>, conf.low <dbl>,
-#> #   conf.high <dbl>, sigma <dbl>, FDR <dbl>
+#>   model_name  estimate_type protein_Id  contrast  estimate   FDR std.error    df
+#>   <chr>       <chr>         <chr>       <chr>        <dbl> <dbl>     <dbl> <dbl>
+#> 1 lmer_nested observed      0EfVhX~0087 A_vs_Ctrl   -1.59  0.139     0.640  8.61
+#> 2 lmer_nested observed      BEJI92~5282 A_vs_Ctrl   -0.452 0.642     0.535  6.53
+#> 3 lmer_nested observed      Fl4JiV~8625 A_vs_Ctrl    0.949 0.233     0.549  9.43
+#> 4 lmer_nested observed      HvIpHG~9079 A_vs_Ctrl    0.355 0.660     0.782  9.41
+#> 5 lmer_nested observed      JcKVfU~9653 A_vs_Ctrl    0.122 0.660     0.275 74.0 
+#> 6 lmer_nested observed      SGIVBl~5782 A_vs_Ctrl   -0.717 0.139     0.352 57.0 
+#> # ℹ 8 more variables: statistic <dbl>, conf.low <dbl>, conf.high <dbl>,
+#> #   p.value <dbl>, sigma <dbl>, avg_abundance <dbl>,
+#> #   std.error.unmoderated <dbl>, df.unmoderated <dbl>
 
 fa_ropeca <- build_contrast_analysis(lfqdata_pep, "~ group_", contrasts, method = "ropeca_nested")
 #> build_model: 30 responses dropped (e.g. 0EfVhX~0087~ITLb4x1q, 7cbcrd~5725~D5dQ4nKk, 9VUkAq~4703~eIC06D7g, BEJI92~5282~HBkZvdhT, BEJI92~5282~qQ1GK8Un, ...): NA response (missing observation) left out of the fit
