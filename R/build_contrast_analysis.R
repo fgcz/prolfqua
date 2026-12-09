@@ -256,7 +256,7 @@ build_contrast_analysis <- function(
   method <- .method_spec(method)
   # The facade registry (seeded by .seed_facade_registry(), extensible via
   # register_facade()) is the single source of truth for method -> class.
-  name <- .arg_match_prolfqua(method$name, names(.registry_entries()), "method")
+  name <- .arg_match_prolfqua(method$name, names(as.list(.facade_registry_env, sorted = TRUE)), "method")
   entry <- lookup_facade(name)
   facade_class <- utils::getFromNamespace(entry$class, entry$package)
   params <- method[names(method) != "name"]

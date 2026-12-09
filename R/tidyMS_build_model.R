@@ -951,15 +951,12 @@ compute_borrowed_variance <- function(
     abort_prolfqua("No successful model fits available to borrow variance from.")
   }
 
-  borrowed_sigma <- stats::median(good$sigma, na.rm = TRUE)
-  borrowed_df <- stats::median(good$df.residual, na.rm = TRUE)
-
+  borrowed <- list(sigma = stats::median(good$sigma, na.rm = TRUE), df = stats::median(good$df.residual, na.rm = TRUE))
   if (method == "sigma") {
-    return(list(sigma = borrowed_sigma, df = borrowed_df, method = "sigma"))
+    return(c(borrowed, method = "sigma"))
   }
 
   vcov_list <- lapply(good$linear_model, stats::vcov)
-
   if (on_misalign == "fail") {
     # Backends without an lm-style sigma fallback (rfit) cannot tolerate a
     # mixed donor pool. Borrow from the largest subset that shares the full
@@ -969,35 +966,16 @@ compute_borrowed_variance <- function(
     # must not poison the element-wise median.
     keys <- vapply(vcov_list, function(v) paste(rownames(v), collapse = "\r"), character(1))
     lens <- vapply(vcov_list, nrow, integer(1))
-    maximal_keys <- keys[lens == max(lens)]
-    tab <- table(maximal_keys)
-    target <- names(tab)[order(-as.integer(tab), names(tab))][1]
-    keep <- keys == target
-    # target is selected from the existing donor keys, so this subset is nonempty.
-    vcov_list <- vcov_list[keep]
-  } else {
+    tab <- table(keys[lens == max(lens)])
+    # the target is one of the donor keys, so this subset is nonempty
+    vcov_list <- vcov_list[keys == names(tab)[order(-as.integer(tab), names(tab))][1]]
+  } else if (length(unique(lapply(vcov_list, dimnames))) > 1L) {
     # Historical lm behaviour: require ALL donors to align by coefficient name,
-    # otherwise fall back to the sigma method. Matching dimnames also implies
-    # matching dimensions, so this subsumes the older dimension-only check.
-    ref_names <- dimnames(vcov_list[[1]])
-    names_ok <- all(vapply(
-      vcov_list,
-      function(v) identical(dimnames(v), ref_names),
-      logical(1)
-    ))
-    if (!names_ok) {
-      warning("Coefficient names of `vcov()` differ across successful fits; using the sigma method instead.")
-      return(list(sigma = borrowed_sigma, df = borrowed_df, method = "sigma"))
-    }
+    # otherwise fall back to the sigma method.
+    warning("Coefficient names of `vcov()` differ across successful fits; using the sigma method instead.")
+    return(c(borrowed, method = "sigma"))
   }
-
-  ref_dim <- dim(vcov_list[[1]])
-  ref_names <- dimnames(vcov_list[[1]])
-  vcov_array <- array(unlist(vcov_list), dim = c(ref_dim, length(vcov_list)))
-  borrowed_vcov <- apply(vcov_array, c(1, 2), stats::median)
-  dimnames(borrowed_vcov) <- ref_names
-
-  list(vcov = borrowed_vcov, sigma = borrowed_sigma, df = borrowed_df, method = "vcov")
+  c(list(vcov = apply(simplify2array(vcov_list), c(1, 2), stats::median)), borrowed, method = "vcov")
 }
 
 

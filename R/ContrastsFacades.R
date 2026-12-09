@@ -986,13 +986,7 @@ unregister_facade <- function(name) {
 #' lookup_facade("lm")$class
 #' is.null(lookup_facade("does-not-exist"))
 lookup_facade <- function(name) {
-  if (length(name) != 1 || is.na(name) || !nzchar(name)) {
-    return(NULL)
-  }
-  if (!exists(name, envir = .facade_registry_env, inherits = FALSE)) {
-    return(NULL)
-  }
-  get(name, envir = .facade_registry_env, inherits = FALSE)
+  if (length(name) == 1 && !is.na(name) && nzchar(name)) .facade_registry_env[[name]]
 }
 
 #' List currently registered contrast facades
@@ -1010,20 +1004,11 @@ lookup_facade <- function(name) {
 #' head(names(list_facades()))
 #' list_facades()$lm_impute$params
 list_facades <- function() {
-  lapply(.registry_entries(), function(entry) {
+  lapply(as.list(.facade_registry_env, sorted = TRUE), function(entry) {
     generator <- utils::getFromNamespace(entry$class, entry$package)
     entry$params <- vapply(.facade_params(generator), function(x) paste(deparse(x), collapse = " "), character(1))
     entry
   })
-}
-
-#' Registry entries by method name, as registered
-#' @noRd
-.registry_entries <- function() {
-  names_ <- ls(envir = .facade_registry_env, sorted = TRUE)
-  out <- lapply(names_, get, envir = .facade_registry_env, inherits = FALSE)
-  names(out) <- names_
-  out
 }
 
 #' Registry of available contrast facade classes
@@ -1044,6 +1029,6 @@ list_facades <- function() {
 #' names(FACADE_REGISTRY)
 #' FACADE_REGISTRY$limma$class
 FACADE_REGISTRY <- structure(
-  .registry_entries(),
+  as.list(.facade_registry_env, sorted = TRUE),
   class = c("facade_registry", "list")
 )
