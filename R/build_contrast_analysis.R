@@ -61,7 +61,11 @@
 #'       median covariance matrix}
 #'     \item{\code{lod_weight}}{\code{lm_impute}: weight P and value of each missing value.
 #'       \code{"rescue"} (default) enters them at the LOD only for proteins whose fit on the observed values fails,
-#'       usually because a group has none, with P = 1. \code{"detection"} enters them at the LOD for every protein with
+#'       usually because a group has none, with P = 1, in every missing cell of that protein.
+#'       \code{"rescue_empty"} refits the same proteins but enters the LOD only in the groups (for interaction terms,
+#'       the level combinations) without observations; missing values of observed groups are left out, and a protein
+#'       rescued only for too few residual degrees of freedom keeps its observations and the borrowed variance.
+#'       \code{"detection"} enters them at the LOD for every protein with
 #'       missing values, P from a logistic curve of missingness on the value of the protein's fit to its observed
 #'       values at the missing cell (in \code{~ group_} the observed mean of the cell's group); a cell in a group
 #'       without observations gets P = 1. P counts only missingness that depends on intensity: p0, the missing rate of

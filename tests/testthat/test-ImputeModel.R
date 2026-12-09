@@ -366,3 +366,33 @@ test_that("the record keeps the LOD and its spread of an imputing model", {
     expect_gt(args$lod_spread, 0)
   }
 })
+
+test_that("rescue_empty enters the LOD only in groups without observations", {
+  lfq <- sim_null_mnar(n_proteins = 300, seed = 2)
+  build <- function(lod_weight) {
+    method <- list(name = "lm_impute", lod_weight = lod_weight)
+    contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl")
+    muffle_warnings_matching(suppressMessages(build_contrast_analysis(lfq, "~ group_", contrasts, method)), ".")
+  }
+  every_cell <- build("rescue")$model$model_df
+  empty_only <- build("rescue_empty")$model$model_df
+  lod_groups_observed <- function(model_df) {
+    vapply(
+      which(model_df$lod_weight_sum > 0),
+      function(i) {
+        entered <- attr(model_df$linear_model[[i]], "imputed_rows")
+        groups <- model_df$data[[i]]$group_
+        any(groups[entered] %in% groups[!entered])
+      },
+      logical(1)
+    )
+  }
+  # the rescue enters the LOD also in groups with observations, rescue_empty never
+  expect_true(any(lod_groups_observed(every_cell)))
+  expect_false(any(lod_groups_observed(empty_only)))
+  expect_lt(sum(empty_only$lod_weight_sum), sum(every_cell$lod_weight_sum))
+  # proteins rescued only for too few residual df keep their observations and the borrowed sigma
+  no_lod <- empty_only$sigma_borrowed & empty_only$lod_weight_sum == 0
+  expect_gt(sum(no_lod), 0)
+  expect_false(any(empty_only$imputed[no_lod]))
+})

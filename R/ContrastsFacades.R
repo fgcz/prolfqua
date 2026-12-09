@@ -587,11 +587,12 @@ ContrastsLMImputeFacade <- R6::R6Class(
     #' @param weights column name for per-observation weights (default:
     #'   \code{lfqdata$nr_children_col()}). Pass \code{NULL} for unweighted.
     #' @param lod_weight weight P and value of each missing response: "rescue" (at the LOD, P = 1 for proteins
-    #'   without an observed-data fit, 0 otherwise), "detection" (at the LOD, P per cell from the detection curve on
-    #'   the observed-data fit's value at the cell), "detection_p0_sample" (as "detection", p0 per sample), "tobit"
-    #'   (curve with a sample term, p0 per sample, value below the sample's detection threshold) or "posterior"
-    #'   (probit curve with a random-loss floor per sample; each missing response at its posterior mean, counted as one
-    #'   observation in the estimate and by its information in the standard errors)
+    #'   without an observed-data fit, 0 otherwise), "rescue_empty" (as "rescue", but only the missing responses of
+    #'   groups without observations; the others are left out), "detection" (at the LOD, P per cell from the
+    #'   detection curve on the observed-data fit's value at the cell), "detection_p0_sample" (as "detection", p0 per
+    #'   sample), "tobit" (curve with a sample term, p0 per sample, value below the sample's detection threshold) or
+    #'   "posterior" (probit curve with a random-loss floor per sample; each missing response at its posterior mean,
+    #'   counted as one observation in the estimate and by its information in the standard errors)
     initialize = function(
       lfqdata,
       modelstr,
@@ -600,7 +601,7 @@ ContrastsLMImputeFacade <- R6::R6Class(
       borrow_method = c("sigma", "vcov"),
       df_method = c("observed", "borrowed"),
       weights = lfqdata$nr_children_col(),
-      lod_weight = c("rescue", "detection", "detection_p0_sample", "tobit", "posterior")
+      lod_weight = c("rescue", "rescue_empty", "detection", "detection_p0_sample", "tobit", "posterior")
     ) {
       borrow_method <- match.arg(borrow_method)
       df_method <- match.arg(df_method)

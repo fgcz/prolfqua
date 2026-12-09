@@ -140,8 +140,10 @@ build_model <- function(lfqdata, modelstr, method = "lm", ...) {
 #'   behaviour; "fail" skips the rescue when a full covariance matrix cannot be
 #'   borrowed (used by the rfit backend, which has no sigma-method fallback).
 #' @param lod_weight weight P and value of the missing responses: "rescue" refits only the features without an
-#'   observed-data fit, at the LOD with P = 1; "detection", "detection_p0_sample", "tobit" and "posterior" refit every
-#'   feature with missing responses, weights and value from `.detection_probability()`; lm strategies only
+#'   observed-data fit, at the LOD with P = 1; "rescue_empty" as "rescue", but enters only the missing responses of
+#'   levels without observations and leaves the others out; "detection", "detection_p0_sample", "tobit" and
+#'   "posterior" refit every feature with missing responses, weights and value from `.detection_probability()`; lm
+#'   strategies only
 #' @return a object of class \code{Model}; its \code{model_df} has the columns \code{imputed} (no observed-data fit,
 #'   refit at the LOD) and \code{lod_weight_sum} (sum of P over the feature's LOD rows)
 #' @seealso \code{\link{build_model}}, \code{impute_refit_singular}
@@ -167,7 +169,7 @@ build_model_impute <- function(
   borrow_method = c("sigma", "vcov"),
   df_method = c("observed", "borrowed"),
   on_misalign = c("fallback", "fail"),
-  lod_weight = c("rescue", "detection", "detection_p0_sample", "tobit", "posterior")
+  lod_weight = c("rescue", "rescue_empty", "detection", "detection_p0_sample", "tobit", "posterior")
 ) {
   if (!inherits(lfqdata, "LFQData")) {
     abort_bad_argument("lfqdata", "be an LFQData object")
@@ -192,7 +194,7 @@ build_model_impute <- function(
   lod <- lod %||% MissingHelpers$new(lfqdata)$get_lod()
   lod_spread <- .resolve_lod_spread(lod, lfqdata)
 
-  if (lod_weight == "rescue") {
+  if (lod_weight %in% c("rescue", "rescue_empty")) {
     model$model_df <- impute_refit_singular(
       model$model_df,
       model_strategy,
@@ -202,7 +204,8 @@ build_model_impute <- function(
       borrow_method = borrow_method,
       df_method = df_method,
       on_misalign = on_misalign,
-      lod_spread = lod_spread
+      lod_spread = lod_spread,
+      lod_cells = if (lod_weight == "rescue_empty") "empty_levels" else "all"
     )
   } else {
     model$model_df <- .refit_lod_weighted(
@@ -226,6 +229,7 @@ build_model_impute <- function(
   weighted <- model$model_df$lod_weight_sum > 0 & !model$model_df$imputed
   entered <- c(
     rescue = "at the LOD, weighted by their detection probability",
+    rescue_empty = "at the LOD in levels without observations",
     detection = "at the LOD, weighted by their detection probability",
     detection_p0_sample = "at the LOD, weighted by their detection probability",
     tobit = "at their Tobit value, weighted by their detection probability",
@@ -987,8 +991,12 @@ compute_borrowed_variance <- function(
 #'   "fail", full covariance is borrowed from donors sharing the maximal
 #'   coefficient set, without falling back to sigma borrowing.
 #' @param lod_spread tau, the spread of the values near the LOD (`.lod_spread()`)
-#' @return modified model_df with imputed models replacing failed/singular ones, and the columns `imputed`,
-#'   `lod_weight_sum` (number of LOD rows of a refit feature, 0 for the others) and `sigma_borrowed`
+#' @param lod_cells "all" enters every missing response of a refit feature at the LOD; "empty_levels" only those
+#'   whose level of a model term (for an interaction term, their level combination) has no observation, and leaves
+#'   the other missing responses out
+#' @return modified model_df with imputed models replacing failed/singular ones, and the columns `imputed` (rows
+#'   entered at the LOD), `lod_weight_sum` (number of LOD rows of a refit feature, 0 for the others) and
+#'   `sigma_borrowed`
 #' @noRd
 impute_refit_singular <- function(
   model_df,
@@ -999,7 +1007,8 @@ impute_refit_singular <- function(
   borrow_method,
   df_method,
   on_misalign,
-  lod_spread
+  lod_spread,
+  lod_cells
 ) {
   needs_impute <- .needs_lod_refit(model_df)
   # The contrast layer (Contrasts$get_contrasts) reads `imputed` to tag refit rows with estimate_type "lod_imputed"
@@ -1016,7 +1025,13 @@ impute_refit_singular <- function(
     n_observed <- sum(!is.na(dat[[response]]))
     # Complete data with all samples so missing groups get rows
     dat <- dplyr::left_join(sample_template, dat, by = colnames(sample_template), relationship = "one-to-many")
-    imputed_rows <- is.na(dat[[response]])
+    missing <- is.na(dat[[response]])
+    imputed_rows <- missing
+    if (lod_cells == "empty_levels") {
+      imputed_rows <- missing & .in_empty_level(dat, !missing, model_strategy$formula)
+      dat <- dat[!missing | imputed_rows, , drop = FALSE]
+      imputed_rows <- imputed_rows[!missing | imputed_rows]
+    }
     # A row entered at the LOD counts as a typical observation of the protein, whatever the scale of the weights
     if (!is.null(weights)) {
       dat[[weights]][imputed_rows] <- .typical_weight(dat, response, weights)
@@ -1047,7 +1062,7 @@ impute_refit_singular <- function(
       data = dat,
       sigma = borrowed$sigma,
       df = df,
-      imputed = TRUE,
+      imputed = any(imputed_rows),
       sigma_borrowed = TRUE,
       lod_weight_sum = sum(imputed_rows),
       warnings = refit$warnings
@@ -1065,6 +1080,21 @@ impute_refit_singular <- function(
   (!model_df$has_model_fit) |
     (!is.na(model_df$is_singular) & model_df$is_singular) |
     (!is.na(model_df$nr_coef) & model_df$nr_coef < max_coef)
+}
+
+#' Rows whose level of a model term has no observed response; for an interaction term, its level combination
+#' @param dat one feature's data, completed to all samples
+#' @param observed rows with an observed response
+#' @param formula model formula
+#' @noRd
+.in_empty_level <- function(dat, observed, formula) {
+  term_factors <- attr(stats::terms(formula), "factors")
+  empty <- rep(FALSE, nrow(dat))
+  for (term in colnames(term_factors)) {
+    level <- interaction(dat[rownames(term_factors)[term_factors[, term] > 0]], drop = TRUE)
+    empty <- empty | !level %in% level[observed]
+  }
+  empty
 }
 
 #' Write LOD refits into the rows `idx` of model_df
