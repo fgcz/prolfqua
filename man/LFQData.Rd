@@ -38,7 +38,7 @@ stopifnot("data.frame" \%in\% class(tmp$data))
 tmp <- lfqdata$data_wide(as.matrix = TRUE)
 stopifnot("matrix" \%in\% class(tmp$data))
 stopifnot(lfqdata$is_transformed())
-lfqdata$summarize_hierarchy()
+lfqdata$get_summariser()$summarize_hierarchy()
 
 lfqdata$response()
 renamed <- lfqdata$rename_response("peptide.intensity")

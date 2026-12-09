@@ -143,7 +143,7 @@ StrategyLogistf <- R6::R6Class(
 #' config <- lfq$get_config()
 #' config$bin_resp <- "bin_resp"
 #' istar <- LFQData$new(detection, config)
-#' df <- istar$summarize_hierarchy()
+#' df <- istar$get_summariser()$summarize_hierarchy()
 #' df2 <- df[df[[ncol(df)]] > 1, ]
 #' istar2 <- istar$get_subset(df2)
 #' istar2$data_long() |>

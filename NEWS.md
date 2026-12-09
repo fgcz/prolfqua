@@ -1,3 +1,9 @@
+# prolfqua 1.29.1
+
+## Bug fixes
+
+- The help examples of `LFQData` and the Firth detection models called `summarize_hierarchy()` on the data object, removed in 1.28.0; they use `get_summariser()$summarize_hierarchy()`.
+
 # prolfqua 1.29.0
 
 ## New features
