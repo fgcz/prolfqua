@@ -29,7 +29,8 @@ hurdle_components_fixture <- function() {
     lfq_peptide = lfq_peptide,
     absent_A = absent_A,
     contrasts = contrasts,
-    lm = fit(lfq_protein, "lm"),
+    # a protein observed in one group only has no lm fit
+    lm = muffle_warnings_matching(fit(lfq_protein, "lm"), one_group_warning),
     lm_impute = fit(lfq_protein, "lm_impute"),
     binomial_nested = fit(lfq_peptide, "binomial_nested"),
     binomial_firth_nested = fit(lfq_peptide, "binomial_firth_nested")
@@ -85,8 +86,8 @@ test_that("proteins absent from lm become detection-only rows", {
 
 test_that("fully detected proteins keep their intensity p-value", {
   fully_detected <- fully_detected_proteins(fx$lfq_peptide)
-  # the seed-7 simulation detects 2 of its 60 proteins in every sample; the loop needs at least one
-  expect_length(fully_detected, 2)
+  # the seed-7 simulation detects 3 of its 60 proteins in every sample; the loop needs at least one
+  expect_length(fully_detected, 3)
 
   for (detection in list(fx$binomial_nested, fx$binomial_firth_nested)) {
     res <- new_hurdle(fx$lm_impute, detection)$get_contrasts()

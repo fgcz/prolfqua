@@ -14,8 +14,9 @@
 
 #' Simulate raw protein- or peptide-level data
 #'
-#' Draws protein abundances from a log-normal distribution and multiplies them by group-specific fold changes for
-#' down-, up- and not-regulated proteins; with `peptide = TRUE`, each protein gets a geometric number of peptides.
+#' Draws protein abundances from a log-normal distribution and shifts them by group-specific fold changes for
+#' down-, up- and not-regulated proteins; with `peptide = TRUE`, each protein gets a geometric number of peptides,
+#' each with its own log-normal abundance around the protein's, shifted by the protein's fold changes.
 #' @return A data frame containing simulated LFQ data.
 #' @param n_proteins one positive whole number of proteins
 #' @param n_per_group one positive whole number of samples per group
@@ -84,6 +85,12 @@
     peptide_df <- prot |> tidyr::uncount(nrPeptides)
     # create peptide ids
     peptide_df$peptideID <- stringi::stri_rand_strings(sum(prot$nrPeptides), 8)
+    # one abundance per peptide, the same in every group: the groups differ by the protein's fold change only
+    peptide_df$avg_peptide_abd <- rlnorm(
+      nrow(peptide_df),
+      meanlog = log(peptide_df$average_prot_abundance),
+      sdlog = sdlog
+    )
   } else {
     peptide_df <- prot
   }
@@ -101,7 +108,7 @@
   peptide_df2$average_prot_abundance <- peptide_df2$average_prot_abundance - peptide_df2$mean
   means <- peptide_df2$average_prot_abundance
   if (peptide) {
-    peptide_df2$avg_peptide_abd <- rlnorm(nrpep, meanlog = log(means), sdlog = sdlog)
+    peptide_df2$avg_peptide_abd <- peptide_df2$avg_peptide_abd - peptide_df2$mean
     means <- peptide_df2$avg_peptide_abd
   }
   for (i in seq_len(nrpep)) {
@@ -125,9 +132,9 @@
 #' Simulate LFQ data with its configuration
 #'
 #' Simulated protein or peptide intensities with missing values that are more likely at low intensity, returned with
-#' a matching [AnalysisConfiguration], ready for `LFQData$new()`. Protein abundances are log-normal and multiplied by
+#' a matching [AnalysisConfiguration], ready for `LFQData$new()`. Protein abundances are log-normal and shifted by
 #' group-specific fold changes for down-, up- and not-regulated proteins; at peptide level each protein gets a
-#' geometric number of peptides.
+#' geometric number of peptides, each with its own abundance, shifted by the protein's fold changes.
 #'
 #' @param level one of `"protein"` (default) or `"peptide"`
 #' @param design `"one_factor"` (default): one factor `group_` with the groups A, B and Ctrl; `"two_factor"`: a 2 x 2

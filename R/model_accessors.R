@@ -317,11 +317,12 @@
 #' @export
 .model_vcov.ModelLimma <- function(model) {
   fit <- limma::eBayes(model$fit, trend = model$trend, robust = model$robust)
-  rows <- which(rowSums(!is.finite(fit$coefficients)) == 0L)
+  # the coefficients coef() reports: a protein with an empty group has aliased (NA) ones, the others are estimated
+  rows <- which(rowSums(is.finite(fit$coefficients)) > 0L)
   result <- lapply(rows, function(i) {
     weights <- if (is.null(model$weights)) rep(1, ncol(model$E)) else model$weights[i, ]
     used <- is.finite(model$E[i, ]) & is.finite(weights) & weights > 0
-    design <- fit$design[used, , drop = FALSE]
+    design <- fit$design[used, is.finite(fit$coefficients[i, ]), drop = FALSE]
     covariance <- fit$s2.post[i] * solve(crossprod(design, weights[used] * design))
     .covariance_table(covariance)
   })

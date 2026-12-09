@@ -1006,7 +1006,10 @@ ContrastsLimma <- R6::R6Class(
       }
 
       if (moderate) {
+        # without residual variance, a protein adds neither to the prior nor to the pooled degrees of freedom that cap
+        # the total degrees of freedom of the others
         fit2$sigma[zero] <- NA
+        fit2$df.residual[zero] <- 0
         # a borrowed sigma has no degrees of freedom of its own: its posterior is the prior
         refit <- self$model$rowdata[[self$feature_id[1]]] %in% self$model$imputed_proteins
         fit2$df.residual[refit] <- 0

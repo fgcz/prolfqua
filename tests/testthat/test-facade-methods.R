@@ -265,6 +265,7 @@ facade_fixture_warnings <- paste(
   one_group_warning,
   rlm_convergence_warning,
   loess_ties_warning,
+  rfit_low_df_warning,
   sep = "|"
 )
 

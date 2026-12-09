@@ -357,7 +357,8 @@ test_that("get_missing returns non-empty for data with missing groups", {
 
   contrasts2 <- c("A_vs_Ctrl" = "group_A - group_Ctrl", "B_vs_Ctrl" = "group_B - group_Ctrl")
 
-  fa_lm <- ContrastsLMFacade$new(lfq_protein, MODELSTR, contrasts2)
+  # the fixture has a protein observed in one group only: its lm fit fails
+  fa_lm <- muffle_warnings_matching(ContrastsLMFacade$new(lfq_protein, MODELSTR, contrasts2), one_group_warning)
   fa_limma <- ContrastsLimmaFacade$new(lfq_protein, MODELSTR, contrasts2)
 
   # lm should have missing proteins (it drops unfittable ones)

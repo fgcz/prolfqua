@@ -39,9 +39,9 @@ configuration marks the response as transformed.
 }
 \description{
 Simulated protein or peptide intensities with missing values that are more likely at low intensity, returned with
-a matching \link{AnalysisConfiguration}, ready for \code{LFQData$new()}. Protein abundances are log-normal and multiplied by
+a matching \link{AnalysisConfiguration}, ready for \code{LFQData$new()}. Protein abundances are log-normal and shifted by
 group-specific fold changes for down-, up- and not-regulated proteins; at peptide level each protein gets a
-geometric number of peptides.
+geometric number of peptides, each with its own abundance, shifted by the protein's fold changes.
 }
 \examples{
 x <- sim_lfq_data()

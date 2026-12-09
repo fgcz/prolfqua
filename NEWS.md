@@ -1,3 +1,12 @@
+# prolfqua 1.21.0
+
+## Bug fixes
+
+- `sim_lfq_data(level = "peptide")` drew each peptide's abundance anew in every group, so the peptides of a protein without fold change differed between the groups: after median polish, `lm` gave p < 0.05 for 72% of these null proteins. Each peptide now has one abundance, shifted by its protein's fold changes, and the null proteins reject at about the nominal rate. Simulated peptide data change, and with them the examples and vignettes built on them.
+- `vcov()` of the analyses on limma models left out a protein with an empty group, although `coef()` reports its estimable coefficients; it now lists their covariance.
+- limma moderation: a protein without residual variance stayed out of the prior but still added its residual degrees of freedom to the pooled degrees of freedom that cap the total degrees of freedom of the other proteins. It no longer does; with a large prior the other proteins' p-values changed in the fourth significant digit.
+- Vignette "Quality control and sample size estimation": the number of samples for a two-fold change at 90% of the proteins is read from its table (178 for this simulation); the text stated 10, also with the former simulation (166).
+
 # prolfqua 1.20.0
 
 Estimates refit at the limit of detection carry the uncertainty of the LOD in their standard errors: under the null the `_impute` methods reject at the nominal rate or below, where the rescue rejected 17-27% of its contrasts.

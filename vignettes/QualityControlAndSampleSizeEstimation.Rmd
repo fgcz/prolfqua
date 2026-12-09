@@ -189,14 +189,14 @@ stats <- transformedA$get_stats()
 stats$density(ggstat = "ecdf")
 ```
 
-The table indicates that for this kind of data - if a two-fold change for 90% of all the proteins should be accurately quantified with a power of 0.8 (at 0.05 significance level) one would need to have 10 samples in each group.
-
 ```{r estimateSampleSizes}
 sampleSize <- stats$power_t_test_quantiles() |> 
   dplyr::filter(group_ != "All")
 prolfqua::format_table(sampleSize, "Sample sizes. delta - Effect size, N - samplesize")
 
 ```
+
+The table indicates that for this kind of data - if a two-fold change for 90% of all the proteins should be accurately quantified with a power of 0.8 (at 0.05 significance level) one would need to have `r sampleSize$N[sampleSize$probs == 0.9 & sampleSize$delta == 1]` samples in each group.
 
 The table summarises visually how many samples are needed for different expected differences (in log2-scale) and different portions of all proteins. 
 

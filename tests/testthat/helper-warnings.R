@@ -25,3 +25,6 @@ single_peptide_warning <- "grouping factors must have > 1 sampled level"
 
 # MASS::rlm on a few simulated proteins does not converge in its default 20 steps
 rlm_convergence_warning <- "'rlm' failed to converge"
+
+# rfit on simulated proteins with few observations: below 2 residual degrees of freedom there is no fit
+rfit_low_df_warning <- "rfit fit has fewer than 2 residual degrees of freedom"

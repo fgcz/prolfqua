@@ -8,8 +8,8 @@
 # Truth columns per protein and contrast:
 # - true_diff: difference of the true protein means
 # - peptide_mean, peptide_median (peptide data only): mean and median over the protein's peptides
-#   of their true differences. The peptide simulator draws every peptide's group mean
-#   independently, so nested models estimate these rather than true_diff.
+#   of their true differences. The peptide simulator draws one abundance per peptide and shifts it by the protein's
+#   fold changes, so these equal true_diff.
 
 RECOVERY_CONTRASTS <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl")
 

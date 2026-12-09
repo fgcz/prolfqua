@@ -33,11 +33,15 @@ test_that("barplot_threshold() summaries and duplicate counts are ungrouped", {
   lfq <- .ungrouped_lfq()
   agg <- lfq$get_aggregator()
   agg$aggregate()
-  facade <- build_contrast_analysis(
-    agg$lfq_agg,
-    "~ group_",
-    c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl"),
-    method = "lm"
+  # a protein observed in one group only has no lm fit
+  facade <- muffle_warnings_matching(
+    build_contrast_analysis(
+      agg$lfq_agg,
+      "~ group_",
+      c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl"),
+      method = "lm"
+    ),
+    one_group_warning
   )
   cp <- ContrastsPlotter$new(facade$get_contrasts(), "protein_Id", volcano = list(list(score = "FDR", thresh = 1)))
   expect_false(dplyr::is_grouped_df(cp$barplot_threshold()$FDR$summary))
