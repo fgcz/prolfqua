@@ -6,13 +6,16 @@
 \usage{
 nested_model_test(
   complete,
-  reduced,
+  reduced = NULL,
   moderate = TRUE,
   p.adjust = adjust_p_values
 )
 }
 \arguments{
-\item{complete, reduced}{models from \code{\link[=build_model]{build_model()}} with \code{method = "lm"} or \code{"lmer"}, fitted on the same data}
+\item{complete, reduced}{models from \code{\link[=build_model]{build_model()}} with \code{method = "lm"} or \code{"lmer"}, fitted on the same data.
+Without \code{reduced}, \code{complete} is compared with its intercept-only model, refitted to the same data with the
+same method, weights, controls and random effects: the test whether any fixed effect besides the intercept
+differs from zero. For a one-factor model this is the F-test of the factor.}
 
 \item{moderate}{moderate the residual variance of the F-test with \code{\link[limma:squeezeVar]{limma::squeezeVar()}}; ignored for the LRT}
 
@@ -30,7 +33,8 @@ tested.
 Compares two models from \code{\link[=build_model]{build_model()}} fitted on the same data, one nested in the other, for each feature (by
 default each protein). This tests several coefficients at once, for example whether a factor with several levels
 has any effect. The argument order does not matter: the model whose fixed-effect design lies in the column space
-of the other is the reduced model.
+of the other is the reduced model. Without a reduced model, the complete model is compared with its intercept-only
+model.
 }
 \details{
 The test depends on the two models:
@@ -65,6 +69,8 @@ mod_treatment <- build_model(lfq2, "~ Treatment", method = "lm")
 res <- nested_model_test(mod_both, mod_treatment)
 head(res)
 utils::tail(settings(res), 1)$args[[1]]$reference
+# without `reduced`: does any fixed effect differ from zero?
+head(nested_model_test(mod_both))
 hist(res$p.value, breaks = 20)
 \dontshow{if (requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 # Does a random peptide effect improve the fit?

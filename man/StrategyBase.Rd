@@ -22,8 +22,6 @@ Holds the fields, constructor and default methods shared by \code{StrategyLM},
 
     \item{\code{model_name}}{name of model}
 
-    \item{\code{anova_df}}{ANOVA extractor, see \code{AnovaExtractor}}
-
     \item{\code{control}}{convergence controls passed to the fitting backend (empty for non-iterative fits)}
   }
   \if{html}{\out{</div>}}

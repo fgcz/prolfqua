@@ -221,7 +221,6 @@ compute_borrowed_variance_limma <- function(fit) {
     trend = strategy$trend,
     robust = strategy$robust,
     dummy_model = dummy_model,
-    p.adjust = prolfqua::adjust_p_values,
     imputed_proteins = imputed_proteins,
     E = E,
     weights = weights,
@@ -504,7 +503,6 @@ compute_borrowed_variance_limma <- function(fit) {
 #' strat <- strategy_limma("transformedIntensity ~ group_")
 #' mod_limma <- build_model_limma(lProt, strat)
 #' mod_limma$get_coefficients()
-#' mod_limma$get_anova()
 #'
 #' @noRd
 build_model_limma <- function(lfqdata, strategy, model_name = strategy$model_name) {
@@ -663,8 +661,7 @@ build_model_limma_voom_impute <- function(
 
 #' R6 class representing a limma modelling result
 #'
-#' Same API as \code{Model}: \code{get_anova()}, \code{get_coefficients()},
-#' \code{coef_histogram()}, \code{coef_volcano()}, \code{anova_histogram()}.
+#' Same API as \code{Model}: \code{get_coefficients()}, \code{coef_histogram()}, \code{coef_volcano()}.
 #'
 #' @return An R6 class generator.
 #' @examples
@@ -677,11 +674,8 @@ build_model_limma_voom_impute <- function(
 #'
 #' coeffs <- mod$get_coefficients()
 #' head(coeffs)
-#' anova_tbl <- mod$get_anova()
-#' head(anova_tbl)
 #' mod$coef_histogram()
 #' mod$coef_volcano()
-#' mod$anova_histogram()
 #'
 #' @noRd
 ModelLimma <- R6::R6Class(
@@ -712,8 +706,6 @@ ModelLimma <- R6::R6Class(
     robust = FALSE,
     #' @field dummy_model one fitted lm for linfct extraction
     dummy_model = NULL,
-    #' @field p.adjust function to adjust p-values
-    p.adjust = NULL,
     #' @field imputed_proteins character vector of bare protein ids (matching
     #'   the first feature column in \code{rowdata}) that were rescued via LOD
     #'   imputation. \code{ContrastsLimma$get_contrasts()} reads this to
@@ -730,7 +722,6 @@ ModelLimma <- R6::R6Class(
     #' @param trend passed to eBayes
     #' @param robust passed to eBayes
     #' @param dummy_model one fitted lm for linfct extraction
-    #' @param p.adjust function to adjust p-values
     #' @param imputed_proteins character vector of LOD-rescued protein ids
     #' @param E,weights,observed,annotation,formula retained fitted inputs; see the corresponding fields
     initialize = function(
@@ -741,7 +732,6 @@ ModelLimma <- R6::R6Class(
       trend = FALSE,
       robust = FALSE,
       dummy_model = NULL,
-      p.adjust = prolfqua::adjust_p_values,
       imputed_proteins = character(0),
       E = NULL,
       weights = NULL,
@@ -756,7 +746,6 @@ ModelLimma <- R6::R6Class(
       self$trend <- trend
       self$robust <- robust
       self$dummy_model <- dummy_model
-      self$p.adjust <- p.adjust
       self$imputed_proteins <- imputed_proteins
       self$E <- E
       self$weights <- weights
@@ -791,34 +780,6 @@ ModelLimma <- R6::R6Class(
       }
       result <- dplyr::bind_rows(res_list)
       result
-    },
-    #' @description
-    #' return anova table (F-test per protein across all non-intercept coefficients)
-    #' @return data.frame
-    get_anova = function() {
-      fit_eb <- limma::eBayes(self$fit, trend = self$trend, robust = self$robust)
-
-      coef_names <- colnames(fit_eb$coefficients)
-      non_intercept <- which(coef_names != "(Intercept)")
-
-      if (length(non_intercept) == 0) {
-        warning("No non-intercept coefficients for ANOVA.")
-        return(data.frame())
-      }
-
-      # Use limma topTable with all non-intercept coefficients for F-test
-      tt <- limma::topTable(fit_eb, coef = non_intercept, number = Inf, sort.by = "none")
-
-      result <- self$rowdata
-      result$statistic <- tt$F
-      result$p.value <- tt$P.Value
-
-      # the tested term: all non-intercept coefficients
-      terms_tested <- paste(coef_names[non_intercept], collapse = "+")
-      result$term <- terms_tested
-
-      result <- self$p.adjust(result, column = "p.value", group_by_col = "term")
-      dplyr::ungroup(result)
     }
   ),
   private = list(

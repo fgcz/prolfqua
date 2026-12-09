@@ -74,16 +74,6 @@ test_that("single-row rasters warn with the plotting function name", {
   )
 })
 
-test_that("Firth ANOVA reports its unimplemented method", {
-  model <- ModelFirth$new(list(model_df = data.frame()))
-  expect_warning(model$get_anova(), "`get_anova\\(\\)` is not implemented")
-})
-
-test_that("Firth ANOVA histogram reports its unimplemented method", {
-  model <- ModelFirth$new(list(model_df = data.frame()))
-  expect_warning(model$anova_histogram(), "`anova_histogram\\(\\)` is not implemented")
-})
-
 test_that("failed contrasts report how many proteins were dropped", {
   models <- tibble::tibble(protein_Id = "p1", linear_model = list(NULL), is_singular = TRUE, sigma = 1, df.residual = 3)
   expect_warning(
@@ -119,12 +109,6 @@ test_that("heatmaps warn when every feature has zero variation", {
 test_that("MA plots warn when average abundance is unavailable", {
   table <- data.frame(protein_Id = "p1", contrast = "a", estimate = 1, p.value = 0.1, FDR = 0.1, model_name = "lm")
   expect_warning(ContrastsPlotter$new(table, "protein_Id")$ma_plot(), "Can't draw an MA plot")
-})
-
-test_that("limma ANOVA warns for an intercept-only model", {
-  x <- sim_lfq_data(n_proteins = 5, seed = 42)
-  model <- build_model_limma(LFQData$new(x$data, x$config), strategy_limma("abundance ~ 1"))
-  expect_warning(model$get_anova(), "No non-intercept coefficients for ANOVA")
 })
 
 test_that("Firth fitting returns the failure when coefficient iteration cannot converge", {

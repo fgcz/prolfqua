@@ -17,7 +17,7 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE)
 
 # Purpose
 
-`build_contrast_analysis()` fits one model per protein and computes the contrasts from it. `build_model()` fits the same per-protein models without contrasts, for their coefficients and analysis of variance. This article shows both, and how a contrast string becomes weights on the model coefficients. For analyses, use `build_contrast_analysis()`.
+`build_contrast_analysis()` fits one model per protein and computes the contrasts from it. `build_model()` fits the same per-protein models without contrasts, for their coefficients and model comparisons. This article shows both, and how a contrast string becomes weights on the model coefficients. For analyses, use `build_contrast_analysis()`.
 
 ```{r data}
 library(prolfqua)
@@ -48,11 +48,12 @@ mod$model_df |>
   head()
 ```
 
-The analysis of variance per protein, and the distribution of its FDR:
+The F-test per protein of whether the groups differ at all, against the intercept-only model, and the distribution of its FDR:
 
-```{r anova, fig.cap = "FDR of the per-protein analysis of variance."}
-head(mod$get_anova())
-mod$anova_histogram("FDR")$plot
+```{r anova, fig.cap = "FDR of the per-protein F-test against the intercept-only model."}
+group_test <- nested_model_test(mod)
+head(group_test)
+hist(group_test$FDR, breaks = 20, main = NULL, xlab = "FDR")
 ```
 
 The model coefficients:

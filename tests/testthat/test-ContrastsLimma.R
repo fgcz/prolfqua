@@ -42,22 +42,6 @@ test_that("ModelLimma$get_coefficients works", {
   expect_setequal(coeffs$term, c("(Intercept)", "group_B", "group_Ctrl"))
 })
 
-test_that("ModelLimma$get_anova works", {
-  istar <- prolfqua::sim_lfq_data(n_proteins = 20)
-  lProt <- prolfqua::LFQData$new(istar$data, istar$config)
-  lProt <- lProt$rename_response("transformedIntensity")
-
-  strat <- strategy_limma("transformedIntensity ~ group_")
-  mod <- build_model_limma(lProt, strat)
-
-  anova_tbl <- mod$get_anova()
-  expect_true(is.data.frame(anova_tbl))
-  expect_true("p.value" %in% colnames(anova_tbl))
-  expect_true("statistic" %in% colnames(anova_tbl))
-  # one F-test of the group_ coefficients per protein
-  expect_equal(nrow(anova_tbl), 20)
-  expect_setequal(anova_tbl$term, "group_B+group_Ctrl")
-})
 
 test_that("ContrastsLimma produces valid results", {
   istar <- prolfqua::sim_lfq_data(n_proteins = 50, weight_missing = 0)

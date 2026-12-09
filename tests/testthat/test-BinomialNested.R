@@ -234,11 +234,9 @@ test_that("binomial_nested facade reuses generic model and contrast interfaces",
   expect_true(all(result$sigma >= 1))
 
   expect_s3_class(facade$model$get_coefficients(), "data.frame")
-  expect_s3_class(facade$model$get_anova(), "data.frame")
   expect_type(facade$model$coef_histogram(), "list")
   expect_type(facade$model$coef_volcano(), "list")
   expect_type(facade$model$coef_pairs(), "list")
-  expect_type(facade$model$anova_histogram(), "list")
   expect_r6_class(facade$get_plotter(), "ContrastsPlotter")
   expect_s3_class(facade$to_wide(), "data.frame")
   expect_s3_class(facade$get_missing(), "data.frame")
@@ -364,7 +362,6 @@ test_that("binomial_firth_nested facade takes its residual df from the samples",
   expect_true(all(inner$df == n_samples - n_groups))
 
   expect_s3_class(facade$model$get_coefficients(), "data.frame")
-  expect_s3_class(facade$model$get_anova(), "data.frame")
   expect_s3_class(facade$get_missing(), "data.frame")
 
   registry_entry <- lookup_facade("binomial_firth_nested")

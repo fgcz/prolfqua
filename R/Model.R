@@ -2,8 +2,8 @@
 #' R6 class representing modelling result
 #'
 #' Holds one fitted model per feature (for example protein) from [build_model()], together with the model table
-#' (`model_df`: fit, residual degrees of freedom, sigma, convergence) and accessors for coefficients, ANOVA tables and
-#' their plots. Contrasts are computed from it with `Contrasts`.
+#' (`model_df`: fit, residual degrees of freedom, sigma, convergence) and accessors for coefficients and their plots.
+#' Contrasts are computed from it with `Contrasts`; nested models are compared with [nested_model_test()].
 #'
 #' @return An R6 class generator.
 #' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
@@ -17,16 +17,15 @@
 #'   model_name = model_name)
 #'
 #' mod$model_df
-#' aovtable  <- mod$get_anova()
 #' mod$get_coefficients()
 #' mod$coef_histogram()
 #' mod$coef_volcano()
 #' mod$coef_pairs()
-#' mod$anova_histogram()
 #'
 #' @srrstats {RE4.0} Model, ModelLimma and ModelFirth retain inspectable fitted-model results.
 #' @srrstats {RE4.2} Model and other backends expose coefficient tables through get_coefficients.
-#' @srrstats {RE4.11} Model exposes ANOVA, and contrast results include estimates, errors, df and statistics.
+#' @srrstats {RE4.11} Contrast results include estimates, errors, df and statistics; nested_model_test() compares
+#'   nested models per feature.
 #' @noRd
 Model <- R6::R6Class(
   "Model",
@@ -40,22 +39,18 @@ Model <- R6::R6Class(
     feature_id = character(),
     #' @field model_strategy function to create the models
     model_strategy = NULL,
-    #' @field p.adjust function to adjust p-values
-    p.adjust = NULL,
     #' @description
     #' initialize
     #' @param model_df dataframe with modelling results
     #' @param model_strategy model_strategy see \code{strategy_lmer}
     #' @param model_name name of model
     #' @param feature_id feature column name
-    #' @param p.adjust method to adjust p-values
     #'
     initialize = function(
       model_df,
       model_strategy,
       model_name,
-      feature_id = "protein_Id",
-      p.adjust = prolfqua::adjust_p_values
+      feature_id = "protein_Id"
     ) {
       if (!is.data.frame(model_df)) {
         abort_bad_argument("model_df", "be a data frame", not = paste(class(model_df), collapse = "/"))
@@ -71,7 +66,6 @@ Model <- R6::R6Class(
       self$model_strategy <- model_strategy
       self$model_name <- model_name
       self$feature_id <- feature_id
-      self$p.adjust <- p.adjust
     },
     #' @description
     #' return model coefficient table
@@ -99,26 +93,6 @@ Model <- R6::R6Class(
         coefficients[c("is_singular", "nr_coef")]
       )
       dplyr::group_by(result, dplyr::across(dplyr::all_of(self$feature_id)))
-    },
-    #' @description
-    #' return anova table
-    get_anova = function() {
-      lmermodel <- "linear_model"
-      complete_models <- .get_complete_model_fit(self$model_df)
-
-      model_anova <- complete_models |>
-        dplyr::mutate(Anova_model = purrr::map(.data[[lmermodel]], self$model_strategy$anova_df$fun))
-
-      model_anova <- model_anova |>
-        dplyr::select(dplyr::all_of(self$feature_id), "Anova_model", "is_singular", "nr_coef")
-      model_anova <- tidyr::unnest(model_anova, cols = c(Anova_model))
-
-      model_anova <- model_anova |> dplyr::filter(.data$term != "Residuals")
-      # Drop degenerate anova rows from failed/empty model fits: their term is NA.
-      model_anova <- model_anova |> dplyr::filter(!is.na(.data$term), .data$term != "NULL")
-
-      model_anova <- self$p.adjust(model_anova, column = self$model_strategy$anova_df$col_pval, group_by_col = "term")
-      dplyr::ungroup(model_anova)
     }
   )
 )

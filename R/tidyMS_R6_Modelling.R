@@ -49,8 +49,6 @@ StrategyBase <- R6::R6Class(
     formula = NULL,
     #' @field model_name name of model
     model_name = NULL,
-    #' @field anova_df ANOVA extractor, see \code{AnovaExtractor}
-    anova_df = NULL,
     #' @field control convergence controls passed to the fitting backend (empty for non-iterative fits)
     control = NULL,
 
@@ -63,7 +61,6 @@ StrategyBase <- R6::R6Class(
       private$check_packages()
       self$formula <- .as_model_formula(modelstr)
       self$model_name <- .assert_string(model_name)
-      self$anova_df <- .get_anova_df(test = "F")
       allowed <- if (length(control) > 0L) private$control_names() else names(private$control_defaults())
       self$control <- .merge_control(control, private$control_defaults(), allowed)
     },
@@ -298,69 +295,4 @@ StrategyRLM <- R6::R6Class(
 #' @noRd
 strategy_rlm <- function(modelstr, model_name = "Model", control = list()) {
   StrategyRLM$new(modelstr, model_name, control = control)
-}
-
-
-#' R6 class for extracting ANOVA results as a data frame
-#'
-#' Wraps the ANOVA extraction logic and associated column names.
-#'
-#' @return An R6 class generator.
-#' @examples
-#' extractor <- AnovaExtractor$new(test = "F")
-#' fit <- stats::lm(Sepal.Length ~ Species, data = iris)
-#' res <- extractor$fun(fit)
-#' stopifnot(all(c("term", "df", "sumsq", "statistic", "p.value") %in% colnames(res)))
-#' @noRd
-AnovaExtractor <- R6::R6Class(
-  "AnovaExtractor",
-  public = list(
-    #' @field test one case-sensitive test choice: "F", "Chisq", "LRT", "Rao" or "Cp".
-    test = "F",
-    #' @field col_pval p-value column name in ANOVA output; empty for "Cp", which has no p-value.
-    col_pval = character(),
-    #' @description Create a new AnovaExtractor
-    #' @param test one case-sensitive test choice: "F", "Chisq", "LRT", "Rao" or "Cp".
-    #'   The fitted model's ANOVA method must support the chosen test.
-    initialize = function(test = "F") {
-      self$test <- .arg_match_prolfqua(test, c("F", "Chisq", "LRT", "Rao", "Cp"), "test")
-      self$col_pval <- switch(self$test, Cp = character(), "p.value")
-    },
-    #' @description Extract ANOVA table from a fitted model
-    #' @param x a fitted model
-    #' @return data.frame with a `term` column and the ANOVA statistics under broom names (`df`, `sumsq`, `meansq`,
-    #'   `statistic`, `p.value`; `df.residual`, `deviance`, `deviance.residual` where the test reports them)
-    fun = function(x) {
-      x <- anova(x, test = self$test)
-      known <- colnames(x) %in% names(.anova_column_names)
-      colnames(x)[known] <- .anova_column_names[colnames(x)[known]]
-      colnames(x) <- make.names(colnames(x))
-      data.frame(term = rownames(x), x)
-    }
-  )
-)
-
-#' broom names of the columns of anova() tables for lm, lmer (lmerTest) and glm fits
-#' @noRd
-.anova_column_names <- c(
-  Df = "df",
-  `Sum Sq` = "sumsq",
-  `Mean Sq` = "meansq",
-  `F value` = "statistic",
-  `Pr(>F)` = "p.value",
-  NumDF = "df",
-  DenDF = "df.residual",
-  Deviance = "deviance",
-  `Resid. Df` = "df.residual",
-  `Resid. Dev` = "deviance.residual",
-  `Pr(>Chi)` = "p.value"
-)
-
-#' Create an ANOVA extractor returning a data frame
-#' @param test one case-sensitive test choice: "F", "Chisq", "LRT", "Rao" or "Cp".
-#'   The fitted model's ANOVA method must support the chosen test.
-#' @return An \code{AnovaExtractor} object.
-#' @noRd
-.get_anova_df <- function(test = "F") {
-  AnovaExtractor$new(test = test)
 }

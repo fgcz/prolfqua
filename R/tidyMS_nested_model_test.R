@@ -3,7 +3,8 @@
 #' Compares two models from [build_model()] fitted on the same data, one nested in the other, for each feature (by
 #' default each protein). This tests several coefficients at once, for example whether a factor with several levels
 #' has any effect. The argument order does not matter: the model whose fixed-effect design lies in the column space
-#' of the other is the reduced model.
+#' of the other is the reduced model. Without a reduced model, the complete model is compared with its intercept-only
+#' model.
 #'
 #' The test depends on the two models:
 #' \describe{
@@ -29,7 +30,10 @@
 #' example when missing values remove a factor level) are not tested; they are listed in [provenance()] and
 #' reported in one message. Comparisons that fail keep their row with `NA` and are reported in a warning.
 #'
-#' @param complete,reduced models from [build_model()] with `method = "lm"` or `"lmer"`, fitted on the same data
+#' @param complete,reduced models from [build_model()] with `method = "lm"` or `"lmer"`, fitted on the same data.
+#'   Without `reduced`, `complete` is compared with its intercept-only model, refitted to the same data with the
+#'   same method, weights, controls and random effects: the test whether any fixed effect besides the intercept
+#'   differs from zero. For a one-factor model this is the F-test of the factor.
 #' @param moderate moderate the residual variance of the F-test with [limma::squeezeVar()]; ignored for the LRT
 #' @param p.adjust function adjusting the p-values, called as `p.adjust(result, column = "p.value", group_by_col =
 #'   character(0))`
@@ -50,6 +54,8 @@
 #' res <- nested_model_test(mod_both, mod_treatment)
 #' head(res)
 #' utils::tail(settings(res), 1)$args[[1]]$reference
+#' # without `reduced`: does any fixed effect differ from zero?
+#' head(nested_model_test(mod_both))
 #' hist(res$p.value, breaks = 20)
 #' @examplesIf requireNamespace("lme4", quietly = TRUE) && requireNamespace("lmerTest", quietly = TRUE)
 #' # Does a random peptide effect improve the fit?
@@ -64,7 +70,10 @@
 #'   F-test or LRT per feature, and records the test and reference distribution in its settings.
 #' @family modelling
 #' @export
-nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adjust_p_values) {
+nested_model_test <- function(complete, reduced = NULL, moderate = TRUE, p.adjust = adjust_p_values) {
+  if (is.null(reduced) && inherits(complete, "Model")) {
+    reduced <- .intercept_model(complete)
+  }
   .check_nested_arguments(complete, reduced, moderate)
   test <- .nested_test_kind(complete, reduced)
   feature_id <- complete$feature_id
@@ -228,9 +237,7 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
   if (all(is_lm)) {
     return("F")
   }
-  random <- lapply(list(a, b), function(m) {
-    grep("|", attr(stats::terms(m$model_strategy$formula), "term.labels"), fixed = TRUE, value = TRUE)
-  })
+  random <- lapply(list(a, b), function(m) .random_terms(m$model_strategy$formula))
   if (all(is_lmer)) {
     if (!setequal(random[[1]], random[[2]])) {
       abort_prolfqua(
@@ -251,6 +258,26 @@ nested_model_test <- function(complete, reduced, moderate = TRUE, p.adjust = adj
     )
   }
   "LRT_boundary"
+}
+
+#' Random-effect terms of a model formula, e.g. `"1 | peptide_Id"`
+#' @param formula model formula
+#' @noRd
+.random_terms <- function(formula) {
+  grep("|", attr(stats::terms(formula), "term.labels"), fixed = TRUE, value = TRUE)
+}
+
+#' The intercept-only model of a model: same data, method, weights, controls and random effects
+#' @param model model from build_model()
+#' @return model from build_model(), fitted per feature to the data of `model`
+#' @noRd
+.intercept_model <- function(model) {
+  strategy <- model$model_strategy$clone()
+  rhs <- c("1", sprintf("(%s)", .random_terms(strategy$formula)))
+  strategy$formula <- stats::reformulate(rhs, response = strategy$formula[[2]])
+  strategy$model_name <- paste0(model$model_name, "_intercept")
+  data <- tidyr::unnest(dplyr::ungroup(model$model_df)[c(model$feature_id, "data")], "data")
+  .build_model_strategy(data, strategy, model$feature_id, inputs = list(model$get_record()))
 }
 
 #' Fits of a model with their feature columns

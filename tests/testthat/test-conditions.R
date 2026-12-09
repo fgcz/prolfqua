@@ -201,7 +201,6 @@ test_that("abstract model methods fail with classed errors", {
   MinimalModel <- R6::R6Class("MinimalModel", inherit = ModelInterface)
   model <- MinimalModel$new()
   expect_error(model$get_coefficients(), class = "prolfqua_error")
-  expect_error(model$get_anova(), class = "prolfqua_error")
 })
 
 test_that("abstract contrast methods fail with classed errors", {

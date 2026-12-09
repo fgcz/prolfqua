@@ -1,8 +1,8 @@
 # ModelInterface -----
 #' R6 interface class representing modelling result
 #'
-#' Defines the methods every model class provides: coefficients, ANOVA tables, their plots and the record of the
-#' fit. `Model`, `ModelFirth` and the limma-based models implement it.
+#' Defines the methods every model class provides: coefficients, their plots and the record of the fit. `Model`,
+#' `ModelFirth` and the limma-based models implement it.
 #'
 #' @return An R6 class generator.
 #' @examples
@@ -30,12 +30,6 @@ ModelInterface <- R6::R6Class(
     #' @return data.frame
     get_coefficients = function() {
       abort_prolfqua("`get_coefficients()` is not implemented for this class.")
-    },
-    #' @description
-    #' perform ANOVA analysis
-    #' @return data.frame
-    get_anova = function() {
-      abort_prolfqua("`get_anova()` is not implemented for this class.")
     },
     #' @description
     #' histogram of coefficient p-values
@@ -71,18 +65,6 @@ ModelInterface <- R6::R6Class(
         dplyr::select(all_of(c("feature_id", "term", "estimate"))) |>
         tidyr::pivot_wider(names_from = "term", values_from = "estimate")
       list(plot = for_pairs, name = paste0("Coef_Pairsplot_", self$model_name, ".pdf"))
-    },
-    #' @description
-    #' histogram of ANOVA p-values or FDR
-    #' @param what show either "p.value" or "FDR"
-    #' @return list with \code{plot} (ggplot) and file \code{name}
-    anova_histogram = function(what = c("p.value", "FDR")) {
-      what <- match.arg(what)
-      histogram_anova <- ggplot(self$get_anova(), aes(x = .data[[what]], group = .data$term)) +
-        theme_prolfqua() +
-        geom_histogram(breaks = seq(0, 1, by = 0.05)) +
-        facet_wrap(~term)
-      list(plot = histogram_anova, name = paste0("Anova_p.values_", self$model_name, ".pdf"))
     }
   ),
   private = list(

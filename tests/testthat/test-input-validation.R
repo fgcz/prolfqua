@@ -217,32 +217,6 @@ test_that("simulators require a missingness weight in [0, 1]", {
   }
 })
 
-test_that("ANOVA test choices match exactly", {
-  expect_error(.get_anova_df("bad"), class = "prolfqua_error_bad_argument")
-})
-
-test_that("ANOVA extractors retain the supported GLM test choices", {
-  model <- stats::glm(Sepal.Length ~ Sepal.Width, data = iris, family = gaussian())
-  for (method in c("F", "Chisq", "LRT", "Rao", "Cp")) {
-    expected <- stats::anova(model, test = method)
-    for (extractor in list(.get_anova_df(method), AnovaExtractor$new(method))) {
-      result <- extractor$fun(model)
-      expect_equal(result$term, rownames(expected))
-      expect_equal(unname(as.matrix(result[-1])), unname(as.matrix(expected)))
-      expect_true(all(c("df", "deviance", "df.residual", "deviance.residual") %in% names(result)))
-      p_value <- if (any(startsWith(colnames(expected), "Pr("))) "p.value" else character()
-      expect_equal(extractor$col_pval, p_value)
-      expect_true(all(extractor$col_pval %in% names(result)))
-    }
-  }
-})
-
-test_that("direct ANOVA construction validates one exact test choice", {
-  for (method in list("invalid", "f", NA_character_, c("F", "Chisq"), c("F", "Chisq", "LRT", "Rao", "Cp"))) {
-    expect_error(AnovaExtractor$new(method), class = "prolfqua_error_bad_argument")
-  }
-})
-
 test_that("scalar selectors reject even the complete vector of allowed choices", {
   x <- validation_fixture()
   expect_error(
@@ -255,15 +229,6 @@ test_that("scalar selectors reject even the complete vector of allowed choices",
     regexp = "`method` must be one character string",
     class = "prolfqua_error_bad_argument"
   )
-  expect_error(.get_anova_df(c("F", "Chisq")), class = "prolfqua_error_bad_argument")
-  model <- ModelFirth$new(list(model_df = data.frame()))
-  expect_error(model$anova_histogram(c("p.value", "FDR")), class = "prolfqua_error_bad_argument")
-  expect_warning(expect_null(model$anova_histogram()), "`anova_histogram\\(\\)` is not implemented")
-})
-
-test_that("Firth histogram choices match exactly", {
-  model <- ModelFirth$new(list(model_df = data.frame()))
-  expect_error(model$anova_histogram("p"), class = "prolfqua_error_bad_argument")
 })
 
 test_that("robscale_subset aborts on mismatched transformation state", {

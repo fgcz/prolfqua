@@ -26,8 +26,8 @@ minimisation of Jaeckel's dispersion}
 }}
 }
 \value{
-a model object with the methods of \link{ModelInterface} (\verb{$get_coefficients()}, \verb{$get_anova()}, their plots)
-and the table of fits \verb{$model_df}
+a model object with the methods of \link{ModelInterface} (\verb{$get_coefficients()} and its plots) and the table of
+fits \verb{$model_df}; compare models with \code{\link[=nested_model_test]{nested_model_test()}}
 }
 \description{
 Fits one model per feature (by default per protein) and returns the fits with their status. Failed fits are kept
@@ -39,7 +39,7 @@ istar <- sim_lfq_data(n_proteins = 20)
 lfqdata <- LFQData$new(istar$data, istar$config)
 mod <- build_model(lfqdata, "~ group_")
 head(mod$get_coefficients())
-head(mod$get_anova())
+head(nested_model_test(mod))
 mod_rlm <- build_model(lfqdata, "~ group_", method = "rlm", model_name = "robust")
 stopifnot(identical(mod_rlm$model_name, "robust"))
 

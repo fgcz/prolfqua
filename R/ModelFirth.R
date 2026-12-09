@@ -12,9 +12,7 @@
 #' stopifnot(nrow(tmp) == 30)
 #' mod$coef_histogram()
 #' mod$coef_pairs()
-#' mod$get_anova()
 #' mod$coef_volcano()
-#' mod$anova_histogram()
 #' @return An R6 class generator.
 #' @noRd
 
@@ -28,21 +26,17 @@ ModelFirth <- R6::R6Class(
     model_name = character(),
     #' @field feature_id e.g. protein_Id
     feature_id = character(),
-    #' @field p.adjust function to adjust p-values
-    p.adjust = NULL,
     #' @description
     #' initialize
     #' @param models list with a \code{model_df} data.frame (one fitted model per feature) and the
     #'   \code{strategy}
     #' @param model_name name of model
     #' @param feature_id feature column name
-    #' @param p.adjust method to adjust p-values
     #'
     initialize = function(
       models,
       model_name = "modelFirth",
-      feature_id = "protein_Id",
-      p.adjust = prolfqua::adjust_p_values
+      feature_id = "protein_Id"
     ) {
       if (!is.list(models) || !is.data.frame(models$model_df)) {
         abort_bad_argument("models", "be a list of fitted models with a model_df data.frame")
@@ -50,7 +44,6 @@ ModelFirth <- R6::R6Class(
       self$models <- models
       self$model_name <- model_name
       self$feature_id <- feature_id
-      self$p.adjust <- p.adjust
     },
     #' @description
     #' return model coefficient table
@@ -83,20 +76,6 @@ ModelFirth <- R6::R6Class(
         dplyr::select(dplyr::all_of(self$feature_id), "Coeffs_model", "is_singular", "nr_coef")
       model_coeff <- tidyr::unnest(model_coeff, cols = c(Coeffs_model))
       model_coeff
-    },
-    #' @description
-    #' return anova table
-    get_anova = function() {
-      warning("`get_anova()` is not implemented for Firth models; returning `NULL`.")
-      NULL
-    },
-    #' @description
-    #' histogram of ANOVA results
-    #' @param what one case-sensitive choice: "p.value" (default) or "FDR".
-    anova_histogram = function(what = "p.value") {
-      what <- .arg_match_prolfqua(what, c("p.value", "FDR"), "what")
-      warning("`anova_histogram()` is not implemented for Firth models; returning `NULL`.")
-      NULL
     }
   ),
   private = list(

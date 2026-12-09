@@ -67,11 +67,6 @@ test_that("Model (lm strategy)", {
   expect_true("estimate" %in% colnames(coefs))
   expect_true("term" %in% colnames(coefs))
 
-  # get_anova
-  anova <- mod$get_anova()
-  expect_s3_class(anova, "data.frame")
-  expect_true("p.value" %in% colnames(anova))
-
   # coef_histogram
   ch <- mod$coef_histogram()
   expect_type(ch, "list")
@@ -86,11 +81,6 @@ test_that("Model (lm strategy)", {
   cp <- mod$coef_pairs()
   expect_type(cp, "list")
   expect_s3_class(cp$plot, "data.frame")
-
-  # anova_histogram
-  ah <- mod$anova_histogram()
-  expect_type(ah, "list")
-  expect_s3_class(ah$plot, "ggplot")
 })
 
 test_that("get_complete_model_fit drops fits with fewer coefficients than the full design", {
@@ -100,7 +90,6 @@ test_that("get_complete_model_fit drops fits with fewer coefficients than the fu
   mod <- .build_model_strategy(bb$data, strategy_lm("abundance ~ group_"), feature_id = bb$config$hierarchy_keys())
   complete <- .get_complete_model_fit(mod$model_df)
   expect_setequal(complete$protein_Id, setdiff(unique(bb$data$protein_Id), first))
-  expect_false(first %in% mod$get_anova()$protein_Id)
   expect_false(first %in% mod$get_coefficients()$protein_Id)
 })
 

@@ -113,6 +113,29 @@ test_that("lmer vs lmer is the ML likelihood ratio test of anova()", {
   expect_true(last_step_args(res)$ml_refit)
 })
 
+test_that("without reduced, lm is compared with its intercept-only model, weights kept", {
+  d <- sim_lfq_data(n_proteins = 30, with_missing = TRUE, seed = 3)
+  lfq <- suppressMessages(LFQData$new(d$data, d$config))
+  lfq_w <- lfq$with_data(dplyr::mutate(lfq$data_long(), w = seq_len(dplyr::n()) %% 3 + 1))
+  full <- suppressMessages(build_model(lfq_w, "~ group_", method = "lm", weights = "w"))
+  explicit <- suppressMessages(build_model(lfq_w, "~ 1", method = "lm", weights = "w"))
+  res <- suppressMessages(nested_model_test(full, moderate = FALSE))
+  expected <- suppressMessages(nested_model_test(full, explicit, moderate = FALSE))
+  expect_equal(res$p.value, expected$p.value)
+  expect_equal(res$protein_Id, expected$protein_Id)
+  expect_equal(res$df1, expected$df1)
+  expect_equal(max(res$df1, na.rm = TRUE), 2)
+  expect_match(last_step_args(res)$reduced$model_name, "_intercept$")
+})
+
+test_that("without reduced, lmer keeps its random effects", {
+  m <- peptide_models()
+  res <- suppressMessages(nested_model_test(m$lmer))
+  expected <- suppressMessages(nested_model_test(m$lmer, m$lmer_null))
+  expect_equal(res$p.value, expected$p.value)
+  expect_true(all(res$test == "LRT"))
+})
+
 test_that("lm vs lmer halves the chi-squared p-value of the random effect", {
   m <- peptide_models()
   res <- nested_model_test(m$lm, m$lmer)

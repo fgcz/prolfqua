@@ -18,8 +18,8 @@
 #'     \item{`"rfit"`}{`control`, `maxit` (default 200) and `reltol` (default `.Machine$double.eps^(3/4)`) of the
 #'       minimisation of Jaeckel's dispersion}
 #'   }
-#' @return a model object with the methods of [ModelInterface] (`$get_coefficients()`, `$get_anova()`, their plots)
-#'   and the table of fits `$model_df`
+#' @return a model object with the methods of [ModelInterface] (`$get_coefficients()` and its plots) and the table of
+#'   fits `$model_df`; compare models with [nested_model_test()]
 #' @family modelling
 #' @export
 #' @examples
@@ -27,7 +27,7 @@
 #' lfqdata <- LFQData$new(istar$data, istar$config)
 #' mod <- build_model(lfqdata, "~ group_")
 #' head(mod$get_coefficients())
-#' head(mod$get_anova())
+#' head(nested_model_test(mod))
 #' mod_rlm <- build_model(lfqdata, "~ group_", method = "rlm", model_name = "robust")
 #' stopifnot(identical(mod_rlm$model_name, "robust"))
 #'

@@ -7,8 +7,8 @@
 An R6 class generator.
 }
 \description{
-Defines the methods every model class provides: coefficients, ANOVA tables, their plots and the record of the
-fit. \code{Model}, \code{ModelFirth} and the limma-based models implement it.
+Defines the methods every model class provides: coefficients, their plots and the record of the fit. \code{Model},
+\code{ModelFirth} and the limma-based models implement it.
 }
 \examples{
 istar <- sim_lfq_data(n_proteins = 10)
@@ -23,11 +23,9 @@ head(mod$get_coefficients())
   \itemize{
     \item \href{#method-ModelInterface-get_record}{\code{ModelInterface$get_record()}}
     \item \href{#method-ModelInterface-get_coefficients}{\code{ModelInterface$get_coefficients()}}
-    \item \href{#method-ModelInterface-get_anova}{\code{ModelInterface$get_anova()}}
     \item \href{#method-ModelInterface-coef_histogram}{\code{ModelInterface$coef_histogram()}}
     \item \href{#method-ModelInterface-coef_volcano}{\code{ModelInterface$coef_volcano()}}
     \item \href{#method-ModelInterface-coef_pairs}{\code{ModelInterface$coef_pairs()}}
-    \item \href{#method-ModelInterface-anova_histogram}{\code{ModelInterface$anova_histogram()}}
     \item \href{#method-ModelInterface-clone}{\code{ModelInterface$clone()}}
   }
 }
@@ -55,21 +53,6 @@ fitting), see \code{\link{settings}} and \code{\link{provenance}}
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{ModelInterface$get_coefficients()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    data.frame
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ModelInterface-get_anova"></a>}}
-\if{latex}{\out{\hypertarget{method-ModelInterface-get_anova}{}}}
-\subsection{\code{ModelInterface$get_anova()}}{
-  perform ANOVA analysis
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ModelInterface$get_anova()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
@@ -119,28 +102,6 @@ fitting), see \code{\link{settings}} and \code{\link{provenance}}
   }
   \subsection{Returns}{
     list with \code{plot} (data.frame) and file \code{name}
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ModelInterface-anova_histogram"></a>}}
-\if{latex}{\out{\hypertarget{method-ModelInterface-anova_histogram}{}}}
-\subsection{\code{ModelInterface$anova_histogram()}}{
-  histogram of ANOVA p-values or FDR
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ModelInterface$anova_histogram(what = c("p.value", "FDR"))}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Arguments}{
-    \if{html}{\out{<div class="arguments">}}
-    \describe{
-      \item{\code{what}}{show either "p.value" or "FDR"}
-    }
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    list with \code{plot} (ggplot) and file \code{name}
   }
 }
 
