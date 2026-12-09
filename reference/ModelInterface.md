@@ -1,8 +1,8 @@
 # R6 interface class representing modelling result
 
-Defines the methods every model class provides: coefficients, their
-plots and the record of the fit. `Model`, `ModelFirth` and the
-limma-based models implement it.
+Defines the methods every model class provides: coefficients and the
+record of the fit. `Model`, `ModelFirth` and the limma-based models
+implement it.
 
 ## Value
 
@@ -15,12 +15,6 @@ An R6 class generator.
 - [`ModelInterface$get_record()`](#method-ModelInterface-get_record)
 
 - [`ModelInterface$get_coefficients()`](#method-ModelInterface-get_coefficients)
-
-- [`ModelInterface$coef_histogram()`](#method-ModelInterface-coef_histogram)
-
-- [`ModelInterface$coef_volcano()`](#method-ModelInterface-coef_volcano)
-
-- [`ModelInterface$coef_pairs()`](#method-ModelInterface-coef_pairs)
 
 - [`ModelInterface$clone()`](#method-ModelInterface-clone)
 
@@ -45,7 +39,8 @@ Record object
 
 ### `ModelInterface$get_coefficients()`
 
-return model coefficients
+coefficients of every successful fit with their Wald t statistic and
+p-value
 
 #### Usage
 
@@ -53,50 +48,8 @@ return model coefficients
 
 #### Returns
 
-data.frame
-
-------------------------------------------------------------------------
-
-### `ModelInterface$coef_histogram()`
-
-histogram of coefficient p-values
-
-#### Usage
-
-    ModelInterface$coef_histogram()
-
-#### Returns
-
-list with `plot` (ggplot) and file `name`
-
-------------------------------------------------------------------------
-
-### `ModelInterface$coef_volcano()`
-
-volcano plot of non-intercept coefficients
-
-#### Usage
-
-    ModelInterface$coef_volcano()
-
-#### Returns
-
-list with `plot` (ggplot) and file `name`
-
-------------------------------------------------------------------------
-
-### `ModelInterface$coef_pairs()`
-
-coefficient estimates in wide format, one column per coefficient, for a
-pairs plot
-
-#### Usage
-
-    ModelInterface$coef_pairs()
-
-#### Returns
-
-list with `plot` (data.frame) and file `name`
+data.frame with the feature columns, `term`, `estimate`, `std.error`,
+`df`, `statistic` and `p.value`
 
 ------------------------------------------------------------------------
 
@@ -128,15 +81,13 @@ mod <- build_model(lfqdata, "~ group_")
 #> See provenance().
 stopifnot(inherits(mod, "ModelInterface"))
 head(mod$get_coefficients())
-#> # A tibble: 6 × 9
-#> # Groups:   protein_Id [2]
-#>   protein_Id  term       estimate std.error    df statistic  p.value is_singular
-#>   <chr>       <chr>         <dbl>     <dbl> <int>     <dbl>    <dbl> <lgl>      
-#> 1 0EfVhX~0087 (Intercep…    19.8      0.499     8     39.6  1.82e-10 FALSE      
-#> 2 0EfVhX~0087 group_B        6.29     0.660     8      9.52 1.22e- 5 FALSE      
-#> 3 0EfVhX~0087 group_Ctrl     2.62     0.660     8      3.96 4.16e- 3 FALSE      
-#> 4 7cbcrd~5725 (Intercep…    22.1      0.295     6     74.9  3.83e-10 FALSE      
-#> 5 7cbcrd~5725 group_B       -4.65     0.659     6     -7.06 4.03e- 4 FALSE      
-#> 6 7cbcrd~5725 group_Ctrl    -2.80     0.417     6     -6.72 5.28e- 4 FALSE      
-#> # ℹ 1 more variable: nr_coef <int>
+#> # A tibble: 6 × 7
+#>   protein_Id  term        estimate std.error    df statistic  p.value
+#>   <chr>       <chr>          <dbl>     <dbl> <dbl>     <dbl>    <dbl>
+#> 1 0EfVhX~0087 (Intercept)    19.8      0.499     8     39.6  1.82e-10
+#> 2 0EfVhX~0087 group_B         6.29     0.660     8      9.52 1.22e- 5
+#> 3 0EfVhX~0087 group_Ctrl      2.62     0.660     8      3.96 4.16e- 3
+#> 4 7cbcrd~5725 (Intercept)    22.1      0.295     6     74.9  3.83e-10
+#> 5 7cbcrd~5725 group_B        -4.65     0.659     6     -7.06 4.03e- 4
+#> 6 7cbcrd~5725 group_Ctrl     -2.80     0.417     6     -6.72 5.28e- 4
 ```

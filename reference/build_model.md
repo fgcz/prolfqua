@@ -66,8 +66,8 @@ build_model(lfqdata, modelstr, method = "lm", ...)
 
 a model object with the methods of
 [ModelInterface](https://fgcz.github.io/prolfqua/reference/ModelInterface.md)
-(`$get_coefficients()` and its plots) and the table of fits `$model_df`;
-compare models with
+(`$get_coefficients()`) and the table of fits `$model_df`; compare
+models with
 [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
 
 ## See also
@@ -100,17 +100,15 @@ mod <- build_model(lfqdata, "~ group_")
 #> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
 #> See provenance().
 head(mod$get_coefficients())
-#> # A tibble: 6 × 9
-#> # Groups:   protein_Id [2]
-#>   protein_Id  term       estimate std.error    df statistic  p.value is_singular
-#>   <chr>       <chr>         <dbl>     <dbl> <int>     <dbl>    <dbl> <lgl>      
-#> 1 0EfVhX~5954 (Intercep…   24.6       0.805     9    30.5   2.12e-10 FALSE      
-#> 2 0EfVhX~5954 group_B       2.42      1.14      9     2.13  6.23e- 2 FALSE      
-#> 3 0EfVhX~5954 group_Ctrl   -2.72      1.14      9    -2.39  4.06e- 2 FALSE      
-#> 4 0m5WN4~1448 (Intercep…   17.7       0.599     5    29.5   8.45e- 7 FALSE      
-#> 5 0m5WN4~1448 group_B      -0.924     0.848     5    -1.09  3.25e- 1 FALSE      
-#> 6 0m5WN4~1448 group_Ctrl   -0.600     0.734     5    -0.817 4.51e- 1 FALSE      
-#> # ℹ 1 more variable: nr_coef <int>
+#> # A tibble: 6 × 7
+#>   protein_Id  term        estimate std.error    df statistic  p.value
+#>   <chr>       <chr>          <dbl>     <dbl> <dbl>     <dbl>    <dbl>
+#> 1 0EfVhX~5954 (Intercept)   24.6       0.805     9    30.5   2.12e-10
+#> 2 0EfVhX~5954 group_B        2.42      1.14      9     2.13  6.23e- 2
+#> 3 0EfVhX~5954 group_Ctrl    -2.72      1.14      9    -2.39  4.06e- 2
+#> 4 0m5WN4~1448 (Intercept)   17.7       0.599     5    29.5   8.45e- 7
+#> 5 0m5WN4~1448 group_B       -0.924     0.848     5    -1.09  3.25e- 1
+#> 6 0m5WN4~1448 group_Ctrl    -0.600     0.734     5    -0.817 4.51e- 1
 head(nested_model_test(mod))
 #> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit
 #> See provenance().

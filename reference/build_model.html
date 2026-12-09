@@ -11,7 +11,7 @@ build_contrast_analysis()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.25.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,7 +108,7 @@ minimisation of Jaeckel's dispersion</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>a model object with the methods of <a href="ModelInterface.html">ModelInterface</a> (<code>$get_coefficients()</code> and its plots) and the table of
+    <p>a model object with the methods of <a href="ModelInterface.html">ModelInterface</a> (<code>$get_coefficients()</code>) and the table of
 fits <code>$model_df</code>; compare models with <code><a href="nested_model_test.html">nested_model_test()</a></code></p>
     </div>
     <div class="section level2">
@@ -141,17 +141,15 @@ fits <code>$model_df</code>; compare models with <code><a href="nested_model_tes
 <span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mod</span><span class="op">$</span><span class="fu">get_coefficients</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 9</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Groups:   protein_Id [2]</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   protein_Id  term       estimate std.error    df statistic  p.value is_singular</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 0EfVhX~5954 (Intercep…   24.6       0.805     9    30.5   2.12<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span> FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 0EfVhX~5954 group_B       2.42      1.14      9     2.13  6.23<span style="color: #949494;">e</span><span style="color: #BB0000;">- 2</span> FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 0EfVhX~5954 group_Ctrl   -<span style="color: #BB0000;">2.72</span>      1.14      9    -<span style="color: #BB0000;">2.39</span>  4.06<span style="color: #949494;">e</span><span style="color: #BB0000;">- 2</span> FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> 0m5WN4~1448 (Intercep…   17.7       0.599     5    29.5   8.45<span style="color: #949494;">e</span><span style="color: #BB0000;">- 7</span> FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> 0m5WN4~1448 group_B      -<span style="color: #BB0000;">0.924</span>     0.848     5    -<span style="color: #BB0000;">1.09</span>  3.25<span style="color: #949494;">e</span><span style="color: #BB0000;">- 1</span> FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> 0m5WN4~1448 group_Ctrl   -<span style="color: #BB0000;">0.600</span>     0.734     5    -<span style="color: #BB0000;">0.817</span> 4.51<span style="color: #949494;">e</span><span style="color: #BB0000;">- 1</span> FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: nr_coef &lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   protein_Id  term        estimate std.error    df statistic  p.value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 0EfVhX~5954 (Intercept)   24.6       0.805     9    30.5   2.12<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 0EfVhX~5954 group_B        2.42      1.14      9     2.13  6.23<span style="color: #949494;">e</span><span style="color: #BB0000;">- 2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 0EfVhX~5954 group_Ctrl    -<span style="color: #BB0000;">2.72</span>      1.14      9    -<span style="color: #BB0000;">2.39</span>  4.06<span style="color: #949494;">e</span><span style="color: #BB0000;">- 2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> 0m5WN4~1448 (Intercept)   17.7       0.599     5    29.5   8.45<span style="color: #949494;">e</span><span style="color: #BB0000;">- 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> 0m5WN4~1448 group_B       -<span style="color: #BB0000;">0.924</span>     0.848     5    -<span style="color: #BB0000;">1.09</span>  3.25<span style="color: #949494;">e</span><span style="color: #BB0000;">- 1</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> 0m5WN4~1448 group_Ctrl    -<span style="color: #BB0000;">0.600</span>     0.734     5    -<span style="color: #BB0000;">0.817</span> 4.51<span style="color: #949494;">e</span><span style="color: #BB0000;">- 1</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="nested_model_test.html">nested_model_test</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> build_model: 34 responses dropped (e.g. 0m5WN4~1448, 9VUkAq~4562, At886V~3296, BEJI92~9143, CtOJ9t~2837, ...): NA response (missing observation) left out of the fit</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See provenance().</span>

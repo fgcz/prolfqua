@@ -1,5 +1,69 @@
 # Changelog
 
+## prolfqua 1.25.0
+
+### Breaking changes
+
+- The model objects
+  ([`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md),
+  `facade$model`) no longer have `coef_histogram()`, `coef_volcano()`
+  and `coef_pairs()`. No package of the ecosystem called them.
+- `get_coefficients()` is one method for all model classes: the
+  coefficients of every successful fit as
+  [`coef()`](https://rdrr.io/r/stats/coef.html) of an analysis reports
+  them, with the Wald `statistic` and `p.value`. It no longer has the
+  columns `is_singular` and `nr_coef`, is not grouped, includes fits
+  that lack a coefficient, and for Firth models `statistic` is the Wald
+  z instead of its square; estimates, standard errors and p-values are
+  unchanged.
+
+## prolfqua 1.24.6
+
+### Bug fixes
+
+- `lm_impute` and `rfit_impute`, LOD rescue: when the refit of the last
+  rescued protein failed, the shorter list of refits was assigned to the
+  rescued proteins in turn, so a protein could get another protein’s
+  data, fit and contrasts, and a protein whose refit failed was reported
+  as rescued. Since 1.20.0 every Rfit refit that returns the
+  intercept-only model fails, so `rfit_impute` was affected in most
+  data: in null simulations with 60 proteins, 7 of 12 seeds, up to 3 of
+  7 rescued proteins. The rescue and the weighted refits now share one
+  write-back.
+
+## prolfqua 1.24.5
+
+### Performance
+
+- limma-based contrasts (`limma`, `limma_impute`, `limma_voom`,
+  `limma_voom_impute`, `deqms_voom`, `limpa`, `limpa_nested`) compute
+  the standard errors of all proteins with full rank in one pass; only
+  proteins without a group still get their own QR decomposition.
+  `get_contrasts()` at 8000 proteins: `limma` 0.23 to 0.09 s,
+  `limma_voom` 0.22 to 0.07 s, `deqms_voom` 0.28 to 0.15 s. Results are
+  unchanged (checked with `all.equal`, standard errors within 4e-15
+  relative, also for two-factor and paired designs).
+
+## prolfqua 1.24.4
+
+### Performance
+
+- `hurdle_nested` and `ContrastsHurdleFacade` compute their contrast
+  table once and return it on later calls of `get_contrasts()`,
+  `to_wide()` and the other accessors, as the other contrast classes do;
+  a repeated call at 2000 peptide-level proteins takes 0.01 s instead of
+  0.24 s. Results are unchanged.
+
+## prolfqua 1.24.3
+
+### Performance
+
+- `lm_impute` with `lod_weight` “detection”, “detection_p0_sample”,
+  “tobit” or “posterior”: every protein is completed to all samples in
+  one join, not one join and one table per protein; the build at 2000
+  proteins takes 5.14 to 2.22 s, 5.17 to 2.14 s, 5.27 to 2.24 s and 5.81
+  to 3.11 s. Results are unchanged (checked with `all.equal`).
+
 ## prolfqua 1.24.2
 
 ### Performance

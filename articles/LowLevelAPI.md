@@ -95,17 +95,15 @@ The model coefficients:
 head(mod$get_coefficients())
 ```
 
-    ## # A tibble: 6 × 9
-    ## # Groups:   protein_Id [2]
-    ##   protein_Id  term       estimate std.error    df statistic  p.value is_singular
-    ##   <chr>       <chr>         <dbl>     <dbl> <int>     <dbl>    <dbl> <lgl>      
-    ## 1 0EfVhX~3967 (Intercep…    22.0      0.494     7     44.5  7.53e-10 FALSE      
-    ## 2 0EfVhX~3967 group_B       -2.39     0.755     7     -3.17 1.57e- 2 FALSE      
-    ## 3 0EfVhX~3967 group_Ctrl    -1.37     0.755     7     -1.82 1.12e- 1 FALSE      
-    ## 4 0m5WN4~6025 (Intercep…    16.9      0.599     8     28.2  2.68e- 9 FALSE      
-    ## 5 0m5WN4~6025 group_B        6.58     0.792     8      8.31 3.32e- 5 FALSE      
-    ## 6 0m5WN4~6025 group_Ctrl     3.04     0.792     8      3.84 4.96e- 3 FALSE      
-    ## # ℹ 1 more variable: nr_coef <int>
+    ## # A tibble: 6 × 7
+    ##   protein_Id  term        estimate std.error    df statistic  p.value
+    ##   <chr>       <chr>          <dbl>     <dbl> <dbl>     <dbl>    <dbl>
+    ## 1 0EfVhX~3967 (Intercept)    22.0      0.494     7     44.5  7.53e-10
+    ## 2 0EfVhX~3967 group_B        -2.39     0.755     7     -3.17 1.57e- 2
+    ## 3 0EfVhX~3967 group_Ctrl     -1.37     0.755     7     -1.82 1.12e- 1
+    ## 4 0m5WN4~6025 (Intercept)    16.9      0.599     8     28.2  2.68e- 9
+    ## 5 0m5WN4~6025 group_B         6.58     0.792     8      8.31 3.32e- 5
+    ## 6 0m5WN4~6025 group_Ctrl      3.04     0.792     8      3.84 4.96e- 3
 
 [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
 fits other models per protein with its `method` argument, e.g. a robust
@@ -122,17 +120,15 @@ mod_rlm <- build_model(lfq, "~ group_", method = "rlm")
 head(mod_rlm$get_coefficients())
 ```
 
-    ## # A tibble: 6 × 9
-    ## # Groups:   protein_Id [2]
-    ##   protein_Id  term        estimate std.error    df statistic p.value is_singular
-    ##   <chr>       <chr>          <dbl>     <dbl> <dbl>     <dbl>   <dbl> <lgl>      
-    ## 1 0EfVhX~3967 (Intercept)    21.9      0.394  5.98     55.6  2.39e-9 FALSE      
-    ## 2 0EfVhX~3967 group_B        -2.29     0.601  5.98     -3.81 8.94e-3 FALSE      
-    ## 3 0EfVhX~3967 group_Ctrl     -1.27     0.601  5.98     -2.11 7.91e-2 FALSE      
-    ## 4 0m5WN4~6025 (Intercept)    16.9      0.606  7.71     27.9  5.03e-9 FALSE      
-    ## 5 0m5WN4~6025 group_B         6.72     0.802  7.71      8.38 3.87e-5 FALSE      
-    ## 6 0m5WN4~6025 group_Ctrl      3.04     0.802  7.71      3.79 5.67e-3 FALSE      
-    ## # ℹ 1 more variable: nr_coef <int>
+    ## # A tibble: 6 × 7
+    ##   protein_Id  term        estimate std.error    df statistic       p.value
+    ##   <chr>       <chr>          <dbl>     <dbl> <dbl>     <dbl>         <dbl>
+    ## 1 0EfVhX~3967 (Intercept)    21.9      0.394  5.98     55.6  0.00000000239
+    ## 2 0EfVhX~3967 group_B        -2.29     0.601  5.98     -3.81 0.00894      
+    ## 3 0EfVhX~3967 group_Ctrl     -1.27     0.601  5.98     -2.11 0.0791       
+    ## 4 0m5WN4~6025 (Intercept)    16.9      0.606  7.71     27.9  0.00000000503
+    ## 5 0m5WN4~6025 group_B         6.72     0.802  7.71      8.38 0.0000387    
+    ## 6 0m5WN4~6025 group_Ctrl      3.04     0.802  7.71      3.79 0.00567
 
 ## From a formula to coefficient weights
 
@@ -328,7 +324,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.24.2
+    ## [1] prolfqua_1.25.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       

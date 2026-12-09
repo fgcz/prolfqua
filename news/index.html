@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.24.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.25.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,46 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.25.0" id="prolfqua-1250">prolfqua 1.25.0<a class="anchor" aria-label="anchor" href="#prolfqua-1250"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-1-25-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-25-0"></a></h3>
+<ul><li>The model objects (<code><a href="../reference/build_model.html">build_model()</a></code>, <code>facade$model</code>) no longer have <code>coef_histogram()</code>, <code>coef_volcano()</code> and <code>coef_pairs()</code>. No package of the ecosystem called them.</li>
+<li>
+<code>get_coefficients()</code> is one method for all model classes: the coefficients of every successful fit as <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> of an analysis reports them, with the Wald <code>statistic</code> and <code>p.value</code>. It no longer has the columns <code>is_singular</code> and <code>nr_coef</code>, is not grouped, includes fits that lack a coefficient, and for Firth models <code>statistic</code> is the Wald z instead of its square; estimates, standard errors and p-values are unchanged.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.24.6" id="prolfqua-1246">prolfqua 1.24.6<a class="anchor" aria-label="anchor" href="#prolfqua-1246"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-24-6">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-24-6"></a></h3>
+<ul><li>
+<code>lm_impute</code> and <code>rfit_impute</code>, LOD rescue: when the refit of the last rescued protein failed, the shorter list of refits was assigned to the rescued proteins in turn, so a protein could get another protein’s data, fit and contrasts, and a protein whose refit failed was reported as rescued. Since 1.20.0 every Rfit refit that returns the intercept-only model fails, so <code>rfit_impute</code> was affected in most data: in null simulations with 60 proteins, 7 of 12 seeds, up to 3 of 7 rescued proteins. The rescue and the weighted refits now share one write-back.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.24.5" id="prolfqua-1245">prolfqua 1.24.5<a class="anchor" aria-label="anchor" href="#prolfqua-1245"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-24-5">Performance<a class="anchor" aria-label="anchor" href="#performance-1-24-5"></a></h3>
+<ul><li>limma-based contrasts (<code>limma</code>, <code>limma_impute</code>, <code>limma_voom</code>, <code>limma_voom_impute</code>, <code>deqms_voom</code>, <code>limpa</code>, <code>limpa_nested</code>) compute the standard errors of all proteins with full rank in one pass; only proteins without a group still get their own QR decomposition. <code>get_contrasts()</code> at 8000 proteins: <code>limma</code> 0.23 to 0.09 s, <code>limma_voom</code> 0.22 to 0.07 s, <code>deqms_voom</code> 0.28 to 0.15 s. Results are unchanged (checked with <code>all.equal</code>, standard errors within 4e-15 relative, also for two-factor and paired designs).</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.24.4" id="prolfqua-1244">prolfqua 1.24.4<a class="anchor" aria-label="anchor" href="#prolfqua-1244"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-24-4">Performance<a class="anchor" aria-label="anchor" href="#performance-1-24-4"></a></h3>
+<ul><li>
+<code>hurdle_nested</code> and <code>ContrastsHurdleFacade</code> compute their contrast table once and return it on later calls of <code>get_contrasts()</code>, <code>to_wide()</code> and the other accessors, as the other contrast classes do; a repeated call at 2000 peptide-level proteins takes 0.01 s instead of 0.24 s. Results are unchanged.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.24.3" id="prolfqua-1243">prolfqua 1.24.3<a class="anchor" aria-label="anchor" href="#prolfqua-1243"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-24-3">Performance<a class="anchor" aria-label="anchor" href="#performance-1-24-3"></a></h3>
+<ul><li>
+<code>lm_impute</code> with <code>lod_weight</code> “detection”, “detection_p0_sample”, “tobit” or “posterior”: every protein is completed to all samples in one join, not one join and one table per protein; the build at 2000 proteins takes 5.14 to 2.22 s, 5.17 to 2.14 s, 5.27 to 2.24 s and 5.81 to 3.11 s. Results are unchanged (checked with <code>all.equal</code>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.24.2" id="prolfqua-1242">prolfqua 1.24.2<a class="anchor" aria-label="anchor" href="#prolfqua-1242"></a></h2>
 <div class="section level3">
