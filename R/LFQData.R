@@ -241,12 +241,6 @@ LFQData <- R6::R6Class(
       private$.config$hierarchy_keys_depth()
     },
     #' @description
-    #' deprecated, use `feature_id()`
-    subject_id = function() {
-      .deprecate_method("subject_id", "feature_id")
-      self$feature_id()
-    },
-    #' @description
     #' is the response transformed (e.g. log2); change it with \code{with_config("is_response_transformed", TRUE)}
     #' @return logical
     is_transformed = function() {
@@ -451,53 +445,6 @@ LFQData <- R6::R6Class(
       cfg$set_response(newname)
       data <- self$data_long() |> dplyr::rename(!!newname := dplyr::all_of(old))
       private$.derive(data, "rename_response", list(newname = newname), config = cfg)
-    },
-    #' @description
-    #' deprecated, use `get_summariser()$hierarchy_counts()`
-    hierarchy_counts = function() {
-      .Deprecated(
-        msg = "Method `$hierarchy_counts()` of LFQData is deprecated; use `$get_summariser()$hierarchy_counts()`."
-      )
-      .hierarchy_counts(self$data_long(), self$hierarchy_keys())
-    },
-    #' @description
-    #' deprecated, use `get_summariser()$summarize_hierarchy()`
-    #' @return data.frame
-    summarize_hierarchy = function() {
-      .Deprecated(
-        msg = "Method `$summarize_hierarchy()` of LFQData is deprecated; use `$get_summariser()$summarize_hierarchy()`."
-      )
-      .summarize_hierarchy(
-        self$data_long(),
-        self$hierarchy_keys(),
-        hierarchy = self$relevant_hierarchy_keys()
-      )
-    },
-    #' @description
-    #' deprecated, use `get_plotter()`
-    get_Plotter = function() {
-      .deprecate_method("get_Plotter", "get_plotter")
-      self$get_plotter()
-    },
-    #' @description
-    #' deprecated, use `get_summariser()`
-    get_Summariser = function() {
-      .deprecate_method("get_Summariser", "get_summariser")
-      self$get_summariser()
-    },
-    #' @description
-    #' deprecated, use `get_stats()`
-    #' @param stats as in `get_stats()`
-    get_Stats = function(stats = c("everything", "interaction", "all")) {
-      .deprecate_method("get_Stats", "get_stats")
-      self$get_stats(stats)
-    },
-    #' @description
-    #' deprecated, use `get_aggregator()`
-    #' @param method,... as in `get_aggregator()`
-    get_Aggregator = function(method = "medpolish", ...) {
-      .deprecate_method("get_Aggregator", "get_aggregator")
-      self$get_aggregator(method, ...)
     },
     #' @description
     #' get Plotter

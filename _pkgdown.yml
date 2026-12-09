@@ -29,7 +29,6 @@ reference:
       - FACADE_REGISTRY
       - ends_with("Facade")
       - merge_contrasts_results
-      - pivot_model_contrasts_to_wide
       - impute_from_model
   - title: Data container
     desc: LFQData and the objects returned by its get_ methods.

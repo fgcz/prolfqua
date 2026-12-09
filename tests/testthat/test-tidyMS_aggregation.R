@@ -1,7 +1,7 @@
-# Regression tests for nr_obs_sample / nr_children_experiment.
+# Regression tests for nr_obs_sample and the nr_child_exp column of summarize_hierarchy().
 #
 # These pin the contract that a code review (TODO_prolfqua_prolfquapp_code_review.md) misread as a bug:
-# nr_children_experiment maxes the per-SAMPLE SUMMED child count, not the un-aggregated source column.
+# nr_child_exp maxes the per-SAMPLE SUMMED child count, not the un-aggregated source column.
 # The misread came from nr_obs_sample's default `new_child = nr_children_col` reusing the source name.
 
 .nr_child_fixture <- function() {
@@ -45,17 +45,6 @@ test_that("summarize_hierarchy()$nr_child_exp maxes the per-sample SUMMED count,
   expect_equal(unique(observed[[nr_col]]), 1)
 
   xd <- lfq$get_summariser()$summarize_hierarchy()
-  expect_warning(
-    old <- prolfqua::nr_children_experiment(
-      d,
-      lfq$response(),
-      lfq$relevant_hierarchy_keys(),
-      lfq$file_name(),
-      nr_children_col = nr_col
-    ),
-    "deprecated"
-  )
-  expect_equal(old$nr_child_exp, xd$nr_child_exp[match(old$protein_Id, xd$protein_Id)])
 
   # Killer assertion: if the function maxed the un-aggregated all-1 column, every value would be 1.
   # It is > 1 only because it maxes the per-sample SUM (peptides observed per protein in a sample).

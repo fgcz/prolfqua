@@ -119,3 +119,8 @@ test_that("list_to_analysis_configuration loads configurations stored with the r
   nested <- list_to_analysis_configuration(list(table = list(sep = "~", isotope_label = "isotopeLabel")))
   expect_identical(nested$sep, "~")
 })
+
+test_that("configurations saved with subject_id are read as feature_id", {
+  cfg <- list_to_contrast_configuration(list(subject_id = c("protein_Id", "site"), fdr_col = "FDR"))
+  expect_identical(cfg$feature_id, c("protein_Id", "site"))
+})

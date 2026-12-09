@@ -475,36 +475,13 @@ nr_obs_sample <- function(
 }
 
 
-#' Max nr_children across samples per hierarchy unit
-#'
-#' Deprecated: use `lfqdata$get_summariser()$summarize_hierarchy()`, whose column `nr_child_exp` holds the same
-#' counts.
-#'
+#' Largest number of observed children of each hierarchy unit in any sample
 #' @param data data.frame
 #' @param response character - intensity column name
 #' @param hierarchy_keys_depth character vector - hierarchy columns at current depth
 #' @param file_name character - file name column
 #' @param nr_children_col character - nr_children column name
 #' @param name_nr_child character - output column name
-#' @return a tibble with one row per hierarchy element: `hierarchy_keys_depth` and `name_nr_child`, the largest
-#'   per-sample count of observed children.
-#' @export
-#' @family hierarchy counting
-#' @keywords internal
-nr_children_experiment <- function(
-  data,
-  response,
-  hierarchy_keys_depth,
-  file_name,
-  nr_children_col,
-  name_nr_child = "nr_child_exp"
-) {
-  .Deprecated("LFQDataSummariser$summarize_hierarchy")
-  .nr_children_experiment(data, response, hierarchy_keys_depth, file_name, nr_children_col, name_nr_child)
-}
-
-#' Largest number of observed children of each hierarchy unit in any sample
-#' @inheritParams nr_children_experiment
 #' @return a tibble with `hierarchy_keys_depth` and `name_nr_child`
 #' @noRd
 .nr_children_experiment <- function(

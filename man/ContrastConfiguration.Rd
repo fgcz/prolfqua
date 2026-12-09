@@ -118,8 +118,7 @@ fields of the same name.
   avg_abundance_col = "avg_abundance",
   supports_dea_qc = TRUE,
   needs_saint_annotation = FALSE,
-  significance_directional = FALSE,
-  subject_id
+  significance_directional = FALSE
 )}
     \if{html}{\out{</div>}}
   }
@@ -138,7 +137,6 @@ when the backend produces none}
       \item{\code{supports_dea_qc}}{supports DEA QC HTML}
       \item{\code{needs_saint_annotation}}{needs SAINT-mode annotation}
       \item{\code{significance_directional}}{one-sided filter on effect column}
-      \item{\code{subject_id}}{deprecated, use \code{feature_id}}
     }
     \if{html}{\out{</div>}}
   }

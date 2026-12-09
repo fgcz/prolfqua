@@ -38,14 +38,7 @@
 
 \method{residuals}{ContrastsFacadeBase}(object, ...)
 
-\method{plot}{ContrastsFacadeBase}(
-  x,
-  type = c("fitted", "volcano", "ma"),
-  feature = NULL,
-  level = 0.95,
-  ...,
-  subject
-)
+\method{plot}{ContrastsFacadeBase}(x, type = c("fitted", "volcano", "ma"), feature = NULL, level = 0.95, ...)
 }
 \arguments{
 \item{x, object}{a fitted analysis returned by \code{\link[=build_contrast_analysis]{build_contrast_analysis()}}.}
@@ -71,8 +64,6 @@ Hurdle analyses default to volcano because they have two models.}
 
 \item{feature}{character vector of identifiers from the first model feature
 column for fitted plots; \code{NULL} selects up to six by FDR in the first contrast.}
-
-\item{subject}{deprecated, use \code{feature}}
 }
 \value{
 \code{print()} returns its input invisibly. \code{summary()} returns a list of

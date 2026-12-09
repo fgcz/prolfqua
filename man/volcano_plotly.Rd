@@ -16,10 +16,7 @@ volcano_plotly(
   yintercept = 0.1,
   minsignificance = NULL,
   title_size = 25,
-  crosstalk_group = "contrast_plots",
-  proteinID,
-  group,
-  .data
+  crosstalk_group = "contrast_plots"
 )
 }
 \arguments{
@@ -48,8 +45,6 @@ with the smallest positive observed value in the same score column.}
 \item{title_size}{font size of the subplot title annotation}
 
 \item{crosstalk_group}{crosstalk group linking the plots with other widgets (brushing)}
-
-\item{proteinID, group, .data}{deprecated; use \code{feature_id}, \code{crosstalk_group} and \code{data}}
 }
 \value{
 A list of plotly objects, one per contrast; combine them with \code{plotly::subplot()}.

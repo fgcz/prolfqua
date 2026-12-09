@@ -79,8 +79,6 @@ ContrastsPlotter <- R6::R6Class(
     #' @param contrast contrast column
     #' @param avg_abundance name of column with average abundance
     #' @param crosstalk_group crosstalk group linking the plotly plots (brushing), default "contrast_plots"
-    #' @param fcthresh,modelName,diff,avg.abundance,group,subject_id deprecated, use `fc_threshold`, `color`,
-    #'   `estimate`, `avg_abundance`, `crosstalk_group` and `feature_id`
     initialize = function(
       contrast_df,
       feature_id,
@@ -95,32 +93,8 @@ ContrastsPlotter <- R6::R6Class(
       estimate = "estimate",
       contrast = "contrast",
       avg_abundance = "avg_abundance",
-      crosstalk_group = "contrast_plots",
-      fcthresh,
-      modelName,
-      diff,
-      avg.abundance,
-      group,
-      subject_id
+      crosstalk_group = "contrast_plots"
     ) {
-      if (!missing(fcthresh)) {
-        fc_threshold <- .deprecate_arg("fcthresh", "fc_threshold", fcthresh)
-      }
-      if (!missing(modelName)) {
-        color <- .deprecate_arg("modelName", "color", modelName)
-      }
-      if (!missing(diff)) {
-        estimate <- .deprecate_arg("diff", "estimate", diff)
-      }
-      if (!missing(avg.abundance)) {
-        avg_abundance <- .deprecate_arg("avg.abundance", "avg_abundance", avg.abundance)
-      }
-      if (!missing(group)) {
-        crosstalk_group <- .deprecate_arg("group", "crosstalk_group", group)
-      }
-      if (!missing(subject_id)) {
-        feature_id <- .deprecate_arg("subject_id", "feature_id", subject_id)
-      }
       private$.contrast_df <- tidyr::unite(
         contrast_df,
         "feature_id",

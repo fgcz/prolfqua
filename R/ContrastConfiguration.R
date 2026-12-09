@@ -93,7 +93,6 @@ ContrastConfiguration <- R6::R6Class(
     #' @param supports_dea_qc supports DEA QC HTML
     #' @param needs_saint_annotation needs SAINT-mode annotation
     #' @param significance_directional one-sided filter on effect column
-    #' @param subject_id deprecated, use `feature_id`
     initialize = function(
       feature_id = character(),
       model_name_col = "model_name",
@@ -105,12 +104,8 @@ ContrastConfiguration <- R6::R6Class(
       avg_abundance_col = "avg_abundance",
       supports_dea_qc = TRUE,
       needs_saint_annotation = FALSE,
-      significance_directional = FALSE,
-      subject_id
+      significance_directional = FALSE
     ) {
-      if (!missing(subject_id)) {
-        feature_id <- .deprecate_arg("subject_id", "feature_id", subject_id)
-      }
       self$feature_id <- feature_id
       self$model_name_col <- model_name_col
       self$contrast_col <- contrast_col

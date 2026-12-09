@@ -124,13 +124,7 @@ Other plotting:
   estimate = "estimate",
   contrast = "contrast",
   avg_abundance = "avg_abundance",
-  crosstalk_group = "contrast_plots",
-  fcthresh,
-  modelName,
-  diff,
-  avg.abundance,
-  group,
-  subject_id
+  crosstalk_group = "contrast_plots"
 )}
     \if{html}{\out{</div>}}
   }
@@ -152,8 +146,6 @@ imputed/fallback rows stay distinguishable).}
       \item{\code{contrast}}{contrast column}
       \item{\code{avg_abundance}}{name of column with average abundance}
       \item{\code{crosstalk_group}}{crosstalk group linking the plotly plots (brushing), default "contrast_plots"}
-      \item{\code{fcthresh, modelName, diff, avg.abundance, group, subject_id}}{deprecated, use \code{fc_threshold}, \code{color},
-\code{estimate}, \code{avg_abundance}, \code{crosstalk_group} and \code{feature_id}}
     }
     \if{html}{\out{</div>}}
   }

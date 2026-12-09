@@ -504,7 +504,6 @@ test_that("heatmap keeps only the top_n most variable features", {
   # end-to-end through the plotter: no hclust blow-up, returns a Heatmap.
   p <- lfq$get_plotter()$heatmap(n_most_variable = k)
   expect_s4_class(p, "Heatmap")
-  expect_warning(p <- lfq$get_plotter()$heatmap(top_n = k), "n_most_variable", class = "deprecatedWarning")
   expect_equal(nrow(p@matrix), k)
 })
 

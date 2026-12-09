@@ -172,8 +172,7 @@ per-feature sd, so the most variable set and the clustering would differ between
   max_rownames_chars = 60,
   max_sample_label_chars = 20,
   n_most_variable = 1000,
-  row_order = NULL,
-  top_n
+  row_order = NULL
 )}
     \if{html}{\out{</div>}}
   }
@@ -190,7 +189,6 @@ Labels keep their suffix because sample prefixes are often shared.}
 \code{NULL} or \code{Inf} keeps all features. Not together with \code{row_order}.}
       \item{\code{row_order}}{feature IDs (rownames of \code{LFQData$data_wide()}) to show, in this order, without row
 clustering; default \code{NULL} selects and clusters the most variable features.}
-      \item{\code{top_n}}{deprecated, use \code{n_most_variable}}
     }
     \if{html}{\out{</div>}}
   }

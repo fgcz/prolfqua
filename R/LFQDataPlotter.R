@@ -156,7 +156,6 @@ LFQDataPlotter <- R6::R6Class(
     #'   \code{NULL} or \code{Inf} keeps all features. Not together with \code{row_order}.
     #' @param row_order feature IDs (rownames of \code{LFQData$data_wide()}) to show, in this order, without row
     #'   clustering; default \code{NULL} selects and clusters the most variable features.
-    #' @param top_n deprecated, use \code{n_most_variable}
     #' @return ComplexHeatmap::Heatmap
     heatmap = function(
       na_fraction = 1,
@@ -164,17 +163,13 @@ LFQDataPlotter <- R6::R6Class(
       max_rownames_chars = 60,
       max_sample_label_chars = 20,
       n_most_variable = 1000,
-      row_order = NULL,
-      top_n
+      row_order = NULL
     ) {
-      if (!missing(top_n)) {
-        n_most_variable <- .deprecate_arg("top_n", "n_most_variable", top_n)
-      }
       wide <- self$lfq$data_wide(as.matrix = TRUE)
       if (is.null(row_order)) {
         data <- .select_most_variable_features(self$lfq, wide, n_most_variable)
       } else {
-        if (!missing(n_most_variable) || !missing(top_n)) {
+        if (!missing(n_most_variable)) {
           abort_bad_argument("row_order", "be NULL when `n_most_variable` is given; use one of the two")
         }
         unknown <- setdiff(row_order, rownames(wide$data))

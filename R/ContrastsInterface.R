@@ -68,13 +68,6 @@ ContrastsInterface <- R6::R6Class(
       )
     },
     #' @description
-    #' deprecated, use `get_plotter()`
-    #' @param ... arguments of `get_plotter()`, whose defaults differ between contrast classes
-    get_Plotter = function(...) {
-      .deprecate_method("get_Plotter", "get_plotter")
-      self$get_plotter(...)
-    },
-    #' @description
     #' convert contrast results to wide format
     #' @param columns value columns to spread next to \code{estimate}
     #' @return data.frame

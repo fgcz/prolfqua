@@ -1,3 +1,9 @@
+# prolfqua 1.28.0
+
+## Breaking changes
+
+- Removed the deprecated interfaces, without a further deprecation period: the functions `pivot_model_contrasts_to_wide()` (use `$to_wide()`), `table_facade()` (use `format_table()`) and `nr_children_experiment()` (use `get_summariser()$summarize_hierarchy()`); the LFQData methods `subject_id()`, `hierarchy_counts()`, `summarize_hierarchy()`, `get_Plotter()`, `get_Summariser()`, `get_Stats()` and `get_Aggregator()`, and `get_Plotter()` of the contrast objects; the arguments `.data`, `proteinID` and `group` of `volcano_plotly()`, `fcthresh`, `modelName`, `diff`, `avg.abundance`, `group` and `subject_id` of `ContrastsPlotter$new()`, `subject_id` of `contrasts_table()` and `ContrastConfiguration$new()`, `subject` of `plot()` of an analysis and `top_n` of `get_plotter()$heatmap()`. Saved contrast configurations with the key `subject_id` are still read. No maintained package of the ecosystem used them.
+
 # prolfqua 1.27.0
 
 ## Breaking changes

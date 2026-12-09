@@ -385,27 +385,6 @@
 }
 
 # computing contrast ----
-#' Pivot long-format model contrasts to wide format (deprecated)
-#'
-#' Deprecated: use the `to_wide()` method of the contrast objects.
-#' @return A tibble with one row per feature and one column per value column and contrast, named
-#'   `<column>.<contrast>`.
-#' @export
-#' @keywords internal
-#' @param model_interaction_contrasts data.frame with contrast results in long format
-#' @param feature_id column name(s) identifying features (e.g. protein_Id)
-#' @param columns character vector of value columns to pivot wide
-#' @param contrast column name containing contrast labels
-pivot_model_contrasts_to_wide <- function(
-  model_interaction_contrasts,
-  feature_id = "protein_Id",
-  columns = c("estimate", "p.value", "FDR"),
-  contrast = "contrast"
-) {
-  .Deprecated(msg = "`pivot_model_contrasts_to_wide()` is deprecated; use the `$to_wide()` method of the contrasts.")
-  .pivot_contrasts_to_wide(model_interaction_contrasts, feature_id, columns, contrast)
-}
-
 #' One row per feature, one column per value column and contrast, named `<column>.<contrast>`
 #' @param contrasts long contrast table
 #' @param feature_id feature columns

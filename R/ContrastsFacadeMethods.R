@@ -310,7 +310,6 @@ residuals.ContrastsFacadeBase <- function(object, ...) {
 #'   Hurdle analyses default to volcano because they have two models.
 #' @param feature character vector of identifiers from the first model feature
 #'   column for fitted plots; `NULL` selects up to six by FDR in the first contrast.
-#' @param subject deprecated, use `feature`
 #' @exportS3Method graphics::plot
 #' @srrstats {RE6.0} The default plot shows fitted responses, or an FDR volcano for combined hurdle analyses.
 #' @srrstats {RE6.1} S3 plot dispatch connects analysis results to the existing contrast plotter.
@@ -320,12 +319,8 @@ plot.ContrastsFacadeBase <- function(
   type = c("fitted", "volcano", "ma"),
   feature = NULL,
   level = 0.95,
-  ...,
-  subject
+  ...
 ) {
-  if (!missing(subject)) {
-    feature <- .deprecate_arg("subject", "feature", subject)
-  }
   if (missing(type)) {
     type <- if (is.null(x$model)) "volcano" else "fitted"
   }

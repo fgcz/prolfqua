@@ -95,7 +95,6 @@ ContrastsTable <- R6::R6Class(
 #' @param model_name model name, default `"ContrastTable"`
 #' @param config optional [ContrastConfiguration] describing the result columns; default `NULL` builds an
 #'   LM-flavoured one on demand
-#' @param subject_id deprecated, use `feature_id`
 #' @return a contrast object; see [ContrastsInterface] for its methods
 #' @export
 #' @family modelling
@@ -115,11 +114,7 @@ contrasts_table <- function(
   contrastsdf,
   feature_id = "protein_Id",
   model_name = "ContrastTable",
-  config = NULL,
-  subject_id
+  config = NULL
 ) {
-  if (!missing(subject_id)) {
-    feature_id <- .deprecate_arg("subject_id", "feature_id", subject_id)
-  }
   ContrastsTable$new(contrastsdf, feature_id = feature_id, model_name = model_name, config = config)
 }

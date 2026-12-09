@@ -41,7 +41,6 @@ can resolve column names without hard-coding them.}
     \item \href{#method-ContrastsInterface-get_config}{\code{ContrastsInterface$get_config()}}
     \item \href{#method-ContrastsInterface-get_contrasts}{\code{ContrastsInterface$get_contrasts()}}
     \item \href{#method-ContrastsInterface-get_plotter}{\code{ContrastsInterface$get_plotter()}}
-    \item \href{#method-ContrastsInterface-get_Plotter}{\code{ContrastsInterface$get_Plotter()}}
     \item \href{#method-ContrastsInterface-to_wide}{\code{ContrastsInterface$to_wide()}}
     \item \href{#method-ContrastsInterface-get_missing}{\code{ContrastsInterface$get_missing()}}
     \item \href{#method-ContrastsInterface-get_rank}{\code{ContrastsInterface$get_rank()}}
@@ -120,25 +119,6 @@ LM-flavoured default on demand if a subclass has not set one.
   }
   \subsection{Returns}{
     \code{\link{ContrastsPlotter}}
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-ContrastsInterface-get_Plotter"></a>}}
-\if{latex}{\out{\hypertarget{method-ContrastsInterface-get_Plotter}{}}}
-\subsection{\code{ContrastsInterface$get_Plotter()}}{
-  deprecated, use \code{get_plotter()}
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{ContrastsInterface$get_Plotter(...)}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Arguments}{
-    \if{html}{\out{<div class="arguments">}}
-    \describe{
-      \item{\code{...}}{arguments of \code{get_plotter()}, whose defaults differ between contrast classes}
-    }
-    \if{html}{\out{</div>}}
   }
 }
 

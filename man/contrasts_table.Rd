@@ -8,8 +8,7 @@ contrasts_table(
   contrastsdf,
   feature_id = "protein_Id",
   model_name = "ContrastTable",
-  config = NULL,
-  subject_id
+  config = NULL
 )
 }
 \arguments{
@@ -21,8 +20,6 @@ contrasts_table(
 
 \item{config}{optional \link{ContrastConfiguration} describing the result columns; default \code{NULL} builds an
 LM-flavoured one on demand}
-
-\item{subject_id}{deprecated, use \code{feature_id}}
 }
 \value{
 a contrast object; see \link{ContrastsInterface} for its methods

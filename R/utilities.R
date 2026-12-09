@@ -214,19 +214,6 @@ format_table <- function(df, caption, digits = getOption("digits"), kable = TRUE
   knitr::kable(df, digits = digits, caption = caption)
 }
 
-#' Format a table for reports (deprecated)
-#'
-#' Deprecated: use [format_table()].
-#' @inheritParams format_table
-#' @return as [format_table()]
-#' @export
-#' @keywords internal
-table_facade <- function(df, caption, digits = getOption("digits"), kable = TRUE) {
-  .Deprecated("format_table")
-  format_table(df, caption, digits = digits, kable = kable)
-}
-
-
 #' Draw a volcano panel with effect and significance thresholds
 #' @param data long-format measurement data frame
 #' @param contrast label displayed as a plot annotation
@@ -323,7 +310,6 @@ table_facade <- function(df, caption, digits = getOption("digits"), kable = TRUE
 #'   with the smallest positive observed value in the same score column.
 #' @param title_size font size of the subplot title annotation
 #' @param crosstalk_group crosstalk group linking the plots with other widgets (brushing)
-#' @param proteinID,group,.data deprecated; use `feature_id`, `crosstalk_group` and `data`
 #' @return A list of plotly objects, one per contrast; combine them with `plotly::subplot()`.
 #' @export
 #' @examplesIf requireNamespace("plotly", quietly = TRUE) && requireNamespace("crosstalk", quietly = TRUE)
@@ -353,20 +339,8 @@ volcano_plotly <- function(
   yintercept = 0.1,
   minsignificance = NULL,
   title_size = 25,
-  crosstalk_group = "contrast_plots",
-  proteinID,
-  group,
-  .data
+  crosstalk_group = "contrast_plots"
 ) {
-  if (!missing(.data)) {
-    data <- .deprecate_arg(".data", "data", .data)
-  }
-  if (!missing(proteinID)) {
-    feature_id <- .deprecate_arg("proteinID", "feature_id", proteinID)
-  }
-  if (!missing(group)) {
-    crosstalk_group <- .deprecate_arg("group", "crosstalk_group", group)
-  }
   rlang::check_installed(c("plotly", "crosstalk"), reason = "for volcano_plotly().")
   data[[significance]] <- .floor_significance_values(data[[significance]], minsignificance)
 
