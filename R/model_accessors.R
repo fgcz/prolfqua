@@ -9,12 +9,20 @@
 .fit_coef.default <- function(fit) {
   estimates <- stats::coef(fit)
   errors <- sqrt(diag(stats::vcov(fit)))
-  tibble::tibble(
+  .fit_table(
     term = names(estimates),
     estimate = unname(estimates),
     std.error = unname(errors[match(names(estimates), names(errors))]),
-    df = stats::df.residual(fit)
+    df = rep(stats::df.residual(fit), length(estimates))
   )
+}
+
+#' A tibble of equally long columns, without the checks of tibble(): one per fit adds up across features
+#' @param ... named columns of equal length
+#' @noRd
+.fit_table <- function(...) {
+  columns <- list(...)
+  tibble::new_tibble(columns, nrow = length(columns[[1]]))
 }
 
 #' @rdname dot-fit_coef
@@ -23,7 +31,7 @@
 .fit_coef.merMod <- function(fit) {
   coefficients <- stats::coef(summary(fit))
   estimates <- lme4::fixef(fit)
-  tibble::tibble(
+  .fit_table(
     term = names(estimates),
     estimate = unname(estimates),
     std.error = unname(coefficients[names(estimates), "Std. Error"]),
@@ -36,11 +44,11 @@
 #' @export
 .fit_coef.logistf <- function(fit) {
   estimates <- stats::coef(fit)
-  tibble::tibble(
+  .fit_table(
     term = names(estimates),
     estimate = unname(estimates),
     std.error = unname(sqrt(diag(stats::vcov(fit)))[names(estimates)]),
-    df = Inf
+    df = rep(Inf, length(estimates))
   )
 }
 
@@ -124,7 +132,7 @@
 .fit_values.default <- function(fit, data) {
   fitted <- stats::fitted(fit)
   response <- as.numeric(stats::model.response(stats::model.frame(fit)))
-  tibble::tibble(
+  .fit_table(
     row = match(names(fitted), rownames(data)),
     response = response,
     fitted = as.numeric(fitted),
@@ -138,7 +146,7 @@
 .fit_values.glm <- function(fit, data) {
   fitted <- stats::fitted(fit)
   residual <- stats::residuals(fit, type = "response")
-  tibble::tibble(
+  .fit_table(
     row = match(names(fitted), rownames(data)),
     response = as.numeric(fitted + residual),
     fitted = as.numeric(fitted),
@@ -152,7 +160,7 @@
 .fit_values.rfit_prolfqua <- function(fit, data) {
   fitted <- as.numeric(stats::fitted(fit))
   response <- as.numeric(stats::model.response(fit$model))
-  tibble::tibble(
+  .fit_table(
     row = match(rownames(fit$model), rownames(data)),
     response = response,
     fitted = fitted,
@@ -167,7 +175,7 @@
   response <- data[[all.vars(stats::formula(fit))[1]]]
   rows <- which(!is.na(response))
   fitted <- as.numeric(stats::predict(fit, newdata = data[rows, , drop = FALSE], type = "response"))
-  tibble::tibble(row = rows, response = response[rows], fitted = fitted, residual = response[rows] - fitted)
+  .fit_table(row = rows, response = response[rows], fitted = fitted, residual = response[rows] - fitted)
 }
 
 #' @rdname dot-fit_values
@@ -274,7 +282,7 @@
 #' @param fit a successful backend fit
 #' @noRd
 .fit_vcov <- function(fit) {
-  terms <- .fit_coef(fit)$term
+  terms <- names(.model_coefficients(fit))
   as.matrix(stats::vcov(fit))[terms, terms, drop = FALSE]
 }
 
@@ -282,7 +290,7 @@
 #' @param covariance named coefficient covariance matrix
 #' @noRd
 .covariance_table <- function(covariance) {
-  tibble::tibble(
+  .fit_table(
     term = rep(rownames(covariance), times = ncol(covariance)),
     term2 = rep(colnames(covariance), each = nrow(covariance)),
     covariance = as.numeric(covariance)

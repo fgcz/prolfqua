@@ -1,3 +1,14 @@
+# prolfqua 1.24.1
+
+## Performance
+
+Results are unchanged (checked with `all.equal`); 2000 simulated proteins:
+
+- `get_contrasts()`: the linear functions of fits that miss a factor level are built once per pattern of coefficients and levels (`get_linfct()` 0.78 to 0.11 s), and each fit's contrast table without `data.frame()` (`lm` 1.09 to 0.82 s, `lm_impute` 1.00 to 0.72 s).
+- `coef()`, `vcov()` and `fitted()` of an analysis: 0.67 to 0.12 s, 1.29 to 0.11 s and 0.87 to 0.29 s.
+- `get_aggregator("lm")` and `"rlm"`: 3.95 to 1.97 s and 5.13 to 2.82 s (1000 peptide-level proteins: one feature key is no longer united).
+- `get_stats()$power_t_test()`: the smallest resolvable standard deviation is computed once per effect size, not per row; 9.4 to 5.4 s at 1000 peptide-level proteins.
+
 # prolfqua 1.24.0
 
 ## Breaking changes

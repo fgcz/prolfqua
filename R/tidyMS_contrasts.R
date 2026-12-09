@@ -265,19 +265,21 @@ parse_contrast_sides <- function(contrasts) {
     conf.high <- NA
   }
 
-  res <- data.frame(
-    lhs = rownames(linfct),
-    sigma = sigma,
-    df = df,
-    estimate = estimate,
-    std.error = std.error,
-    statistic = statistic,
-    p.value = p.value,
-    conf.low = conf.low,
-    conf.high = conf.high,
-    stringsAsFactors = FALSE
+  n <- nrow(linfct)
+  tibble::new_tibble(
+    list(
+      lhs = rownames(linfct),
+      sigma = rep(sigma, n),
+      df = rep(df, n),
+      estimate = as.vector(estimate),
+      std.error = rep_len(std.error, n),
+      statistic = rep_len(as.vector(statistic), n),
+      p.value = rep_len(as.vector(p.value), n),
+      conf.low = rep_len(as.vector(conf.low), n),
+      conf.high = rep_len(as.vector(conf.high), n)
+    ),
+    nrow = n
   )
-  res
 }
 
 #' Linear functions estimable from a design: the rows of `linfct` in the row space of the decomposed design

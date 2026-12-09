@@ -215,6 +215,10 @@ Record <- R6::R6Class(
 #' @param sep separator
 #' @noRd
 .unite_keys <- function(data, keys, sep = "~") {
+  if (length(keys) == 1L) {
+    # one key needs no uniting; paste() turns NA into "NA", as tidyr::unite() does
+    return(paste(data[[keys]]))
+  }
   dplyr::select(data, dplyr::all_of(keys)) |>
     tidyr::unite(".id", dplyr::all_of(keys), sep = sep) |>
     dplyr::pull(".id")

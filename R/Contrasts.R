@@ -52,16 +52,32 @@
     compmodel <- .linfct(complete_model, contrasts, avg = avg)
     complete_coefficients <- names(.model_coefficients(complete_model))
   }
+  # the linear functions of a fit depend on its coefficients and the levels of its factors only: once per pattern
+  computed <- list()
   for (i in seq_along(model_df$linear_model)) {
     pb$tick()
     model <- model_df$linear_model[[i]]
-    res[[i]] <- if (reuse_complete && identical(names(.model_coefficients(model)), complete_coefficients)) {
-      compmodel
-    } else {
-      linfct_fun(model, contrast = contrasts, avg = avg)
+    if (reuse_complete && identical(names(.model_coefficients(model)), complete_coefficients)) {
+      res[[i]] <- compmodel
+      next
     }
+    key <- .linfct_pattern(model)
+    if (is.null(computed[[key]])) {
+      computed[[key]] <- linfct_fun(model, contrast = contrasts, avg = avg)
+    }
+    res[[i]] <- computed[[key]]
   }
   res
+}
+
+#' The pattern a fit's linear functions depend on: its coefficient names and the levels of its factors
+#' @param model fitted model
+#' @noRd
+.linfct_pattern <- function(model) {
+  data <- if (inherits(model, "lmerModLmerTest")) model@frame else model$model
+  factors <- intersect(attr(stats::terms(model), "term.labels"), colnames(data))
+  levels <- vapply(factors, function(f) paste(levels(factor(data[[f]])), collapse = "\r"), character(1))
+  paste(c(names(.model_coefficients(model)), factors, levels), collapse = "\n")
 }
 
 #' Wald-test finish shared by Contrasts and ContrastsFirth: name the contrast columns, join the `avg_` rows back as

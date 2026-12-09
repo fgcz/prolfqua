@@ -211,10 +211,16 @@ summarize_stats_factors <- function(lfqdata) {
   }
   .assert_number(power, "be one number strictly between zero and one", function(v) v > 0 && v < 1)
   .assert_number(sig.level, "be one number strictly between zero and one", function(v) v > 0 && v < 1)
-  min_sd <- purrr::map_dbl(delta, function(d) {
-    power.t.test(delta = d, n = min.n, sd = NULL, power = power, sig.level = sig.level)$sd
-  })
-  sdtrimmed <- pmax(sd, min_sd)
+  # the smallest resolvable sd depends on delta only: once per distinct delta
+  deltas <- unique(delta)
+  min_sd <- vapply(
+    deltas,
+    function(d) {
+      power.t.test(delta = d, n = min.n, sd = NULL, power = power, sig.level = sig.level)$sd
+    },
+    numeric(1)
+  )
+  sdtrimmed <- pmax(sd, min_sd[match(delta, deltas)])
   N_exact <- purrr::map2_dbl(sdtrimmed, delta, function(s, d) {
     power.t.test(delta = d, sd = s, power = power, sig.level = sig.level)$n
   })
