@@ -20,19 +20,25 @@ loses 25% at random.
 |----|----|----|----|----|----|
 | `"rescue"` (default) | those without an observed-data fit, with a singular one, or with fewer coefficients than the largest fit | all | 1 | LOD | yes |
 | `"rescue_empty"` | as `"rescue"` | only those in levels without observations | 1 | LOD | yes |
-| `"detection"` | every protein with missing values | all | curve `missing ~ x`, one $`p_0`$ | LOD | yes, for every refitted protein; $`\mathbf a_i`$ shrinks with $`P_{ij}`$ |
-| `"detection_p0_sample"` | every protein with missing values | all | curve `missing ~ x`, $`p_0`$ per sample | LOD | as `"detection"` |
+| `"detection"` | every protein with missing values | all | curve `missing ~ x`, one $`p_0`$ | $`(\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)`$: the LOD in a group without observations | yes, for every refitted protein, on the LOD’s share $`1 / (N_{ig} + 1)`$ of each value; $`\mathbf a_i`$ shrinks with $`P_{ij}`$ |
+| `"detection_p0_sample"` | every protein with missing values | all | curve `missing ~ x`, $`p_0`$ per sample | as `"detection"` | as `"detection"` |
 | `"tobit"`, protein with a complete observed-data fit | every protein with missing values | all | curve `missing ~ x + sample`, $`p_0`$ per sample | mean below the sample’s detection threshold | no |
 | `"posterior"`, protein with a complete observed-data fit | every protein with missing values | all | 1 in the estimate, its information $`f_{ij}`$ in the standard errors | mean given that it is missing | no |
-| any curve mode, protein without a complete observed-data fit (empty group, singular fit) | as above | all | 1 | LOD | yes |
+| any curve mode, protein without a complete observed-data fit (empty group, singular fit) | as above | all | 1 | LOD; detection modes as above | yes |
 
 A protein has a complete observed-data fit when that fit estimates every
 coefficient; only then has each of its cells a prediction $`x_{ij}`$,
 from which the curve modes compute $`P_{ij}`$ and the values of
 `"tobit"` and `"posterior"`. Without one, every missing value of the
-protein enters at the LOD with weight 1, in every mode. The LOD term,
-with $`\tau_i = \sqrt{\tau\, s_i}`$, is derived in the section *The
-refit*; it covers only the values entered at the LOD.
+protein enters with weight 1: at the LOD with `"tobit"` and
+`"posterior"`, at the detection value with the detection modes.
+$`N_{ig}`$ and $`\bar y_{ig}`$ are the number and mean of the observed
+values of protein $`i`$ in the group $`g`$ of the missing cell, a
+combination of factor levels as for the LOD. The LOD term, with
+$`\tau_i = \sqrt{\tau\, s_i}`$, is derived in the section *The refit*;
+it covers the LOD’s share of each entered value: 1 at the LOD,
+$`1 / (N_{ig} + 1)`$ for the detection value, 0 for the values of
+`"tobit"` and `"posterior"`.
 
 The mode is set in the method list:
 
@@ -148,9 +154,10 @@ refit’s design. A protein whose observations vary little gets a smaller
 $`\tau_i`$. Without residual degrees of freedom among the observed
 values, $`s_i`$ is the standard deviation the refit’s variance uses,
 $`\tilde\sigma_i / \sqrt{\bar w_i}`$. The coefficients move by
-$`\mathbf a_i`$ per unit shift of the LOD rows, the weighted
-least-squares fit of the refit’s design on the indicator of these rows,
-so their covariance gains a term:
+$`\mathbf a_i`$ per unit shift of the LOD, the weighted least-squares
+fit of the refit’s design on the LOD’s share of each row’s value (1 at
+the LOD, $`1 / (N_{ig} + 1)`$ for the detection value, 0 for observed
+rows), so their covariance gains a term:
 
 ``` math
 \widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 \left(\mathbf D_i^\top \mathbf W_i \mathbf D_i\right)^{-1} + \tau_i^2\, \mathbf a_i \mathbf a_i^\top .
@@ -284,12 +291,15 @@ threshold of the other samples, `"tobit"` puts S1 1.0 and S5 0.6 higher,
 
 ## The Tobit value
 
-`"detection"` and `"detection_p0_sample"` enter every missing value at
-the LOD, one value for all proteins and samples. `"tobit"` enters the
-expected value of a censored observation instead. The response is taken
-as normal around the observed-data fit with the standard deviation of a
-typical observation, $`y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)`$, and
-censored below the threshold $`t_j`$ of its sample:
+`"detection"` and `"detection_p0_sample"` enter a missing value at
+$`v_{ij} = (\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)`$: the LOD
+counts as one more value of the cell’s group, so the value lies between
+the LOD and the group’s observed mean, and at the LOD where the group
+has no observations. `"tobit"` enters the expected value of a censored
+observation instead. The response is taken as normal around the
+observed-data fit with the standard deviation of a typical observation,
+$`y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)`$, and censored below the
+threshold $`t_j`$ of its sample:
 
 ``` math
 v_{ij} = \operatorname{E}\left[y_{ij} \mid y_{ij} < t_j\right] = x_{ij} - \hat\sigma_{ci}\, \frac{\phi(\alpha_{ij})}{\Phi(\alpha_{ij})},
@@ -452,16 +462,16 @@ times its distance to the mean, divided by $`n_{ig} + P_{ij}`$. In the
 residual variance $`\tilde\sigma_i^2`$ it adds
 $`P_{ij} \tilde r_{ij}^2`$ to the residual sum of squares but no degree
 of freedom. The entered value lies below the group’s observed values by
-construction, at the LOD or near $`t_j`$, so its residual is a shift
-rather than noise, and $`\tilde\sigma_i`$ comes out larger than
-$`\hat\sigma_i`$. `"posterior"` enters the value with weight 1 at its
-posterior mean, which lies near $`x_{ij}`$ when the cell was more likely
-lost at random, and leaves it out of $`\tilde\sigma_i`$.
+construction, between the LOD and the group mean or near $`t_j`$, so its
+residual is a shift rather than noise, and $`\tilde\sigma_i`$ comes out
+larger than $`\hat\sigma_i`$. `"posterior"` enters the value with weight
+1 at its posterior mean, which lies near $`x_{ij}`$ when the cell was
+more likely lost at random, and leaves it out of $`\tilde\sigma_i`$.
 
 ![Refit of protein P0088, missing in S3. Black: observed values and the
-observed-data fit. The missing value enters at the LOD with P = 0.26
-(\`"detection"\`, orange), at the Tobit value with P = 0.20
-(\`"tobit"\`, blue), or at its posterior mean with weight 1 and
+observed-data fit. The missing value enters at (LOD + N mean) / (N + 1)
+with P = 0.26 (\`"detection"\`, orange), at the Tobit value with P =
+0.20 (\`"tobit"\`, blue), or at its posterior mean with weight 1 and
 information f = 0.00 (\`"posterior"\`, green); the lines are the group
 means of each fit. The residual r of the Tobit value adds \$P r^2\$ =
 0.209 to the residual sum of squares of the observed values (0.430, 5
@@ -471,11 +481,12 @@ degrees of freedom): \$\tilde\sigma\$ = 0.36 against \$\hat\sigma\$ =
 0.29.](LMImputeModels_files/figure-html/refit-example-1.png)
 
 Refit of protein P0088, missing in S3. Black: observed values and the
-observed-data fit. The missing value enters at the LOD with P = 0.26
-(`"detection"`, orange), at the Tobit value with P = 0.20 (`"tobit"`,
-blue), or at its posterior mean with weight 1 and information f = 0.00
-(`"posterior"`, green); the lines are the group means of each fit. The
-residual r of the Tobit value adds $`P r^2`$ = 0.209 to the residual sum
-of squares of the observed values (0.430, 5 degrees of freedom):
-$`\tilde\sigma`$ = 0.36 against $`\hat\sigma`$ = 0.29. `"posterior"`
-counts the observed residuals only: $`\tilde\sigma`$ = 0.29.
+observed-data fit. The missing value enters at (LOD + N mean) / (N + 1)
+with P = 0.26 (`"detection"`, orange), at the Tobit value with P = 0.20
+(`"tobit"`, blue), or at its posterior mean with weight 1 and
+information f = 0.00 (`"posterior"`, green); the lines are the group
+means of each fit. The residual r of the Tobit value adds $`P r^2`$ =
+0.209 to the residual sum of squares of the observed values (0.430, 5
+degrees of freedom): $`\tilde\sigma`$ = 0.36 against $`\hat\sigma`$ =
+0.29. `"posterior"` counts the observed residuals only: $`\tilde\sigma`$
+= 0.29.

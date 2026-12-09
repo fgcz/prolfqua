@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.31.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,8 +147,12 @@ fewer coefficients than the largest fit</td>
 <td>curve <code>missing ~ x</code>, one
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
 </td>
-<td>LOD</td>
-<td>yes, for every refitted protein;
+<td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">LOD</mtext><mo>+</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)</annotation></semantics></math>:
+the LOD in a group without observations</td>
+<td>yes, for every refitted protein, on the LOD’s share
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 / (N_{ig} + 1)</annotation></semantics></math>
+of each value;
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐚</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf a_i</annotation></semantics></math>
 shrinks with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
@@ -161,7 +165,8 @@ shrinks with
 <td>curve <code>missing ~ x</code>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
 per sample</td>
-<td>LOD</td>
+<td>as <code>"detection"</code>
+</td>
 <td>as <code>"detection"</code>
 </td>
 </tr>
@@ -194,7 +199,7 @@ group, singular fit)</td>
 <td>as above</td>
 <td>all</td>
 <td>1</td>
-<td>LOD</td>
+<td>LOD; detection modes as above</td>
 <td>yes</td>
 </tr>
 </tbody>
@@ -205,11 +210,24 @@ every coefficient; only then has each of its cells a prediction
 from which the curve modes compute
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
 and the values of <code>"tobit"</code> and <code>"posterior"</code>.
-Without one, every missing value of the protein enters at the LOD with
-weight 1, in every mode. The LOD term, with
+Without one, every missing value of the protein enters with weight 1: at
+the LOD with <code>"tobit"</code> and <code>"posterior"</code>, at the
+detection value with the detection modes.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><annotation encoding="application/x-tex">N_{ig}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mi>g</mi></mrow></msub><annotation encoding="application/x-tex">\bar y_{ig}</annotation></semantics></math>
+are the number and mean of the observed values of protein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+in the group
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
+of the missing cell, a combination of factor levels as for the LOD. The
+LOD term, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><msqrt><mrow><mi>τ</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>i</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\tau_i = \sqrt{\tau\, s_i}</annotation></semantics></math>,
-is derived in the section <em>The refit</em>; it covers only the values
-entered at the LOD.</p>
+is derived in the section <em>The refit</em>; it covers the LOD’s share
+of each entered value: 1 at the LOD,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 / (N_{ig} + 1)</annotation></semantics></math>
+for the detection value, 0 for the values of <code>"tobit"</code> and
+<code>"posterior"</code>.</p>
 <p>The mode is set in the method list:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"lm_impute"</span>, lod_weight <span class="op">=</span> <span class="st">"tobit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -378,8 +396,10 @@ is the standard deviation the refit’s variance uses,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mi>/</mi><msqrt><msub><mover><mi>w</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">\tilde\sigma_i / \sqrt{\bar w_i}</annotation></semantics></math>.
 The coefficients move by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐚</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf a_i</annotation></semantics></math>
-per unit shift of the LOD rows, the weighted least-squares fit of the
-refit’s design on the indicator of these rows, so their covariance gains
+per unit shift of the LOD, the weighted least-squares fit of the refit’s
+design on the LOD’s share of each row’s value (1 at the LOD,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 / (N_{ig} + 1)</annotation></semantics></math>
+for the detection value, 0 for observed rows), so their covariance gains
 a term:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Var</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>𝛃</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi><mn>2</mn></msubsup><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>𝐃</mi><mi>i</mi><mi>⊤</mi></msubsup><msub><mi>𝐖</mi><mi>i</mi></msub><msub><mi>𝐃</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>+</mo><msubsup><mi>τ</mi><mi>i</mi><mn>2</mn></msubsup><mspace width="0.167em"></mspace><msub><mi>𝐚</mi><mi>i</mi></msub><msubsup><mi>𝐚</mi><mi>i</mi><mi>⊤</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
 \widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 \left(\mathbf D_i^\top \mathbf W_i \mathbf D_i\right)^{-1} + \tau_i^2\, \mathbf a_i \mathbf a_i^\top .
@@ -537,10 +557,14 @@ to 0.07). Above the median threshold of the other samples,
 <h2 id="the-tobit-value">The Tobit value<a class="anchor" aria-label="anchor" href="#the-tobit-value"></a>
 </h2>
 <p><code>"detection"</code> and <code>"detection_p0_sample"</code> enter
-every missing value at the LOD, one value for all proteins and samples.
-<code>"tobit"</code> enters the expected value of a censored observation
-instead. The response is taken as normal around the observed-data fit
-with the standard deviation of a typical observation,
+a missing value at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">LOD</mtext><mo>+</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v_{ij} = (\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)</annotation></semantics></math>:
+the LOD counts as one more value of the cell’s group, so the value lies
+between the LOD and the group’s observed mean, and at the LOD where the
+group has no observations. <code>"tobit"</code> enters the expected
+value of a censored observation instead. The response is taken as normal
+around the observed-data fit with the standard deviation of a typical
+observation,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>∼</mo><mi>N</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><msubsup><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>c</mi><mi>i</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)</annotation></semantics></math>,
 and censored below the threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>
@@ -778,8 +802,8 @@ In the residual variance
 it adds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msubsup><mover><mi>r</mi><mo accent="true">̃</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">P_{ij} \tilde r_{ij}^2</annotation></semantics></math>
 to the residual sum of squares but no degree of freedom. The entered
-value lies below the group’s observed values by construction, at the LOD
-or near
+value lies below the group’s observed values by construction, between
+the LOD and the group mean or near
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>,
 so its residual is a shift rather than noise, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\tilde\sigma_i</annotation></semantics></math>
@@ -791,13 +815,14 @@ mean, which lies near
 when the cell was more likely lost at random, and leaves it out of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\tilde\sigma_i</annotation></semantics></math>.</p>
 <div class="figure">
-<img src="LMImputeModels_files/figure-html/refit-example-1.png" class="r-plt" alt="Refit of protein P0088, missing in S3. Black: observed values and the observed-data fit. The missing value enters at the LOD with P = 0.26 (`&quot;detection&quot;`, orange), at the Tobit value with P = 0.20 (`&quot;tobit&quot;`, blue), or at its posterior mean with weight 1 and information f = 0.00 (`&quot;posterior&quot;`, green); the lines are the group means of each fit. The residual r of the Tobit value adds $P r^2$ = 0.209 to the residual sum of squares of the observed values (0.430, 5 degrees of freedom): $\tilde\sigma$ = 0.36 against $\hat\sigma$ = 0.29. `&quot;posterior&quot;` counts the observed residuals only: $\tilde\sigma$ = 0.29." width="672"><p class="caption">
+<img src="LMImputeModels_files/figure-html/refit-example-1.png" class="r-plt" alt="Refit of protein P0088, missing in S3. Black: observed values and the observed-data fit. The missing value enters at (LOD + N mean) / (N + 1) with P = 0.26 (`&quot;detection&quot;`, orange), at the Tobit value with P = 0.20 (`&quot;tobit&quot;`, blue), or at its posterior mean with weight 1 and information f = 0.00 (`&quot;posterior&quot;`, green); the lines are the group means of each fit. The residual r of the Tobit value adds $P r^2$ = 0.209 to the residual sum of squares of the observed values (0.430, 5 degrees of freedom): $\tilde\sigma$ = 0.36 against $\hat\sigma$ = 0.29. `&quot;posterior&quot;` counts the observed residuals only: $\tilde\sigma$ = 0.29." width="672"><p class="caption">
 Refit of protein P0088, missing in S3. Black: observed values and the
-observed-data fit. The missing value enters at the LOD with P = 0.26
-(<code>"detection"</code>, orange), at the Tobit value with P = 0.20
-(<code>"tobit"</code>, blue), or at its posterior mean with weight 1 and
-information f = 0.00 (<code>"posterior"</code>, green); the lines are
-the group means of each fit. The residual r of the Tobit value adds
+observed-data fit. The missing value enters at (LOD + N mean) / (N + 1)
+with P = 0.26 (<code>"detection"</code>, orange), at the Tobit value
+with P = 0.20 (<code>"tobit"</code>, blue), or at its posterior mean
+with weight 1 and information f = 0.00 (<code>"posterior"</code>,
+green); the lines are the group means of each fit. The residual r of the
+Tobit value adds
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><msup><mi>r</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">P r^2</annotation></semantics></math>
 = 0.209 to the residual sum of squares of the observed values (0.430, 5
 degrees of freedom):

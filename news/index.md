@@ -1,5 +1,31 @@
 # Changelog
 
+## prolfqua 1.32.0
+
+### Behaviour changes
+
+- `lm_impute` with `lod_weight = "detection"` or `"detection_p0_sample"`
+  enters a missing value at (LOD + N m) / (N + 1), with N and m the
+  number and mean of the observed values of its group (the protein in
+  one combination of factor levels, as for the LOD), instead of the LOD:
+  the LOD counts as one more value of the group, and a group without
+  observations gets the LOD. The LOD term of the standard errors, with
+  the protein’s tau_i = sqrt(tau \* s_i), covers the LOD’s share 1 /
+  (N + 1) of each value. Before, a missing value of a partly observed
+  group entered several log2 units below its group, and its residual
+  inflated the protein’s standard deviation: on IonStar_MaxQuant_protein
+  the median residual standard deviation of partly observed proteins was
+  0.82 (`"rescue"` 0.36), now 0.43. Benchmark (prolfquabenchmark
+  0.3.24), true positives at an FDR of 5%, before and now:
+  IonStar_MaxQuant_protein 837 and 964 (false discovery proportion 1.1%
+  and 4.5%), IonStar_FragPipe_protein 1045 and 1218 (1.2% and 2.6%),
+  IonStar_FragPipe_MSstats 1303 and 1378, SingleCell_DIANN 1077 and
+  1181; pAUC_10 0.2 to 4.4 points higher. Calibration simulation, true
+  nulls with p \< 0.05 among partly missing proteins: 1.5% and 1.0%
+  before, 7.1% and 5.4% now (LOD 2 x 4 and 3 x 4), true discoveries 151
+  and 461, 410 and 934. In paired designs every group of the subject
+  factor has one sample, so the value stays the LOD there.
+
 ## prolfqua 1.31.0
 
 ### Behaviour changes
