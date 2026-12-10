@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -228,7 +228,7 @@ protein-level contrasts, their outputs can be combined directly.</p>
 <pre><code><span><span class="co">## Warning: moderated_p_deqms_long: condition messages in 3/3 groups.</span></span>
 <span><span class="co">## contrast=T_C_gv_WT (pseudoinverse used at 1; neighborhood radius 1; reciprocal</span></span>
 <span><span class="co">## condition number 5.0323e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;</span></span>
-<span><span class="co">## neighborhood radius 1; reciprocal condition number 5.0323e-17);</span></span>
+<span><span class="co">## neighborhood radius 1; reciprocal condition number 6.1387e-18);</span></span>
 <span><span class="co">## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal</span></span>
 <span><span class="co">## condition number 5.0323e-17)</span></span></code></pre>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
@@ -367,7 +367,7 @@ each method fails on and to compare coverage.</p>
 <pre><code><span><span class="co">## Warning: moderated_p_deqms_long: condition messages in 3/3 groups.</span></span>
 <span><span class="co">## contrast=T_C_gv_WT (pseudoinverse used at 1; neighborhood radius 1; reciprocal</span></span>
 <span><span class="co">## condition number 5.0323e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;</span></span>
-<span><span class="co">## neighborhood radius 1; reciprocal condition number 5.0323e-17);</span></span>
+<span><span class="co">## neighborhood radius 1; reciprocal condition number 6.1387e-18);</span></span>
 <span><span class="co">## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal</span></span>
 <span><span class="co">## condition number 5.0323e-17)</span></span></code></pre>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
@@ -1151,7 +1151,7 @@ facade without weights gives the same p-values:</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">contrast</span> <span class="op">==</span> <span class="st">"WT_KO_comp"</span><span class="op">)</span></span>
 <span><span class="va">compared</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">interaction_effect</span>, <span class="va">interaction_contrast</span>, by <span class="op">=</span> <span class="st">"protein_Id"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">compared</span><span class="op">$</span><span class="va">p.value.x</span> <span class="op">-</span> <span class="va">compared</span><span class="op">$</span><span class="va">p.value.y</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 1.291189e-13</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 4.723999e-14</span></span></code></pre>
 </div>
 <div class="section level2">
 <h2 id="remarks">Remarks<a class="anchor" aria-label="anchor" href="#remarks"></a>
@@ -1196,7 +1196,7 @@ together.</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.32.1  BiocStyle_2.40.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.32.2  BiocStyle_2.40.0</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>

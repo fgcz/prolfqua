@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -903,6 +903,240 @@ degrees of freedom):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>σ</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde\sigma</annotation></semantics></math>
 = 0.29.
 </p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="changes-by-version">Changes by version<a class="anchor" aria-label="anchor" href="#changes-by-version"></a>
+</h2>
+<p>Every change since prolfqua 1.13.0 that can move a result of the
+prolfquabenchmark methods, newest first; new modes the benchmark does
+not run (<code>"rescue_empty"</code>, 1.29.0) and changes to output that
+is not scored are left out. The prolfquabenchmark article <a href="https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html" class="external-link">Score
+history</a> shows for each change how the true positives and the false
+discovery proportion at an FDR of 5%, 10% and 25% moved.</p>
+<div class="section level3">
+<h3 id="change-1-32-0">1.32.0: the detection value<a class="anchor" aria-label="anchor" href="#change-1-32-0"></a>
+</h3>
+<p><code>lm_impute</code> with <code>"detection"</code> and
+<code>"detection_p0_sample"</code>.</p>
+<ul>
+<li>Before:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mtext mathvariant="normal">LOD</mtext></mrow><annotation encoding="application/x-tex">v_{ij} = \text{LOD}</annotation></semantics></math>
+</li>
+<li>Now:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">LOD</mtext><mo>+</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v_{ij} = (\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)</annotation></semantics></math>,
+the LOD in a group without observations; the LOD term covers the LOD’s
+share
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 / (N_{ig} + 1)</annotation></semantics></math>
+of each value</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-31-0">1.31.0: the LOD term per protein<a class="anchor" aria-label="anchor" href="#change-1-31-0"></a>
+</h3>
+<p><code>lm_impute</code> in every mode; <code>rfit_impute</code>.</p>
+<ul>
+<li>Before:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau_i = \tau</annotation></semantics></math>,
+the spread of the values the LOD comes from</li>
+<li>Now:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><msqrt><mrow><mi>τ</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>i</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\tau_i = \sqrt{\tau\, s_i}</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>
+the residual standard deviation of a typical observation of protein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-24-6">1.24.6: the rescue’s write-back<a class="anchor" aria-label="anchor" href="#change-1-24-6"></a>
+</h3>
+<p><code>lm_impute</code> with <code>"rescue"</code>;
+<code>rfit_impute</code>. When the refit of the last rescued protein
+failed, the refits were assigned to the rescued proteins in turn, so a
+protein could report another protein’s fit. Each refit now goes to its
+own protein; no formula changes.</p>
+</div>
+<div class="section level3">
+<h3 id="change-1-24-0">1.24.0: zeros in detection models, limpa’s slope<a class="anchor" aria-label="anchor" href="#change-1-24-0"></a>
+</h3>
+<p><code>hurdle_nested</code>; <code>limpa_nested</code>.</p>
+<ul>
+<li>A zero intensity on untransformed data counts as not detected in the
+detection part, as the log transforms read it; before, as detected</li>
+<li>
+<code>limpa_nested</code> no longer takes <code>dpc_slope</code>;
+limpa estimates the detection probability curve itself</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-23-0">1.23.0: limma contrasts from the design, the voom trend<a class="anchor" aria-label="anchor" href="#change-1-23-0"></a>
+</h3>
+<p><code>limma</code>, <code>deqms</code>, <code>deqms_voom</code> and
+<code>limpa</code> (contrasts); <code>deqms_voom</code> (trend).</p>
+<ul>
+<li>Contrasts: before, the linear functions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐋</mi><annotation encoding="application/x-tex">\mathbf L</annotation></semantics></math>
+came from the data of the first complete protein, or of the protein with
+the fewest missing values; a contrast of a group that protein missed was
+not computed. Now
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐋</mi><annotation encoding="application/x-tex">\mathbf L</annotation></semantics></math>
+comes from the design.</li>
+<li>Trend: the lowess of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></msqrt><annotation encoding="application/x-tex">\sqrt{\hat\sigma_i}</annotation></semantics></math>
+on the mean abundance is fitted on the proteins with a residual standard
+deviation; before, proteins without residual degrees of freedom entered
+it as <code>NA</code>.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-22-0">1.22.0: <code>lmer_nested</code> without moderation<a class="anchor" aria-label="anchor" href="#change-1-22-0"></a>
+</h3>
+<p><code>lmer_nested</code>.</p>
+<ul>
+<li>Before: the moderation added limma’s prior degrees of freedom
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>0</mn></msub><annotation encoding="application/x-tex">d_0</annotation></semantics></math>
+to the Satterthwaite degrees of freedom
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ν</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\nu_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ν</mi><mi>i</mi></msub><mo>+</mo><msub><mi>d</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\nu_i + d_0</annotation></semantics></math>
+</li>
+<li>Now: lmerTest’s Satterthwaite test as it is,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ν</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\nu_i</annotation></semantics></math>
+</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-21-0">1.21.0: pooled degrees of freedom of the moderation<a class="anchor" aria-label="anchor" href="#change-1-21-0"></a>
+</h3>
+<p><code>limma</code>, <code>deqms</code>, <code>deqms_voom</code> and
+<code>limpa</code>. limma caps the total degrees of freedom
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>0</mn></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">d_0 + d_i</annotation></semantics></math>
+by the pooled residual degrees of freedom. A protein without residual
+variance stays out of the prior and now also out of the pool; before,
+its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>
+still counted towards the cap. With a large prior, p-values changed in
+the fourth significant digit.</p>
+</div>
+<div class="section level3">
+<h3 id="change-1-20-0">1.20.0: the LOD term, borrowed variance, rescue weight<a class="anchor" aria-label="anchor" href="#change-1-20-0"></a>
+</h3>
+<p><code>lm_impute</code> in every mode; <code>hurdle_nested</code>.</p>
+<ul>
+<li>LOD term: before,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Var</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>𝛃</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msubsup><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false" form="prefix">(</mo><msubsup><mi>𝐃</mi><mi>i</mi><mi>⊤</mi></msubsup><msub><mi>𝐖</mi><mi>i</mi></msub><msub><mi>𝐃</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 (\mathbf D_i^\top \mathbf W_i \mathbf D_i)^{-1}</annotation></semantics></math>;
+now
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mspace width="0.167em"></mspace><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>𝐚</mi><mi>i</mi></msub><msubsup><mi>𝐚</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">+\, \tau^2 \mathbf a_i \mathbf a_i^\top</annotation></semantics></math>,
+added after the moderation</li>
+<li>Borrowed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\tilde\sigma_i</annotation></semantics></math>:
+before, it entered the moderation and the estimate of the prior with its
+degrees of freedom; now with none, so its moderated variance is the
+prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_0^2</annotation></semantics></math>
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>0</mn></msub><annotation encoding="application/x-tex">d_0</annotation></semantics></math>
+degrees of freedom</li>
+<li>Rescue weight: before, a value entered at the LOD had weight 1; now
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>w</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\bar w_i</annotation></semantics></math>,
+the weight of a typical observation</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-19-0">1.19.0: level means from the reference grid<a class="anchor" aria-label="anchor" href="#change-1-19-0"></a>
+</h3>
+<p>Every method’s contrasts. A level mean averaged the factor
+combinations observed in one protein’s fit, and the first protein with
+all coefficients gave the weights to every protein; now the weights come
+from the design rows of every combination of the fit’s factor levels.
+One-factor designs, such as those of the benchmark datasets, do not
+change.</p>
+</div>
+<div class="section level3">
+<h3 id="change-1-17-1">1.17.1: observed values below the LOD stay<a class="anchor" aria-label="anchor" href="#change-1-17-1"></a>
+</h3>
+<p><code>lm_impute</code> with <code>"rescue"</code>;
+<code>hurdle_nested</code>.</p>
+<ul>
+<li>Before: in a refitted protein,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>←</mo><mrow><mi>max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mtext mathvariant="normal">LOD</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y_{ij} \leftarrow \max(y_{ij}, \text{LOD})</annotation></semantics></math>
+for observed values</li>
+<li>Now: observed values enter unchanged; only missing values are
+filled</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-17-0">1.17.0: <code>"posterior"</code>, weight of a typical
+observation<a class="anchor" aria-label="anchor" href="#change-1-17-0"></a>
+</h3>
+<p><code>lm_impute</code> with <code>"detection"</code>,
+<code>"detection_p0_sample"</code> and <code>"tobit"</code>;
+<code>"posterior"</code> is new (section <a href="#the-posterior-of-a-missing-cell">The posterior of a missing
+cell</a>).</p>
+<ul>
+<li>Weight: before, a missing value counted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
+observations of weight 1; now
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mover><mi>w</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">P_{ij} \bar w_i</annotation></semantics></math>
+</li>
+<li>Tobit value: before, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\hat\sigma_i</annotation></semantics></math>
+per unit weight; now with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>c</mi><mi>i</mi></mrow></msub><mo>=</mo><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mi>/</mi><msqrt><msub><mover><mi>w</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">\hat\sigma_{ci} = \hat\sigma_i / \sqrt{\bar w_i}</annotation></semantics></math>
+</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-16-0">1.16.0: <code>"tobit"</code> and
+<code>"detection_p0_sample"</code><a class="anchor" aria-label="anchor" href="#change-1-16-0"></a>
+</h3>
+<p>New modes (sections <a href="#the-detection-curve">The detection
+curve</a> and <a href="#the-tobit-value">The Tobit value</a>).
+<code>"detection_sample"</code>, a curve with a sample term,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
+per sample and the value LOD, is removed.</p>
+</div>
+<div class="section level3">
+<h3 id="change-1-15-0">1.15.0: random loss out of the weight<a class="anchor" aria-label="anchor" href="#change-1-15-0"></a>
+</h3>
+<p><code>lm_impute</code> with <code>"detection"</code>.</p>
+<ul>
+<li>Before:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mover><mi>π</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{ij} = \hat\pi(x_{ij})</annotation></semantics></math>
+</li>
+<li>Now:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mi>max</mi><mo>⁡</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mo stretchy="false" form="prefix">(</mo><mover><mi>π</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>−</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P_{ij} = \max\left(0, (\hat\pi(x_{ij}) - \hat p_0) / (1 - \hat p_0)\right)</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><annotation encoding="application/x-tex">\hat p_0</annotation></semantics></math>
+the missing rate of the top quarter of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-14-0">1.14.0: the LOD rule<a class="anchor" aria-label="anchor" href="#change-1-14-0"></a>
+</h3>
+<p><code>lm_impute</code> in every mode; <code>hurdle_nested</code>.</p>
+<ul>
+<li>Before: the median of the observed values of the groups seen
+once</li>
+<li>Now: the 10% quantile of at least 100 values from the groups seen in
+at most half of their samples, the rarest first (section <a href="#the-limit-of-detection-lod">The limit of detection
+(LOD)</a>)</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="change-1-13-0">1.13.0: <code>lod_weight</code><a class="anchor" aria-label="anchor" href="#change-1-13-0"></a>
+</h3>
+<p><code>lm_impute</code>. <code>"rescue"</code>, the default, keeps the
+earlier results. <code>"detection"</code> is new: every protein with
+missing values is refitted, each missing value at the LOD with weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mover><mi>π</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{ij} = \hat\pi(x_{ij})</annotation></semantics></math>
+from the logistic curve <code>missing ~ x</code>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
