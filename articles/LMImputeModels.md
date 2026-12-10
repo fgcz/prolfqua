@@ -563,8 +563,8 @@ goes to its own protein; no formula changes.
 
 ### 1.23.0: limma contrasts from the design, the voom trend
 
-`limma`, `deqms`, `deqms_voom` and `limpa` (contrasts); `deqms_voom`
-(trend).
+`limma`, `deqms`, `deqms_voom`, `limpa` and `limpa_nested` (contrasts);
+`deqms_voom` (trend).
 
 - Contrasts: before, the linear functions $`\mathbf L`$ came from the
   data of the first complete protein, or of the protein with the fewest
@@ -585,11 +585,12 @@ goes to its own protein; no formula changes.
 
 ### 1.21.0: pooled degrees of freedom of the moderation
 
-`limma`, `deqms`, `deqms_voom` and `limpa`. limma caps the total degrees
-of freedom $`d_0 + d_i`$ by the pooled residual degrees of freedom. A
-protein without residual variance stays out of the prior and now also
-out of the pool; before, its $`d_i`$ still counted towards the cap. With
-a large prior, p-values changed in the fourth significant digit.
+`limma`, `deqms`, `deqms_voom`, `limpa` and `limpa_nested`. limma caps
+the total degrees of freedom $`d_0 + d_i`$ by the pooled residual
+degrees of freedom. A protein without residual variance stays out of the
+prior and now also out of the pool; before, its $`d_i`$ still counted
+towards the cap. With a large prior, p-values changed in the fourth
+significant digit.
 
 ### 1.20.0: the LOD term, borrowed variance, rescue weight
 

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -972,8 +972,9 @@ limpa estimates the detection probability curve itself</li>
 <div class="section level3">
 <h3 id="change-1-23-0">1.23.0: limma contrasts from the design, the voom trend<a class="anchor" aria-label="anchor" href="#change-1-23-0"></a>
 </h3>
-<p><code>limma</code>, <code>deqms</code>, <code>deqms_voom</code> and
-<code>limpa</code> (contrasts); <code>deqms_voom</code> (trend).</p>
+<p><code>limma</code>, <code>deqms</code>, <code>deqms_voom</code>,
+<code>limpa</code> and <code>limpa_nested</code> (contrasts);
+<code>deqms_voom</code> (trend).</p>
 <ul>
 <li>Contrasts: before, the linear functions
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐋</mi><annotation encoding="application/x-tex">\mathbf L</annotation></semantics></math>
@@ -1012,8 +1013,9 @@ on
 <div class="section level3">
 <h3 id="change-1-21-0">1.21.0: pooled degrees of freedom of the moderation<a class="anchor" aria-label="anchor" href="#change-1-21-0"></a>
 </h3>
-<p><code>limma</code>, <code>deqms</code>, <code>deqms_voom</code> and
-<code>limpa</code>. limma caps the total degrees of freedom
+<p><code>limma</code>, <code>deqms</code>, <code>deqms_voom</code>,
+<code>limpa</code> and <code>limpa_nested</code>. limma caps the total
+degrees of freedom
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>0</mn></msub><mo>+</mo><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">d_0 + d_i</annotation></semantics></math>
 by the pooled residual degrees of freedom. A protein without residual
 variance stays out of the prior and now also out of the pool; before,
