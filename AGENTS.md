@@ -11,6 +11,10 @@ agent-instruction or repository meta files (`AGENTS.md`, `CLAUDE.md`, and simila
 new-version` bumps the version, commits, and tags but does not write `NEWS.md`, so add the entry as part of the change
 itself.
 
+## Model changes: formulas in the vignette
+
+A change that can move a result of the prolfquabenchmark methods (estimates, standard errors, degrees of freedom, p-values, the LOD and imputed values) gets a subsection in "Changes by version" of `vignettes/LMImputeModels.Rmd`, in the same commit: version, the methods it touches, the formulas before and after, and the anchor `{#change-x-y-z}`. prolfquabenchmark's `Score_history` links to it from its row in `inst/extdata/prolfqua_changes.tsv`.
+
 ## API changes: cut clean, no deprecation
 
 prolfqua has no external users; its only callers are the ecosystem packages. Rename or remove exported functions, arguments and R6 methods directly: no `.Deprecated()` / `lifecycle` warnings, no aliases, no transition releases. Update the ecosystem callers (prolfquapp, prolfquappPTMreaders, prophosqua, prolfquabenchmark, prolfquasaint, prolfquatakeoutmissing) in the same piece of work, and list the break in `NEWS.md`.

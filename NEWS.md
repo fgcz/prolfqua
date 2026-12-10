@@ -1,3 +1,9 @@
+# prolfqua 1.32.3
+
+## Documentation
+
+- "Changes by version" of the `lm_impute` vignette lists `limpa_nested` among the methods of the limma changes in 1.21.0 and 1.23.0.
+
 # prolfqua 1.32.2
 
 ## Documentation
