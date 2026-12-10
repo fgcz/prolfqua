@@ -1,5 +1,24 @@
 # Changelog
 
+## prolfqua 1.32.1
+
+### Bug fixes
+
+- [`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+  of `lm_impute` with `lod_weight = "detection"` or
+  `"detection_p0_sample"` records the missing responses as entered
+  between the LOD and the observed mean of their group, as they are
+  since 1.32.0, not at the LOD.
+
+### Documentation
+
+- The `lm_impute` vignette (`LMImputeModels`) compares the `lod_weight`
+  modes step by step: a table with one column per mode and one row per
+  step (proteins refitted, missing values entered, detection curve,
+  random loss, value, weight in the estimate and in the standard errors,
+  residual variance, LOD term), followed by what changes from one mode
+  to the next.
+
 ## prolfqua 1.32.0
 
 ### Behaviour changes

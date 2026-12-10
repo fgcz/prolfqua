@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-09</h4>
+            <h4 data-toc-skip class="date">2026-12-10</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/ComparingMethods.Rmd" class="external-link"><code>vignettes/articles/ComparingMethods.Rmd</code></a></small>
       <div class="d-none name"><code>ComparingMethods.Rmd</code></div>
@@ -1032,7 +1032,7 @@ intensities:</p>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">method</span>, values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">effect</span>, <span class="va">p.value</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">limma_conflicts</span> <span class="op">&lt;-</span> <span class="va">limma_comparison</span><span class="op">$</span><span class="fu">conflicts</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Without weights, prolfqua’s <code>limma</code> reproduces plain
-limma: the largest difference is 1e-14 in the effect and 1e-13 in the
+limma: the largest difference is 1e-14 in the effect and 8e-14 in the
 p-value, and neither estimates the 2 pairs of proteins without
 observations in a group (plain limma warns about them and returns NA).
 By default prolfqua weights each protein intensity by the number of
@@ -1090,7 +1090,7 @@ per contrast, by the components that estimated them:</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.32.0</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.32.1</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>
@@ -1116,7 +1116,7 @@ per contrast, by the components that estimated them:</p>
 <span><span class="co">## [61] backports_1.5.1        prettyunits_1.2.0      scales_1.4.0          </span></span>
 <span><span class="co">## [64] logistf_1.26.1         rmarkdown_2.32         nnet_7.3-21           </span></span>
 <span><span class="co">## [67] otel_0.3.0             lme4_2.1-0             gridExtra_2.3.1       </span></span>
-<span><span class="co">## [70] ragg_1.5.2             hms_1.1.4              evaluate_1.0.5        </span></span>
+<span><span class="co">## [70] ragg_1.6.0             hms_1.1.4              evaluate_1.0.5        </span></span>
 <span><span class="co">## [73] UpSetR_1.4.1           knitr_1.52             rbibutils_2.4.1       </span></span>
 <span><span class="co">## [76] mgcv_1.9-4             rlang_1.3.0            Rcpp_1.1.2            </span></span>
 <span><span class="co">## [79] glue_1.8.1             minqa_1.2.8            jsonlite_2.0.0        </span></span>

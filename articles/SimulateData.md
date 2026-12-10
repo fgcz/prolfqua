@@ -166,7 +166,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.32.0
+    ## [1] prolfqua_1.32.1
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
@@ -182,7 +182,7 @@ sessionInfo()
     ## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         
     ## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         
     ## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            
-    ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.5.2           
+    ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.6.0           
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
     ## [46] rjson_0.2.23          cachem_1.1.0          stringr_1.6.0        
     ## [49] parallel_4.6.2        matrixStats_1.5.0     vctrs_0.7.3          

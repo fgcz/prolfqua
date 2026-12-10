@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,122 +97,196 @@ S5-S8), 20% of the proteins differ by a log2 fold change of 1. Every
 sample censors values at low intensity, half of them at 20.5, and loses
 5% of its values at random. S1 is censored deeper, half at 21.5; S5
 loses 25% at random.</p>
+</div>
+<div class="section level2">
+<h2 id="where-the-modes-differ">Where the modes differ<a class="anchor" aria-label="anchor" href="#where-the-modes-differ"></a>
+</h2>
+<p>Each row of the table is one step of the model; read it across to see
+which modes share that step. The prolfquabenchmark tables name
+<code>"rescue"</code> <code>prolfqua_lm_impute</code> and every other
+mode <code>prolfqua_lm_impute_</code> followed by its name;
+<code>"rescue_empty"</code> runs only in the calibration simulation.</p>
 <table style="width:100%;" class="table">
 <colgroup>
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
-<col width="16%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
 </colgroup>
 <thead><tr class="header">
-<th><code>lod_weight</code></th>
-<th>proteins refitted</th>
-<th>missing values entered</th>
-<th>weight
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
-of a missing value</th>
-<th>value
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">v_{ij}</annotation></semantics></math>
-of a missing value</th>
-<th>LOD term
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>𝐚</mi><mi>i</mi></msub><msubsup><mi>𝐚</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\tau_i^2 \mathbf a_i \mathbf a_i^\top</annotation></semantics></math>
-</th>
+<th>step</th>
+<th>
+<code>"rescue"</code> (default)</th>
+<th><code>"rescue_empty"</code></th>
+<th><code>"detection"</code></th>
+<th><code>"detection_p0_sample"</code></th>
+<th><code>"tobit"</code></th>
+<th><code>"posterior"</code></th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>
-<code>"rescue"</code> (default)</td>
-<td>those without an observed-data fit, with a singular one, or with
-fewer coefficients than the largest fit</td>
-<td>all</td>
-<td>1</td>
-<td>LOD</td>
-<td>yes</td>
-</tr>
-<tr class="even">
-<td><code>"rescue_empty"</code></td>
+<td>proteins refitted</td>
+<td>those whose observed-data fit fails</td>
 <td>as <code>"rescue"</code>
 </td>
-<td>only those in levels without observations</td>
-<td>1</td>
-<td>LOD</td>
-<td>yes</td>
+<td>every protein with missing values</td>
+<td>as <code>"detection"</code>
+</td>
+<td>as <code>"detection"</code>
+</td>
+<td>as <code>"detection"</code>
+</td>
+</tr>
+<tr class="even">
+<td>missing values entered</td>
+<td>all of the protein</td>
+<td>only those of levels without observations</td>
+<td>all</td>
+<td>all</td>
+<td>all</td>
+<td>all</td>
 </tr>
 <tr class="odd">
-<td><code>"detection"</code></td>
-<td>every protein with missing values</td>
-<td>all</td>
-<td>curve <code>missing ~ x</code>, one
+<td>detection curve</td>
+<td>none</td>
+<td>none</td>
+<td>logistic, <code>missing ~ x</code>
+</td>
+<td>logistic, <code>missing ~ x</code>
+</td>
+<td>logistic, <code>missing ~ x + sample</code>
+</td>
+<td>probit on <code>x + sample</code> with a random-loss floor</td>
+</tr>
+<tr class="even">
+<td>random loss
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
 </td>
+<td>none</td>
+<td>none</td>
+<td>one, from the top quarter of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+</td>
+<td>per sample, from the top quarter of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+</td>
+<td>per sample, from the top quarter of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+</td>
+<td>per sample, fitted with the curve</td>
+</tr>
+<tr class="odd">
+<td>value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">v_{ij}</annotation></semantics></math>
+</td>
+<td>LOD</td>
+<td>LOD</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">LOD</mtext><mo>+</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)</annotation></semantics></math></td>
+<td>as <code>"detection"</code>
+</td>
+<td>Tobit value: mean below the sample’s threshold
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>
+</td>
+<td>posterior mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">[</mo><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>∣</mo><mtext mathvariant="normal">missing</mtext><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\operatorname{E}[y_{ij} \mid \text{missing}]</annotation></semantics></math>
+</td>
+</tr>
+<tr class="even">
+<td>weight in the estimate</td>
+<td>1</td>
+<td>1</td>
 <td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">LOD</mtext><mo>+</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)</annotation></semantics></math>:
-the LOD in a group without observations</td>
-<td>yes, for every refitted protein, on the LOD’s share
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 / (N_{ig} + 1)</annotation></semantics></math>
-of each value;
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐚</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf a_i</annotation></semantics></math>
-shrinks with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
+from the curve</td>
+<td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
+from the curve</td>
+<td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
+from the curve</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>weight in the standard errors</td>
+<td>1</td>
+<td>1</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math></td>
+<td>information
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">f_{ij}</annotation></semantics></math>
+</td>
+</tr>
+<tr class="even">
+<td>residual variance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\tilde\sigma_i^2</annotation></semantics></math>
+</td>
+<td>borrowed from the other proteins</td>
+<td>borrowed</td>
+<td>refit residuals, missing rows weighted by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
 </td>
-</tr>
-<tr class="even">
-<td><code>"detection_p0_sample"</code></td>
-<td>every protein with missing values</td>
-<td>all</td>
-<td>curve <code>missing ~ x</code>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
-per sample</td>
 <td>as <code>"detection"</code>
 </td>
 <td>as <code>"detection"</code>
 </td>
+<td>observed residuals only</td>
 </tr>
 <tr class="odd">
-<td>
-<code>"tobit"</code>, protein with a complete observed-data fit</td>
-<td>every protein with missing values</td>
-<td>all</td>
-<td>curve <code>missing ~ x + sample</code>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
-per sample</td>
-<td>mean below the sample’s detection threshold</td>
-<td>no</td>
-</tr>
-<tr class="even">
-<td>
-<code>"posterior"</code>, protein with a complete observed-data
-fit</td>
-<td>every protein with missing values</td>
-<td>all</td>
-<td>1 in the estimate, its information
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">f_{ij}</annotation></semantics></math>
-in the standard errors</td>
-<td>mean given that it is missing</td>
-<td>no</td>
-</tr>
-<tr class="odd">
-<td>any curve mode, protein without a complete observed-data fit (empty
-group, singular fit)</td>
-<td>as above</td>
-<td>all</td>
-<td>1</td>
-<td>LOD; detection modes as above</td>
+<td>LOD term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mi>i</mi><mn>2</mn></msubsup><msub><mi>𝐚</mi><mi>i</mi></msub><msubsup><mi>𝐚</mi><mi>i</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">\tau_i^2 \mathbf a_i \mathbf a_i^\top</annotation></semantics></math>
+</td>
 <td>yes</td>
+<td>yes</td>
+<td>on the LOD’s share
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 / (N_{ig} + 1)</annotation></semantics></math>
+of each value</td>
+<td>as <code>"detection"</code>
+</td>
+<td>no</td>
+<td>no</td>
 </tr>
 </tbody>
 </table>
-<p>A protein has a complete observed-data fit when that fit estimates
-every coefficient; only then has each of its cells a prediction
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math>,
-from which the curve modes compute
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
-and the values of <code>"tobit"</code> and <code>"posterior"</code>.
-Without one, every missing value of the protein enters with weight 1: at
-the LOD with <code>"tobit"</code> and <code>"posterior"</code>, at the
-detection value with the detection modes.
+<p>From one mode to the next:</p>
+<ul>
+<li>
+<code>"rescue"</code> to <code>"rescue_empty"</code>: missing values
+entered; a partly observed group of a refitted protein keeps its missing
+values out</li>
+<li>
+<code>"rescue"</code> to <code>"detection"</code>: every protein
+with missing values is refitted, not only failed fits; each missing
+value enters between the LOD and its group’s observed mean, with weight
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>;
+the variance comes from the refit, not from the other proteins</li>
+<li>
+<code>"detection"</code> to <code>"detection_p0_sample"</code>:
+random loss only, one
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>0</mn></msub><annotation encoding="application/x-tex">p_0</annotation></semantics></math>
+or one per sample</li>
+<li>
+<code>"detection_p0_sample"</code> to <code>"tobit"</code>: the
+curve gains the sample term; the value is the Tobit value instead of the
+detection value, and carries no LOD term</li>
+<li>
+<code>"tobit"</code> to <code>"posterior"</code>: probit curve with
+the random-loss floor fitted along; the value is the posterior mean; the
+missing value counts as one observation in the estimate, by its
+information in the standard errors, and not in the residual
+variance</li>
+</ul>
+<p>The columns of the curve modes hold for <em>predictable</em> cells,
+those of a protein whose observed-data fit estimates every coefficient
+and of a group with observations. Every other missing cell, in a group
+without observations or in a protein whose fit fails, enters in all
+curve modes with weight 1 everywhere and with the LOD term, at the LOD,
+or at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">LOD</mtext><mo>+</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)</annotation></semantics></math>
+in <code>"detection"</code> and <code>"detection_p0_sample"</code>.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><annotation encoding="application/x-tex">N_{ig}</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>i</mi><mi>g</mi></mrow></msub><annotation encoding="application/x-tex">\bar y_{ig}</annotation></semantics></math>
@@ -220,14 +294,11 @@ are the number and mean of the observed values of protein
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
 in the group
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>
-of the missing cell, a combination of factor levels as for the LOD. The
-LOD term, with
+of the missing cell, a combination of factor levels as for the LOD; with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N_{ig} = 0</annotation></semantics></math>
+the value is the LOD. The LOD term, with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>i</mi></msub><mo>=</mo><msqrt><mrow><mi>τ</mi><mspace width="0.167em"></mspace><msub><mi>s</mi><mi>i</mi></msub></mrow></msqrt></mrow><annotation encoding="application/x-tex">\tau_i = \sqrt{\tau\, s_i}</annotation></semantics></math>,
-is derived in the section <em>The refit</em>; it covers the LOD’s share
-of each entered value: 1 at the LOD,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>N</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 / (N_{ig} + 1)</annotation></semantics></math>
-for the detection value, 0 for the values of <code>"tobit"</code> and
-<code>"posterior"</code>.</p>
+is derived in the section <em>The refit</em>.</p>
 <p>The mode is set in the method list:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfqdata</span>, <span class="st">"~ group_"</span>, <span class="va">contrasts</span>, method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"lm_impute"</span>, lod_weight <span class="op">=</span> <span class="st">"tobit"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -463,8 +534,7 @@ curve with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mtext mathvariant="normal">LOD</mtext></mrow><annotation encoding="application/x-tex">x_{ij} = \text{LOD}</annotation></semantics></math>
 and gets
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P_{ij} = 1</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mtext mathvariant="normal">LOD</mtext></mrow><annotation encoding="application/x-tex">v_{ij} = \text{LOD}</annotation></semantics></math>.</p>
+and the value of a cell without a prediction (section <a href="#where-the-modes-differ">Where the modes differ</a>).</p>
 <div class="section level3">
 <h3 id="random-loss">Random loss<a class="anchor" aria-label="anchor" href="#random-loss"></a>
 </h3>
@@ -641,13 +711,13 @@ is close to
 the Tobit value then acts as a per-sample LOD at the intensity where
 half the values are censored.</p>
 <div class="figure">
-<img src="LMImputeModels_files/figure-html/tobit-density-1.png" class="r-plt" alt="The Tobit value of one cell of S2. The response is normal around x = 20.75 with $\sigma$ = 0.3; censored below the sample's threshold t = 20.45 (shaded), its mean is v = 20.29. The LOD (19.65) is the value of `&quot;detection&quot;`." width="672"><p class="caption">
+<img src="LMImputeModels_files/figure-html/tobit-density-1.png" class="r-plt" alt="The Tobit value of one cell of S2. The response is normal around x = 20.75 with $\sigma$ = 0.3; censored below the sample's threshold t = 20.45 (shaded), its mean is v = 20.29. The LOD (19.65) is the value of `&quot;rescue&quot;`." width="672"><p class="caption">
 The Tobit value of one cell of S2. The response is normal around x =
 20.75 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
 = 0.3; censored below the sample’s threshold t = 20.45 (shaded), its
 mean is v = 20.29. The LOD (19.65) is the value of
-<code>"detection"</code>.
+<code>"rescue"</code>.
 </p>
 </div>
 <div class="figure">

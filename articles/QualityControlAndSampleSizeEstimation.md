@@ -543,7 +543,7 @@ sessionInfo()
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
     ##  [4] farver_2.1.2          S7_1.0.1              fastmap_1.2.0        
     ##  [7] promises_1.5.0        digest_0.6.39         mime_0.13            
-    ## [10] prolfqua_1.32.0       lifecycle_1.0.5       cluster_2.1.8.3      
+    ## [10] prolfqua_1.32.1       lifecycle_1.0.5       cluster_2.1.8.3      
     ## [13] statmod_1.5.2         magrittr_2.0.5        compiler_4.6.2       
     ## [16] rlang_1.3.0           sass_0.5.0            tools_4.6.2          
     ## [19] utf8_1.2.6            yaml_2.3.12           data.table_1.18.6.1  
@@ -553,7 +553,7 @@ sessionInfo()
     ## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         
     ## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         
     ## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            
-    ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.5.2           
+    ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.6.0           
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
     ## [46] rjson_0.2.23          cachem_1.1.0          stringr_1.6.0        
     ## [49] splines_4.6.2         parallel_4.6.2        BiocManager_1.30.27  

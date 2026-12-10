@@ -208,7 +208,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    prolfqua_1.32.0  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    prolfqua_1.32.1  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         
@@ -232,7 +232,7 @@ sessionInfo()
     ## [55] cli_3.6.6             magrittr_2.0.5        withr_3.0.3          
     ## [58] prettyunits_1.2.0     scales_1.4.0          rmarkdown_2.32       
     ## [61] matrixStats_1.5.0     otel_0.3.0            gridExtra_2.3.1      
-    ## [64] ragg_1.5.2            png_0.1-9             GetoptLong_1.1.1     
+    ## [64] ragg_1.6.0            png_0.1-9             GetoptLong_1.1.1     
     ## [67] hms_1.1.4             evaluate_1.0.5        knitr_1.52           
     ## [70] IRanges_2.46.0        doParallel_1.0.17     rlang_1.3.0          
     ## [73] Rcpp_1.1.2            glue_1.8.1            BiocManager_1.30.27  

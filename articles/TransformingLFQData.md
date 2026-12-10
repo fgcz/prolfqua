@@ -288,7 +288,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.32.0  BiocStyle_2.40.0
+#> [1] prolfqua_1.32.1  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          utf8_1.2.6          generics_0.1.4     
@@ -304,7 +304,7 @@ sessionInfo()
 #> [31] dplyr_1.2.1         ggplot2_4.0.5       vctrs_0.7.3        
 #> [34] R6_2.6.1            lifecycle_1.0.5     stringr_1.6.0      
 #> [37] fs_2.1.0            htmlwidgets_1.6.4   MASS_7.3-66        
-#> [40] ragg_1.5.2          pkgconfig_2.0.3     desc_1.4.3         
+#> [40] ragg_1.6.0          pkgconfig_2.0.3     desc_1.4.3         
 #> [43] pkgdown_2.2.1       pillar_1.11.1       bslib_0.12.0       
 #> [46] gtable_0.3.6        glue_1.8.1          Rcpp_1.1.2         
 #> [49] statmod_1.5.2       systemfonts_1.3.5   xfun_0.63          

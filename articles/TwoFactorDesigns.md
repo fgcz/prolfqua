@@ -160,7 +160,7 @@ results_protein_2f <- bind_rows(
     ## Warning: moderated_p_deqms_long: condition messages in 3/3 groups.
     ## contrast=T_C_gv_WT (pseudoinverse used at 1; neighborhood radius 1; reciprocal
     ## condition number 5.0323e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;
-    ## neighborhood radius 1; reciprocal condition number 6.1387e-18);
+    ## neighborhood radius 1; reciprocal condition number 5.0323e-17);
     ## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal
     ## condition number 5.0323e-17)
 
@@ -307,7 +307,7 @@ missing_all_2f <- dplyr::bind_rows(
     ## Warning: moderated_p_deqms_long: condition messages in 3/3 groups.
     ## contrast=T_C_gv_WT (pseudoinverse used at 1; neighborhood radius 1; reciprocal
     ## condition number 5.0323e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;
-    ## neighborhood radius 1; reciprocal condition number 6.1387e-18);
+    ## neighborhood radius 1; reciprocal condition number 5.0323e-17);
     ## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal
     ## condition number 5.0323e-17)
 
@@ -653,7 +653,7 @@ compared <- dplyr::inner_join(interaction_effect, interaction_contrast, by = "pr
 max(abs(compared$p.value.x - compared$p.value.y))
 ```
 
-    ## [1] 4.723999e-14
+    ## [1] 1.291189e-13
 
 ## Remarks
 
@@ -697,7 +697,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.32.0  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.32.1  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
@@ -722,7 +722,7 @@ sessionInfo()
     ## [58] withr_3.0.3            prettyunits_1.2.0      scales_1.4.0          
     ## [61] backports_1.5.1        logistf_1.26.1         rmarkdown_2.32        
     ## [64] lme4_2.1-0             otel_0.3.0             nnet_7.3-21           
-    ## [67] ragg_1.5.2             hms_1.1.4              evaluate_1.0.5        
+    ## [67] ragg_1.6.0             hms_1.1.4              evaluate_1.0.5        
     ## [70] knitr_1.52             rbibutils_2.4.1        mgcv_1.9-4            
     ## [73] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            
     ## [76] BiocManager_1.30.27    minqa_1.2.8            jsonlite_2.0.0        
