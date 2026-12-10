@@ -263,7 +263,7 @@ $$
 
 With random loss only, $\hat\pi \approx \hat p_0$ and $P_{ij} \approx 0$: the refit is the observed-data fit. With censoring only, $\hat p_0 \approx 0$ and $P_{ij} = \hat\pi(x_{ij})$.
 
-Figure \@ref(fig:detection-curve) shows the curve of `"detection"` on the simulated data. Above $x \approx$ `r round(min(cells$x[pred][top_quarter(cells$x[pred])]), 1)`, the top quarter, the missing rate is the random loss $\hat p_0 =$ `r round(p0, 2)`; the weight $P$ removes it and reaches 0 where the curve meets $\hat p_0$.
+The figure below shows the curve of `"detection"` on the simulated data. Above $x \approx$ `r round(min(cells$x[pred][top_quarter(cells$x[pred])]), 1)`, the top quarter, the missing rate is the random loss $\hat p_0 =$ `r round(p0, 2)`; the weight $P$ removes it and reaches 0 where the curve meets $\hat p_0$.
 
 ```{r detection-curve-data}
 grid <- data.frame(x = seq(min(cells$x[pred]), max(cells$x[pred]), length.out = 200))
@@ -306,7 +306,7 @@ ggplot() +
   theme(legend.position = "bottom")
 ```
 
-`"tobit"` fits one curve per sample and removes each sample's $\hat p_{0j}$ (Figure \@ref(fig:sample-curves)). The curve of S1, censored deeper, and its threshold lie higher. S5 loses only more at random, but its curve moves as well: a logistic curve has no floor, so the sample term $s_j$ takes up part of the random loss, and removing $\hat p_{0j}$ does not undo all of it. `"posterior"` fits the floor together with the curve (right panel, section [The posterior of a missing cell](#the-posterior-of-a-missing-cell)): S5's random loss goes into its $p_{0j}$, and its threshold falls back in line.
+`"tobit"` fits one curve per sample and removes each sample's $\hat p_{0j}$ (figure below). The curve of S1, censored deeper, and its threshold lie higher. S5 loses only more at random, but its curve moves as well: a logistic curve has no floor, so the sample term $s_j$ takes up part of the random loss, and removing $\hat p_{0j}$ does not undo all of it. `"posterior"` fits the floor together with the curve (right panel, section [The posterior of a missing cell](#the-posterior-of-a-missing-cell)): S5's random loss goes into its $p_{0j}$, and its threshold falls back in line.
 
 ```{r sample-curves-data}
 grid_j <- merge(grid["x"], data.frame(sample = factor(levels(cells$sample), levels(cells$sample))))
@@ -381,7 +381,7 @@ kept within $[\min x, \max x]$ over the predictable cells. Without censoring, $\
 
 A deeper-censored sample has a higher $t_j$, so its missing values enter higher than those of the other samples. With one LOD for all samples, they would enter below their true values and pull their group's mean down.
 
-Figure \@ref(fig:tobit-density) shows the value of one cell; Figure \@ref(fig:tobit-value) shows $v_{ij}$ against $x_{ij}$. For most missing cells $x_{ij}$ lies well above $t_j$, and $v_{ij}$ is close to $t_j$: the Tobit value then acts as a per-sample LOD at the intensity where half the values are censored.
+The first figure below shows the value of one cell, the second $v_{ij}$ against $x_{ij}$. For most missing cells $x_{ij}$ lies well above $t_j$, and $v_{ij}$ is close to $t_j$: the Tobit value then acts as a per-sample LOD at the intensity where half the values are censored.
 
 ```{r tobit-data}
 t_ex <- t_j[["S2"]]
@@ -453,7 +453,7 @@ $$
 \pi_j(x_{ij}) = p_{0j} + (1 - p_{0j})\, \Phi(\eta_{ij}), \qquad \eta_{ij} = a + s_j + b\, x_{ij},
 $$
 
-fitted by maximum likelihood over all cells, $p_{0j}$ included. The floor is part of the model, so the sample term $s_j$ no longer takes up random loss (Figure \@ref(fig:sample-curves)).
+fitted by maximum likelihood over all cells, $p_{0j}$ included. The floor is part of the model, so the sample term $s_j$ no longer takes up random loss (per-sample curves in [Random loss](#random-loss)).
 
 Let the response be normal around the observed-data fit, $y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)$, and let it be censored with probability $\Phi(c_j + d\, y_{ij})$. Integrated over the response, that is a probit curve on $x_{ij}$ with slope $b = d / \sqrt{1 + d^2 \hat\sigma_{ci}^2}$. So $k_i = \hat\sigma_{ci} b$, kept within $[-1, 1]$, says how sharp the curve is on the scale of the protein's noise: $|k_i| \to 1$ is a hard threshold, $k_i \to 0$ a curve much wider than the noise. With $\lambda_{ij} = \phi(\eta_{ij}) / \Phi(\eta_{ij})$, a missing cell
 
@@ -468,7 +468,7 @@ The refit enters each missing cell at $v_{ij}$, as one typical observation in th
 - Random loss ($w_{ij} \to 0$): $v_{ij} = x_{ij}$, $f_{ij} = 0$, the refit is the observed-data fit
 - Soft curve ($k_i \to 0$): $v_{ij} \approx x_{ij}$ and $f_{ij} \approx 0$ even for censored cells: losing a value at high intensity says little about it
 - Hard curve ($|k_i| \to 1$): just above $t_j$ the cell was most likely censored; it enters below $x_{ij}$, towards $t_j$, and carries up to half the information of an observation
-- Far above $t_j$: a missing value was much more likely lost at random ($w_{ij} \to 0$); it stays at $x_{ij}$ without information, whatever the curve (Figure \@ref(fig:posterior-moments))
+- Far above $t_j$: a missing value was much more likely lost at random ($w_{ij} \to 0$); it stays at $x_{ij}$ without information, whatever the curve (figure below)
 
 ```{r posterior-data}
 posterior_moments <- function(x_minus_t, k, sigma = 0.3, p0 = 0.05) {
@@ -513,7 +513,7 @@ ggplot(posterior_long, aes(x = x_minus_t, y = value, colour = curve)) +
 
 # The refit of one protein
 
-Figure \@ref(fig:refit-example) shows the refit of one simulated protein with one missing value, under `"detection"`, `"tobit"` and `"posterior"`. The entered value moves its group's mean by $P_{ij}$ times its distance to the mean, divided by $n_{ig} + P_{ij}$. In the residual variance $\tilde\sigma_i^2$ it adds $P_{ij} \tilde r_{ij}^2$ to the residual sum of squares but no degree of freedom. The entered value lies below the group's observed values by construction, between the LOD and the group mean or near $t_j$, so its residual is a shift rather than noise, and $\tilde\sigma_i$ comes out larger than $\hat\sigma_i$. `"posterior"` enters the value with weight 1 at its posterior mean, which lies near $x_{ij}$ when the cell was more likely lost at random, and leaves it out of $\tilde\sigma_i$.
+The figure below shows the refit of one simulated protein with one missing value, under `"detection"`, `"tobit"` and `"posterior"`. The entered value moves its group's mean by $P_{ij}$ times its distance to the mean, divided by $n_{ig} + P_{ij}$. In the residual variance $\tilde\sigma_i^2$ it adds $P_{ij} \tilde r_{ij}^2$ to the residual sum of squares but no degree of freedom. The entered value lies below the group's observed values by construction, between the LOD and the group mean or near $t_j$, so its residual is a shift rather than noise, and $\tilde\sigma_i$ comes out larger than $\hat\sigma_i$. `"posterior"` enters the value with weight 1 at its posterior mean, which lies near $x_{ij}$ when the cell was more likely lost at random, and leaves it out of $\tilde\sigma_i$.
 
 ```{r refit-data}
 candidates <- cells |>

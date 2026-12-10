@@ -1,3 +1,9 @@
+# prolfqua 1.32.4
+
+## Documentation
+
+- The `lm_impute` vignette (`LMImputeModels`) refers to its figures by position ("the figure below") instead of bookdown cross-references, which the pkgdown site printed as `Figure @ref(fig:...)`.
+
 # prolfqua 1.32.3
 
 ## Documentation
