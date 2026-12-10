@@ -324,7 +324,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.32.3
+    ## [1] prolfqua_1.32.4
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       

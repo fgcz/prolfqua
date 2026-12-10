@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -573,8 +573,8 @@ the refit is the observed-data fit. With censoring only,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\hat p_0 \approx 0</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mover><mi>π</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_{ij} = \hat\pi(x_{ij})</annotation></semantics></math>.</p>
-<p>Figure @ref(fig:detection-curve) shows the curve of
-<code>"detection"</code> on the simulated data. Above
+<p>The figure below shows the curve of <code>"detection"</code> on the
+simulated data. Above
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≈</mo></mrow><annotation encoding="application/x-tex">x \approx</annotation></semantics></math>
 23.2, the top quarter, the missing rate is the random loss
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo>=</mo></mrow><annotation encoding="application/x-tex">\hat p_0 =</annotation></semantics></math>
@@ -597,9 +597,9 @@ fitted missing rate; dashed: p0; blue: the weight P; t: where P reaches
 <p><code>"tobit"</code> fits one curve per sample and removes each
 sample’s
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mrow><mn>0</mn><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\hat p_{0j}</annotation></semantics></math>
-(Figure @ref(fig:sample-curves)). The curve of S1, censored deeper, and
-its threshold lie higher. S5 loses only more at random, but its curve
-moves as well: a logistic curve has no floor, so the sample term
+(figure below). The curve of S1, censored deeper, and its threshold lie
+higher. S5 loses only more at random, but its curve moves as well: a
+logistic curve has no floor, so the sample term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math>
 takes up part of the random loss, and removing
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mrow><mn>0</mn><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\hat p_{0j}</annotation></semantics></math>
@@ -695,8 +695,7 @@ leaves would then still pull the fit far off.</p>
 so its missing values enter higher than those of the other samples. With
 one LOD for all samples, they would enter below their true values and
 pull their group’s mean down.</p>
-<p>Figure @ref(fig:tobit-density) shows the value of one cell; Figure
-@ref(fig:tobit-value) shows
+<p>The first figure below shows the value of one cell, the second
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">v_{ij}</annotation></semantics></math>
 against
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math>.
@@ -757,7 +756,7 @@ probit curve with a random-loss floor per sample,</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mn>0</mn><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">p_{0j}</annotation></semantics></math>
 included. The floor is part of the model, so the sample term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>j</mi></msub><annotation encoding="application/x-tex">s_j</annotation></semantics></math>
-no longer takes up random loss (Figure @ref(fig:sample-curves)).</p>
+no longer takes up random loss (per-sample curves in <a href="#random-loss">Random loss</a>).</p>
 <p>Let the response be normal around the observed-data fit,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>∼</mo><mi>N</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><msubsup><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>c</mi><mi>i</mi></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)</annotation></semantics></math>,
 and let it be censored with probability
@@ -841,8 +840,7 @@ a missing value was much more likely lost at random
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_{ij} \to 0</annotation></semantics></math>);
 it stays at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math>
-without information, whatever the curve (Figure
-@ref(fig:posterior-moments))</li>
+without information, whatever the curve (figure below)</li>
 </ul>
 <div class="figure">
 <img src="LMImputeModels_files/figure-html/posterior-moments-1.png" class="r-plt" alt="The posterior of a missing cell against the distance of its observed-data value x to the sample's threshold t, for a protein with $\hat\sigma_c$ = 0.3, random loss p0 = 0.05 and three slopes k of the detection curve. Left: how far the cell enters below x; right: its information fraction f. A soft curve leaves the cell near x with almost no information. A hard curve moves a cell just above t towards t; far above t the random loss explains the missing value and the cell stays at x." width="768"><p class="caption">
@@ -860,10 +858,9 @@ loss explains the missing value and the cell stays at x.
 <div class="section level2">
 <h2 id="the-refit-of-one-protein">The refit of one protein<a class="anchor" aria-label="anchor" href="#the-refit-of-one-protein"></a>
 </h2>
-<p>Figure @ref(fig:refit-example) shows the refit of one simulated
-protein with one missing value, under <code>"detection"</code>,
-<code>"tobit"</code> and <code>"posterior"</code>. The entered value
-moves its group’s mean by
+<p>The figure below shows the refit of one simulated protein with one
+missing value, under <code>"detection"</code>, <code>"tobit"</code> and
+<code>"posterior"</code>. The entered value moves its group’s mean by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">P_{ij}</annotation></semantics></math>
 times its distance to the mean, divided by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mrow><mi>i</mi><mi>g</mi></mrow></msub><mo>+</mo><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">n_{ig} + P_{ij}</annotation></semantics></math>.

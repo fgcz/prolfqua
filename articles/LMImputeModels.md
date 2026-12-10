@@ -265,10 +265,10 @@ With random loss only, $`\hat\pi \approx \hat p_0`$ and
 $`P_{ij} \approx 0`$: the refit is the observed-data fit. With censoring
 only, $`\hat p_0 \approx 0`$ and $`P_{ij} = \hat\pi(x_{ij})`$.
 
-Figure @ref(fig:detection-curve) shows the curve of `"detection"` on the
-simulated data. Above $`x \approx`$ 23.2, the top quarter, the missing
-rate is the random loss $`\hat p_0 =`$ 0.08; the weight $`P`$ removes it
-and reaches 0 where the curve meets $`\hat p_0`$.
+The figure below shows the curve of `"detection"` on the simulated data.
+Above $`x \approx`$ 23.2, the top quarter, the missing rate is the
+random loss $`\hat p_0 =`$ 0.08; the weight $`P`$ removes it and reaches
+0 where the curve meets $`\hat p_0`$.
 
 ![The detection curve of \`"detection"\`, \`missing ~ x\`. Points:
 missing rate of the predictable cells in bins of x (bins of at least 30
@@ -288,14 +288,14 @@ points at low x. Black: the fitted missing rate; dashed: p0; blue: the
 weight P; t: where P reaches 1/2.
 
 `"tobit"` fits one curve per sample and removes each sample’s
-$`\hat p_{0j}`$ (Figure @ref(fig:sample-curves)). The curve of S1,
-censored deeper, and its threshold lie higher. S5 loses only more at
-random, but its curve moves as well: a logistic curve has no floor, so
-the sample term $`s_j`$ takes up part of the random loss, and removing
-$`\hat p_{0j}`$ does not undo all of it. `"posterior"` fits the floor
-together with the curve (right panel, section [The posterior of a
-missing cell](#the-posterior-of-a-missing-cell)): S5’s random loss goes
-into its $`p_{0j}`$, and its threshold falls back in line.
+$`\hat p_{0j}`$ (figure below). The curve of S1, censored deeper, and
+its threshold lie higher. S5 loses only more at random, but its curve
+moves as well: a logistic curve has no floor, so the sample term $`s_j`$
+takes up part of the random loss, and removing $`\hat p_{0j}`$ does not
+undo all of it. `"posterior"` fits the floor together with the curve
+(right panel, section [The posterior of a missing
+cell](#the-posterior-of-a-missing-cell)): S5’s random loss goes into its
+$`p_{0j}`$, and its threshold falls back in line.
 
 ![Per-sample detection curves; points: the thresholds t_j, where the
 censoring probability is 1/2. Left and middle: \`"tobit"\`, \`missing ~
@@ -361,11 +361,11 @@ enter higher than those of the other samples. With one LOD for all
 samples, they would enter below their true values and pull their group’s
 mean down.
 
-Figure @ref(fig:tobit-density) shows the value of one cell; Figure
-@ref(fig:tobit-value) shows $`v_{ij}`$ against $`x_{ij}`$. For most
-missing cells $`x_{ij}`$ lies well above $`t_j`$, and $`v_{ij}`$ is
-close to $`t_j`$: the Tobit value then acts as a per-sample LOD at the
-intensity where half the values are censored.
+The first figure below shows the value of one cell, the second
+$`v_{ij}`$ against $`x_{ij}`$. For most missing cells $`x_{ij}`$ lies
+well above $`t_j`$, and $`v_{ij}`$ is close to $`t_j`$: the Tobit value
+then acts as a per-sample LOD at the intensity where half the values are
+censored.
 
 ![The Tobit value of one cell of S2. The response is normal around x =
 20.75 with \$\sigma\$ = 0.3; censored below the sample's threshold t =
@@ -412,7 +412,7 @@ a probit curve with a random-loss floor per sample,
 
 fitted by maximum likelihood over all cells, $`p_{0j}`$ included. The
 floor is part of the model, so the sample term $`s_j`$ no longer takes
-up random loss (Figure @ref(fig:sample-curves)).
+up random loss (per-sample curves in [Random loss](#random-loss)).
 
 Let the response be normal around the observed-data fit,
 $`y_{ij} \sim N(x_{ij}, \hat\sigma_{ci}^2)`$, and let it be censored
@@ -460,7 +460,7 @@ its values is most likely at $`\mu \to -\infty`$.
   carries up to half the information of an observation
 - Far above $`t_j`$: a missing value was much more likely lost at random
   ($`w_{ij} \to 0`$); it stays at $`x_{ij}`$ without information,
-  whatever the curve (Figure @ref(fig:posterior-moments))
+  whatever the curve (figure below)
 
 ![The posterior of a missing cell against the distance of its
 observed-data value x to the sample's threshold t, for a protein with
@@ -482,18 +482,18 @@ x.
 
 ## The refit of one protein
 
-Figure @ref(fig:refit-example) shows the refit of one simulated protein
-with one missing value, under `"detection"`, `"tobit"` and
-`"posterior"`. The entered value moves its group’s mean by $`P_{ij}`$
-times its distance to the mean, divided by $`n_{ig} + P_{ij}`$. In the
-residual variance $`\tilde\sigma_i^2`$ it adds
-$`P_{ij} \tilde r_{ij}^2`$ to the residual sum of squares but no degree
-of freedom. The entered value lies below the group’s observed values by
-construction, between the LOD and the group mean or near $`t_j`$, so its
-residual is a shift rather than noise, and $`\tilde\sigma_i`$ comes out
-larger than $`\hat\sigma_i`$. `"posterior"` enters the value with weight
-1 at its posterior mean, which lies near $`x_{ij}`$ when the cell was
-more likely lost at random, and leaves it out of $`\tilde\sigma_i`$.
+The figure below shows the refit of one simulated protein with one
+missing value, under `"detection"`, `"tobit"` and `"posterior"`. The
+entered value moves its group’s mean by $`P_{ij}`$ times its distance to
+the mean, divided by $`n_{ig} + P_{ij}`$. In the residual variance
+$`\tilde\sigma_i^2`$ it adds $`P_{ij} \tilde r_{ij}^2`$ to the residual
+sum of squares but no degree of freedom. The entered value lies below
+the group’s observed values by construction, between the LOD and the
+group mean or near $`t_j`$, so its residual is a shift rather than
+noise, and $`\tilde\sigma_i`$ comes out larger than $`\hat\sigma_i`$.
+`"posterior"` enters the value with weight 1 at its posterior mean,
+which lies near $`x_{ij}`$ when the cell was more likely lost at random,
+and leaves it out of $`\tilde\sigma_i`$.
 
 ![Refit of protein P0088, missing in S3. Black: observed values and the
 observed-data fit. The missing value enters at (LOD + N mean) / (N + 1)
