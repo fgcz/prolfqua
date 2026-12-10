@@ -583,3 +583,98 @@ ggplot() +
   theme_bw() +
   theme(legend.position = "bottom", legend.box = "vertical")
 ```
+
+# Changes by version
+
+Every change since prolfqua 1.13.0 that can move a result of the prolfquabenchmark methods, newest first; new modes the benchmark does not run (`"rescue_empty"`, 1.29.0) and changes to output that is not scored are left out. The prolfquabenchmark article [Score history](https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html) shows for each change how the true positives and the false discovery proportion at an FDR of 5%, 10% and 25% moved.
+
+## 1.32.0: the detection value {#change-1-32-0}
+
+`lm_impute` with `"detection"` and `"detection_p0_sample"`.
+
+- Before: $v_{ij} = \text{LOD}$
+- Now: $v_{ij} = (\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)$, the LOD in a group without observations; the LOD term covers the LOD's share $1 / (N_{ig} + 1)$ of each value
+
+## 1.31.0: the LOD term per protein {#change-1-31-0}
+
+`lm_impute` in every mode; `rfit_impute`.
+
+- Before: $\tau_i = \tau$, the spread of the values the LOD comes from
+- Now: $\tau_i = \sqrt{\tau\, s_i}$, with $s_i$ the residual standard deviation of a typical observation of protein $i$
+
+## 1.24.6: the rescue's write-back {#change-1-24-6}
+
+`lm_impute` with `"rescue"`; `rfit_impute`. When the refit of the last rescued protein failed, the refits were assigned to the rescued proteins in turn, so a protein could report another protein's fit. Each refit now goes to its own protein; no formula changes.
+
+## 1.24.0: zeros in detection models, limpa's slope {#change-1-24-0}
+
+`hurdle_nested`; `limpa_nested`.
+
+- A zero intensity on untransformed data counts as not detected in the detection part, as the log transforms read it; before, as detected
+- `limpa_nested` no longer takes `dpc_slope`; limpa estimates the detection probability curve itself
+
+## 1.23.0: limma contrasts from the design, the voom trend {#change-1-23-0}
+
+`limma`, `deqms`, `deqms_voom` and `limpa` (contrasts); `deqms_voom` (trend).
+
+- Contrasts: before, the linear functions $\mathbf L$ came from the data of the first complete protein, or of the protein with the fewest missing values; a contrast of a group that protein missed was not computed. Now $\mathbf L$ comes from the design.
+- Trend: the lowess of $\sqrt{\hat\sigma_i}$ on the mean abundance is fitted on the proteins with a residual standard deviation; before, proteins without residual degrees of freedom entered it as `NA`.
+
+## 1.22.0: `lmer_nested` without moderation {#change-1-22-0}
+
+`lmer_nested`.
+
+- Before: the moderation added limma's prior degrees of freedom $d_0$ to the Satterthwaite degrees of freedom $\nu_i$, $t$ on $\nu_i + d_0$
+- Now: lmerTest's Satterthwaite test as it is, $t$ on $\nu_i$
+
+## 1.21.0: pooled degrees of freedom of the moderation {#change-1-21-0}
+
+`limma`, `deqms`, `deqms_voom` and `limpa`. limma caps the total degrees of freedom $d_0 + d_i$ by the pooled residual degrees of freedom. A protein without residual variance stays out of the prior and now also out of the pool; before, its $d_i$ still counted towards the cap. With a large prior, p-values changed in the fourth significant digit.
+
+## 1.20.0: the LOD term, borrowed variance, rescue weight {#change-1-20-0}
+
+`lm_impute` in every mode; `hurdle_nested`.
+
+- LOD term: before, $\widehat{\operatorname{Var}}(\tilde{\boldsymbol\beta}_i) = \tilde\sigma_i^2 (\mathbf D_i^\top \mathbf W_i \mathbf D_i)^{-1}$; now $+\, \tau^2 \mathbf a_i \mathbf a_i^\top$, added after the moderation
+- Borrowed $\tilde\sigma_i$: before, it entered the moderation and the estimate of the prior with its degrees of freedom; now with none, so its moderated variance is the prior $s_0^2$ on $d_0$ degrees of freedom
+- Rescue weight: before, a value entered at the LOD had weight 1; now $\bar w_i$, the weight of a typical observation
+
+## 1.19.0: level means from the reference grid {#change-1-19-0}
+
+Every method's contrasts. A level mean averaged the factor combinations observed in one protein's fit, and the first protein with all coefficients gave the weights to every protein; now the weights come from the design rows of every combination of the fit's factor levels. One-factor designs, such as those of the benchmark datasets, do not change.
+
+## 1.17.1: observed values below the LOD stay {#change-1-17-1}
+
+`lm_impute` with `"rescue"`; `hurdle_nested`.
+
+- Before: in a refitted protein, $y_{ij} \leftarrow \max(y_{ij}, \text{LOD})$ for observed values
+- Now: observed values enter unchanged; only missing values are filled
+
+## 1.17.0: `"posterior"`, weight of a typical observation {#change-1-17-0}
+
+`lm_impute` with `"detection"`, `"detection_p0_sample"` and `"tobit"`; `"posterior"` is new (section [The posterior of a missing cell](#the-posterior-of-a-missing-cell)).
+
+- Weight: before, a missing value counted $P_{ij}$ observations of weight 1; now $P_{ij} \bar w_i$
+- Tobit value: before, with $\hat\sigma_i$ per unit weight; now with $\hat\sigma_{ci} = \hat\sigma_i / \sqrt{\bar w_i}$
+
+## 1.16.0: `"tobit"` and `"detection_p0_sample"` {#change-1-16-0}
+
+New modes (sections [The detection curve](#the-detection-curve) and [The Tobit value](#the-tobit-value)). `"detection_sample"`, a curve with a sample term, $p_0$ per sample and the value LOD, is removed.
+
+## 1.15.0: random loss out of the weight {#change-1-15-0}
+
+`lm_impute` with `"detection"`.
+
+- Before: $P_{ij} = \hat\pi(x_{ij})$
+- Now: $P_{ij} = \max\left(0, (\hat\pi(x_{ij}) - \hat p_0) / (1 - \hat p_0)\right)$, with $\hat p_0$ the missing rate of the top quarter of $x$
+
+## 1.14.0: the LOD rule {#change-1-14-0}
+
+`lm_impute` in every mode; `hurdle_nested`.
+
+- Before: the median of the observed values of the groups seen once
+- Now: the 10% quantile of at least 100 values from the groups seen in at most half of their samples, the rarest first (section [The limit of detection (LOD)](#the-limit-of-detection-lod))
+
+## 1.13.0: `lod_weight` {#change-1-13-0}
+
+`lm_impute`. `"rescue"`, the default, keeps the earlier results. `"detection"` is new: every protein with missing values is refitted, each missing value at the LOD with weight $P_{ij} = \hat\pi(x_{ij})$ from the logistic curve `missing ~ x`.

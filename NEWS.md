@@ -1,3 +1,9 @@
+# prolfqua 1.32.2
+
+## Documentation
+
+- The `lm_impute` vignette (`LMImputeModels`) has a section "Changes by version": every change since 1.13.0 that can move a result of the prolfquabenchmark methods, newest first, with the formulas before and after and the methods it touches. Each change has its own anchor (`#change-1-32-0`), which the prolfquabenchmark article "Score history" links to next to the change's effect on the benchmark.
+
 # prolfqua 1.32.1
 
 ## Bug fixes
