@@ -269,6 +269,7 @@ test_that("the detection modes record the proteins that received LOD rows", {
   events <- provenance(fa)
   weighted <- events[grepl("weighted by their detection probability", events$reason), ]
   expect_equal(weighted$event, "features imputed")
+  expect_match(weighted$reason, "between the LOD and the observed mean of their group", fixed = TRUE)
   res <- fa$get_contrasts()
   expected <- unique(res$protein_Id[res$lod_weight_sum > 0 & res$estimate_type == "observed"])
   expect_setequal(weighted$ids[[1]], expected)

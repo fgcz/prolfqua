@@ -117,17 +117,31 @@ cells$v_posterior <- ifelse(cells$predictable, cells$x + w * cells$sigma * k * l
 cells$f_posterior <- ifelse(cells$predictable, pmax(0, w * k^2 * lambda * (eta + w * lambda)), 1)
 ```
 
-| `lod_weight` | proteins refitted | missing values entered | weight $P_{ij}$ of a missing value | value $v_{ij}$ of a missing value | LOD term $\tau_i^2 \mathbf a_i \mathbf a_i^\top$ |
-|---|---|---|---|---|---|
-| `"rescue"` (default) | those without an observed-data fit, with a singular one, or with fewer coefficients than the largest fit | all | 1 | LOD | yes |
-| `"rescue_empty"` | as `"rescue"` | only those in levels without observations | 1 | LOD | yes |
-| `"detection"` | every protein with missing values | all | curve `missing ~ x`, one $p_0$ | $(\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)$: the LOD in a group without observations | yes, for every refitted protein, on the LOD's share $1 / (N_{ig} + 1)$ of each value; $\mathbf a_i$ shrinks with $P_{ij}$ |
-| `"detection_p0_sample"` | every protein with missing values | all | curve `missing ~ x`, $p_0$ per sample | as `"detection"` | as `"detection"` |
-| `"tobit"`, protein with a complete observed-data fit | every protein with missing values | all | curve `missing ~ x + sample`, $p_0$ per sample | mean below the sample's detection threshold | no |
-| `"posterior"`, protein with a complete observed-data fit | every protein with missing values | all | 1 in the estimate, its information $f_{ij}$ in the standard errors | mean given that it is missing | no |
-| any curve mode, protein without a complete observed-data fit (empty group, singular fit) | as above | all | 1 | LOD; detection modes as above | yes |
+# Where the modes differ
 
-A protein has a complete observed-data fit when that fit estimates every coefficient; only then has each of its cells a prediction $x_{ij}$, from which the curve modes compute $P_{ij}$ and the values of `"tobit"` and `"posterior"`. Without one, every missing value of the protein enters with weight 1: at the LOD with `"tobit"` and `"posterior"`, at the detection value with the detection modes. $N_{ig}$ and $\bar y_{ig}$ are the number and mean of the observed values of protein $i$ in the group $g$ of the missing cell, a combination of factor levels as for the LOD. The LOD term, with $\tau_i = \sqrt{\tau\, s_i}$, is derived in the section *The refit*; it covers the LOD's share of each entered value: 1 at the LOD, $1 / (N_{ig} + 1)$ for the detection value, 0 for the values of `"tobit"` and `"posterior"`.
+Each row of the table is one step of the model; read it across to see which modes share that step. The prolfquabenchmark tables name `"rescue"` `prolfqua_lm_impute` and every other mode `prolfqua_lm_impute_` followed by its name; `"rescue_empty"` runs only in the calibration simulation.
+
+| step | `"rescue"` (default) | `"rescue_empty"` | `"detection"` | `"detection_p0_sample"` | `"tobit"` | `"posterior"` |
+|---|---|---|---|---|---|---|
+| proteins refitted | those whose observed-data fit fails | as `"rescue"` | every protein with missing values | as `"detection"` | as `"detection"` | as `"detection"` |
+| missing values entered | all of the protein | only those of levels without observations | all | all | all | all |
+| detection curve | none | none | logistic, `missing ~ x` | logistic, `missing ~ x` | logistic, `missing ~ x + sample` | probit on `x + sample` with a random-loss floor |
+| random loss $p_0$ | none | none | one, from the top quarter of $x$ | per sample, from the top quarter of $x$ | per sample, from the top quarter of $x$ | per sample, fitted with the curve |
+| value $v_{ij}$ | LOD | LOD | $(\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)$ | as `"detection"` | Tobit value: mean below the sample's threshold $t_j$ | posterior mean $\operatorname{E}[y_{ij} \mid \text{missing}]$ |
+| weight in the estimate | 1 | 1 | $P_{ij}$ from the curve | $P_{ij}$ from the curve | $P_{ij}$ from the curve | 1 |
+| weight in the standard errors | 1 | 1 | $P_{ij}$ | $P_{ij}$ | $P_{ij}$ | information $f_{ij}$ |
+| residual variance $\tilde\sigma_i^2$ | borrowed from the other proteins | borrowed | refit residuals, missing rows weighted by $P_{ij}$ | as `"detection"` | as `"detection"` | observed residuals only |
+| LOD term $\tau_i^2 \mathbf a_i \mathbf a_i^\top$ | yes | yes | on the LOD's share $1 / (N_{ig} + 1)$ of each value | as `"detection"` | no | no |
+
+From one mode to the next:
+
+- `"rescue"` to `"rescue_empty"`: missing values entered; a partly observed group of a refitted protein keeps its missing values out
+- `"rescue"` to `"detection"`: every protein with missing values is refitted, not only failed fits; each missing value enters between the LOD and its group's observed mean, with weight $P_{ij}$; the variance comes from the refit, not from the other proteins
+- `"detection"` to `"detection_p0_sample"`: random loss only, one $p_0$ or one per sample
+- `"detection_p0_sample"` to `"tobit"`: the curve gains the sample term; the value is the Tobit value instead of the detection value, and carries no LOD term
+- `"tobit"` to `"posterior"`: probit curve with the random-loss floor fitted along; the value is the posterior mean; the missing value counts as one observation in the estimate, by its information in the standard errors, and not in the residual variance
+
+The columns of the curve modes hold for *predictable* cells, those of a protein whose observed-data fit estimates every coefficient and of a group with observations. Every other missing cell, in a group without observations or in a protein whose fit fails, enters in all curve modes with weight 1 everywhere and with the LOD term, at the LOD, or at $(\text{LOD} + N_{ig} \bar y_{ig}) / (N_{ig} + 1)$ in `"detection"` and `"detection_p0_sample"`. $N_{ig}$ and $\bar y_{ig}$ are the number and mean of the observed values of protein $i$ in the group $g$ of the missing cell, a combination of factor levels as for the LOD; with $N_{ig} = 0$ the value is the LOD. The LOD term, with $\tau_i = \sqrt{\tau\, s_i}$, is derived in the section *The refit*.
 
 The mode is set in the method list:
 
@@ -229,7 +243,7 @@ $$
 \operatorname{logit} \pi_j(x_{ij}) = a + b\, x_{ij} + s_j .
 $$
 
-The sample term $s_j$ shifts the curve of each sample: a sample measured less deeply loses values at higher intensity. A cell that is not predictable enters the curve with $x_{ij} = \text{LOD}$ and gets $P_{ij} = 1$ and $v_{ij} = \text{LOD}$.
+The sample term $s_j$ shifts the curve of each sample: a sample measured less deeply loses values at higher intensity. A cell that is not predictable enters the curve with $x_{ij} = \text{LOD}$ and gets $P_{ij} = 1$ and the value of a cell without a prediction (section [Where the modes differ](#where-the-modes-differ)).
 
 ## Random loss
 
@@ -384,7 +398,7 @@ marks <- data.frame(
 )
 cap_density <- sprintf(paste(
   "The Tobit value of one cell of S2. The response is normal around x = %.2f with $\\sigma$ = %.1f; censored below the",
-  "sample's threshold t = %.2f (shaded), its mean is v = %.2f. The LOD (%.2f) is the value of `\"detection\"`."
+  "sample's threshold t = %.2f (shaded), its mean is v = %.2f. The LOD (%.2f) is the value of `\"rescue\"`."
 ), x_ex, sigma_ex, t_ex, v_ex, lod)
 xs <- seq(t_ex - 1.5, t_ex + 2.5, length.out = 200)
 values <- rbind(

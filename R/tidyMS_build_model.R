@@ -227,11 +227,12 @@ build_model_impute <- function(
   )
   .record_model_fits(model$get_record(), model$model_df, model$feature_id, model_strategy)
   weighted <- model$model_df$lod_weight_sum > 0 & !model$model_df$imputed
+  toward_group <- "between the LOD and the observed mean of their group, weighted by their detection probability"
   entered <- c(
     rescue = "at the LOD, weighted by their detection probability",
     rescue_empty = "at the LOD in levels without observations",
-    detection = "at the LOD, weighted by their detection probability",
-    detection_p0_sample = "at the LOD, weighted by their detection probability",
+    detection = toward_group,
+    detection_p0_sample = toward_group,
     tobit = "at their Tobit value, weighted by their detection probability",
     posterior = "at their posterior mean, the standard errors weighted by their information"
   )
