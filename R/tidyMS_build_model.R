@@ -877,6 +877,8 @@ impute_from_model <- function(model, lfqdata) {
 #' @param imputed_rows logical vector identifying rows filled at the LOD
 #' @param lod_vcov the part of `borrowed_vcov` from the unknown level of the LOD rows, `.lod_spread_vcov()`; kept
 #'   apart so that variance moderation leaves it unscaled
+#' @param observed_fit the feature's fit to its observed values, or NULL; the contrasts it estimates are taken from it
+#'   (`.with_observed_fit_contrasts()`)
 #' @return imputed_model object
 #' @examples
 #' # Fit a normal lm, then wrap it with borrowed covariance
@@ -905,7 +907,8 @@ new_imputed_model <- function(
   borrowed_df,
   n_observed,
   imputed_rows = NULL,
-  lod_vcov = NULL
+  lod_vcov = NULL,
+  observed_fit = NULL
 ) {
   attr(model, "borrowed_vcov") <- borrowed_vcov
   attr(model, "lod_vcov") <- lod_vcov
@@ -913,6 +916,7 @@ new_imputed_model <- function(
   attr(model, "borrowed_df") <- borrowed_df
   attr(model, "n_observed") <- n_observed
   attr(model, "imputed_rows") <- imputed_rows
+  attr(model, "observed_fit") <- observed_fit
   class(model) <- c("imputed_model", class(model))
   model
 }
@@ -1013,7 +1017,8 @@ compute_borrowed_variance <- function(
 #' Impute and refit singular/failed models
 #'
 #' For proteins where the initial lm fit failed or produced NA coefficients,
-#' impute missing values with LOD, refit, and attach borrowed covariance.
+#' impute missing values with LOD, refit, and attach borrowed covariance. The refit keeps the protein's fit to its
+#' observed values, from which the contrasts that fit estimates are taken.
 #'
 #' @param model_df tibble from model_analyse
 #' @param model_strategy strategy list from strategy_lm etc.
@@ -1059,7 +1064,7 @@ impute_refit_singular <- function(
 
   borrowed <- compute_borrowed_variance(model_df, method = borrow_method, on_misalign = on_misalign)
   weights <- model_strategy$weights
-  refits <- lapply(model_df$data[needs_impute], function(dat) {
+  refit_one <- function(dat, observed_fit) {
     n_observed <- sum(!is.na(dat[[response]]))
     # Complete data with all samples so missing groups get rows
     dat <- dplyr::left_join(sample_template, dat, by = colnames(sample_template), relationship = "one-to-many")
@@ -1096,7 +1101,8 @@ impute_refit_singular <- function(
         df,
         n_observed = n_observed,
         imputed_rows = imputed_rows,
-        lod_vcov = lod_vcov
+        lod_vcov = lod_vcov,
+        observed_fit = observed_fit
       ),
       fit = refit$fit,
       data = dat,
@@ -1107,7 +1113,9 @@ impute_refit_singular <- function(
       lod_weight_sum = sum(imputed_rows),
       warnings = refit$warnings
     )
-  })
+  }
+  observed_fits <- ifelse(model_df$has_model_fit, model_df$linear_model, list(NULL))
+  refits <- Map(refit_one, model_df$data[needs_impute], observed_fits[needs_impute])
   stored <- !vapply(refits, is.null, logical(1))
   .store_refits(model_df, which(needs_impute)[stored], refits[stored])
 }

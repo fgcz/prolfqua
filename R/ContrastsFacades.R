@@ -624,6 +624,7 @@ ContrastsLMImputeFacade <- R6::R6Class(
         lod_weight = lod_weight
       )
       self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "lm_impute"))
+      self$.drop_na_diff <- TRUE
     }
   )
 )

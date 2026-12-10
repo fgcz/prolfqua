@@ -23,8 +23,9 @@ record (resolve \code{match.arg()} choices before calling it), and returns the f
 \item set \code{self$model} to the fitted model and \code{self$contrast} to the contrast object the facade
 delegates to (e.g. \code{ContrastsModerated})
 }
-The limma family, \code{lm}, \code{deqms} and \code{deqms_voom} additionally set \code{self$.drop_na_diff <- TRUE}
-to drop rows whose fold change could not be estimated; \code{get_missing()} lists them.
+The limma family, \code{lm}, \code{lm_impute}, \code{deqms} and \code{deqms_voom} additionally set
+\code{self$.drop_na_diff <- TRUE} to drop rows whose fold change could not be estimated; \code{get_missing()} lists
+them.
 }
 \examples{
 # a facade: unweighted linear model per protein, built on the lm method of build_contrast_analysis()

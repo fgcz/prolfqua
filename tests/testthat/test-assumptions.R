@@ -59,9 +59,11 @@ test_that("missing low intensities shrink fold changes of down-regulated protein
     rescued <- !paste(imputed$protein_Id, imputed$contrast) %in% paste(complete_case$protein_Id, complete_case$contrast)
     rescued <- rescued & imputed$true_diff < -0.5
     # Proteins estimable only after imputing at the LOD: the LOD caps how low they can go.
-    imputed_bias <- c(imputed_bias, mean(imputed$estimate[rescued] - imputed$true_diff[rescued]))
+    imputed_bias <- c(imputed_bias, imputed$estimate[rescued] - imputed$true_diff[rescued])
   }
   expect_true(all(attenuation > 0))
   expect_gt(mean(attenuation), 0.05)
-  expect_true(all(imputed_bias > 0.5))
+  # 1 to 4 such contrasts per seed, pooled over the seeds
+  expect_gt(length(imputed_bias), 10)
+  expect_gt(mean(imputed_bias), 0.5)
 })

@@ -1,3 +1,14 @@
+# prolfqua 1.33.0
+
+## Behaviour changes
+
+- `lm_impute` with `lod_weight = "rescue"` or `"rescue_empty"`, `hurdle_nested` and `rfit_impute`: a rescued protein's contrasts that its fit to the observed values estimates and tests come from that fit, with its own residual variance and degrees of freedom, as in `lm`; only the contrasts with a group without observations, and those the observed-data fit cannot test, come from the LOD refit with the borrowed variance. Before, all its contrasts came from the refit, with every missing value at the LOD. prolfquabenchmark, spike-in datasets, `prolfqua_lm_impute` at an FDR of 5%: true positives 5092 to 5248 at a false discovery proportion of 2.8% and 2.9%; IonStar_FragPipe_protein 1311 to 1414 (false positives 25 and 26).
+- Every `lm_impute` mode, `hurdle_nested` and `rfit_impute`: a contrast that no observed value enters, e.g. of two groups both without observations and both at the LOD, is not estimated and `get_missing()` lists it; before, it was reported with estimate 0. `lm_impute` drops these rows as `lm` does. prolfquabenchmark, spike-in datasets: 2150 fewer contrasts, pAUC_10 of every `lm_impute` mode 2.3 to 2.5 points higher.
+
+## Documentation
+
+- "Changes by version" of the `lm_impute` vignette (`LMImputeModels`) has the subsection for 1.33.0 (`#change-1-33-0`); its mode table has a row for the contrasts the observed-data fit tests.
+
 # prolfqua 1.32.4
 
 ## Documentation

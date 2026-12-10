@@ -59,8 +59,11 @@ test_that("hurdle p-values are Fisher's combination of the component p-values", 
   res <- new_hurdle(fx$lm_impute, fx$binomial_firth_nested)$get_contrasts()
   # fully detected proteins have no detection test; every other row combines both components
   n_intensity_only <- length(fully_detected_proteins(fx$lfq_peptide)) * length(fx$contrasts)
+  # lm_impute does not estimate a contrast between two groups without observations: detection only
+  no_intensity <- dplyr::anti_join(res, fx$lm_impute$get_contrasts(), by = c("protein_Id", "contrast"))
+  expect_true(all(no_intensity$hurdle_components == "detection"))
   both <- res[res$hurdle_components == "both", ]
-  expect_equal(nrow(both), nrow(res) - n_intensity_only)
+  expect_equal(nrow(both), nrow(res) - n_intensity_only - nrow(no_intensity))
   chisq <- -2 * (log(both$p.value.intensity) + log(both$p.value.detection))
   expect_equal(both$chisq.hurdle, chisq)
   expect_equal(both$df.hurdle, rep(4, nrow(both)))
@@ -94,7 +97,13 @@ test_that("fully detected proteins keep their intensity p-value", {
     full_rows <- res[res$protein_Id %in% fully_detected, ]
     expect_true(all(full_rows$hurdle_components == "intensity"))
     expect_equal(full_rows$p.value, full_rows$p.value.intensity)
-    expect_true(all(res$hurdle_components[!res$protein_Id %in% fully_detected] == "both"))
+    no_intensity <- dplyr::anti_join(res, fx$lm_impute$get_contrasts(), by = c("protein_Id", "contrast"))
+    partly <- dplyr::anti_join(
+      res[!res$protein_Id %in% fully_detected, ],
+      no_intensity,
+      by = c("protein_Id", "contrast")
+    )
+    expect_true(all(partly$hurdle_components == "both"))
   }
 })
 

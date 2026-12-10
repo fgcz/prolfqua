@@ -146,10 +146,13 @@ test_that("LOD-imputed proteins are flagged via estimate_type", {
     expect_setequal(unique(ctr_impute$model_name), "WaldTest")
     expect_true("estimate_type" %in% colnames(ctr_impute))
     expect_setequal(unique(ctr_impute$estimate_type), c("observed", "lod_imputed"))
-    expect_equal(sum(ctr_impute$estimate_type == "lod_imputed"), n_imputed)
+    # a refit protein's contrast that its observed-data fit estimates comes from that fit
+    ctr_plain <- Contrasts$new(mod_plain, Contr)$get_contrasts()
+    imputed_ids <- mod_impute$model_df$protein_Id[mod_impute$model_df$imputed]
+    plain_estimated <- ctr_plain$protein_Id[!is.na(ctr_plain$estimate)]
+    expect_equal(sum(ctr_impute$estimate_type == "lod_imputed"), sum(!imputed_ids %in% plain_estimated))
 
     # The plain Contrasts path: a single uniform model_name, all observed.
-    ctr_plain <- Contrasts$new(mod_plain, Contr)$get_contrasts()
     expect_setequal(unique(ctr_plain$model_name), "WaldTest")
     expect_setequal(unique(ctr_plain$estimate_type), "observed")
   })
@@ -364,6 +367,81 @@ test_that("the record keeps the LOD and its spread of an imputing model", {
     expect_equal(args$lod, lod)
     expect_equal(args$lod_spread, .resolve_lod_spread(lod, lfq))
     expect_gt(args$lod_spread, 0)
+  }
+})
+
+test_that("the rescue leaves the contrasts between observed groups as lm estimates them", {
+  lfq <- sim_null_mnar(n_proteins = 300, groups = c("Ctrl", "A", "B"), seed = 2)
+  contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl", A_vs_B = "group_A - group_B")
+  fit <- function(method) {
+    muffle_warnings_matching(suppressMessages(build_contrast_analysis(lfq, "~ group_", contrasts, method)), ".")
+  }
+  lm_result <- fit("lm")$get_contrasts()
+  rescue <- fit("lm_impute")
+  # proteins refitted with one group without observations: their contrast between the two observed groups
+  groups_observed <- lfq$data_long() |>
+    dplyr::filter(!is.na(.data$abundance)) |>
+    dplyr::summarise(observed = list(unique(.data$group_)), .by = "protein_Id")
+  pairs <- list(A_vs_Ctrl = c("A", "Ctrl"), B_vs_Ctrl = c("B", "Ctrl"), A_vs_B = c("A", "B"))
+  one_empty <- groups_observed[lengths(groups_observed$observed) == 2, ]
+  observed_pair <- vapply(one_empty$observed, function(g) names(pairs)[vapply(pairs, setequal, TRUE, g)], "")
+  key <- paste(one_empty$protein_Id, observed_pair)
+  result <- rescue$get_contrasts()
+  refit <- unique(result$protein_Id[result$estimate_type == "lod_imputed"])
+  imputed <- result[paste(result$protein_Id, result$contrast) %in% key & result$protein_Id %in% refit, ]
+  # contrasts lm tests; one it estimates without residual degrees of freedom stays with the refit
+  tested <- lm_result[!is.na(lm_result$p.value), ]
+  imputed <- imputed[paste(imputed$protein_Id, imputed$contrast) %in% paste(tested$protein_Id, tested$contrast), ]
+  expect_gt(nrow(imputed), 5)
+  expect_true(all(imputed$estimate_type == "observed"))
+  reference <- lm_result[
+    match(paste(imputed$protein_Id, imputed$contrast), paste(lm_result$protein_Id, lm_result$contrast)),
+  ]
+  expect_equal(imputed$estimate, reference$estimate, tolerance = 1e-8)
+  expect_equal(imputed$std.error.unmoderated, reference$std.error.unmoderated, tolerance = 1e-8)
+  expect_equal(imputed$df.unmoderated, reference$df.unmoderated)
+})
+
+test_that("a rescued protein's contrast that its observed-data fit cannot test comes from the refit", {
+  lfq <- sim_null_mnar(n_proteins = 300, groups = c("Ctrl", "A", "B"), seed = 2)
+  contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl", A_vs_B = "group_A - group_B")
+  fit <- function(method) {
+    muffle_warnings_matching(suppressMessages(build_contrast_analysis(lfq, "~ group_", contrasts, method)), ".")
+  }
+  lm_result <- fit("lm")$get_contrasts()
+  rescue <- fit("lm_impute")$get_contrasts()
+  # without residual degrees of freedom lm estimates the contrast but cannot test it; the refit borrows the variance
+  untested <- lm_result[!is.na(lm_result$estimate) & is.na(lm_result$p.value), ]
+  rows <- rescue[paste(rescue$protein_Id, rescue$contrast) %in% paste(untested$protein_Id, untested$contrast), ]
+  expect_gt(nrow(rows), 2)
+  expect_false(anyNA(rows$p.value))
+  expect_true(all(rows$estimate_type == "lod_imputed"))
+})
+
+test_that("a contrast between two groups without observations is not estimated", {
+  lfq <- sim_null_mnar(n_proteins = 300, groups = c("Ctrl", "A", "B"), seed = 2)
+  contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl", B_vs_Ctrl = "group_B - group_Ctrl", A_vs_B = "group_A - group_B")
+  groups_observed <- lfq$data_long() |>
+    dplyr::filter(!is.na(.data$abundance)) |>
+    dplyr::summarise(observed = list(unique(.data$group_)), .by = "protein_Id")
+  only_ctrl <- groups_observed$protein_Id[vapply(groups_observed$observed, identical, TRUE, "Ctrl")]
+  expect_gt(length(only_ctrl), 2)
+  for (lod_weight in c("rescue", "detection", "tobit", "posterior")) {
+    facade <- muffle_warnings_matching(
+      suppressMessages(build_contrast_analysis(
+        lfq,
+        "~ group_",
+        contrasts,
+        list(name = "lm_impute", lod_weight = lod_weight)
+      )),
+      "."
+    )
+    result <- facade$get_contrasts()
+    # A and B are both at the LOD: A_vs_B is listed as missing; the contrasts with Ctrl are estimated
+    expect_false(any(result$protein_Id %in% only_ctrl & result$contrast == "A_vs_B"), label = lod_weight)
+    expect_true(all(only_ctrl %in% result$protein_Id[result$contrast == "A_vs_Ctrl"]), label = lod_weight)
+    missing <- facade$get_missing()
+    expect_true(all(only_ctrl %in% missing$protein_Id[missing$contrast == "A_vs_B"]), label = lod_weight)
   }
 })
 

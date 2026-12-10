@@ -131,6 +131,67 @@
   result
 }
 
+#' Set to NA the contrasts of a refitted model that no observed response enters
+#'
+#' Such a contrast compares only values the refit entered, e.g. two groups without observations, both at the LOD:
+#' it carries no information and is not estimated, as a contrast of coefficients the fit lacks. The `avg_` rows
+#' (average abundances) stay.
+#' @param result contrast table of one model, or a failure marker
+#' @param m fitted model; a refit has the attribute `imputed_rows`, the rows it entered
+#' @param linfct contrast weights on its coefficients
+#' @noRd
+.na_unobserved_contrasts <- function(result, m, linfct) {
+  imputed_rows <- attr(m, "imputed_rows")
+  if (!is.data.frame(result) || !any(imputed_rows)) {
+    return(result)
+  }
+  design <- stats::model.matrix(stats::terms(m), m$model)
+  root_weight <- sqrt(stats::weights(m) %||% rep(1, nrow(design)))
+  # change of the coefficients per unit change of each observed response
+  shift <- qr.coef(qr(root_weight * design), diag(root_weight, nrow(design))[, !imputed_rows, drop = FALSE])
+  shift[is.na(shift)] <- 0
+  in_model <- intersect(colnames(linfct), rownames(shift))
+  sensitivity <- linfct[, in_model, drop = FALSE] %*% shift[in_model, , drop = FALSE]
+  unobserved <- rownames(linfct)[rowSums(!.is_zero(sensitivity)) == 0 & !startsWith(rownames(linfct), "avg_")]
+  result[result$lhs %in% unobserved, c("estimate", "std.error", "statistic", "p.value", "conf.low", "conf.high")] <- NA
+  result
+}
+
+#' Take the contrasts a rescued model's observed-data fit estimates from that fit
+#'
+#' A rescue refit enters the LOD and borrows its variance only for the contrasts that need it: the rows the protein's
+#' fit to its observed values estimates and tests come from that fit, with its own residual variance and degrees of
+#' freedom and no LOD variance. `from_refit` marks the rows that stay with the refit. The observed-data fit lacks the
+#' levels without observations, so its coefficients differ from the refit's and it gets its own linear functions, as
+#' in `lm`.
+#' @param result contrast table of one model, or a failure marker
+#' @param m fitted model; a rescue refit has the attribute `observed_fit`
+#' @param contrastfun function computing the contrasts of one fit
+#' @param linfct_of function returning the linear functions of a fit
+#' @noRd
+.with_observed_fit_contrasts <- function(result, m, contrastfun, linfct_of) {
+  if (!is.data.frame(result)) {
+    return(result)
+  }
+  result$from_refit <- TRUE
+  observed_fit <- attr(m, "observed_fit")
+  if (is.null(observed_fit)) {
+    return(result)
+  }
+  observed <- contrastfun(observed_fit, linfct_of(observed_fit))
+  # an observed-data fit with one level has no contrasts
+  if (nrow(observed) == 0L) {
+    return(result)
+  }
+  observed <- observed[match(result$lhs, observed$lhs), ]
+  # a contrast the observed-data fit estimates but cannot test (no residual degrees of freedom) stays with the refit
+  use <- !is.na(observed$p.value)
+  observed$lod.variance <- 0
+  observed$from_refit <- FALSE
+  result[use, ] <- observed[use, colnames(result)]
+  result
+}
+
 #' Select standard Wald contrast columns or retain all diagnostics
 #' @param contrast_result computed contrast table
 #' @param all retain all diagnostic columns
@@ -266,7 +327,11 @@ Contrasts <- R6::R6Class(
         linfct <- self$get_linfct(global = FALSE)
         contrastfun <- self$contrastfun
         if ("imputed" %in% colnames(self$models)) {
-          contrastfun <- function(m, linfct) .with_lod_variance(self$contrastfun(m, linfct), m, linfct)
+          linfct_of <- function(fit) .linfct_partial_model(fit, self$contrasts, avg = TRUE)
+          contrastfun <- function(m, linfct) {
+            result <- .na_unobserved_contrasts(.with_lod_variance(self$contrastfun(m, linfct), m, linfct), m, linfct)
+            .with_observed_fit_contrasts(result, m, self$contrastfun, linfct_of)
+          }
         }
         contrast_result <- .contrasts_linfct(
           self$models,
@@ -300,8 +365,17 @@ Contrasts <- R6::R6Class(
             by = self$feature_id,
             relationship = "many-to-one"
           )
-          estimate_type <- ifelse(contrast_result$imputed %in% TRUE, "lod_imputed", "observed")
+          # rows of a rescued protein that its observed-data fit estimates come from that fit
+          from_refit <- contrast_result$from_refit %in% TRUE
+          estimate_type <- ifelse(contrast_result$imputed %in% TRUE & from_refit, "lod_imputed", "observed")
+          if ("sigma_borrowed" %in% colnames(contrast_result)) {
+            contrast_result$sigma_borrowed <- contrast_result$sigma_borrowed & from_refit
+          }
+          if ("lod_weight_sum" %in% colnames(contrast_result)) {
+            contrast_result$lod_weight_sum[!from_refit] <- 0
+          }
           contrast_result$imputed <- NULL
+          contrast_result$from_refit <- NULL
         }
         self$contrast_result <- .stamp_model_identity(contrast_result, self$model_name, estimate_type)
       }
