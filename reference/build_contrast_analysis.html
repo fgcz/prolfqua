@@ -19,7 +19,7 @@ columns and can be compared or combined."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -206,10 +206,12 @@ median covariance matrix</p></dd>
 <dt><code>lod_weight</code></dt>
 <dd><p><code>lm_impute</code>: weight P and value of each missing value.
 <code>"rescue"</code> (default) enters them at the LOD only for proteins whose fit on the observed values fails,
-usually because a group has none, with P = 1, in every missing cell of that protein.
+usually because a group has none, with P = 1, in every missing cell of that protein. The refit serves only
+the contrasts with such a group; the others come from the fit on the observed values, as in <code>lm</code>.
 <code>"rescue_empty"</code> refits the same proteins but enters the LOD only in the groups (for interaction terms,
 the level combinations) without observations; missing values of observed groups are left out, and a protein
-rescued only for too few residual degrees of freedom keeps its observations and the borrowed variance.
+rescued only for too few residual degrees of freedom keeps its observations and the borrowed variance; its
+contrasts come from the refit or the fit on the observed values as for <code>"rescue"</code>.
 <code>"detection"</code> enters them at the LOD for every protein with
 missing values, P from a logistic curve of missingness on the value of the protein's fit to its observed
 values at the missing cell (in <code>~ group_</code> the observed mean of the cell's group); a cell in a group

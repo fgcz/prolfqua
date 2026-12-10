@@ -250,12 +250,10 @@ comparison$coverage()
 #> 2 lm_impute                  5
 conflicts <- comparison$conflicts()
 conflicts[conflicts$coverage_conflict | conflicts$significance_conflict, ]
-#> # A tibble: 1 × 10
-#>   protein_Id  contrast     up  down not_significant not_tested not_estimated
-#>   <chr>       <chr>     <int> <int>           <int>      <int>         <int>
-#> 1 EnbuYk~7811 B_vs_Ctrl     2     0               1          0             0
-#> # ℹ 3 more variables: sign_conflict <lgl>, significance_conflict <lgl>,
-#> #   coverage_conflict <lgl>
+#> # A tibble: 0 × 10
+#> # ℹ 10 variables: protein_Id <chr>, contrast <chr>, up <int>, down <int>,
+#> #   not_significant <int>, not_tested <int>, not_estimated <int>,
+#> #   sign_conflict <lgl>, significance_conflict <lgl>, coverage_conflict <lgl>
 head(comparison$pairs("lm", columns = c("effect", "p.value")))
 #> # A tibble: 6 × 2
 #>   protein_Id  contrast 

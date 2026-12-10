@@ -35,6 +35,7 @@ in the calibration simulation.
 | weight in the standard errors | 1 | 1 | $`P_{ij}`$ | $`P_{ij}`$ | $`P_{ij}`$ | information $`f_{ij}`$ |
 | residual variance $`\tilde\sigma_i^2`$ | borrowed from the other proteins | borrowed | refit residuals, missing rows weighted by $`P_{ij}`$ | as `"detection"` | as `"detection"` | observed residuals only |
 | LOD term $`\tau_i^2 \mathbf a_i \mathbf a_i^\top`$ | yes | yes | on the LOD’s share $`1 / (N_{ig} + 1)`$ of each value | as `"detection"` | no | no |
+| contrasts the observed-data fit tests | from that fit, as in `lm` | from that fit, as in `lm` | from the refit | from the refit | from the refit | from the refit |
 
 From one mode to the next:
 
@@ -190,8 +191,12 @@ rows), so their covariance gains a term:
 ```
 
 A contrast of an empty group against a complete one gains $`\tau_i^2`$;
-a contrast of two groups without LOD rows, or of two groups that are
-both entirely at the LOD, gains nothing.
+a contrast of two groups without LOD rows gains nothing. A contrast that
+no observed value enters,
+$`\mathbf c^\top (\mathbf D_i^\top \mathbf W_i \mathbf D_i)^{-1} \mathbf D_{O_i}^\top \mathbf W_{O_i} = \mathbf 0`$
+with $`\mathbf D_{O_i}`$ and $`\mathbf W_{O_i}`$ the rows of the
+observed values, compares entered values only, e.g. two groups both
+entirely at the LOD: it is not estimated, and `get_missing()` lists it.
 
 Contrasts $`\mathbf c^\top \tilde{\boldsymbol\beta}_i`$ are tested as
 for `lm`: limma’s empirical Bayes moderation squeezes the variances
@@ -212,8 +217,12 @@ P_{ij} = 1, \qquad v_{ij} = \text{LOD},
 ```
 
 while observed values stay as they are, also below the LOD. The variance
-is always borrowed as above. All other proteins keep their observed-data
-fit, so their missing values are left out.
+is always borrowed as above. The refit serves only the contrasts that
+need it: a contrast the protein’s observed-data fit estimates and tests,
+e.g. between two observed groups with residual degrees of freedom, comes
+from that fit, with $`\hat\sigma_i`$ and its degrees of freedom, as in
+`lm`. All other proteins keep their observed-data fit, so their missing
+values are left out.
 
 ## The detection curve
 
@@ -527,6 +536,25 @@ scored are left out. The prolfquabenchmark article [Score
 history](https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html)
 shows for each change how the true positives and the false discovery
 proportion at an FDR of 5%, 10% and 25% moved.
+
+### 1.33.0: rescued proteins keep their observed contrasts; contrasts without observed values
+
+`lm_impute` with `"rescue"` and `"rescue_empty"`, `hurdle_nested`,
+`rfit_impute`: contrasts of a rescued protein. Every `lm_impute` mode,
+`hurdle_nested` and `rfit_impute`: contrasts without observed values.
+
+- Contrasts of a rescued protein that its observed-data fit estimates
+  and tests: before, $`\mathbf c^\top \tilde{\boldsymbol\beta}_i`$ from
+  the refit with every missing value at the LOD and $`\tilde\sigma_i`$
+  borrowed, moderated to the prior $`s_0^2`$ on $`d_0`$ degrees of
+  freedom; now $`\mathbf c^\top \hat{\boldsymbol\beta}_i`$ of the
+  observed-data fit with $`\hat\sigma_i`$ on $`n_i - p`$ degrees of
+  freedom, as in `lm`. Contrasts with a group without observations, and
+  those the observed-data fit cannot test, still come from the refit
+- Contrasts that no observed value enters,
+  $`\mathbf c^\top (\mathbf D_i^\top \mathbf W_i \mathbf D_i)^{-1} \mathbf D_{O_i}^\top \mathbf W_{O_i} = \mathbf 0`$:
+  before, reported with estimate 0 (two groups both at the LOD); now not
+  estimated, and `get_missing()` lists them
 
 ### 1.32.0: the detection value
 

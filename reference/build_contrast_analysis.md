@@ -155,16 +155,19 @@ Reproduction code and environment details are in
   `lm_impute`: weight P and value of each missing value. `"rescue"`
   (default) enters them at the LOD only for proteins whose fit on the
   observed values fails, usually because a group has none, with P = 1,
-  in every missing cell of that protein. `"rescue_empty"` refits the
-  same proteins but enters the LOD only in the groups (for interaction
-  terms, the level combinations) without observations; missing values of
-  observed groups are left out, and a protein rescued only for too few
-  residual degrees of freedom keeps its observations and the borrowed
-  variance. `"detection"` enters them at the LOD for every protein with
-  missing values, P from a logistic curve of missingness on the value of
-  the protein's fit to its observed values at the missing cell (in
-  `~ group_` the observed mean of the cell's group); a cell in a group
-  without observations gets P = 1. P counts only missingness that
+  in every missing cell of that protein. The refit serves only the
+  contrasts with such a group; the others come from the fit on the
+  observed values, as in `lm`. `"rescue_empty"` refits the same proteins
+  but enters the LOD only in the groups (for interaction terms, the
+  level combinations) without observations; missing values of observed
+  groups are left out, and a protein rescued only for too few residual
+  degrees of freedom keeps its observations and the borrowed variance;
+  its contrasts come from the refit or the fit on the observed values as
+  for `"rescue"`. `"detection"` enters them at the LOD for every protein
+  with missing values, P from a logistic curve of missingness on the
+  value of the protein's fit to its observed values at the missing cell
+  (in `~ group_` the observed mean of the cell's group); a cell in a
+  group without observations gets P = 1. P counts only missingness that
   depends on intensity: p0, the missing rate of the cells in the top
   quarter of these values, is taken as random loss and P becomes
   `max(0, (P - p0) / (1 - p0))`. `"detection_p0_sample"` takes p0 per

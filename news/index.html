@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,19 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.33.0" id="prolfqua-1330">prolfqua 1.33.0<a class="anchor" aria-label="anchor" href="#prolfqua-1330"></a></h2>
+<div class="section level3">
+<h3 id="behaviour-changes-1-33-0">Behaviour changes<a class="anchor" aria-label="anchor" href="#behaviour-changes-1-33-0"></a></h3>
+<ul><li>
+<code>lm_impute</code> with <code>lod_weight = "rescue"</code> or <code>"rescue_empty"</code>, <code>hurdle_nested</code> and <code>rfit_impute</code>: a rescued protein’s contrasts that its fit to the observed values estimates and tests come from that fit, with its own residual variance and degrees of freedom, as in <code>lm</code>; only the contrasts with a group without observations, and those the observed-data fit cannot test, come from the LOD refit with the borrowed variance. Before, all its contrasts came from the refit, with every missing value at the LOD. prolfquabenchmark, spike-in datasets, <code>prolfqua_lm_impute</code> at an FDR of 5%: true positives 5092 to 5248 at a false discovery proportion of 2.8% and 2.9%; IonStar_FragPipe_protein 1311 to 1414 (false positives 25 and 26).</li>
+<li>Every <code>lm_impute</code> mode, <code>hurdle_nested</code> and <code>rfit_impute</code>: a contrast that no observed value enters, e.g. of two groups both without observations and both at the LOD, is not estimated and <code>get_missing()</code> lists it; before, it was reported with estimate 0. <code>lm_impute</code> drops these rows as <code>lm</code> does. prolfquabenchmark, spike-in datasets: 2150 fewer contrasts, pAUC_10 of every <code>lm_impute</code> mode 2.3 to 2.5 points higher.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-33-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-33-0"></a></h3>
+<ul><li>“Changes by version” of the <code>lm_impute</code> vignette (<code>LMImputeModels</code>) has the subsection for 1.33.0 (<code>#change-1-33-0</code>); its mode table has a row for the contrasts the observed-data fit tests.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.32.4" id="prolfqua-1324">prolfqua 1.32.4<a class="anchor" aria-label="anchor" href="#prolfqua-1324"></a></h2>
 <div class="section level3">

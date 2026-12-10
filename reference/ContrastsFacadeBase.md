@@ -27,9 +27,9 @@ lists:
 - set `self$model` to the fitted model and `self$contrast` to the
   contrast object the facade delegates to (e.g. `ContrastsModerated`)
 
-The limma family, `lm`, `deqms` and `deqms_voom` additionally set
-`self$.drop_na_diff <- TRUE` to drop rows whose fold change could not be
-estimated; `get_missing()` lists them.
+The limma family, `lm`, `lm_impute`, `deqms` and `deqms_voom`
+additionally set `self$.drop_na_diff <- TRUE` to drop rows whose fold
+change could not be estimated; `get_missing()` lists them.
 
 ## Value
 

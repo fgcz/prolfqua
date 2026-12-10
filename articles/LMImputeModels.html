@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -249,6 +249,17 @@ of each value</td>
 <td>no</td>
 <td>no</td>
 </tr>
+<tr class="even">
+<td>contrasts the observed-data fit tests</td>
+<td>from that fit, as in <code>lm</code>
+</td>
+<td>from that fit, as in <code>lm</code>
+</td>
+<td>from the refit</td>
+<td>from the refit</td>
+<td>from the refit</td>
+<td>from the refit</td>
+</tr>
 </tbody>
 </table>
 <p>From one mode to the next:</p>
@@ -477,8 +488,16 @@ a term:</p>
 </annotation></semantics></math></p>
 <p>A contrast of an empty group against a complete one gains
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>τ</mi><mi>i</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\tau_i^2</annotation></semantics></math>;
-a contrast of two groups without LOD rows, or of two groups that are
-both entirely at the LOD, gains nothing.</p>
+a contrast of two groups without LOD rows gains nothing. A contrast that
+no observed value enters,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐜</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><msubsup><mi>𝐃</mi><mi>i</mi><mi>⊤</mi></msubsup><msub><mi>𝐖</mi><mi>i</mi></msub><msub><mi>𝐃</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msubsup><mi>𝐃</mi><msub><mi>O</mi><mi>i</mi></msub><mi>⊤</mi></msubsup><msub><mi>𝐖</mi><msub><mi>O</mi><mi>i</mi></msub></msub><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf c^\top (\mathbf D_i^\top \mathbf W_i \mathbf D_i)^{-1} \mathbf D_{O_i}^\top \mathbf W_{O_i} = \mathbf 0</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐃</mi><msub><mi>O</mi><mi>i</mi></msub></msub><annotation encoding="application/x-tex">\mathbf D_{O_i}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐖</mi><msub><mi>O</mi><mi>i</mi></msub></msub><annotation encoding="application/x-tex">\mathbf W_{O_i}</annotation></semantics></math>
+the rows of the observed values, compares entered values only, e.g. two
+groups both entirely at the LOD: it is not estimated, and
+<code>get_missing()</code> lists it.</p>
 <p>Contrasts
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐜</mi><mi>⊤</mi></msup><msub><mover><mi>𝛃</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf c^\top \tilde{\boldsymbol\beta}_i</annotation></semantics></math>
 are tested as for <code>lm</code>: limma’s empirical Bayes moderation
@@ -506,8 +525,13 @@ in place of
 P_{ij} = 1, \qquad v_{ij} = \text{LOD},
 </annotation></semantics></math></p>
 <p>while observed values stay as they are, also below the LOD. The
-variance is always borrowed as above. All other proteins keep their
-observed-data fit, so their missing values are left out.</p>
+variance is always borrowed as above. The refit serves only the
+contrasts that need it: a contrast the protein’s observed-data fit
+estimates and tests, e.g. between two observed groups with residual
+degrees of freedom, comes from that fit, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\hat\sigma_i</annotation></semantics></math>
+and its degrees of freedom, as in <code>lm</code>. All other proteins
+keep their observed-data fit, so their missing values are left out.</p>
 </div>
 <div class="section level2">
 <h2 id="the-detection-curve">The detection curve<a class="anchor" aria-label="anchor" href="#the-detection-curve"></a>
@@ -911,6 +935,40 @@ not run (<code>"rescue_empty"</code>, 1.29.0) and changes to output that
 is not scored are left out. The prolfquabenchmark article <a href="https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html" class="external-link">Score
 history</a> shows for each change how the true positives and the false
 discovery proportion at an FDR of 5%, 10% and 25% moved.</p>
+<div class="section level3">
+<h3 id="change-1-33-0">1.33.0: rescued proteins keep their observed contrasts; contrasts
+without observed values<a class="anchor" aria-label="anchor" href="#change-1-33-0"></a>
+</h3>
+<p><code>lm_impute</code> with <code>"rescue"</code> and
+<code>"rescue_empty"</code>, <code>hurdle_nested</code>,
+<code>rfit_impute</code>: contrasts of a rescued protein. Every
+<code>lm_impute</code> mode, <code>hurdle_nested</code> and
+<code>rfit_impute</code>: contrasts without observed values.</p>
+<ul>
+<li>Contrasts of a rescued protein that its observed-data fit estimates
+and tests: before,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐜</mi><mi>⊤</mi></msup><msub><mover><mi>𝛃</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf c^\top \tilde{\boldsymbol\beta}_i</annotation></semantics></math>
+from the refit with every missing value at the LOD and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\tilde\sigma_i</annotation></semantics></math>
+borrowed, moderated to the prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_0^2</annotation></semantics></math>
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>0</mn></msub><annotation encoding="application/x-tex">d_0</annotation></semantics></math>
+degrees of freedom; now
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐜</mi><mi>⊤</mi></msup><msub><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf c^\top \hat{\boldsymbol\beta}_i</annotation></semantics></math>
+of the observed-data fit with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\hat\sigma_i</annotation></semantics></math>
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">n_i - p</annotation></semantics></math>
+degrees of freedom, as in <code>lm</code>. Contrasts with a group
+without observations, and those the observed-data fit cannot test, still
+come from the refit</li>
+<li>Contrasts that no observed value enters,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐜</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><msubsup><mi>𝐃</mi><mi>i</mi><mi>⊤</mi></msubsup><msub><mi>𝐖</mi><mi>i</mi></msub><msub><mi>𝐃</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msubsup><mi>𝐃</mi><msub><mi>O</mi><mi>i</mi></msub><mi>⊤</mi></msubsup><msub><mi>𝐖</mi><msub><mi>O</mi><mi>i</mi></msub></msub><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf c^\top (\mathbf D_i^\top \mathbf W_i \mathbf D_i)^{-1} \mathbf D_{O_i}^\top \mathbf W_{O_i} = \mathbf 0</annotation></semantics></math>:
+before, reported with estimate 0 (two groups both at the LOD); now not
+estimated, and <code>get_missing()</code> lists them</li>
+</ul>
+</div>
 <div class="section level3">
 <h3 id="change-1-32-0">1.32.0: the detection value<a class="anchor" aria-label="anchor" href="#change-1-32-0"></a>
 </h3>

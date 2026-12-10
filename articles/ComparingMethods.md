@@ -182,7 +182,8 @@ comparison$coverage() |>
 |:---|---:|
 | (none) | 102 |
 | lmer_nested | 56 |
-| lm, rlm, rfit, limma, limma_voom, deqms, deqms_voom, rfit_impute, lmer_nested, ropeca_nested, ropecaV2_nested | 2 |
+| lm, rlm, rfit, limma, limma_voom, deqms, deqms_voom, lm_impute, rfit_impute, lmer_nested, ropeca_nested, ropecaV2_nested, hurdle_nested | 1 |
+| lm, rlm, rfit, limma, limma_voom, deqms, deqms_voom, rfit_impute, lmer_nested, ropeca_nested, ropecaV2_nested | 1 |
 
 Protein and contrast pairs, by the methods that do not estimate them.
 
@@ -376,6 +377,9 @@ aligned |>
   theme_bw()
 ```
 
+    ## Warning: Removed 1 row containing missing values or values outside the scale range
+    ## (`geom_point()`).
+
 ![Volcano plots of the intensity methods, both contrasts, coloured by
 the status at FDR 0.1. Pairs without a p-value are not
 shown.](ComparingMethods_files/figure-html/volcano-1.png)
@@ -504,10 +508,8 @@ intensity_aligned |>
 | K5kb92~4717 | A_vs_Ctrl | hurdle_nested | lod_imputed | -0.429 | 0.675 | 0.950 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | limpa | observed | 0.000 | 1.000 | 1.000 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | limpa_nested | observed | 0.000 | 1.000 | 1.000 | not significant |
-| K5kb92~4717 | B_vs_Ctrl | lm_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | limma_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | limma_voom_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
-| K5kb92~4717 | B_vs_Ctrl | hurdle_nested | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
 
 Estimates of the pairs lm cannot estimate. estimate_type lod_imputed:
 the missing group set to the limit of detection.
@@ -611,13 +613,14 @@ analyses$hurdle_nested$get_contrasts() |>
   dplyr::count(contrast, hurdle_components, name = "pairs")
 ```
 
-    ## # A tibble: 4 × 3
+    ## # A tibble: 5 × 3
     ##   contrast  hurdle_components pairs
     ##   <chr>     <chr>             <int>
     ## 1 A_vs_Ctrl both                 65
     ## 2 A_vs_Ctrl intensity            15
-    ## 3 B_vs_Ctrl both                 65
-    ## 4 B_vs_Ctrl intensity            15
+    ## 3 B_vs_Ctrl both                 64
+    ## 4 B_vs_Ctrl detection             1
+    ## 5 B_vs_Ctrl intensity            15
 
 ## Session Info
 
@@ -646,7 +649,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.32.4
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.33.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

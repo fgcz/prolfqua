@@ -12,8 +12,9 @@ the contrasts and the design, stores a copy of the input, records the parameters
 record (resolve match.arg() choices before calling it), and returns the full model formula string
 set self$model to the fitted model and self$contrast to the contrast object the facade
 delegates to (e.g. ContrastsModerated)
-The limma family, lm, deqms and deqms_voom additionally set self$.drop_na_diff &amp;lt;- TRUE
-to drop rows whose fold change could not be estimated; get_missing() lists them."><meta property="og:description" content="The extension point for new modelling backends. Every method of build_contrast_analysis is a
+The limma family, lm, lm_impute, deqms and deqms_voom additionally set
+self$.drop_na_diff &amp;lt;- TRUE to drop rows whose fold change could not be estimated; get_missing() lists
+them."><meta property="og:description" content="The extension point for new modelling backends. Every method of build_contrast_analysis is a
 facade class that inherits from ContrastsFacadeBase; a package adds a method by writing such a class and
 registering it with register_facade (usually from its .onLoad()). The base class provides
 the uniform API: get_contrasts() (stamped with the method name), get_missing(),
@@ -26,8 +27,9 @@ the contrasts and the design, stores a copy of the input, records the parameters
 record (resolve match.arg() choices before calling it), and returns the full model formula string
 set self$model to the fitted model and self$contrast to the contrast object the facade
 delegates to (e.g. ContrastsModerated)
-The limma family, lm, deqms and deqms_voom additionally set self$.drop_na_diff &amp;lt;- TRUE
-to drop rows whose fold change could not be estimated; get_missing() lists them."></head><body>
+The limma family, lm, lm_impute, deqms and deqms_voom additionally set
+self$.drop_na_diff &amp;lt;- TRUE to drop rows whose fold change could not be estimated; get_missing() lists
+them."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -35,7 +37,7 @@ to drop rows whose fold change could not be estimated; get_missing() lists them.
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.32.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,8 +95,9 @@ the contrasts and the design, stores a copy of the input, records the parameters
 record (resolve <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code> choices before calling it), and returns the full model formula string</p></li>
 <li><p>set <code>self$model</code> to the fitted model and <code>self$contrast</code> to the contrast object the facade
 delegates to (e.g. <code>ContrastsModerated</code>)</p></li>
-</ul><p>The limma family, <code>lm</code>, <code>deqms</code> and <code>deqms_voom</code> additionally set <code>self$.drop_na_diff &lt;- TRUE</code>
-to drop rows whose fold change could not be estimated; <code>get_missing()</code> lists them.</p>
+</ul><p>The limma family, <code>lm</code>, <code>lm_impute</code>, <code>deqms</code> and <code>deqms_voom</code> additionally set
+<code>self$.drop_na_diff &lt;- TRUE</code> to drop rows whose fold change could not be estimated; <code>get_missing()</code> lists
+them.</p>
     </div>
 
 
