@@ -340,8 +340,10 @@ build_model_impute <- function(
   cells$p_missing <- 1
   cells$p_missing[cells$predictable] <- pmax(0, (p - predicted$p0) / (1 - predicted$p0))
   if (lod_weight == "tobit") {
+    # a feature without a residual SD, or with none left (a constant response), has no truncated normal of its own
+    usable <- function(s) is.finite(s) & s > 0
     sigma <- predicted$sigma
-    sigma[!is.finite(sigma)] <- stats::median(observation_sd[is.finite(observation_sd)])
+    sigma[!usable(sigma)] <- stats::median(observation_sd[usable(observation_sd)])
     cells$value[cells$predictable] <- .tobit_value(fit, predicted, sigma)
     cells$lod_share[cells$predictable] <- 0
   } else {

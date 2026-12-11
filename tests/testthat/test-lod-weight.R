@@ -108,6 +108,22 @@ test_that("tobit values follow each sample's detection threshold, the detection 
   expect_equal(groups$lod_share, 1 / (groups$n_observed + 1))
 })
 
+test_that("tobit: a feature without residual variance gets its missing values from the median residual SD", {
+  # median polish gives a protein the same value in every sample when its peptides are observed in disjoint samples;
+  # its lm then has a residual SD of exactly 0
+  sim <- sim_lfq_data(n_proteins = 200, with_missing = FALSE, seed = 1)
+  sim$data$abundance[sim$data$abundance < stats::quantile(sim$data$abundance, 0.2)] <- NA
+  # above the detection threshold, where a zero SD put the truncated-normal mean at NaN
+  constant <- sim$data$protein_Id == sim$data$protein_Id[1]
+  sim$data$abundance[constant] <- 30
+  sim$data$abundance[constant & !duplicated(sim$data[c("protein_Id", "group_")])] <- NA
+  lfq <- LFQData$new(sim$data, sim$config)
+  model <- .build_model_core(lfq, strategy_lm(paste(lfq$response(), "~ group_")), lfq$feature_id(), "lm")
+  model$model_df$sigma[model$model_df$protein_Id == sim$data$protein_Id[1]] <- 0
+  cells <- .detection_probability(lfq, model$model_df, lod = 14, lod_weight = "tobit", weights = NULL)
+  expect_true(all(is.finite(cells$value)))
+})
+
 test_that("the weighted modes do not change when every observation weight is multiplied by a constant", {
   sim <- sim_lfq_data(n_proteins = 100, weight_missing = 0.5, seed = 1)
   sim$data$w <- withr::with_seed(2, sample(1:5, nrow(sim$data), replace = TRUE))
