@@ -1,3 +1,13 @@
+# prolfqua 1.33.2
+
+## Behaviour changes
+
+- Every `lm_impute` mode, `hurdle_nested` and `rfit_impute`: a protein whose observed values the fit matches exactly, so that its residual standard deviation is 0, borrows the residual variance as a refit with fewer than 2 residual degrees of freedom does (the median of the other fits), and its contrasts are tested; moderated, its variance is the prior. This holds for the fits the refits keep and for the observed-data fit of a rescued protein, from which the contrasts it tests come. Before, their tests were NA, and a rescued protein whose observed values were all equal took these contrasts from the refit. Median polish gives a protein such values when its peptides are seen in samples that share none of them: on the ProteoBench Astral DIA-NN data of prolfquabenchmark, `lm_impute` gave no p-value for 77 of 10707 protein and contrast pairs, `lm_impute` with `"tobit"` for 32. `lm`, `limma` and the other methods still set these tests to NA.
+
+## Documentation
+
+- "Changes by version" of the `lm_impute` vignette (`LMImputeModels`) has the subsection for 1.33.2 (`#change-1-33-2`).
+
 # prolfqua 1.33.1
 
 ## Bug fixes

@@ -174,6 +174,7 @@
     return(result)
   }
   result$from_refit <- TRUE
+  result$observed_sigma_borrowed <- FALSE
   observed_fit <- attr(m, "observed_fit")
   if (is.null(observed_fit)) {
     return(result)
@@ -188,6 +189,8 @@
   use <- !is.na(observed$p.value)
   observed$lod.variance <- 0
   observed$from_refit <- FALSE
+  # an observed-data fit without residual variance borrows it (`.borrow_zero_variance()`)
+  observed$observed_sigma_borrowed <- inherits(observed_fit, "imputed_model")
   result[use, ] <- observed[use, colnames(result)]
   result
 }
@@ -369,13 +372,20 @@ Contrasts <- R6::R6Class(
           from_refit <- contrast_result$from_refit %in% TRUE
           estimate_type <- ifelse(contrast_result$imputed %in% TRUE & from_refit, "lod_imputed", "observed")
           if ("sigma_borrowed" %in% colnames(contrast_result)) {
-            contrast_result$sigma_borrowed <- contrast_result$sigma_borrowed & from_refit
+            # contrasts of a fit that failed carry no observed_sigma_borrowed
+            observed_borrowed <- if (is.null(contrast_result$observed_sigma_borrowed)) {
+              FALSE
+            } else {
+              contrast_result$observed_sigma_borrowed %in% TRUE
+            }
+            contrast_result$sigma_borrowed <- (contrast_result$sigma_borrowed & from_refit) | observed_borrowed
           }
           if ("lod_weight_sum" %in% colnames(contrast_result)) {
             contrast_result$lod_weight_sum[!from_refit] <- 0
           }
           contrast_result$imputed <- NULL
           contrast_result$from_refit <- NULL
+          contrast_result$observed_sigma_borrowed <- NULL
         }
         self$contrast_result <- .stamp_model_identity(contrast_result, self$model_name, estimate_type)
       }

@@ -193,6 +193,7 @@ build_model_impute <- function(
   model <- .build_model_core(lfqdata, model_strategy, lfqdata$feature_id(), model_name)
   lod <- lod %||% MissingHelpers$new(lfqdata)$get_lod()
   lod_spread <- .resolve_lod_spread(lod, lfqdata)
+  observed_df <- model$model_df
 
   if (lod_weight %in% c("rescue", "rescue_empty")) {
     model$model_df <- impute_refit_singular(
@@ -219,6 +220,14 @@ build_model_impute <- function(
       lod_spread = lod_spread
     )
   }
+  model$model_df <- .borrow_zero_variance(
+    model$model_df,
+    observed_df,
+    model_strategy,
+    borrow_method = borrow_method,
+    df_method = df_method,
+    on_misalign = on_misalign
+  )
   .add_model_step(
     model,
     model_strategy,
@@ -612,15 +621,18 @@ build_model_impute <- function(
   }
 
   residual_df <- vapply(refits, function(r) r$n_observed - r$p, numeric(1))
-  borrowed <- if (any(residual_df < 2)) {
+  residual_ss <- vapply(refits, function(r) sum(r$residual_weight * stats::residuals(r$fit)^2), numeric(1))
+  own_sigma <- ifelse(residual_df < 2, NA_real_, sqrt(residual_ss / pmax(residual_df, 1)))
+  # a refit whose observed values have no residual variance borrows it, as one with fewer than 2 residual df
+  observed_mean <- vapply(refits, function(r) mean(r$data[[response]][!r$missing]), numeric(1))
+  sigma_borrowed <- residual_df < 2 | model_strategy$zero_residual_variance(own_sigma, observed_mean)
+  borrowed <- if (any(sigma_borrowed)) {
     compute_borrowed_variance(model_df, method = borrow_method, on_misalign = on_misalign)
   }
   stored <- Map(
-    function(r, df, imputed) {
+    function(r, df, sigma, sigma_borrowed, imputed) {
       cov_unscaled <- .cov_unscaled_information(r$fit, r$information)
-      sigma_borrowed <- df < 2
       if (!sigma_borrowed) {
-        sigma <- sqrt(sum(r$residual_weight * stats::residuals(r$fit)^2) / df)
         vcov <- sigma^2 * cov_unscaled
       } else {
         sigma <- borrowed$sigma
@@ -651,6 +663,8 @@ build_model_impute <- function(
     },
     refits,
     residual_df,
+    own_sigma,
+    sigma_borrowed,
     needs_impute[refit_idx]
   )
   .store_refits(model_df, refit_idx, stored)
@@ -1120,6 +1134,55 @@ impute_refit_singular <- function(
   refits <- Map(refit_one, model_df$data[needs_impute], observed_fits[needs_impute])
   stored <- !vapply(refits, is.null, logical(1))
   .store_refits(model_df, which(needs_impute)[stored], refits[stored])
+}
+
+#' Observed-data fits without residual variance borrow it
+#'
+#' A constant or noiseless response leaves a fit without residual variance, whose tests the contrasts would set to NA;
+#' e.g. median polish gives a protein the same value in every sample whose peptides no other sample shares. Such a fit
+#' borrows the variance as a refit with fewer than 2 residual degrees of freedom: sigma (or vcov) of
+#' `compute_borrowed_variance()` on the observed-data fits, df by `df_method`. This applies to the fits the refits keep
+#' and to the observed-data fit of a rescued feature, from which its contrasts that this fit tests come
+#' (`.with_observed_fit_contrasts()`). The contrasts carry `sigma_borrowed`, so the moderation gives them the prior
+#' variance and leaves them out of the prior.
+#' @inheritParams impute_refit_singular
+#' @param observed_df model_df before the refits, the donors of the borrowed variance
+#' @noRd
+.borrow_zero_variance <- function(model_df, observed_df, model_strategy, borrow_method, df_method, on_misalign) {
+  without_variance <- function(fit) {
+    !is.null(fit) &&
+      !anyNA(stats::coefficients(fit)) &&
+      model_strategy$zero_residual_variance(model_strategy$sigma(fit), mean(stats::fitted(fit)))
+  }
+  is_refit <- vapply(model_df$linear_model, inherits, logical(1), "imputed_model")
+  kept <- model_df$has_model_fit & !(model_df$is_singular %in% TRUE) & !is_refit
+  zero_kept <- which(kept)[vapply(model_df$linear_model[kept], without_variance, logical(1))]
+  observed_fits <- lapply(model_df$linear_model[is_refit], attr, "observed_fit")
+  zero_observed <- which(is_refit)[vapply(observed_fits, without_variance, logical(1))]
+  if (length(zero_kept) + length(zero_observed) == 0L) {
+    return(model_df)
+  }
+  borrowed <- compute_borrowed_variance(observed_df, method = borrow_method, on_misalign = on_misalign)
+  borrow <- function(fit) {
+    coefficients <- names(stats::coefficients(fit))
+    df <- if (df_method == "observed") max(model_strategy$df_residual(fit), 1) else borrowed$df
+    vcov <- if (borrowed$method == "sigma") {
+      borrowed$sigma^2 * .cov_unscaled(fit)
+    } else {
+      borrowed$vcov[coefficients, coefficients, drop = FALSE]
+    }
+    new_imputed_model(fit, vcov, borrowed$sigma, df, n_observed = length(stats::fitted(fit)))
+  }
+  for (i in zero_kept) {
+    model_df$linear_model[[i]] <- borrow(model_df$linear_model[[i]])
+    model_df$sigma[i] <- borrowed$sigma
+    model_df$df.residual[i] <- stats::df.residual(model_df$linear_model[[i]])
+    model_df$sigma_borrowed[i] <- TRUE
+  }
+  for (i in zero_observed) {
+    attr(model_df$linear_model[[i]], "observed_fit") <- borrow(attr(model_df$linear_model[[i]], "observed_fit"))
+  }
+  model_df
 }
 
 #' Features the LOD refits rescue: no fit, a singular fit, or fewer coefficients than the largest fit

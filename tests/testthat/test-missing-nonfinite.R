@@ -129,7 +129,8 @@ md_contrasts_counting_zero_variance <- function(lfq, method) {
 test_that("zero residual variance keeps the difference and sets the test to NA, with one warning", {
   withr::local_options(prolfqua.verbose = FALSE)
   degenerate <- md_degenerate()
-  for (method in c("lm", "rlm", "limma", "deqms", "lm_impute", "limma_impute")) {
+  # lm_impute borrows the variance instead (test-lod-weight.R)
+  for (method in c("lm", "rlm", "limma", "deqms", "limma_impute")) {
     res <- md_contrasts_counting_zero_variance(degenerate$lfq, method)
     expect_gte(res$n_zero, 1L)
     rows <- res$contrasts[res$contrasts$protein_Id %in% c(degenerate$constant, degenerate$noiseless), ]

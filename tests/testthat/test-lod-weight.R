@@ -124,6 +124,41 @@ test_that("tobit: a feature without residual variance gets its missing values fr
   expect_true(all(is.finite(cells$value)))
 })
 
+test_that("every mode tests a protein without residual variance with the borrowed variance", {
+  # median polish gives a protein the same value in every sample whose peptides no other sample shares; the fit to
+  # its observed values then has a residual SD of 0. noiseless: A 22, B and Ctrl 20, one value of B missing (kept
+  # observed-data fit in the rescue modes, refit in the curve modes); constant: 20 in every sample; sparse: A 22, B 20
+  # and two Ctrl 20, the rest missing (1 residual df: rescued, its contrasts from its observed-data fit)
+  sim <- sim_lfq_data(n_proteins = 100, with_missing = FALSE, seed = 1)
+  ids <- unique(sim$data$protein_Id)
+  noiseless <- sim$data$protein_Id == ids[1]
+  sim$data$abundance[noiseless] <- ifelse(sim$data$group_[noiseless] == "A", 22, 20)
+  sim$data$abundance[which(noiseless & sim$data$group_ == "B")[1]] <- NA
+  sim$data$abundance[sim$data$protein_Id == ids[2]] <- 20
+  sparse <- which(sim$data$protein_Id == ids[3])
+  sim$data$abundance[sparse] <- NA
+  keep <- c(sparse[sim$data$group_[sparse] == "A"][1], sparse[sim$data$group_[sparse] == "B"][1])
+  sim$data$abundance[keep] <- c(22, 20)
+  sim$data$abundance[sparse[sim$data$group_[sparse] == "Ctrl"][1:2]] <- 20
+  lfq <- LFQData$new(sim$data, sim$config)
+  for (mode in c("rescue", "rescue_empty", "detection", "detection_p0_sample", "tobit", "posterior")) {
+    facade <- lw_fit(lfq, lod_weight = mode)
+    res <- facade$get_contrasts()
+    rows <- res[res$protein_Id %in% ids[1:3], ]
+    expect_true(all(is.finite(rows$p.value)), label = mode)
+    # the detection modes enter the missing B value between the LOD and the group mean: the refit of noiseless has a
+    # residual variance of its own
+    wald <- facade$contrast$get_contrasts(all = TRUE)
+    expect_true(all(wald$sigma_borrowed[wald$protein_Id == ids[2]]), label = mode)
+    if (mode %in% c("rescue", "rescue_empty")) {
+      sparse_rows <- wald[wald$protein_Id == ids[3], ]
+      expect_true(all(sparse_rows$sigma_borrowed & sparse_rows$estimate_type == "observed"), label = mode)
+    }
+    avc <- rows[rows$protein_Id == ids[1] & rows$contrast == "AvC", ]
+    expect_lt(avc$p.value, 0.05, label = mode)
+  }
+})
+
 test_that("the weighted modes do not change when every observation weight is multiplied by a constant", {
   sim <- sim_lfq_data(n_proteins = 100, weight_missing = 0.5, seed = 1)
   sim$data$w <- withr::with_seed(2, sample(1:5, nrow(sim$data), replace = TRUE))
