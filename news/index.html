@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,17 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.33.3" id="prolfqua-1333">prolfqua 1.33.3<a class="anchor" aria-label="anchor" href="#prolfqua-1333"></a></h2>
+<div class="section level3">
+<h3 id="behaviour-changes-1-33-3">Behaviour changes<a class="anchor" aria-label="anchor" href="#behaviour-changes-1-33-3"></a></h3>
+<ul><li>Median polish aggregation (<code>get_aggregator("medpolish")</code>, also inside <code>hurdle_nested</code>) leaves out the peptides observed in one sample only, unless the protein is observed in one sample only. Such a peptide says nothing about how the samples differ, but its residual of 0 pulled its sample towards the protein’s overall level, and a sample with only such peptides got that level whatever its peptides; now that sample has no protein value, a missing value for the models. The per-sample peptide count counts the peptides the polish used. On the ProteoBench Astral DIA-NN data of prolfquabenchmark, 1031 of 10707 proteins had a sample that shares no peptide with another sample.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-33-3">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-33-3"></a></h3>
+<ul><li>“Changes by version” of the <code>lm_impute</code> vignette (<code>LMImputeModels</code>) has the subsection for 1.33.3 (<code>#change-1-33-3</code>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.33.2" id="prolfqua-1332">prolfqua 1.33.2<a class="anchor" aria-label="anchor" href="#prolfqua-1332"></a></h2>
 <div class="section level3">

@@ -160,9 +160,9 @@ results_protein_2f <- bind_rows(
     ## Warning: moderated_p_deqms_long: condition messages in 3/3 groups.
     ## contrast=T_C_gv_WT (pseudoinverse used at 1; neighborhood radius 1; reciprocal
     ## condition number 5.0323e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;
-    ## neighborhood radius 1; reciprocal condition number 6.1387e-18);
+    ## neighborhood radius 1; reciprocal condition number 5.2128e-17);
     ## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal
-    ## condition number 5.0323e-17)
+    ## condition number 5.2128e-17)
 
 ``` r
 results_protein_2f |>
@@ -274,16 +274,16 @@ results_protein_2f |>
     ## # A tibble: 90 × 7
     ##    model_name estimate_type contrast  protein_Id  estimate  p.value      FDR
     ##    <chr>      <chr>         <chr>     <chr>          <dbl>    <dbl>    <dbl>
-    ##  1 deqms      observed      T_C_gv_KO cvtsFj~1275     5.62 5.06e-10 3.99e- 8
-    ##  2 deqms      observed      T_C_gv_KO iNABOG~3268     6.37 1.46e- 9 5.75e- 8
-    ##  3 deqms      observed      T_C_gv_KO qc8ZRR~4628     6.39 2.76e- 9 7.27e- 8
-    ##  4 deqms      observed      T_C_gv_KO BVlhXe~3389     6.35 3.89e- 9 7.68e- 8
-    ##  5 deqms      observed      T_C_gv_KO UNdLx2~5286     4.05 2.26e- 8 3.58e- 7
-    ##  6 deqms      observed      T_C_gv_WT cvtsFj~1275     4.36 6.73e-26 5.25e-24
-    ##  7 deqms      observed      T_C_gv_WT cdZmBp~8368     4.25 8.74e-23 3.41e-21
-    ##  8 deqms      observed      T_C_gv_WT qc8ZRR~4628     4.26 4.90e-21 1.27e-19
-    ##  9 deqms      observed      T_C_gv_WT a4nGHi~7840     3.98 4.60e-20 8.96e-19
-    ## 10 deqms      observed      T_C_gv_WT UNdLx2~5286     3.52 6.63e-19 1.03e-17
+    ##  1 deqms      observed      T_C_gv_KO cvtsFj~1275     5.62 4.58e-10 3.62e- 8
+    ##  2 deqms      observed      T_C_gv_KO iNABOG~3268     6.37 1.32e- 9 5.22e- 8
+    ##  3 deqms      observed      T_C_gv_KO qc8ZRR~4628     6.39 2.52e- 9 6.65e- 8
+    ##  4 deqms      observed      T_C_gv_KO BVlhXe~3389     6.35 4.75e- 9 9.39e- 8
+    ##  5 deqms      observed      T_C_gv_KO UNdLx2~5286     4.05 2.06e- 8 3.25e- 7
+    ##  6 deqms      observed      T_C_gv_WT cvtsFj~1275     4.36 1.92e-26 1.50e-24
+    ##  7 deqms      observed      T_C_gv_WT cdZmBp~8368     4.25 2.89e-23 1.13e-21
+    ##  8 deqms      observed      T_C_gv_WT qc8ZRR~4628     4.26 1.90e-21 4.93e-20
+    ##  9 deqms      observed      T_C_gv_WT a4nGHi~7840     3.98 1.94e-20 3.78e-19
+    ## 10 deqms      observed      T_C_gv_WT UNdLx2~5286     3.52 2.86e-19 4.46e-18
     ## # ℹ 80 more rows
 
 ## Proteins that could not be estimated
@@ -307,9 +307,9 @@ missing_all_2f <- dplyr::bind_rows(
     ## Warning: moderated_p_deqms_long: condition messages in 3/3 groups.
     ## contrast=T_C_gv_WT (pseudoinverse used at 1; neighborhood radius 1; reciprocal
     ## condition number 5.0323e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;
-    ## neighborhood radius 1; reciprocal condition number 6.1387e-18);
+    ## neighborhood radius 1; reciprocal condition number 5.2128e-17);
     ## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal
-    ## condition number 5.0323e-17)
+    ## condition number 5.2128e-17)
 
 ``` r
 missing_all_2f |>
@@ -390,24 +390,24 @@ if (length(lm_missing_proteins_2f) > 0) {
 
 | model_name | estimate_type | protein_Id | contrast | avg_abundance | estimate | FDR | statistic | std.error | df | p.value | conf.low | conf.high | sigma | rescued | significant |
 |:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---|:---|
-| limma_impute | lod_imputed | OL8MSr~2761 | T_C_gv_KO | 13.637 | 0.090 | 0.984 | 0.057 | 1.573 | 72.726 | 0.955 | -3.046 | 3.225 | 1.032 | FALSE | FALSE |
-| lm_impute | observed | OL8MSr~2761 | T_C_gv_KO | 13.579 | 0.166 | 0.948 | 0.132 | 1.259 | 78.743 | 0.895 | -2.339 | 2.672 | 1.028 | FALSE | FALSE |
-| limma_impute | lod_imputed | OL8MSr~2761 | T_C_gv_WT | 14.107 | -0.837 | 0.870 | -0.290 | 2.881 | 72.726 | 0.772 | -6.580 | 4.906 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | OL8MSr~2761 | T_C_gv_WT | 14.107 | -0.837 | 0.702 | -0.659 | 1.271 | 75.778 | 0.512 | -3.368 | 1.694 | 1.033 | TRUE | FALSE |
-| limma_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | 13.872 | -0.927 | 0.793 | -0.534 | 1.734 | 72.726 | 0.595 | -4.383 | 2.530 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | 13.872 | -0.927 | 0.667 | -0.802 | 1.156 | 72.726 | 0.425 | -3.230 | 1.377 | 1.032 | TRUE | FALSE |
-| limma_impute | lod_imputed | jgbMl3~3222 | T_C_gv_KO | 14.087 | 0.795 | 0.806 | 0.506 | 1.573 | 72.726 | 0.615 | -2.340 | 3.931 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | jgbMl3~3222 | T_C_gv_KO | 14.087 | 0.795 | 0.634 | 0.818 | 0.973 | 76.743 | 0.416 | -1.142 | 2.732 | 1.033 | TRUE | FALSE |
-| limma_impute | lod_imputed | jgbMl3~3222 | T_C_gv_WT | 15.631 | -0.057 | 0.981 | -0.037 | 1.573 | 72.726 | 0.971 | -3.193 | 3.078 | 1.032 | FALSE | FALSE |
-| lm_impute | observed | jgbMl3~3222 | T_C_gv_WT | 16.935 | -1.390 | 0.309 | -1.465 | 0.949 | 78.778 | 0.147 | -3.279 | 0.499 | 1.039 | FALSE | FALSE |
-| limma_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 14.859 | -0.853 | 0.686 | -0.826 | 1.032 | 72.726 | 0.411 | -2.910 | 1.204 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 14.859 | -0.853 | 0.667 | -0.826 | 1.032 | 72.726 | 0.411 | -2.910 | 1.204 | 1.032 | TRUE | FALSE |
-| limma_impute | lod_imputed | wn4DUY~0174 | T_C_gv_KO | 16.240 | -2.835 | 0.723 | -0.668 | 4.244 | 72.726 | 0.506 | -11.294 | 5.624 | 1.032 | FALSE | FALSE |
-| lm_impute | observed | wn4DUY~0174 | T_C_gv_KO | 17.942 | 0.567 | 0.821 | 0.489 | 1.159 | 80.743 | 0.626 | -1.739 | 2.873 | 1.037 | FALSE | FALSE |
-| limma_impute | lod_imputed | wn4DUY~0174 | T_C_gv_WT | 14.862 | 2.345 | 0.656 | 0.814 | 2.881 | 72.726 | 0.418 | -3.397 | 8.088 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | wn4DUY~0174 | T_C_gv_WT | 14.862 | 2.345 | 0.266 | 1.631 | 1.438 | 75.778 | 0.107 | -0.518 | 5.209 | 1.033 | TRUE | FALSE |
-| limma_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | 15.551 | 5.181 | 0.729 | 0.735 | 7.044 | 72.726 | 0.464 | -8.860 | 19.221 | 1.032 | TRUE | FALSE |
-| lm_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | 15.551 | 5.181 | 0.333 | 1.588 | 3.263 | 72.726 | 0.117 | -1.323 | 11.684 | 1.032 | TRUE | FALSE |
+| limma_impute | lod_imputed | OL8MSr~2761 | T_C_gv_KO | 13.993 | 0.232 | 0.926 | 0.157 | 1.476 | 88.484 | 0.875 | -2.700 | 3.164 | 1.035 | FALSE | FALSE |
+| lm_impute | observed | OL8MSr~2761 | T_C_gv_KO | 13.579 | 0.166 | 0.937 | 0.132 | 1.263 | 96.240 | 0.895 | -2.341 | 2.674 | 1.031 | FALSE | FALSE |
+| limma_impute | lod_imputed | OL8MSr~2761 | T_C_gv_WT | 14.535 | -0.552 | 0.929 | -0.207 | 2.665 | 88.484 | 0.836 | -5.848 | 4.744 | 1.035 | TRUE | FALSE |
+| lm_impute | lod_imputed | OL8MSr~2761 | T_C_gv_WT | 14.535 | -0.552 | 0.789 | -0.446 | 1.237 | 92.847 | 0.656 | -3.008 | 1.904 | 1.036 | TRUE | FALSE |
+| limma_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | 14.264 | -0.784 | 0.819 | -0.476 | 1.647 | 88.484 | 0.635 | -4.057 | 2.489 | 1.035 | TRUE | FALSE |
+| lm_impute | lod_imputed | OL8MSr~2761 | WT_KO_comp | 14.264 | -0.784 | 0.736 | -0.683 | 1.149 | 88.484 | 0.497 | -3.067 | 1.498 | 1.035 | TRUE | FALSE |
+| limma_impute | lod_imputed | jgbMl3~3222 | T_C_gv_KO | 14.585 | 0.653 | 0.858 | 0.443 | 1.476 | 88.484 | 0.659 | -2.279 | 3.585 | 1.035 | TRUE | FALSE |
+| lm_impute | lod_imputed | jgbMl3~3222 | T_C_gv_KO | 14.585 | 0.653 | 0.712 | 0.682 | 0.957 | 94.240 | 0.497 | -1.247 | 2.553 | 1.036 | TRUE | FALSE |
+| limma_impute | lod_imputed | jgbMl3~3222 | T_C_gv_WT | 15.844 | -0.200 | 0.935 | -0.135 | 1.476 | 88.484 | 0.893 | -3.132 | 2.732 | 1.035 | FALSE | FALSE |
+| lm_impute | observed | jgbMl3~3222 | T_C_gv_WT | 16.935 | -1.390 | 0.309 | -1.463 | 0.950 | 95.847 | 0.147 | -3.277 | 0.496 | 1.041 | FALSE | FALSE |
+| limma_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 15.215 | -0.853 | 0.687 | -0.824 | 1.035 | 88.484 | 0.412 | -2.909 | 1.204 | 1.035 | TRUE | FALSE |
+| lm_impute | lod_imputed | jgbMl3~3222 | WT_KO_comp | 15.215 | -0.853 | 0.673 | -0.824 | 1.035 | 88.484 | 0.412 | -2.909 | 1.204 | 1.035 | TRUE | FALSE |
+| limma_impute | lod_imputed | wn4DUY~0174 | T_C_gv_KO | 16.454 | -2.408 | 0.754 | -0.615 | 3.913 | 88.484 | 0.540 | -10.183 | 5.367 | 1.035 | FALSE | FALSE |
+| lm_impute | observed | wn4DUY~0174 | T_C_gv_KO | 17.942 | 0.567 | 0.822 | 0.488 | 1.161 | 98.240 | 0.626 | -1.738 | 2.872 | 1.039 | FALSE | FALSE |
+| limma_impute | lod_imputed | wn4DUY~0174 | T_C_gv_WT | 15.289 | 2.061 | 0.679 | 0.773 | 2.665 | 88.484 | 0.441 | -3.235 | 7.356 | 1.035 | TRUE | FALSE |
+| lm_impute | lod_imputed | wn4DUY~0174 | T_C_gv_WT | 15.289 | 2.061 | 0.309 | 1.477 | 1.395 | 92.847 | 0.143 | -0.710 | 4.831 | 1.036 | TRUE | FALSE |
+| limma_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | 15.872 | 4.468 | 0.748 | 0.689 | 6.489 | 88.484 | 0.493 | -8.426 | 17.363 | 1.035 | TRUE | FALSE |
+| lm_impute | lod_imputed | wn4DUY~0174 | WT_KO_comp | 15.872 | 4.468 | 0.423 | 1.422 | 3.143 | 88.484 | 0.159 | -1.778 | 10.715 | 1.035 | TRUE | FALSE |
 
 Contrast estimates from lm_impute and limma_impute for proteins that
 plain lm could not estimate
@@ -597,12 +597,12 @@ head(interaction_effect)
     ## #   provenance()
     ##   protein_Id  test  statistic   df1   df2     p.value        FDR
     ##   <chr>       <chr>     <dbl> <dbl> <dbl>       <dbl>      <dbl>
-    ## 1 38wikS~6412 F       0.436       1  19.9 0.517       0.686     
-    ## 2 3OqWqK~1702 F       0.0378      1  18.9 0.848       0.920     
-    ## 3 3psotQ~9012 F       0.00785     1  20.9 0.930       0.968     
-    ## 4 5uBCHn~9941 F      23.2         1  16.9 0.000166    0.000851  
-    ## 5 a4nGHi~7840 F      50.9         1  20.9 0.000000510 0.00000785
-    ## 6 bPqM4p~9458 F       0.100       1  13.9 0.756       0.856
+    ## 1 38wikS~6412 F      0.000107     1  19.8 0.992       0.992     
+    ## 2 3OqWqK~1702 F      0.0378       1  18.8 0.848       0.933     
+    ## 3 3psotQ~9012 F      0.00783      1  20.8 0.930       0.981     
+    ## 4 5uBCHn~9941 F     23.1          1  16.8 0.000169    0.000866  
+    ## 5 a4nGHi~7840 F     50.8          1  20.8 0.000000520 0.00000801
+    ## 6 bPqM4p~9458 F      0.100        1  13.8 0.756       0.869
 
 ``` r
 utils::tail(settings(interaction_effect), 1)$args[[1]]$reference
@@ -618,7 +618,7 @@ c(
 ```
 
     ##    genotype interaction 
-    ##           9          22
+    ##           9          21
 
 Each test has one numerator degree of freedom (`df1`). The residual
 variance is moderated across proteins, as for the contrasts, which adds
@@ -653,7 +653,7 @@ compared <- dplyr::inner_join(interaction_effect, interaction_contrast, by = "pr
 max(abs(compared$p.value.x - compared$p.value.y))
 ```
 
-    ## [1] 4.723999e-14
+    ## [1] 6.095124e-14
 
 ## Remarks
 
@@ -697,7 +697,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.33.2  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.33.3  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

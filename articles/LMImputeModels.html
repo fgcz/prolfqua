@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -935,6 +935,31 @@ not run (<code>"rescue_empty"</code>, 1.29.0) and changes to output that
 is not scored are left out. The prolfquabenchmark article <a href="https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html" class="external-link">Score
 history</a> shows for each change how the true positives and the false
 discovery proportion at an FDR of 5%, 10% and 25% moved.</p>
+<div class="section level3">
+<h3 id="change-1-33-3">1.33.3: median polish without peptides seen in one sample<a class="anchor" aria-label="anchor" href="#change-1-33-3"></a>
+</h3>
+<p>Every method on protein abundances that prolfqua aggregates from
+peptides by median polish, <code>hurdle_nested</code>.</p>
+<ul>
+<li>Before: the median polish of protein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+used every observed peptide. A peptide observed in one sample
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+has residual 0 after the row sweep, which pulls the column effect of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+towards 0, and a sample with only such peptides got the protein’s
+overall level
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\hat\mu_i</annotation></semantics></math>,
+whatever its peptides</li>
+<li>Now: the values of peptides observed in one sample are left out,
+unless protein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+is observed in one sample only; a sample with only such peptides has no
+value of protein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+a missing value for the models</li>
+</ul>
+</div>
 <div class="section level3">
 <h3 id="change-1-33-2">1.33.2: a protein with a residual SD of 0 borrows it<a class="anchor" aria-label="anchor" href="#change-1-33-2"></a>
 </h3>

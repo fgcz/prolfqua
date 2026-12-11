@@ -395,7 +395,7 @@ another), `significance_conflict` (significant in one, tested but not
 significant in another) and `coverage_conflict` (significant in one, not
 estimated by another). The detection models call no pair significant
 here, so with them nearly every pair significant in an intensity method
-would be a significance conflict (42 of 160 pairs). The conflicts are
+would be a significance conflict (43 of 160 pairs). The conflicts are
 therefore counted among the intensity methods only.
 
 ``` r
@@ -409,7 +409,7 @@ conflicts |>
 
 | sign_conflict | significance_conflict | coverage_conflict | pairs |
 |--------------:|----------------------:|------------------:|------:|
-|             0 |                    15 |                16 |   160 |
+|             0 |                    16 |                16 |   160 |
 
 Protein and contrast pairs with each kind of conflict among the
 intensity methods.
@@ -448,25 +448,25 @@ intensity_aligned |>
 
 | method            | down | not significant |  up | not estimated |
 |:------------------|-----:|----------------:|----:|--------------:|
-| lm                |    3 |               8 |   4 |             0 |
-| rlm               |    6 |               6 |   3 |             0 |
-| rfit              |    1 |              12 |   2 |             0 |
-| limma             |    3 |               8 |   4 |             0 |
-| limma_voom        |    2 |              10 |   3 |             0 |
-| deqms             |    2 |              12 |   1 |             0 |
-| deqms_voom        |    3 |               7 |   5 |             0 |
-| limpa             |    4 |               9 |   2 |             0 |
-| limpa_nested      |    4 |               9 |   2 |             0 |
-| lm_impute         |    3 |               8 |   4 |             0 |
-| limma_impute      |    3 |               8 |   4 |             0 |
-| limma_voom_impute |    2 |              10 |   3 |             0 |
-| rfit_impute       |    1 |              12 |   2 |             0 |
-| lmer_nested       |    2 |               4 |   0 |             9 |
-| ropeca_nested     |    0 |              15 |   0 |             0 |
-| ropecaV2_nested   |    5 |               7 |   3 |             0 |
-| hurdle_nested     |    2 |              10 |   3 |             0 |
+| lm                |    3 |               9 |   4 |             0 |
+| rlm               |    6 |               7 |   3 |             0 |
+| rfit              |    1 |              13 |   2 |             0 |
+| limma             |    3 |               9 |   4 |             0 |
+| limma_voom        |    2 |              11 |   3 |             0 |
+| deqms             |    2 |              13 |   1 |             0 |
+| deqms_voom        |    3 |               7 |   6 |             0 |
+| limpa             |    4 |              10 |   2 |             0 |
+| limpa_nested      |    4 |              10 |   2 |             0 |
+| lm_impute         |    3 |               9 |   4 |             0 |
+| limma_impute      |    3 |               9 |   4 |             0 |
+| limma_voom_impute |    2 |              11 |   3 |             0 |
+| rfit_impute       |    1 |              13 |   2 |             0 |
+| lmer_nested       |    2 |               5 |   0 |             9 |
+| ropeca_nested     |    0 |              16 |   0 |             0 |
+| ropecaV2_nested   |    5 |               8 |   3 |             0 |
+| hurdle_nested     |    2 |              11 |   3 |             0 |
 
-Status in each method of the 15 pairs that are significant in some
+Status in each method of the 16 pairs that are significant in some
 intensity methods and tested but not significant in others.
 
 ### Significant in one method, not estimated by another
@@ -503,7 +503,7 @@ intensity_aligned |>
 | K5kb92~4717 | A_vs_Ctrl | limpa | observed | 0.725 | 0.355 | 0.811 | not significant |
 | K5kb92~4717 | A_vs_Ctrl | limpa_nested | observed | 0.725 | 0.355 | 0.811 | not significant |
 | K5kb92~4717 | A_vs_Ctrl | lm_impute | lod_imputed | -0.429 | 0.694 | 0.872 | not significant |
-| K5kb92~4717 | A_vs_Ctrl | limma_impute | lod_imputed | -0.429 | 0.864 | 0.987 | not significant |
+| K5kb92~4717 | A_vs_Ctrl | limma_impute | lod_imputed | -0.429 | 0.865 | 0.987 | not significant |
 | K5kb92~4717 | A_vs_Ctrl | limma_voom_impute | lod_imputed | -0.429 | 0.862 | 0.987 | not significant |
 | K5kb92~4717 | A_vs_Ctrl | hurdle_nested | lod_imputed | -0.429 | 0.675 | 0.950 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | limpa | observed | 0.000 | 1.000 | 1.000 | not significant |
@@ -545,14 +545,14 @@ plain_limma <- dplyr::bind_rows(lapply(colnames(contrast_matrix), function(name)
 head(plain_limma, 3)
 ```
 
-    ##    protein_Id comparison      logFC  AveExpr          t      P.Value  adj.P.Val
-    ## 1 0CubNR~0890  A_vs_Ctrl  1.3576651 27.61037  2.8165657 0.0138665868 0.07824717
-    ## 2 2FL9I1~1644  A_vs_Ctrl  0.3035574 19.08123  0.8740746 0.3970145754 0.78333528
-    ## 3 2kfAGV~9316  A_vs_Ctrl -2.0415325 17.25951 -6.0250420 0.0000329543 0.00075579
-    ##           B
-    ## 1 -3.503336
-    ## 2 -6.420797
-    ## 3  2.505100
+    ##    protein_Id comparison      logFC  AveExpr          t      P.Value
+    ## 1 0CubNR~0890  A_vs_Ctrl  1.3576651 27.61037  2.8164416 1.386781e-02
+    ## 2 2FL9I1~1644  A_vs_Ctrl  0.3035574 19.08123  0.8739208 3.970926e-01
+    ## 3 2kfAGV~9316  A_vs_Ctrl -2.0415325 17.25951 -6.0238984 3.299087e-05
+    ##      adj.P.Val         B
+    ## 1 0.0782540774 -3.503293
+    ## 2 0.7833747772 -6.420726
+    ## 3 0.0007570207  2.503962
 
 ``` r
 limma_columns <- ContrastConfiguration$new(
@@ -588,7 +588,7 @@ limma_conflicts <- limma_comparison$conflicts()
 ```
 
 Without weights, prolfqua’s `limma` reproduces plain limma: the largest
-difference is 1e-14 in the effect and 1e-13 in the p-value, and neither
+difference is 1e-14 in the effect and 3e-14 in the p-value, and neither
 estimates the 2 pairs of proteins without observations in a group (plain
 limma warns about them and returns NA). By default prolfqua weights each
 protein intensity by the number of peptides behind it (`nr_children`);
@@ -649,7 +649,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.33.2
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.33.3
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          

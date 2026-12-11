@@ -538,6 +538,21 @@ history](https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.ht
 shows for each change how the true positives and the false discovery
 proportion at an FDR of 5%, 10% and 25% moved.
 
+### 1.33.3: median polish without peptides seen in one sample
+
+Every method on protein abundances that prolfqua aggregates from
+peptides by median polish, `hurdle_nested`.
+
+- Before: the median polish of protein $`i`$ used every observed
+  peptide. A peptide observed in one sample $`j`$ has residual 0 after
+  the row sweep, which pulls the column effect of $`j`$ towards 0, and a
+  sample with only such peptides got the protein’s overall level
+  $`\hat\mu_i`$, whatever its peptides
+- Now: the values of peptides observed in one sample are left out,
+  unless protein $`i`$ is observed in one sample only; a sample with
+  only such peptides has no value of protein $`i`$, a missing value for
+  the models
+
 ### 1.33.2: a protein with a residual SD of 0 borrows it
 
 Every `lm_impute` mode, `hurdle_nested`, `rfit_impute`.

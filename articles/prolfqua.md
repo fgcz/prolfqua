@@ -172,12 +172,12 @@ head(res[, c("protein_Id", "contrast", "estimate", "p.value", "FDR")])
 #> # A tibble: 6 × 5
 #>   protein_Id  contrast  estimate  p.value      FDR
 #>   <chr>       <chr>        <dbl>    <dbl>    <dbl>
-#> 1 0EfVhX~3967 A_vs_Ctrl    2.08  4.19e- 4 3.49e- 3
-#> 2 0m5WN4~6025 A_vs_Ctrl   -2.52  3.01e-13 1.51e-11
+#> 1 0EfVhX~3967 A_vs_Ctrl    2.08  4.16e- 4 3.47e- 3
+#> 2 0m5WN4~6025 A_vs_Ctrl   -2.52  2.78e-13 1.39e-11
 #> 3 0YSKpy~2865 A_vs_Ctrl   -1.25  7.59e- 2 2.92e- 1
-#> 4 3QLHfm~8938 A_vs_Ctrl   -0.353 6.80e- 1 8.71e- 1
+#> 4 3QLHfm~8938 A_vs_Ctrl   -0.353 6.79e- 1 8.71e- 1
 #> 5 3QYop0~7543 A_vs_Ctrl    0.446 1.56e- 1 4.54e- 1
-#> 6 76k03k~7094 A_vs_Ctrl    0.496 2.26e- 1 5.38e- 1
+#> 6 76k03k~7094 A_vs_Ctrl    0.496 2.26e- 1 5.37e- 1
 ```
 
 ``` r
@@ -231,7 +231,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.33.2  BiocStyle_2.40.0
+#> [1] prolfqua_1.33.3  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       

@@ -1,5 +1,25 @@
 # Changelog
 
+## prolfqua 1.33.3
+
+### Behaviour changes
+
+- Median polish aggregation (`get_aggregator("medpolish")`, also inside
+  `hurdle_nested`) leaves out the peptides observed in one sample only,
+  unless the protein is observed in one sample only. Such a peptide says
+  nothing about how the samples differ, but its residual of 0 pulled its
+  sample towards the protein’s overall level, and a sample with only
+  such peptides got that level whatever its peptides; now that sample
+  has no protein value, a missing value for the models. The per-sample
+  peptide count counts the peptides the polish used. On the ProteoBench
+  Astral DIA-NN data of prolfquabenchmark, 1031 of 10707 proteins had a
+  sample that shares no peptide with another sample.
+
+### Documentation
+
+- “Changes by version” of the `lm_impute` vignette (`LMImputeModels`)
+  has the subsection for 1.33.3 (`#change-1-33-3`).
+
 ## prolfqua 1.33.2
 
 ### Behaviour changes
