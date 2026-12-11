@@ -347,8 +347,9 @@ v_{ij} = \operatorname{E}\left[y_{ij} \mid y_{ij} < t_j\right] = x_{ij} - \hat\s
   $`v_{ij} \to x_{ij}`$
 - $`t_j \ll x_{ij}`$: only the lower tail is cut off, $`v_{ij} \to t_j`$
   from below
-- $`\hat\sigma_{ci}`$ not finite ($`n_i \le p`$): the median
-  $`\hat\sigma_c`$ of all proteins
+- $`\hat\sigma_{ci}`$ not finite ($`n_i \le p`$) or 0 (observed values
+  the fit matches exactly): the median $`\hat\sigma_c`$ of the proteins
+  with a positive one
 
 The threshold $`t_j`$ is where the censoring probability of sample $`j`$
 reaches one half:
@@ -536,6 +537,19 @@ scored are left out. The prolfquabenchmark article [Score
 history](https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html)
 shows for each change how the true positives and the false discovery
 proportion at an FDR of 5%, 10% and 25% moved.
+
+### 1.33.1: Tobit value of a protein with a residual SD of 0
+
+`lm_impute` with `"tobit"`.
+
+- Before: $`\hat\sigma_{ci} = 0`$ (observed values the fit matches
+  exactly, e.g. the same median-polished value in every sample) gave
+  $`\alpha_{ij} = \pm\infty`$; $`v_{ij} = x_{ij}`$ where
+  $`t_j > x_{ij}`$, and not a number where $`t_j < x_{ij}`$, which
+  dropped the cell from the refit and stopped the fit
+- Now: $`\hat\sigma_{ci}`$ is the median $`\hat\sigma_c`$ of the
+  proteins with a positive one, as where $`\hat\sigma_{ci}`$ is not
+  finite
 
 ### 1.33.0: rescued proteins keep their observed contrasts; contrasts without observed values
 

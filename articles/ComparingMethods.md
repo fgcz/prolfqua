@@ -588,7 +588,7 @@ limma_conflicts <- limma_comparison$conflicts()
 ```
 
 Without weights, prolfqua’s `limma` reproduces plain limma: the largest
-difference is 1e-14 in the effect and 8e-14 in the p-value, and neither
+difference is 1e-14 in the effect and 1e-13 in the p-value, and neither
 estimates the 2 pairs of proteins without observations in a group (plain
 limma warns about them and returns NA). By default prolfqua weights each
 protein intensity by the number of peptides behind it (`nr_children`);
@@ -649,13 +649,13 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.33.0
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.33.1
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
     ##  [4] formula.tools_1.7.1    htmlwidgets_1.6.4      ggrepel_0.9.8         
     ##  [7] lattice_0.23-1         limpa_1.4.2            numDeriv_2016.8-1.1   
-    ## [10] vctrs_0.7.3            tools_4.6.2            Rdpack_2.6.6          
+    ## [10] vctrs_0.7.4            tools_4.6.2            Rdpack_2.6.6          
     ## [13] generics_0.1.4         tibble_3.3.1           pkgconfig_2.0.3       
     ## [16] Matrix_1.7-6           data.table_1.18.6.1    RColorBrewer_1.1-3    
     ## [19] S7_1.0.1               desc_1.4.3             lifecycle_1.0.5       
@@ -679,5 +679,5 @@ sessionInfo()
     ## [73] UpSetR_1.4.1           knitr_1.52             rbibutils_2.4.1       
     ## [76] mgcv_1.9-4             rlang_1.3.0            Rcpp_1.1.2            
     ## [79] glue_1.8.1             minqa_1.2.8            jsonlite_2.0.0        
-    ## [82] plyr_1.8.9             R6_2.6.1               systemfonts_1.3.5     
+    ## [82] plyr_1.8.9             R6_2.6.1               systemfonts_1.3.6     
     ## [85] fs_2.1.0

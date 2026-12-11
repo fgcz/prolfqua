@@ -1,5 +1,23 @@
 # Changelog
 
+## prolfqua 1.33.1
+
+### Bug fixes
+
+- `lm_impute` with `lod_weight = "tobit"` no longer fails (“logical
+  subscript too long”) on a protein whose observed values fit its model
+  exactly, e.g. the same median-polished value in every sample: its
+  missing values take the truncated-normal mean with the median residual
+  standard deviation of the other proteins, as for a protein without
+  residual standard deviation. Before, a residual standard deviation of
+  exactly 0 gave these values NaN, and the refit dropped their rows.
+  Found on the ProteoBench DDA Astral DIA-NN data of prolfquabenchmark.
+
+### Documentation
+
+- “Changes by version” of the `lm_impute` vignette (`LMImputeModels`)
+  has the subsection for 1.33.1 (`#change-1-33-1`).
+
 ## prolfqua 1.33.0
 
 ### Behaviour changes

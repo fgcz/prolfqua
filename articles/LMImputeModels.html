@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -682,10 +682,10 @@ from below</li>
 <li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>c</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">\hat\sigma_{ci}</annotation></semantics></math>
 not finite
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>≤</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">n_i \le p</annotation></semantics></math>):
-the median
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>i</mi></msub><mo>≤</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">n_i \le p</annotation></semantics></math>)
+or 0 (observed values the fit matches exactly): the median
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>c</mi></msub><annotation encoding="application/x-tex">\hat\sigma_c</annotation></semantics></math>
-of all proteins</li>
+of the proteins with a positive one</li>
 </ul>
 <p>The threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mi>j</mi></msub><annotation encoding="application/x-tex">t_j</annotation></semantics></math>
@@ -935,6 +935,31 @@ not run (<code>"rescue_empty"</code>, 1.29.0) and changes to output that
 is not scored are left out. The prolfquabenchmark article <a href="https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html" class="external-link">Score
 history</a> shows for each change how the true positives and the false
 discovery proportion at an FDR of 5%, 10% and 25% moved.</p>
+<div class="section level3">
+<h3 id="change-1-33-1">1.33.1: Tobit value of a protein with a residual SD of 0<a class="anchor" aria-label="anchor" href="#change-1-33-1"></a>
+</h3>
+<p><code>lm_impute</code> with <code>"tobit"</code>.</p>
+<ul>
+<li>Before:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>c</mi><mi>i</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\hat\sigma_{ci} = 0</annotation></semantics></math>
+(observed values the fit matches exactly, e.g. the same median-polished
+value in every sample) gave
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>±</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">\alpha_{ij} = \pm\infty</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">v_{ij} = x_{ij}</annotation></semantics></math>
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>&gt;</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">t_j &gt; x_{ij}</annotation></semantics></math>,
+and not a number where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>&lt;</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">t_j &lt; x_{ij}</annotation></semantics></math>,
+which dropped the cell from the refit and stopped the fit</li>
+<li>Now:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>c</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">\hat\sigma_{ci}</annotation></semantics></math>
+is the median
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>c</mi></msub><annotation encoding="application/x-tex">\hat\sigma_c</annotation></semantics></math>
+of the proteins with a positive one, as where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mrow><mi>c</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">\hat\sigma_{ci}</annotation></semantics></math>
+is not finite</li>
+</ul>
+</div>
 <div class="section level3">
 <h3 id="change-1-33-0">1.33.0: rescued proteins keep their observed contrasts; contrasts
 without observed values<a class="anchor" aria-label="anchor" href="#change-1-33-0"></a>

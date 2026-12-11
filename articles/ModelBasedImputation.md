@@ -208,13 +208,13 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    prolfqua_1.33.0  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    prolfqua_1.33.1  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         
     ##  [4] rjson_0.2.23          xfun_0.63             bslib_0.12.0         
     ##  [7] htmlwidgets_1.6.4     GlobalOptions_0.1.4   ggrepel_0.9.8        
-    ## [10] vctrs_0.7.3           tools_4.6.2           generics_0.1.4       
+    ## [10] vctrs_0.7.4           tools_4.6.2           generics_0.1.4       
     ## [13] stats4_4.6.2          parallel_4.6.2        tibble_3.3.1         
     ## [16] cluster_2.1.8.3       pkgconfig_2.0.3       RColorBrewer_1.1-3   
     ## [19] S4Vectors_0.50.3      S7_1.0.1              desc_1.4.3           
@@ -237,4 +237,4 @@ sessionInfo()
     ## [70] IRanges_2.46.0        doParallel_1.0.17     rlang_1.3.0          
     ## [73] Rcpp_1.1.2            glue_1.8.1            BiocManager_1.30.27  
     ## [76] BiocGenerics_0.58.1   jsonlite_2.0.0        R6_2.6.1             
-    ## [79] systemfonts_1.3.5     fs_2.1.0
+    ## [79] systemfonts_1.3.6     fs_2.1.0

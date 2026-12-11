@@ -231,12 +231,12 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.33.0  BiocStyle_2.40.0
+#> [1] prolfqua_1.33.1  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       
 #>  [4] ggplot2_4.0.5       htmlwidgets_1.6.4   ggrepel_0.9.8      
-#>  [7] vctrs_0.7.3         tools_4.6.2         crosstalk_1.2.2    
+#>  [7] vctrs_0.7.4         tools_4.6.2         crosstalk_1.2.2    
 #> [10] generics_0.1.4      tibble_3.3.1        pkgconfig_2.0.3    
 #> [13] data.table_1.18.6.1 RColorBrewer_1.1-3  S7_1.0.1           
 #> [16] desc_1.4.3          lifecycle_1.0.5     compiler_4.6.2     
@@ -253,11 +253,11 @@ sessionInfo()
 #> [49] magrittr_2.0.5      utf8_1.2.6          withr_3.0.3        
 #> [52] prettyunits_1.2.0   scales_1.4.0        promises_1.5.0     
 #> [55] rmarkdown_2.32      httr_1.4.9          otel_0.3.0         
-#> [58] ragg_1.6.0          hms_1.1.4           shiny_1.15.0       
+#> [58] ragg_1.6.0          hms_1.1.4           shiny_1.16.0       
 #> [61] evaluate_1.0.5      knitr_1.52          viridisLite_0.4.3  
 #> [64] rlang_1.3.0         Rcpp_1.1.2          xtable_1.8-8       
 #> [67] glue_1.8.1          BiocManager_1.30.27 jsonlite_2.0.0     
-#> [70] R6_2.6.1            systemfonts_1.3.5   fs_2.1.0
+#> [70] R6_2.6.1            systemfonts_1.3.6   fs_2.1.0
 ```
 
 ## References

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,18 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.33.1" id="prolfqua-1331">prolfqua 1.33.1<a class="anchor" aria-label="anchor" href="#prolfqua-1331"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-1-33-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-33-1"></a></h3>
+<ul><li>
+<code>lm_impute</code> with <code>lod_weight = "tobit"</code> no longer fails (“logical subscript too long”) on a protein whose observed values fit its model exactly, e.g. the same median-polished value in every sample: its missing values take the truncated-normal mean with the median residual standard deviation of the other proteins, as for a protein without residual standard deviation. Before, a residual standard deviation of exactly 0 gave these values NaN, and the refit dropped their rows. Found on the ProteoBench DDA Astral DIA-NN data of prolfquabenchmark.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-33-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-33-1"></a></h3>
+<ul><li>“Changes by version” of the <code>lm_impute</code> vignette (<code>LMImputeModels</code>) has the subsection for 1.33.1 (<code>#change-1-33-1</code>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.33.0" id="prolfqua-1330">prolfqua 1.33.0<a class="anchor" aria-label="anchor" href="#prolfqua-1330"></a></h2>
 <div class="section level3">
