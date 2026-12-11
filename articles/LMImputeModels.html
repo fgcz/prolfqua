@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -935,6 +935,38 @@ not run (<code>"rescue_empty"</code>, 1.29.0) and changes to output that
 is not scored are left out. The prolfquabenchmark article <a href="https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html" class="external-link">Score
 history</a> shows for each change how the true positives and the false
 discovery proportion at an FDR of 5%, 10% and 25% moved.</p>
+<div class="section level3">
+<h3 id="change-1-33-2">1.33.2: a protein with a residual SD of 0 borrows it<a class="anchor" aria-label="anchor" href="#change-1-33-2"></a>
+</h3>
+<p>Every <code>lm_impute</code> mode, <code>hurdle_nested</code>,
+<code>rfit_impute</code>.</p>
+<ul>
+<li>Before:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\hat\sigma_i = 0</annotation></semantics></math>
+(observed values the fit matches exactly, e.g. median polish giving the
+same value to every sample whose peptides no other sample shares) left
+the protein’s contrasts without standard error, statistic and p-value.
+This applied to the observed-data fit a protein keeps (in
+<code>"rescue"</code> and <code>"rescue_empty"</code> every protein not
+rescued, in the other modes the proteins without missing values), to the
+observed-data fit of a rescued protein, from which the contrasts it
+tests come (with all observed values equal,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>0</mn></mrow><annotation encoding="application/x-tex">0/0</annotation></semantics></math>
+sent them to the refit), and to a refit of the curve modes whose
+observed values it matches exactly</li>
+<li>Now:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>σ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\tilde\sigma_i</annotation></semantics></math>
+is borrowed as for a refit with fewer than 2 residual degrees of
+freedom, the median
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>σ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat\sigma</annotation></semantics></math>
+of the observed-data fits with more than 1; moderated, the protein’s
+variance is the prior
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mn>0</mn><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_0^2</annotation></semantics></math>
+on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>0</mn></msub><annotation encoding="application/x-tex">d_0</annotation></semantics></math>
+degrees of freedom, and it stays out of the prior estimate</li>
+</ul>
+</div>
 <div class="section level3">
 <h3 id="change-1-33-1">1.33.1: Tobit value of a protein with a residual SD of 0<a class="anchor" aria-label="anchor" href="#change-1-33-1"></a>
 </h3>

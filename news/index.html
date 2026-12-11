@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,17 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.33.2" id="prolfqua-1332">prolfqua 1.33.2<a class="anchor" aria-label="anchor" href="#prolfqua-1332"></a></h2>
+<div class="section level3">
+<h3 id="behaviour-changes-1-33-2">Behaviour changes<a class="anchor" aria-label="anchor" href="#behaviour-changes-1-33-2"></a></h3>
+<ul><li>Every <code>lm_impute</code> mode, <code>hurdle_nested</code> and <code>rfit_impute</code>: a protein whose observed values the fit matches exactly, so that its residual standard deviation is 0, borrows the residual variance as a refit with fewer than 2 residual degrees of freedom does (the median of the other fits), and its contrasts are tested; moderated, its variance is the prior. This holds for the fits the refits keep and for the observed-data fit of a rescued protein, from which the contrasts it tests come. Before, their tests were NA, and a rescued protein whose observed values were all equal took these contrasts from the refit. Median polish gives a protein such values when its peptides are seen in samples that share none of them: on the ProteoBench Astral DIA-NN data of prolfquabenchmark, <code>lm_impute</code> gave no p-value for 77 of 10707 protein and contrast pairs, <code>lm_impute</code> with <code>"tobit"</code> for 32. <code>lm</code>, <code>limma</code> and the other methods still set these tests to NA.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-33-2">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-33-2"></a></h3>
+<ul><li>“Changes by version” of the <code>lm_impute</code> vignette (<code>LMImputeModels</code>) has the subsection for 1.33.2 (<code>#change-1-33-2</code>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.33.1" id="prolfqua-1331">prolfqua 1.33.1<a class="anchor" aria-label="anchor" href="#prolfqua-1331"></a></h2>
 <div class="section level3">

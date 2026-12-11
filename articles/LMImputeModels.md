@@ -538,6 +538,26 @@ history](https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.ht
 shows for each change how the true positives and the false discovery
 proportion at an FDR of 5%, 10% and 25% moved.
 
+### 1.33.2: a protein with a residual SD of 0 borrows it
+
+Every `lm_impute` mode, `hurdle_nested`, `rfit_impute`.
+
+- Before: $`\hat\sigma_i = 0`$ (observed values the fit matches exactly,
+  e.g. median polish giving the same value to every sample whose
+  peptides no other sample shares) left the protein’s contrasts without
+  standard error, statistic and p-value. This applied to the
+  observed-data fit a protein keeps (in `"rescue"` and `"rescue_empty"`
+  every protein not rescued, in the other modes the proteins without
+  missing values), to the observed-data fit of a rescued protein, from
+  which the contrasts it tests come (with all observed values equal,
+  $`0/0`$ sent them to the refit), and to a refit of the curve modes
+  whose observed values it matches exactly
+- Now: $`\tilde\sigma_i`$ is borrowed as for a refit with fewer than 2
+  residual degrees of freedom, the median $`\hat\sigma`$ of the
+  observed-data fits with more than 1; moderated, the protein’s variance
+  is the prior $`s_0^2`$ on $`d_0`$ degrees of freedom, and it stays out
+  of the prior estimate
+
 ### 1.33.1: Tobit value of a protein with a residual SD of 0
 
 `lm_impute` with `"tobit"`.
