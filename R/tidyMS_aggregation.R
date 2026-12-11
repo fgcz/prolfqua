@@ -91,6 +91,31 @@ plot_hierarchies_line_default <- function(
 }
 
 
+#' Set to NA the values of child features (peptides) observed in one sample, unless their parent is observed in one
+#' sample only
+#'
+#' A peptide observed in one sample says nothing about how the samples differ, but median polish uses it: after the
+#' row sweep its residual is 0, which pulls its sample towards the protein's overall level, and a sample with only such
+#' peptides gets that level. A protein observed in one sample keeps its peptides: their median is its value there.
+#' @param data long-format measurement table
+#' @param response name of the numeric response column
+#' @param parent parent keys (e.g. protein)
+#' @param child child feature keys (e.g. peptide)
+#' @param sample_name column identifying samples
+#' @noRd
+.na_single_sample_children <- function(data, response, parent, child, sample_name) {
+  observed <- !is.na(data[[response]])
+  # number of samples in which each parent or child is observed, per row
+  n_samples <- function(keys) {
+    id <- .unite_keys(data, keys, sep = "\r")
+    pairs <- unique(data.frame(id = id[observed], sample = data[[sample_name]][observed]))
+    as.vector(table(pairs$id)[id])
+  }
+  single <- observed & n_samples(c(parent, child)) == 1 & n_samples(parent) > 1
+  data[[response]][single] <- NA
+  data
+}
+
 #' Tukey's median polish estimate of e.g. a protein from its feature (peptide) intensities, one row per sample.
 #' @param pdata long-format measurement table
 #' @param response name of the numeric response column
@@ -267,6 +292,9 @@ plot_hierarchies_line_default <- function(
   fkeys <- lfqdata$factor_keys()
   nrc <- lfqdata$nr_children_col()
   feature <- base::setdiff(hkeys, hkeysd)
+  if (method == "medpolish") {
+    data <- .na_single_sample_children(data, response, hkeysd, feature, sname)
+  }
   estimate <- if (method == "medpolish") {
     function(d) .medpolish_estimate(d, response, feature, sname, control)
   } else {

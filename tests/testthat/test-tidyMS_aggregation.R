@@ -199,6 +199,49 @@ test_that("medpolish, rlm and lm aggregation return unnamed estimates, so LFQDat
   }
 })
 
+test_that("medpolish leaves out peptides seen in one sample; a sample with only such peptides has no value", {
+  # S1 and S2 share p1 (20, 22); S3 has only p2 and p3 (10, 12), which say nothing about how S3 differs from S1 and
+  # S2. Median polish gave S1 11, S2 13 and S3 12: S3 at the protein's level, whatever its peptides
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 5, with_missing = FALSE, seed = 1)
+  lfq <- LFQData$new(sim$data, sim$config)
+  data <- lfq$data_long()
+  response <- lfq$response()
+  n_peptides <- tapply(data$peptide_Id, data$protein_Id, function(p) length(unique(p)))
+  protein <- names(n_peptides)[n_peptides >= 3][1]
+  rows <- data$protein_Id == protein
+  peptides <- unique(data$peptide_Id[rows])[1:3]
+  samples <- unique(data$sampleName)[1:3]
+  data[[response]][rows] <- NA
+  set_value <- function(peptide, sample, value) {
+    data[[response]][rows & data$peptide_Id == peptide & data$sampleName == sample] <<- value
+  }
+  set_value(peptides[1], samples[1], 20)
+  set_value(peptides[1], samples[2], 22)
+  set_value(peptides[2], samples[3], 10)
+  set_value(peptides[3], samples[3], 12)
+  result <- .estimate_intensity(LFQData$new(data, lfq$get_config()), method = "medpolish")
+  res <- result$data
+  got <- res[res$protein_Id == protein & !is.na(res$medpolish), ]
+  expect_setequal(got$sampleName, samples[1:2])
+  expect_equal(got$medpolish[match(samples[1:2], got$sampleName)], c(20, 22))
+  # the peptides the polish used, one per sample
+  expect_equal(got[[result$config$nr_children]], c(1, 1))
+})
+
+test_that("medpolish keeps the peptides of a protein observed in one sample", {
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 5, with_missing = FALSE, seed = 1)
+  lfq <- LFQData$new(sim$data, sim$config)
+  data <- lfq$data_long()
+  response <- lfq$response()
+  protein <- data$protein_Id[1]
+  rows <- data$protein_Id == protein
+  data[[response]][rows & data$sampleName != data$sampleName[1]] <- NA
+  res <- .estimate_intensity(LFQData$new(data, lfq$get_config()), method = "medpolish")$data
+  got <- res[res$protein_Id == protein & !is.na(res$medpolish), ]
+  expect_equal(got$sampleName, data$sampleName[1])
+  expect_equal(got$medpolish, stats::median(data[[response]][rows & data$sampleName == data$sampleName[1]]))
+})
+
 test_that("estimate_intensity medpolish equals stats::medpolish on the pivoted feature x sample matrix", {
   sim <- prolfqua::sim_lfq_data(level = "peptide", n_proteins = 6, weight_missing = 0.3, seed = 11)
   lfq <- suppressMessages(prolfqua::LFQData$new(sim$data, sim$config))

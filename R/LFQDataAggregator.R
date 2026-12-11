@@ -121,6 +121,8 @@ AggregatorBase <- R6::R6Class(
 #'
 #' Aggregates peptide intensities to protein level using median polish.
 #' Works best with variance-stabilized (log-transformed) intensities.
+#' A peptide observed in one sample only is left out, as it says nothing about how the samples differ; a sample
+#' with only such peptides has no protein value. A protein observed in one sample keeps its peptides.
 #'
 #' @return An R6 class generator.
 #' @family LFQData
