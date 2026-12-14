@@ -82,6 +82,10 @@ Other LFQData:
 
 - [`LFQData$filter_proteins_by_peptide_count()`](#method-LFQData-filter_proteins_by_peptide_count)
 
+- [`LFQData$filter_qvalue()`](#method-LFQData-filter_qvalue)
+
+- [`LFQData$filter_proteotypic()`](#method-LFQData-filter_proteotypic)
+
 - [`LFQData$remove_decoys()`](#method-LFQData-remove_decoys)
 
 - [`LFQData$remove_contaminants()`](#method-LFQData-remove_contaminants)
@@ -398,6 +402,54 @@ second hierarchy level is counted within the first, independent of
 - `child`:
 
   child key column, default the second hierarchy key
+
+#### Returns
+
+new LFQData; this one is unchanged
+
+------------------------------------------------------------------------
+
+### `LFQData$filter_qvalue()`
+
+set the response of rows whose identification q-value is above
+`threshold` to NA and drop features left without any row; rows without a
+q-value are kept
+
+#### Usage
+
+    LFQData$filter_qvalue(threshold, column = NULL)
+
+#### Arguments
+
+- `threshold`:
+
+  largest q-value kept, one number
+
+- `column`:
+
+  q-value column, default `config$ident_q_value`
+
+#### Returns
+
+new LFQData; this one is unchanged
+
+------------------------------------------------------------------------
+
+### `LFQData$filter_proteotypic()`
+
+keep the rows flagged as proteotypic; rows whose flag is FALSE or NA are
+removed. The flag column need not be configured: `LFQData$new()` keeps
+columns the configuration does not name.
+
+#### Usage
+
+    LFQData$filter_proteotypic(column = "proteotypic")
+
+#### Arguments
+
+- `column`:
+
+  logical column flagging proteotypic rows, default "proteotypic"
 
 #### Returns
 

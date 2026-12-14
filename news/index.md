@@ -1,5 +1,23 @@
 # Changelog
 
+## prolfqua 1.33.4
+
+### New features
+
+- `LFQData$filter_qvalue(threshold, column = NULL)` sets the response of
+  rows whose identification q-value (by default the configured
+  `ident_q_value` column) is above `threshold` to NA and drops the
+  features left without any row; rows without a q-value are kept.
+  `LFQData$filter_proteotypic(column = "proteotypic")` keeps the rows
+  whose logical flag is TRUE and removes those with FALSE or NA; the
+  flag column need not be configured. Both return a new `LFQData` and
+  record the step, its arguments, the removed values and features and
+  the reason, so that
+  [`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+  and
+  [`provenance()`](https://fgcz.github.io/prolfqua/reference/settings.md)
+  show the filter.
+
 ## prolfqua 1.33.3
 
 ### Behaviour changes

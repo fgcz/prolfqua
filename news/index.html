@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,14 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.33.4" id="prolfqua-1334">prolfqua 1.33.4<a class="anchor" aria-label="anchor" href="#prolfqua-1334"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-33-4">New features<a class="anchor" aria-label="anchor" href="#new-features-1-33-4"></a></h3>
+<ul><li>
+<code>LFQData$filter_qvalue(threshold, column = NULL)</code> sets the response of rows whose identification q-value (by default the configured <code>ident_q_value</code> column) is above <code>threshold</code> to NA and drops the features left without any row; rows without a q-value are kept. <code>LFQData$filter_proteotypic(column = "proteotypic")</code> keeps the rows whose logical flag is TRUE and removes those with FALSE or NA; the flag column need not be configured. Both return a new <code>LFQData</code> and record the step, its arguments, the removed values and features and the reason, so that <code><a href="../reference/settings.html">settings()</a></code> and <code><a href="../reference/settings.html">provenance()</a></code> show the filter.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.33.3" id="prolfqua-1333">prolfqua 1.33.3<a class="anchor" aria-label="anchor" href="#prolfqua-1333"></a></h2>
 <div class="section level3">
