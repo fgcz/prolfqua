@@ -1,5 +1,15 @@
 # Changelog
 
+## prolfqua 1.33.5
+
+### Bug fixes
+
+- `get_aggregator("topN")` aggregates data whose configuration names no
+  q-value column (`ident_q_value` empty), as median polish does; it
+  failed with “Must subset the data pronoun with a string, not an empty
+  character vector”. With a q-value column, the aggregate’s q-value is
+  the smallest of its top features, as before.
+
 ## prolfqua 1.33.4
 
 ### New features
