@@ -119,6 +119,88 @@ test_that("remove_small_intensities records values set to NA and features remove
   expect_equal(settings(lfq)$call, "LFQData$new")
 })
 
+test_that("filter_qvalue records values set to NA and features removed in a new object", {
+  lfq <- prov_peptide()
+  data <- lfq$data_long()
+  response <- lfq$response()
+  features <- unique(data$peptide_Id)
+  data$qValue[data$peptide_Id == features[1]] <- 0.5
+  above_row <- which(data$peptide_Id == features[2])[1]
+  data$qValue[above_row] <- 0.5
+  na_row <- which(data$peptide_Id == features[3])[1]
+  data$qValue[na_row] <- NA
+  lfq <- LFQData$new(data, lfq$get_config())
+  expect_message(
+    filtered <- lfq$filter_qvalue(threshold = 0.01),
+    "values set to NA",
+    class = "prolfqua_message"
+  )
+  events <- provenance(filtered)
+  set_na <- events[events$event == "values set to NA", ]
+  removed <- events[events$event == "features removed", ]
+  n_samples <- length(unique(data$sampleName))
+  expect_equal(set_na$n, n_samples + 1L)
+  expect_equal(removed$n, 1L)
+  expect_match(removed$ids[[1]], features[1], fixed = TRUE)
+  expect_equal(set_na$reason, "qValue above 0.01")
+  expect_equal(set_na$response, response)
+  expect_equal(set_na$call, "filter_qvalue")
+  expect_equal(utils::tail(settings(filtered), 1)$args[[1]], list(threshold = 0.01, column = "qValue"))
+  # the row above the threshold comes back with NA response, the row without q-value keeps its response
+  kept <- filtered$data_long()
+  expect_false(features[1] %in% kept$peptide_Id)
+  expect_equal(nrow(kept), nrow(data) - n_samples)
+  above <- kept[kept$peptide_Id == features[2] & kept$sampleName == data$sampleName[above_row], ]
+  expect_true(is.na(above[[response]]))
+  no_qvalue <- kept[kept$peptide_Id == features[3] & kept$sampleName == data$sampleName[na_row], ]
+  expect_equal(no_qvalue[[response]], data[[response]][na_row])
+  # the original is unchanged
+  expect_equal(nrow(provenance(lfq)), 0L)
+  expect_identical(lfq$data_long(), data)
+  expect_equal(settings(lfq)$call, "LFQData$new")
+})
+
+test_that("filter_qvalue and filter_proteotypic stop on a missing column or a bad threshold", {
+  lfq <- prov_peptide(3)
+  expect_error(lfq$filter_qvalue(0.01, column = "q"), "`q`", class = "prolfqua_error_missing_column")
+  expect_error(lfq$filter_qvalue("0.01"), "threshold", class = "prolfqua_error_bad_argument")
+  expect_error(lfq$filter_proteotypic(), "`proteotypic`", class = "prolfqua_error_missing_column")
+})
+
+test_that("filter_proteotypic removes FALSE and NA rows and records the features removed in a new object", {
+  lfq <- prov_peptide()
+  data <- lfq$data_long()
+  peptides <- dplyr::distinct(data, protein_Id, peptide_Id)
+  proteins <- unique(peptides$protein_Id)
+  multi <- dplyr::count(peptides, protein_Id) |>
+    dplyr::filter(n > 1L, protein_Id != proteins[1])
+  na_peptide <- peptides$peptide_Id[peptides$protein_Id == multi$protein_Id[1]][1]
+  data$proteotypic <- data$protein_Id != proteins[1]
+  data$proteotypic[data$peptide_Id == na_peptide] <- NA
+  lfq <- LFQData$new(data, lfq$get_config())
+  expect_message(
+    filtered <- lfq$filter_proteotypic(),
+    "features removed",
+    class = "prolfqua_message"
+  )
+  kept <- filtered$data_long()
+  expect_true(all(kept$proteotypic))
+  expect_equal(nrow(kept), sum(data$proteotypic %in% TRUE))
+  expect_false(na_peptide %in% kept$peptide_Id)
+  expect_true(multi$protein_Id[1] %in% kept$protein_Id)
+  events <- provenance(filtered)
+  expect_equal(events$call, "filter_proteotypic")
+  expect_equal(events$event, "features removed")
+  removed_rows <- data[!(data$proteotypic %in% TRUE), ]
+  expect_setequal(events$ids[[1]], .key_ids(removed_rows, lfq$hierarchy_keys()))
+  expect_equal(events$n, dplyr::n_distinct(removed_rows$protein_Id, removed_rows$peptide_Id))
+  expect_equal(events$reason, "not proteotypic (proteotypic)")
+  expect_equal(utils::tail(settings(filtered), 1)$args[[1]], list(column = "proteotypic"))
+  # the original is unchanged
+  expect_equal(nrow(provenance(lfq)), 0L)
+  expect_identical(lfq$data_long(), data)
+})
+
 test_that("functional methods leave the original LFQData unchanged", {
   lfq <- prov_peptide()
   data <- lfq$data_long()

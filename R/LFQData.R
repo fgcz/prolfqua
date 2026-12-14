@@ -309,6 +309,56 @@ LFQData <- R6::R6Class(
       result
     },
     #' @description
+    #' set the response of rows whose identification q-value is above `threshold` to NA and drop features left
+    #' without any row; rows without a q-value are kept
+    #' @param threshold largest q-value kept, one number
+    #' @param column q-value column, default `config$ident_q_value`
+    #' @return new LFQData; this one is unchanged
+    filter_qvalue = function(threshold, column = NULL) {
+      column <- column %||% private$.config$ident_q_value
+      .assert_string(column)
+      .assert_number(threshold, "be one number")
+      before <- self$data_long()
+      if (!column %in% names(before)) {
+        abort_missing_columns(column)
+      }
+      response <- self$response()
+      above <- !is.na(before[[column]]) & before[[column]] > threshold
+      kept <- dplyr::filter(before, is.na(.data[[column]]) | .data[[column]] <= .env$threshold)
+      features <- self$hierarchy_keys()
+      removed <- setdiff(.key_ids(before, features), .key_ids(kept, features))
+      cfg <- private$.config
+      kept <- .complete_cases_impl(kept, cfg$file_name, cfg$sample_name, cfg$factor_keys(), features)
+      result <- private$.derive(kept, "filter_qvalue", list(threshold = threshold, column = column))
+      record <- result$get_record()
+      reason <- paste0(column, " above ", threshold)
+      above_ids <- .key_ids(before[above, ], features)
+      record$record("values set to NA", above_ids, reason, n = sum(above), response = response)
+      record$record("features removed", removed, reason, response = response)
+      record$report()
+      result
+    },
+    #' @description
+    #' keep the rows flagged as proteotypic; rows whose flag is FALSE or NA are removed. The flag column need not be
+    #' configured: \code{LFQData$new()} keeps columns the configuration does not name.
+    #' @param column logical column flagging proteotypic rows, default "proteotypic"
+    #' @return new LFQData; this one is unchanged
+    filter_proteotypic = function(column = "proteotypic") {
+      .assert_string(column)
+      before <- self$data_long()
+      if (!column %in% names(before)) {
+        abort_missing_columns(column)
+      }
+      kept <- dplyr::filter(before, .data[[column]])
+      features <- self$hierarchy_keys()
+      removed <- setdiff(.key_ids(before, features), .key_ids(kept, features))
+      result <- private$.derive(kept, "filter_proteotypic", list(column = column))
+      record <- result$get_record()
+      record$record("features removed", removed, paste0("not proteotypic (", column, ")"), response = self$response())
+      record$report()
+      result
+    },
+    #' @description
     #' remove decoy / reverse-database entries (rows whose top-level hierarchy id,
     #' e.g. protein_Id, is a decoy). Detection uses the configured
     #' `pattern_decoys` unioned with the built-in defaults (see

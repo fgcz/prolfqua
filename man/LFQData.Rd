@@ -94,6 +94,8 @@ Other LFQData:
     \item \href{#method-LFQData-is_transformed}{\code{LFQData$is_transformed()}}
     \item \href{#method-LFQData-remove_small_intensities}{\code{LFQData$remove_small_intensities()}}
     \item \href{#method-LFQData-filter_proteins_by_peptide_count}{\code{LFQData$filter_proteins_by_peptide_count()}}
+    \item \href{#method-LFQData-filter_qvalue}{\code{LFQData$filter_qvalue()}}
+    \item \href{#method-LFQData-filter_proteotypic}{\code{LFQData$filter_proteotypic()}}
     \item \href{#method-LFQData-remove_decoys}{\code{LFQData$remove_decoys()}}
     \item \href{#method-LFQData-remove_contaminants}{\code{LFQData$remove_contaminants()}}
     \item \href{#method-LFQData-decoy_proportion}{\code{LFQData$decoy_proportion()}}
@@ -382,6 +384,53 @@ second hierarchy level is counted within the first, independent of
       \item{\code{threshold}}{minimum number of children, default \code{config$min_peptides_protein}}
       \item{\code{parent}}{parent key column, default the first hierarchy key}
       \item{\code{child}}{child key column, default the second hierarchy key}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    new LFQData; this one is unchanged
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LFQData-filter_qvalue"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-filter_qvalue}{}}}
+\subsection{\code{LFQData$filter_qvalue()}}{
+  set the response of rows whose identification q-value is above \code{threshold} to NA and drop features left
+without any row; rows without a q-value are kept
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LFQData$filter_qvalue(threshold, column = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{threshold}}{largest q-value kept, one number}
+      \item{\code{column}}{q-value column, default \code{config$ident_q_value}}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    new LFQData; this one is unchanged
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-LFQData-filter_proteotypic"></a>}}
+\if{latex}{\out{\hypertarget{method-LFQData-filter_proteotypic}{}}}
+\subsection{\code{LFQData$filter_proteotypic()}}{
+  keep the rows flagged as proteotypic; rows whose flag is FALSE or NA are removed. The flag column need not be
+configured: \code{LFQData$new()} keeps columns the configuration does not name.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{LFQData$filter_proteotypic(column = "proteotypic")}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{column}}{logical column flagging proteotypic rows, default "proteotypic"}
     }
     \if{html}{\out{</div>}}
   }
