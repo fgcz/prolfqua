@@ -295,6 +295,19 @@ test_that("topN counts as children the peptides it aggregates", {
   expect_equal(counts, expected)
 })
 
+test_that("topN aggregates data without a q-value column", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  raw <- topn_raw_peptides()
+  config <- raw$get_config()
+  data <- raw$data_long()
+  data[[config$ident_q_value]] <- NULL
+  config$ident_q_value <- character()
+  raw <- LFQData$new(data, config)
+  proteins <- raw$get_aggregator("topN", N = 3, func = "sum")$aggregate()
+  expect_false("ident_qValue" %in% names(proteins$data_long()))
+  expect_equal(nrow(proteins$data_long()), nrow(dplyr::distinct(data, protein_Id, sampleName)))
+})
+
 test_that("topN at hierarchy depth 2 ranks the precursors within each peptide", {
   withr::local_options(prolfqua.verbose = FALSE)
   raw <- topn_raw_peptides()

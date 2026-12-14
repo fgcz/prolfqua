@@ -431,8 +431,9 @@ plot_hierarchies_line_default <- function(
   sum_top_intensities <- top_intensities |>
     dplyr::summarize(
       !!newcol := .func(.data[[lfqdata$response()]]),
-      # an unknown q-value of a top feature leaves the aggregate's q-value unknown
-      ident_qValue = min(.data[[config$ident_q_value]], na.rm = FALSE),
+      # an unknown q-value of a top feature leaves the aggregate's q-value unknown; data without a configured q-value
+      # column has none
+      dplyr::across(dplyr::all_of(config$ident_q_value), function(q) min(q, na.rm = FALSE), .names = "ident_qValue"),
       .groups = "drop"
     )
 
