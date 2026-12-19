@@ -72,6 +72,18 @@ StrategyBase <- R6::R6Class(
       tryCatch(private$fit(x), error = .error_handler)
     },
 
+    #' @description Fit the model to each feature's data
+    #' @param data list with one data.frame per feature
+    #' @param tick function called once per feature, e.g. to advance a progress bar
+    #' @return a list with one element per feature: the fit (the error message for a failed fit) and the warnings
+    #'   it raised, as returned by `.fit_capturing_warnings()`
+    fit_features = function(data, tick = function() NULL) {
+      lapply(data, function(x) {
+        tick()
+        .fit_capturing_warnings(self$model_fun, x)
+      })
+    },
+
     #' @description Check if model is singular (NA coefficients or df < 2)
     #' @param model fitted model
     isSingular = function(model) {
@@ -193,6 +205,35 @@ StrategyLM <- R6::R6Class(
     initialize = function(modelstr, model_name = "Model", weights = NULL) {
       super$initialize(modelstr, model_name)
       self$weights <- weights
+    },
+
+    #' @description Fit the linear model to each feature's data, with the fits of [stats::lm()]
+    #'
+    #' Features with the same rows, the same missing responses and the same design values have the same model frame
+    #' apart from the response and the weights, and the same design matrix. The first of them is fitted with `lm()`;
+    #' the others take its model frame and design matrix and are fitted with [stats::lm.fit()] or
+    #' [stats::lm.wfit()], as `lm()` fits them, which gives identical objects without building the frame and the
+    #' matrix again. A fit that fails this way is repeated with `lm()`, so that its error message is lm's.
+    #' @param data list with one data.frame per feature
+    #' @param tick function called once per feature, e.g. to advance a progress bar
+    #' @return a list with one element per feature: the fit (the error message for a failed fit) and the warnings
+    #'   it raised, as returned by `.fit_capturing_warnings()`
+    fit_features = function(data, tick = function() NULL) {
+      variables <- c(all.vars(self$formula), self$weights)
+      # the frame can be shared only when the response is a column, not an expression, and lm() reads every
+      # variable from the data
+      shareable <- length(data) > 0L && is.name(self$formula[[2L]]) && all(variables %in% names(data[[1L]]))
+      if (!shareable) {
+        return(super$fit_features(data, tick))
+      }
+      response <- as.character(self$formula[[2L]])
+      .lm_fit_by_pattern(
+        data,
+        keys = .lm_pattern_keys(data, variables, all.vars(self$formula[-2L])),
+        model_fun = self$model_fun,
+        fit_on_template = function(x, template) .lm_fit_on_template(x, template, response, self$weights),
+        tick = tick
+      )
     }
   ),
   private = list(
@@ -205,6 +246,114 @@ StrategyLM <- R6::R6Class(
   )
 )
 
+#' Fit each feature: the first of each pattern with `lm()`, the others on its template
+#'
+#' The first fit of a pattern without error and warnings becomes its template. A fit on a template that fails is
+#' repeated with `lm()`, so that its error message is lm's.
+#' @param data list with one data.frame per feature
+#' @param keys pattern key of each feature, from `.lm_pattern_keys()`
+#' @param model_fun the strategy's `model_fun()`, which fits with `lm()`
+#' @param fit_on_template function(x, template) fitting a feature on a template
+#' @param tick function called once per feature
+#' @return list with the fit and the warnings of each feature, as from `.fit_capturing_warnings()`
+#' @noRd
+.lm_fit_by_pattern <- function(data, keys, model_fun, fit_on_template, tick) {
+  on_template <- function(x, template) tryCatch(fit_on_template(x, template), error = function(e) model_fun(x))
+  templates <- list()
+  fits <- vector("list", length(data))
+  for (i in seq_along(data)) {
+    tick()
+    template <- templates[[keys[i]]]
+    if (!is.null(template)) {
+      fits[[i]] <- .fit_capturing_warnings(on_template, data[[i]], template)
+      next
+    }
+    fits[[i]] <- .fit_capturing_warnings(model_fun, data[[i]])
+    if (!is.character(fits[[i]]$fit) && length(fits[[i]]$warnings) == 0L) {
+      templates[[keys[i]]] <- .lm_template(fits[[i]]$fit, data[[i]])
+    }
+  }
+  fits
+}
+
+#' One key per feature: features with the same key have the same model frame apart from the response and weights
+#'
+#' The key holds the feature's layout, its row names and design columns (each distinct layout gets a number; features
+#' usually share one), and the rows `lm()` leaves out for missing values.
+#' @param data list with one data.frame per feature
+#' @param variables the columns `lm()` reads: the formula's variables and the weights column
+#' @param design the variables of the right-hand side of the formula
+#' @return character vector with one key per feature
+#' @noRd
+.lm_pattern_keys <- function(data, variables, design) {
+  layouts <- list()
+  keys <- character(length(data))
+  for (i in seq_along(data)) {
+    x <- data[[i]]
+    layout <- list(attr(x, "row.names"), .subset(x, design))
+    layout_id <- Position(function(l) identical(l, layout), layouts, nomatch = 0L)
+    if (layout_id == 0L) {
+      layouts <- c(layouts, list(layout))
+      layout_id <- length(layouts)
+    }
+    kept <- do.call(stats::complete.cases, unname(.subset(x, variables)))
+    keys[i] <- paste0(layout_id, ":", paste(which(!kept), collapse = ","))
+  }
+  keys
+}
+
+#' What a feature's lm fit shares with the features of the same pattern
+#'
+#' The fit itself (its terms, call, levels and contrasts), its model frame, the design matrix `lm()` built from them
+#' and the rows of the feature's data the frame holds.
+#' @param fit the feature's fit by `lm()`
+#' @param x the feature's data
+#' @noRd
+.lm_template <- function(fit, x) {
+  list(
+    fit = fit,
+    model = fit$model,
+    design = stats::model.matrix(fit$terms, fit$model, NULL),
+    rows = match(row.names(fit$model), row.names(x))
+  )
+}
+
+#' The body of `lm()` after its model frame and design matrix, on those of a template
+#'
+#' The template's model frame with this feature's response and weights, fitted on the template's design matrix with
+#' `lm.fit()` or `lm.wfit()` and completed as `lm()` completes its fit.
+#' @param x the feature's data
+#' @param template from `.lm_template()`, for a feature with the same pattern
+#' @param response the response column
+#' @param weights the weights column, or NULL
+#' @return an `lm` fit, identical to that of `lm()` on `x`
+#' @noRd
+.lm_fit_on_template <- function(x, template, response, weights) {
+  frame <- template$model
+  frame[[1L]] <- x[[response]][template$rows]
+  if (!is.null(weights)) {
+    frame[["(weights)"]] <- x[[weights]][template$rows]
+  }
+  y <- stats::model.response(frame, "numeric")
+  w <- as.vector(stats::model.weights(frame))
+  if (!is.null(w) && !is.numeric(w)) {
+    stop("'weights' must be a numeric vector")
+  }
+  z <- if (is.null(w)) {
+    stats::lm.fit(template$design, y, offset = NULL, singular.ok = TRUE)
+  } else {
+    stats::lm.wfit(template$design, y, w, offset = NULL, singular.ok = TRUE)
+  }
+  fit <- template$fit
+  class(z) <- class(fit)
+  z$na.action <- fit$na.action
+  z$contrasts <- fit$contrasts
+  z$xlevels <- fit$xlevels
+  z$call <- fit$call
+  z$terms <- fit$terms
+  z$model <- frame
+  z
+}
 
 #' Create linear model strategy
 #'

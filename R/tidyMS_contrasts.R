@@ -285,6 +285,37 @@
   sqrt(rowSums((linfct[, qr$pivot[basis], drop = FALSE] %*% r_inverse)^2))
 }
 
+#' vcov() of a fit, computed directly for a plain lm fit
+#'
+#' For a plain lm fit, the arithmetic of `summary.lm()` and `vcov.summary.lm()`, without the rest of `summary.lm()`
+#' and its warnings, which the contrasts do not use. Other fits (rlm, imputed models, rank 0) go to their own vcov()
+#' method.
+#' @param m fitted model
+#' @noRd
+.contrast_vcov <- function(m) {
+  p <- m$rank
+  if (!identical(class(m), "lm") || p == 0L) {
+    return(stats::vcov(m))
+  }
+  r <- m$residuals
+  w <- m$weights
+  rss <- if (is.null(w)) sum(r^2) else sum(w * r^2)
+  sigma <- sqrt(rss / m$df.residual)
+  qr <- m$qr
+  p1 <- 1L:p
+  cov_unscaled <- chol2inv(qr$qr[p1, p1, drop = FALSE])
+  estimated <- names(m$coefficients[qr$pivot[p1]])
+  dimnames(cov_unscaled) <- list(estimated, estimated)
+  vc <- sigma^2 * cov_unscaled
+  aliased <- is.na(m$coefficients)
+  if (NROW(vc) < length(aliased) && any(aliased)) {
+    full <- matrix(NA_real_, length(aliased), length(aliased), dimnames = list(names(aliased), names(aliased)))
+    full[which(!aliased), which(!aliased)] <- vc
+    vc <- full
+  }
+  vc
+}
+
 #' Compute contrasts for possibly incomplete models
 #'
 #' A row is estimated when it is estimable: it puts no weight on a coefficient the model lacks and lies in the row
@@ -325,7 +356,7 @@
     coef[is.na(coef)] <- 0
   }
   # vcov() of lm and glm fits has NA rows for aliased coefficients, that of rlm fits leaves them out
-  vcov_fit <- stats::vcov(m)
+  vcov_fit <- .contrast_vcov(m)
   in_vcov <- intersect(in_model, colnames(vcov_fit))
   Sigma.hat <- matrix(0, length(in_model), length(in_model), dimnames = list(in_model, in_model))
   Sigma.hat[in_vcov, in_vcov] <- vcov_fit[in_vcov, in_vcov]

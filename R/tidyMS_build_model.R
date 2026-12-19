@@ -573,19 +573,22 @@ build_model_impute <- function(
 
   ids <- .key_ids(model_df, feature_id)
   cell_columns <- c(sample_name, "p_missing", "value", "lod_share", "fit_weight", "information", "residual_weight")
-  by_feature <- split(detection[cell_columns], .unite_keys(detection, feature_id))
+  cells <- as.list(detection[cell_columns])
+  rows_of_feature <- split(seq_len(nrow(detection)), .unite_keys(detection, feature_id))
   completed <- .complete_cells(model_df, feature_id, sample_template)
   completed <- completed[setdiff(colnames(completed), feature_id)]
   n_samples <- nrow(sample_template)
   missing_cells <- is.na(completed[[response]])
-  refits <- lapply(seq_len(nrow(model_df)), function(i) {
+  # the data of each refit, with its missing responses entered; the refits are then fitted together
+  entered <- lapply(seq_len(nrow(model_df)), function(i) {
     rows <- (i - 1L) * n_samples + seq_len(n_samples)
     missing <- missing_cells[rows]
     if (!any(missing) && !needs_impute[i]) {
       return(NULL)
     }
     dat <- completed[rows, ]
-    cell <- by_feature[[ids[i]]][match(dat[[sample_name]], by_feature[[ids[i]]][[sample_name]]), ]
+    feature_rows <- rows_of_feature[[ids[i]]]
+    cell <- lapply(cells, function(v) v[feature_rows[match(dat[[sample_name]], cells[[sample_name]][feature_rows])]])
     observed_weight <- if (is.null(weights)) rep(1, nrow(dat)) else dat[[weights]]
     typical <- .typical_weight(dat, response, weights)
     dat$.lod_weight <- ifelse(missing, cell$fit_weight * typical, observed_weight)
@@ -596,13 +599,7 @@ build_model_impute <- function(
       # the feature's own weight of a row without observation: its typical weight, as in the rescue
       dat[[weights]][missing] <- typical
     }
-    refit <- .fit_capturing_warnings(fit_strategy$model_fun, dat)
-    if (is.character(refit$fit)) {
-      return(NULL)
-    }
     list(
-      fit = refit$fit,
-      warnings = refit$warnings,
       data = dat,
       missing = missing,
       lod_share = ifelse(missing, cell$lod_share, 0),
@@ -610,10 +607,22 @@ build_model_impute <- function(
       residual_weight = residual_weight,
       p_sum = sum(cell$p_missing[missing]),
       typical = typical,
-      n_observed = sum(!missing),
-      p = length(stats::coefficients(refit$fit))
+      n_observed = sum(!missing)
     )
   })
+  to_fit <- which(!vapply(entered, is.null, logical(1)))
+  fitted <- fit_strategy$fit_features(lapply(entered[to_fit], `[[`, "data"))
+  refits <- vector("list", nrow(model_df))
+  refits[to_fit] <- Map(
+    function(e, refit) {
+      if (is.character(refit$fit)) {
+        return(NULL)
+      }
+      c(list(fit = refit$fit, warnings = refit$warnings), e, list(p = length(stats::coefficients(refit$fit))))
+    },
+    entered[to_fit],
+    fitted
+  )
   refit_idx <- which(!vapply(refits, is.null, logical(1)))
   refits <- refits[refit_idx]
   if (length(refits) == 0L) {
@@ -1080,7 +1089,8 @@ impute_refit_singular <- function(
 
   borrowed <- compute_borrowed_variance(model_df, method = borrow_method, on_misalign = on_misalign)
   weights <- model_strategy$weights
-  refit_one <- function(dat, observed_fit) {
+  # the data of each refit, with its missing responses entered at the LOD; the refits are then fitted together
+  enter_one <- function(dat) {
     n_observed <- sum(!is.na(dat[[response]]))
     # Complete data with all samples so missing groups get rows
     dat <- dplyr::left_join(sample_template, dat, by = colnames(sample_template), relationship = "one-to-many")
@@ -1098,7 +1108,13 @@ impute_refit_singular <- function(
     }
     # Missing responses enter at the LOD; observed responses stay as they are, also below the LOD
     dat[[response]][imputed_rows] <- lod
-    refit <- .fit_capturing_warnings(model_strategy$model_fun, dat)
+    list(data = dat, n_observed = n_observed, imputed_rows = imputed_rows, typical = typical)
+  }
+  refit_one <- function(entered, refit, observed_fit) {
+    dat <- entered$data
+    n_observed <- entered$n_observed
+    imputed_rows <- entered$imputed_rows
+    typical <- entered$typical
     # A refit that fails (e.g. Rfit on a response that is constant at the LOD) leaves the protein unrescued: it keeps
     # its first failure, and get_missing() reports it. Rfit's intercept-only fallback reports zero effects, not
     # estimates: the refit failed
@@ -1131,7 +1147,9 @@ impute_refit_singular <- function(
     )
   }
   observed_fits <- ifelse(model_df$has_model_fit, model_df$linear_model, list(NULL))
-  refits <- Map(refit_one, model_df$data[needs_impute], observed_fits[needs_impute])
+  entered <- lapply(model_df$data[needs_impute], enter_one)
+  fitted <- model_strategy$fit_features(lapply(entered, `[[`, "data"))
+  refits <- Map(refit_one, entered, fitted, observed_fits[needs_impute])
   stored <- !vapply(refits, is.null, logical(1))
   .store_refits(model_df, which(needs_impute)[stored], refits[stored])
 }
@@ -1361,18 +1379,12 @@ impute_refit_singular <- function(
     dplyr::group_by(dplyr::across(dplyr::all_of(feature_id))) |>
     tidyr::nest()
 
-  # one tick per feature here, not in model_fun(): a fit that warns runs twice in .fit_capturing_warnings()
+  # fit_features() ticks once per feature; model_fun() cannot, as a fit that warns runs twice
   pb <- .make_progress(nrow(nested_proteins), label = label, reporter = progress)
-  model_proteins <- nested_proteins |>
-    dplyr::mutate(
-      .fitted = purrr::map(data, function(x) {
-        pb$tick()
-        .fit_capturing_warnings(model_strategy$model_fun, x)
-      })
-    )
-  model_proteins$linear_model <- purrr::map(model_proteins$.fitted, "fit")
-  model_proteins$fit_warnings <- purrr::map(model_proteins$.fitted, "warnings")
-  model_proteins$.fitted <- NULL
+  model_proteins <- nested_proteins
+  fitted <- model_strategy$fit_features(model_proteins$data, tick = function() pb$tick())
+  model_proteins$linear_model <- purrr::map(fitted, "fit")
+  model_proteins$fit_warnings <- purrr::map(fitted, "warnings")
 
   # Per-fit summaries; NA for failed fits (the error message is stored in place of the model).
   fits <- model_proteins$linear_model

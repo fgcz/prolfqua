@@ -69,6 +69,21 @@
   res
 }
 
+#' The linear functions of each fit, computed once per pattern (`.linfct_pattern()`)
+#' @param fits list of fitted models; `NULL` where there is no fit
+#' @param linfct_fun function constructing the linear functions of one fit
+#' @return a list with the linear functions of each fit, `NULL` where there is no fit
+#' @noRd
+.linfct_of_fits <- function(fits, linfct_fun) {
+  res <- vector(mode = "list", length(fits))
+  has_fit <- !vapply(fits, is.null, logical(1))
+  keys <- vapply(fits[has_fit], .linfct_pattern, character(1))
+  first <- !duplicated(keys)
+  computed <- lapply(fits[has_fit][first], linfct_fun)
+  res[has_fit] <- computed[match(keys, keys[first])]
+  res
+}
+
 #' The pattern a fit's linear functions depend on: its coefficient names and the levels of its factors
 #' @param model fitted model
 #' @noRd
@@ -145,10 +160,18 @@
   if (!is.data.frame(result) || !any(imputed_rows)) {
     return(result)
   }
-  design <- stats::model.matrix(stats::terms(m), m$model)
-  root_weight <- sqrt(stats::weights(m) %||% rep(1, nrow(design)))
+  n <- nrow(m$model)
+  root_weight <- sqrt(stats::weights(m) %||% rep(1, n))
+  # the QR of an lm fit is that of the weighted design, unless lm.wfit() left out rows of weight 0; rlm and Rfit fits
+  # keep other decompositions
+  lm_fit <- identical(setdiff(class(m), "imputed_model"), "lm")
+  weighted_qr <- if (lm_fit && !any(root_weight == 0)) {
+    m[["qr"]]
+  } else {
+    qr(root_weight * stats::model.matrix(stats::terms(m), m$model))
+  }
   # change of the coefficients per unit change of each observed response
-  shift <- qr.coef(qr(root_weight * design), diag(root_weight, nrow(design))[, !imputed_rows, drop = FALSE])
+  shift <- qr.coef(weighted_qr, diag(root_weight, n)[, !imputed_rows, drop = FALSE])
   shift[is.na(shift)] <- 0
   in_model <- intersect(colnames(linfct), rownames(shift))
   sensitivity <- linfct[, in_model, drop = FALSE] %*% shift[in_model, , drop = FALSE]
@@ -167,9 +190,9 @@
 #' @param result contrast table of one model, or a failure marker
 #' @param m fitted model; a rescue refit has the attribute `observed_fit`
 #' @param contrastfun function computing the contrasts of one fit
-#' @param linfct_of function returning the linear functions of a fit
+#' @param observed_linfct the linear functions of the observed-data fit, from `.linfct_of_fits()`
 #' @noRd
-.with_observed_fit_contrasts <- function(result, m, contrastfun, linfct_of) {
+.with_observed_fit_contrasts <- function(result, m, contrastfun, observed_linfct) {
   if (!is.data.frame(result)) {
     return(result)
   }
@@ -179,7 +202,7 @@
   if (is.null(observed_fit)) {
     return(result)
   }
-  observed <- contrastfun(observed_fit, linfct_of(observed_fit))
+  observed <- contrastfun(observed_fit, observed_linfct)
   # an observed-data fit with one level has no contrasts
   if (nrow(observed) == 0L) {
     return(result)
@@ -330,10 +353,15 @@ Contrasts <- R6::R6Class(
         linfct <- self$get_linfct(global = FALSE)
         contrastfun <- self$contrastfun
         if ("imputed" %in% colnames(self$models)) {
-          linfct_of <- function(fit) .linfct_partial_model(fit, self$contrasts, avg = TRUE)
+          observed_linfct <- .linfct_of_fits(
+            lapply(self$models$linear_model, attr, "observed_fit"),
+            function(fit) .linfct_partial_model(fit, self$contrasts, avg = TRUE)
+          )
+          linfct <- Map(function(fit, observed) list(fit = fit, observed = observed), linfct, observed_linfct)
           contrastfun <- function(m, linfct) {
-            result <- .na_unobserved_contrasts(.with_lod_variance(self$contrastfun(m, linfct), m, linfct), m, linfct)
-            .with_observed_fit_contrasts(result, m, self$contrastfun, linfct_of)
+            result <- .with_lod_variance(self$contrastfun(m, linfct$fit), m, linfct$fit)
+            result <- .na_unobserved_contrasts(result, m, linfct$fit)
+            .with_observed_fit_contrasts(result, m, self$contrastfun, linfct$observed)
           }
         }
         contrast_result <- .contrasts_linfct(

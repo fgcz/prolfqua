@@ -31,6 +31,7 @@ Holds the fields, constructor and default methods shared by \code{StrategyLM},
   \itemize{
     \item \href{#method-StrategyBase-initialize}{\code{StrategyBase$new()}}
     \item \href{#method-StrategyBase-model_fun}{\code{StrategyBase$model_fun()}}
+    \item \href{#method-StrategyBase-fit_features}{\code{StrategyBase$fit_features()}}
     \item \href{#method-StrategyBase-isSingular}{\code{StrategyBase$isSingular()}}
     \item \href{#method-StrategyBase-contrast_fun}{\code{StrategyBase$contrast_fun()}}
     \item \href{#method-StrategyBase-df_residual}{\code{StrategyBase$df_residual()}}
@@ -77,6 +78,30 @@ backend does not accept raise a classed error}
       \item{\code{x}}{data.frame for one feature}
     }
     \if{html}{\out{</div>}}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-StrategyBase-fit_features"></a>}}
+\if{latex}{\out{\hypertarget{method-StrategyBase-fit_features}{}}}
+\subsection{\code{StrategyBase$fit_features()}}{
+  Fit the model to each feature's data
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{StrategyBase$fit_features(data, tick = function() NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{data}}{list with one data.frame per feature}
+      \item{\code{tick}}{function called once per feature, e.g. to advance a progress bar}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    a list with one element per feature: the fit (the error message for a failed fit) and the warnings
+it raised, as returned by \code{.fit_capturing_warnings()}
   }
 }
 
