@@ -13,7 +13,7 @@ fit(x) method and overrides only the methods that differ."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,6 +97,7 @@ fit(x) method and overrides only the methods that differ."></head><body>
 <h3 id="public-methods">Public methods<a class="anchor" aria-label="anchor" href="#public-methods"></a></h3>
 <p></p><ul><li><p><a href="#method-StrategyBase-initialize"><code>StrategyBase$new()</code></a></p></li>
 <li><p><a href="#method-StrategyBase-model_fun"><code>StrategyBase$model_fun()</code></a></p></li>
+<li><p><a href="#method-StrategyBase-fit_features"><code>StrategyBase$fit_features()</code></a></p></li>
 <li><p><a href="#method-StrategyBase-isSingular"><code>StrategyBase$isSingular()</code></a></p></li>
 <li><p><a href="#method-StrategyBase-contrast_fun"><code>StrategyBase$contrast_fun()</code></a></p></li>
 <li><p><a href="#method-StrategyBase-df_residual"><code>StrategyBase$df_residual()</code></a></p></li>
@@ -142,13 +143,36 @@ backend does not accept raise a classed error</p></dd>
 
 </div>
 
+<p></p><hr><a id="method-StrategyBase-fit_features"></a><div class="section">
+<h3 id="strategybase-fit-features-"><code>StrategyBase$fit_features()</code><a class="anchor" aria-label="anchor" href="#strategybase-fit-features-"></a></h3>
+<p>Fit the model to each feature's data</p><div class="section">
+<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">StrategyBase</span><span class="op">$</span><span class="fu">fit_features</span><span class="op">(</span><span class="va">data</span>, tick <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>data</code></dt>
+<dd><p>list with one data.frame per feature</p></dd>
+
+      <dt><code>tick</code></dt>
+<dd><p>function called once per feature, e.g. to advance a progress bar</p></dd>
+
+
+</dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns">Returns<a class="anchor" aria-label="anchor" href="#returns"></a></h4>
+<p>a list with one element per feature: the fit (the error message for a failed fit) and the warnings
+it raised, as returned by <code>.fit_capturing_warnings()</code></p>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-StrategyBase-isSingular"></a><div class="section">
 <h3 id="strategybase-issingular-"><code>StrategyBase$isSingular()</code><a class="anchor" aria-label="anchor" href="#strategybase-issingular-"></a></h3>
 <p>Check if model is singular (NA coefficients or df &lt; 2)</p><div class="section">
-<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
+<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">StrategyBase</span><span class="op">$</span><span class="fu">isSingular</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
+<h4 id="arguments-3">Arguments<a class="anchor" aria-label="anchor" href="#arguments-3"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>model</code></dt>
 <dd><p>fitted model</p></dd>
 
@@ -161,10 +185,10 @@ backend does not accept raise a classed error</p></dd>
 <p></p><hr><a id="method-StrategyBase-contrast_fun"></a><div class="section">
 <h3 id="strategybase-contrast-fun-"><code>StrategyBase$contrast_fun()</code><a class="anchor" aria-label="anchor" href="#strategybase-contrast-fun-"></a></h3>
 <p>Compute contrasts from fitted model</p><div class="section">
-<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
+<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">StrategyBase</span><span class="op">$</span><span class="fu">contrast_fun</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-3">Arguments<a class="anchor" aria-label="anchor" href="#arguments-3"></a></h4>
+<h4 id="arguments-4">Arguments<a class="anchor" aria-label="anchor" href="#arguments-4"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>...</code></dt>
 <dd><p><code>m</code> (fitted model), <code>linfct</code> (contrast weights on its coefficients) and
 <code>confint</code>, the confidence level (default 0.95)</p></dd>
@@ -178,10 +202,10 @@ backend does not accept raise a classed error</p></dd>
 <p></p><hr><a id="method-StrategyBase-df_residual"></a><div class="section">
 <h3 id="strategybase-df-residual-"><code>StrategyBase$df_residual()</code><a class="anchor" aria-label="anchor" href="#strategybase-df-residual-"></a></h3>
 <p>Get residual degrees of freedom</p><div class="section">
-<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
+<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">StrategyBase</span><span class="op">$</span><span class="fu">df_residual</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-4">Arguments<a class="anchor" aria-label="anchor" href="#arguments-4"></a></h4>
+<h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>model</code></dt>
 <dd><p>fitted model</p></dd>
 
@@ -194,10 +218,10 @@ backend does not accept raise a classed error</p></dd>
 <p></p><hr><a id="method-StrategyBase-sigma"></a><div class="section">
 <h3 id="strategybase-sigma-"><code>StrategyBase$sigma()</code><a class="anchor" aria-label="anchor" href="#strategybase-sigma-"></a></h3>
 <p>Get residual standard error</p><div class="section">
-<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
+<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">StrategyBase</span><span class="op">$</span><span class="fu">sigma</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
+<h4 id="arguments-6">Arguments<a class="anchor" aria-label="anchor" href="#arguments-6"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>model</code></dt>
 <dd><p>fitted model</p></dd>
 
@@ -211,10 +235,10 @@ backend does not accept raise a classed error</p></dd>
 <h3 id="strategybase-zero-residual-variance-"><code>StrategyBase$zero_residual_variance()</code><a class="anchor" aria-label="anchor" href="#strategybase-zero-residual-variance-"></a></h3>
 <p>Flag residual scales indistinguishable from zero (constant or noiseless response); their
 tests are set to NA</p><div class="section">
-<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
+<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">StrategyBase</span><span class="op">$</span><span class="fu">zero_residual_variance</span><span class="op">(</span><span class="va">sigma</span>, <span class="va">scale</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-6">Arguments<a class="anchor" aria-label="anchor" href="#arguments-6"></a></h4>
+<h4 id="arguments-7">Arguments<a class="anchor" aria-label="anchor" href="#arguments-7"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>sigma</code></dt>
 <dd><p>residual scales, one per contrast row</p></dd>
 
@@ -230,10 +254,10 @@ tests are set to NA</p><div class="section">
 <p></p><hr><a id="method-StrategyBase-clone"></a><div class="section">
 <h3 id="strategybase-clone-"><code>StrategyBase$clone()</code><a class="anchor" aria-label="anchor" href="#strategybase-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
+<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">StrategyBase</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-7">Arguments<a class="anchor" aria-label="anchor" href="#arguments-7"></a></h4>
+<h4 id="arguments-8">Arguments<a class="anchor" aria-label="anchor" href="#arguments-8"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>deep</code></dt>
 <dd><p>Whether to make a deep clone.</p></dd>
 

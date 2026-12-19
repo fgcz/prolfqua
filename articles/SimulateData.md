@@ -166,26 +166,26 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.33.5
+    ## [1] prolfqua_1.33.6
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
     ##  [4] farver_2.1.2          S7_1.0.1              fastmap_1.2.0        
     ##  [7] promises_1.5.0        digest_0.6.39         mime_0.13            
-    ## [10] lifecycle_1.0.5       cluster_2.1.8.3       statmod_1.5.2        
+    ## [10] lifecycle_1.0.5       cluster_2.1.8.3       statmod_1.5.3        
     ## [13] magrittr_2.0.5        compiler_4.6.2        rlang_1.3.0          
     ## [16] sass_0.5.0            progress_1.2.3        tools_4.6.2          
     ## [19] utf8_1.2.6            yaml_2.3.12           data.table_1.18.6.1  
     ## [22] knitr_1.52            prettyunits_1.2.0     labeling_0.4.3       
     ## [25] htmlwidgets_1.6.4     RColorBrewer_1.1-3    withr_3.0.3          
-    ## [28] purrr_1.2.2           BiocGenerics_0.58.1   desc_1.4.3           
+    ## [28] purrr_1.3.0           BiocGenerics_0.58.1   desc_1.4.3           
     ## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         
     ## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         
     ## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            
     ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.6.0           
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
     ## [46] rjson_0.2.23          cachem_1.1.0          stringr_1.6.0        
-    ## [49] parallel_4.6.2        matrixStats_1.5.0     vctrs_0.7.4          
+    ## [49] parallel_4.6.2        matrixStats_1.6.0     vctrs_0.7.4          
     ## [52] jsonlite_2.0.0        IRanges_2.46.0        GetoptLong_1.1.1     
     ## [55] hms_1.1.4             S4Vectors_0.50.3      ggrepel_0.9.8        
     ## [58] clue_0.3-68           systemfonts_1.3.6     crosstalk_1.2.2      
@@ -196,6 +196,6 @@ sessionInfo()
     ## [73] ComplexHeatmap_2.28.0 tibble_3.3.1          pillar_1.11.1        
     ## [76] htmltools_0.5.9       circlize_0.4.18       R6_2.6.1             
     ## [79] textshaping_1.1.0     doParallel_1.0.17     evaluate_1.0.5       
-    ## [82] shiny_1.16.0          png_0.1-9             httpuv_1.6.17        
-    ## [85] bslib_0.12.0          Rcpp_1.1.2            xfun_0.63            
+    ## [82] shiny_1.16.1          png_0.1-9             httpuv_1.6.17        
+    ## [85] bslib_0.12.0          Rcpp_1.1.2            xfun_0.64            
     ## [88] fs_2.1.0              pkgconfig_2.0.3       GlobalOptions_0.1.4

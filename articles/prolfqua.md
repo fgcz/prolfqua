@@ -231,29 +231,29 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.33.5  BiocStyle_2.40.0
+#> [1] prolfqua_1.33.6  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6        xfun_0.63           bslib_0.12.0       
+#>  [1] gtable_0.3.6        xfun_0.64           bslib_0.12.0       
 #>  [4] ggplot2_4.0.5       htmlwidgets_1.6.4   ggrepel_0.9.8      
 #>  [7] vctrs_0.7.4         tools_4.6.2         crosstalk_1.2.2    
 #> [10] generics_0.1.4      tibble_3.3.1        pkgconfig_2.0.3    
 #> [13] data.table_1.18.6.1 RColorBrewer_1.1-3  S7_1.0.1           
 #> [16] desc_1.4.3          lifecycle_1.0.5     compiler_4.6.2     
 #> [19] farver_2.1.2        stringr_1.6.0       textshaping_1.1.0  
-#> [22] progress_1.2.3      statmod_1.5.2       httpuv_1.6.17      
+#> [22] progress_1.2.3      statmod_1.5.3       httpuv_1.6.17      
 #> [25] htmltools_0.5.9     sass_0.5.0          yaml_2.3.12        
 #> [28] plotly_4.12.1       pillar_1.11.1       pkgdown_2.2.1      
 #> [31] later_1.4.8         crayon_1.5.3        jquerylib_0.1.4    
 #> [34] tidyr_1.3.2         MASS_7.3-66         cachem_1.1.0       
 #> [37] limma_3.68.5        mime_0.13           tidyselect_1.2.1   
 #> [40] digest_0.6.39       stringi_1.8.9       dplyr_1.2.1        
-#> [43] purrr_1.2.2         bookdown_0.48       labeling_0.4.3     
+#> [43] purrr_1.3.0         bookdown_0.48       labeling_0.4.3     
 #> [46] fastmap_1.2.0       grid_4.6.2          cli_3.6.6          
 #> [49] magrittr_2.0.5      utf8_1.2.6          withr_3.0.3        
 #> [52] prettyunits_1.2.0   scales_1.4.0        promises_1.5.0     
 #> [55] rmarkdown_2.32      httr_1.4.9          otel_0.3.0         
-#> [58] ragg_1.6.0          hms_1.1.4           shiny_1.16.0       
+#> [58] ragg_1.6.0          hms_1.1.4           shiny_1.16.1       
 #> [61] evaluate_1.0.5      knitr_1.52          viridisLite_0.4.3  
 #> [64] rlang_1.3.0         Rcpp_1.1.2          xtable_1.8-8       
 #> [67] glue_1.8.1          BiocManager_1.30.27 jsonlite_2.0.0     

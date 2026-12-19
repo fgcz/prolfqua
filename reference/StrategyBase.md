@@ -37,6 +37,8 @@ An R6 class generator.
 
 - [`StrategyBase$model_fun()`](#method-StrategyBase-model_fun)
 
+- [`StrategyBase$fit_features()`](#method-StrategyBase-fit_features)
+
 - [`StrategyBase$isSingular()`](#method-StrategyBase-isSingular)
 
 - [`StrategyBase$contrast_fun()`](#method-StrategyBase-contrast_fun)
@@ -90,6 +92,32 @@ message.
 - `x`:
 
   data.frame for one feature
+
+------------------------------------------------------------------------
+
+### `StrategyBase$fit_features()`
+
+Fit the model to each feature's data
+
+#### Usage
+
+    StrategyBase$fit_features(data, tick = function() NULL)
+
+#### Arguments
+
+- `data`:
+
+  list with one data.frame per feature
+
+- `tick`:
+
+  function called once per feature, e.g. to advance a progress bar
+
+#### Returns
+
+a list with one element per feature: the fit (the error message for a
+failed fit) and the warnings it raised, as returned by
+`.fit_capturing_warnings()`
 
 ------------------------------------------------------------------------
 

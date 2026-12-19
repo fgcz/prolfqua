@@ -697,10 +697,10 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.33.5  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.33.6  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
+    ##  [1] gtable_0.3.6           xfun_0.64              bslib_0.12.0          
     ##  [4] formula.tools_1.7.1    htmlwidgets_1.6.4      ggrepel_0.9.8         
     ##  [7] lattice_0.23-1         numDeriv_2016.8-1.1    Rdpack_2.6.6          
     ## [10] vctrs_0.7.4            tools_4.6.2            generics_0.1.4        
@@ -708,14 +708,14 @@ sessionInfo()
     ## [16] RColorBrewer_1.1-3     S7_1.0.1               desc_1.4.3            
     ## [19] lifecycle_1.0.5        compiler_4.6.2         farver_2.1.2          
     ## [22] stringr_1.6.0          textshaping_1.1.0      progress_1.2.3        
-    ## [25] statmod_1.5.2          lmerTest_3.2-1         htmltools_0.5.9       
+    ## [25] statmod_1.5.3          lmerTest_3.2-1         htmltools_0.5.9       
     ## [28] sass_0.5.0             yaml_2.3.12            mice_3.20.0           
     ## [31] nloptr_2.2.1           pillar_1.11.1          pkgdown_2.2.1         
     ## [34] crayon_1.5.3           jquerylib_0.1.4        tidyr_1.3.2           
     ## [37] MASS_7.3-66            cachem_1.1.0           limma_3.68.5          
     ## [40] reformulas_0.4.4       boot_1.3-32            rpart_4.1.27          
     ## [43] nlme_3.1-171           tidyselect_1.2.1       digest_0.6.39         
-    ## [46] stringi_1.8.9          purrr_1.2.2            bookdown_0.48         
+    ## [46] stringi_1.8.9          purrr_1.3.0            bookdown_0.48         
     ## [49] labeling_0.4.3         splines_4.6.2          operator.tools_1.6.3.1
     ## [52] fastmap_1.2.0          grid_4.6.2             cli_3.6.6             
     ## [55] magrittr_2.0.5         utf8_1.2.6             broom_1.0.13          

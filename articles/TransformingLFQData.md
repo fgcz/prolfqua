@@ -288,7 +288,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.33.5  BiocStyle_2.40.0
+#> [1] prolfqua_1.33.6  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          utf8_1.2.6          generics_0.1.4     
@@ -297,7 +297,7 @@ sessionInfo()
 #> [10] grid_4.6.2          RColorBrewer_1.1-3  bookdown_0.48      
 #> [13] fastmap_1.2.0       jsonlite_2.0.0      ggrepel_0.9.8      
 #> [16] progress_1.2.3      limma_3.68.5        BiocManager_1.30.27
-#> [19] purrr_1.2.2         scales_1.4.0        textshaping_1.1.0  
+#> [19] purrr_1.3.0         scales_1.4.0        textshaping_1.1.0  
 #> [22] jquerylib_0.1.4     cli_3.6.6           crayon_1.5.3       
 #> [25] rlang_1.3.0         withr_3.0.3         cachem_1.1.0       
 #> [28] yaml_2.3.12         otel_0.3.0          tools_4.6.2        
@@ -307,7 +307,7 @@ sessionInfo()
 #> [40] ragg_1.6.0          pkgconfig_2.0.3     desc_1.4.3         
 #> [43] pkgdown_2.2.1       pillar_1.11.1       bslib_0.12.0       
 #> [46] gtable_0.3.6        glue_1.8.1          Rcpp_1.1.2         
-#> [49] statmod_1.5.2       systemfonts_1.3.6   xfun_0.63          
+#> [49] statmod_1.5.3       systemfonts_1.3.6   xfun_0.64          
 #> [52] tibble_3.3.1        tidyselect_1.2.1    knitr_1.52         
 #> [55] farver_2.1.2        htmltools_0.5.9     rmarkdown_2.32     
 #> [58] compiler_4.6.2      prettyunits_1.2.0   S7_1.0.1

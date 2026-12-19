@@ -408,26 +408,26 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.33.5  dplyr_1.2.1      BiocStyle_2.40.0
+    ## [1] prolfqua_1.33.6  dplyr_1.2.1      BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     farver_2.1.2         
     ##  [4] S7_1.0.1              fastmap_1.2.0         promises_1.5.0       
     ##  [7] digest_0.6.39         mime_0.13             lifecycle_1.0.5      
-    ## [10] cluster_2.1.8.3       statmod_1.5.2         magrittr_2.0.5       
+    ## [10] cluster_2.1.8.3       statmod_1.5.3         magrittr_2.0.5       
     ## [13] compiler_4.6.2        progress_1.2.3        rlang_1.3.0          
     ## [16] sass_0.5.0            tools_4.6.2           utf8_1.2.6           
     ## [19] yaml_2.3.12           data.table_1.18.6.1   knitr_1.52           
     ## [22] prettyunits_1.2.0     labeling_0.4.3        htmlwidgets_1.6.4    
     ## [25] RColorBrewer_1.1-3    KernSmooth_2.23-27    withr_3.0.3          
-    ## [28] purrr_1.2.2           BiocGenerics_0.58.1   desc_1.4.3           
+    ## [28] purrr_1.3.0           BiocGenerics_0.58.1   desc_1.4.3           
     ## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         
     ## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         
     ## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            
     ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.6.0           
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
     ## [46] rjson_0.2.23          cachem_1.1.0          stringr_1.6.0        
-    ## [49] parallel_4.6.2        BiocManager_1.30.27   matrixStats_1.5.0    
+    ## [49] parallel_4.6.2        BiocManager_1.30.27   matrixStats_1.6.0    
     ## [52] vctrs_0.7.4           jsonlite_2.0.0        bookdown_0.48        
     ## [55] hms_1.1.4             IRanges_2.46.0        GetoptLong_1.1.1     
     ## [58] S4Vectors_0.50.3      ggrepel_0.9.8         clue_0.3-68          
@@ -438,9 +438,9 @@ sessionInfo()
     ## [73] shape_1.4.6.1         later_1.4.8           ComplexHeatmap_2.28.0
     ## [76] tibble_3.3.1          pillar_1.11.1         htmltools_0.5.9      
     ## [79] circlize_0.4.18       R6_2.6.1              textshaping_1.1.0    
-    ## [82] doParallel_1.0.17     evaluate_1.0.5        shiny_1.16.0         
+    ## [82] doParallel_1.0.17     evaluate_1.0.5        shiny_1.16.1         
     ## [85] png_0.1-9             httpuv_1.6.17         bslib_0.12.0         
-    ## [88] Rcpp_1.1.2            gridExtra_2.3.1       xfun_0.63            
+    ## [88] Rcpp_1.1.2            gridExtra_2.3.1       xfun_0.64            
     ## [91] fs_2.1.0              pkgconfig_2.0.3       GlobalOptions_0.1.4
 
 ## References

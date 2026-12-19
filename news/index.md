@@ -1,5 +1,28 @@
 # Changelog
 
+## prolfqua 1.33.6
+
+### Performance
+
+- `lm`, `deqms` and `lm_impute` are about 1.4 times as fast, with
+  identical results. Features observed in the same samples share their
+  model frame and design matrix: the first is fitted with
+  [`lm()`](https://rdrr.io/r/stats/lm.html), the others with
+  [`lm.fit()`](https://rdrr.io/r/stats/lmfit.html) /
+  [`lm.wfit()`](https://rdrr.io/r/stats/lmfit.html) on its design, which
+  gives the same fit objects. The rescue and detection refits of
+  `lm_impute` go through the same path, and the contrasts compute the
+  covariance of an `lm` fit directly and the linear functions of the
+  rescued proteins’ observed-data fits once per pattern. At 4000
+  proteins in 12 samples, fit and `get_contrasts()` (median of 3 runs):
+  `lm` 2.36 to 1.75 s, `lm_impute` 3.65 to 2.52 s, `lm_impute` with
+  `lod_weight = "detection"` 6.97 to 5.27 s. Contrast tables are
+  identical ([`identical()`](https://rdrr.io/r/base/identical.html)) to
+  those of 1.33.5 for `lm`, `deqms`, `lm_impute` (all six `lod_weight`
+  modes), `rlm`, `rfit`, `rfit_impute`, `ropeca_nested` and
+  `ropecaV2_nested`, on one-factor, two-factor, paired, weighted and
+  sparse designs.
+
 ## prolfqua 1.33.5
 
 ### Bug fixes

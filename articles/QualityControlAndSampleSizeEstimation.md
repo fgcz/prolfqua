@@ -543,13 +543,13 @@ sessionInfo()
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
     ##  [4] farver_2.1.2          S7_1.0.1              fastmap_1.2.0        
     ##  [7] promises_1.5.0        digest_0.6.39         mime_0.13            
-    ## [10] prolfqua_1.33.5       lifecycle_1.0.5       cluster_2.1.8.3      
-    ## [13] statmod_1.5.2         magrittr_2.0.5        compiler_4.6.2       
+    ## [10] prolfqua_1.33.6       lifecycle_1.0.5       cluster_2.1.8.3      
+    ## [13] statmod_1.5.3         magrittr_2.0.5        compiler_4.6.2       
     ## [16] rlang_1.3.0           sass_0.5.0            tools_4.6.2          
     ## [19] utf8_1.2.6            yaml_2.3.12           data.table_1.18.6.1  
     ## [22] knitr_1.52            labeling_0.4.3        htmlwidgets_1.6.4    
     ## [25] RColorBrewer_1.1-3    KernSmooth_2.23-27    withr_3.0.3          
-    ## [28] purrr_1.2.2           BiocGenerics_0.58.1   desc_1.4.3           
+    ## [28] purrr_1.3.0           BiocGenerics_0.58.1   desc_1.4.3           
     ## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         
     ## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         
     ## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            
@@ -557,7 +557,7 @@ sessionInfo()
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
     ## [46] rjson_0.2.23          cachem_1.1.0          stringr_1.6.0        
     ## [49] splines_4.6.2         parallel_4.6.2        BiocManager_1.30.27  
-    ## [52] matrixStats_1.5.0     vctrs_0.7.4           Matrix_1.7-6         
+    ## [52] matrixStats_1.6.0     vctrs_0.7.4           Matrix_1.7-6         
     ## [55] jsonlite_2.0.0        bookdown_0.48         IRanges_2.46.0       
     ## [58] GetoptLong_1.1.1      S4Vectors_0.50.3      ggrepel_0.9.8        
     ## [61] clue_0.3-68           systemfonts_1.3.6     crosstalk_1.2.2      
@@ -568,9 +568,9 @@ sessionInfo()
     ## [76] ComplexHeatmap_2.28.0 tibble_3.3.1          pillar_1.11.1        
     ## [79] htmltools_0.5.9       circlize_0.4.18       R6_2.6.1             
     ## [82] textshaping_1.1.0     doParallel_1.0.17     lattice_0.23-1       
-    ## [85] evaluate_1.0.5        shiny_1.16.0          png_0.1-9            
+    ## [85] evaluate_1.0.5        shiny_1.16.1          png_0.1-9            
     ## [88] httpuv_1.6.17         bslib_0.12.0          Rcpp_1.1.2           
-    ## [91] nlme_3.1-171          mgcv_1.9-4            xfun_0.63            
+    ## [91] nlme_3.1-171          mgcv_1.9-4            xfun_0.64            
     ## [94] fs_2.1.0              pkgconfig_2.0.3       GlobalOptions_0.1.4
 
 ## References

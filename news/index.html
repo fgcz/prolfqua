@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,14 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.33.6" id="prolfqua-1336">prolfqua 1.33.6<a class="anchor" aria-label="anchor" href="#prolfqua-1336"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-33-6">Performance<a class="anchor" aria-label="anchor" href="#performance-1-33-6"></a></h3>
+<ul><li>
+<code>lm</code>, <code>deqms</code> and <code>lm_impute</code> are about 1.4 times as fast, with identical results. Features observed in the same samples share their model frame and design matrix: the first is fitted with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, the others with <code><a href="https://rdrr.io/r/stats/lmfit.html" class="external-link">lm.fit()</a></code> / <code><a href="https://rdrr.io/r/stats/lmfit.html" class="external-link">lm.wfit()</a></code> on its design, which gives the same fit objects. The rescue and detection refits of <code>lm_impute</code> go through the same path, and the contrasts compute the covariance of an <code>lm</code> fit directly and the linear functions of the rescued proteins’ observed-data fits once per pattern. At 4000 proteins in 12 samples, fit and <code>get_contrasts()</code> (median of 3 runs): <code>lm</code> 2.36 to 1.75 s, <code>lm_impute</code> 3.65 to 2.52 s, <code>lm_impute</code> with <code>lod_weight = "detection"</code> 6.97 to 5.27 s. Contrast tables are identical (<code><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical()</a></code>) to those of 1.33.5 for <code>lm</code>, <code>deqms</code>, <code>lm_impute</code> (all six <code>lod_weight</code> modes), <code>rlm</code>, <code>rfit</code>, <code>rfit_impute</code>, <code>ropeca_nested</code> and <code>ropecaV2_nested</code>, on one-factor, two-factor, paired, weighted and sparse designs.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.33.5" id="prolfqua-1335">prolfqua 1.33.5<a class="anchor" aria-label="anchor" href="#prolfqua-1335"></a></h2>
 <div class="section level3">
