@@ -60,36 +60,6 @@ strategy_limma <- function(modelstr, model_name = "limma", trend = FALSE, robust
 }
 
 
-# compute_borrowed_variance_limma -----
-
-#' Compute borrowed variance from successful limma fits
-#'
-#' Extracts median sigma and df from proteins that fitted successfully
-#' (no NA coefficients). Used by \code{build_model_limma_impute} to
-#' replace the artificially low variance of LOD-imputed proteins.
-#'
-#' @param fit MArrayLM object from \code{\link[limma]{lmFit}}
-#' @return list with \code{sigma} (median residual SD) and \code{df} (median
-#'   residual df) from successful proteins
-#' @noRd
-compute_borrowed_variance_limma <- function(fit) {
-  good <- which(
-    rowSums(is.na(fit$coefficients)) == 0 &
-      is.finite(fit$sigma) &
-      fit$sigma > 0 &
-      is.finite(fit$df.residual) &
-      fit$df.residual > 1
-  )
-  if (length(good) == 0) {
-    abort_prolfqua("No successful limma fits available to borrow variance from.")
-  }
-  list(
-    sigma = stats::median(fit$sigma[good], na.rm = TRUE),
-    df = stats::median(fit$df.residual[good], na.rm = TRUE)
-  )
-}
-
-
 # .lfqdata_to_elist -----
 
 #' Convert LFQData to limma EList with design matrix and metadata
@@ -319,9 +289,9 @@ compute_borrowed_variance_limma <- function(fit) {
     return(.record_limma_fits(model, setup, lfqdata, strategy, fit_warnings = captured$warnings))
   }
 
-  lod <- lod %||% MissingHelpers$new(lfqdata)$get_lod()
-  borrowed <- compute_borrowed_variance_limma(fit)
-  imputed <- .impute_limma_data(setup$expr_matrix, weights, lod)
+  lod <- .limit_of_detection(lfqdata, lod)
+  borrowed <- .variance_borrowing("sigma", df_method)$borrow(.limma_donors(fit))
+  imputed <- .impute_limma_data(setup$expr_matrix, weights, lod$lod)
   fitted_lod <- fit_fun(imputed$expression, setup$design, weights = imputed$weights)
   fit_lod <- fitted_lod$fit
   # shift of the refit coefficients per unit shift of their LOD cells, with the weights of the LOD fit
@@ -329,16 +299,11 @@ compute_borrowed_variance_limma <- function(fit) {
   lod_cells[failed, ] <- is.na(setup$expr_matrix[failed, , drop = FALSE])
   lod_shift <- limma::lmFit(lod_cells, setup$design, weights = fitted_lod$weights)$coefficients
   lod_shift[-failed, ] <- 0
-  lod_spread <- .resolve_lod_spread(lod, lfqdata)
   fit$coefficients[failed, ] <- fit_lod$coefficients[failed, ]
   fit$stdev.unscaled[failed, ] <- fit_lod$stdev.unscaled[failed, ]
   fit$sigma[failed] <- borrowed$sigma
   fit$Amean[failed] <- fit_lod$Amean[failed]
-  if (df_method == "observed") {
-    fit$df.residual[failed] <- pmax(rowSums(!is.na(setup$expr_matrix))[failed] - ncol(setup$design), 1)
-  } else {
-    fit$df.residual[failed] <- borrowed$df
-  }
+  fit$df.residual[failed] <- borrowed$residual_df(rowSums(!is.na(setup$expr_matrix))[failed] - ncol(setup$design))
   E <- setup$expr_matrix
   E[failed, ] <- imputed$expression[failed, ]
   if (!is.null(fitted$weights)) {
@@ -354,7 +319,7 @@ compute_borrowed_variance_limma <- function(fit) {
     observed,
     imputed_proteins = setup$rowdata[failed, setup$feature_id[1], drop = TRUE],
     lod_shift = lod_shift,
-    lod_spread = lod_spread
+    lod_spread = lod$tau
   )
   .record_limma_fits(
     model,
@@ -363,7 +328,7 @@ compute_borrowed_variance_limma <- function(fit) {
     strategy,
     refit = failed,
     fit_warnings = captured$warnings,
-    settings = list(lod = lod, lod_spread = lod_spread)
+    settings = list(lod = lod$lod, lod_spread = lod$tau)
   )
 }
 

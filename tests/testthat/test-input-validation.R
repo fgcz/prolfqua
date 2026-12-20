@@ -151,6 +151,20 @@ test_that("imputation requires one finite numeric LOD or NULL", {
   }
 })
 
+test_that("limma_impute refuses a LOD of several values instead of recycling it over the missing cells", {
+  sim <- sim_lfq_data(n_proteins = 50, weight_missing = 0.7, seed = 3)
+  lfq <- LFQData$new(sim$data, sim$config)
+  expect_error(
+    suppressMessages(build_contrast_analysis(
+      lfq,
+      "~ group_",
+      c(BvsA = "group_B - group_A"),
+      method = list(name = "limma_impute", lod = c(10, 12))
+    )),
+    class = "prolfqua_error_bad_argument"
+  )
+})
+
 test_that("DEqMS requires a data frame of counts", {
   expect_error(
     ContrastsModeratedDEqMS$new(ContrastsInterface$new(), list(), "count"),

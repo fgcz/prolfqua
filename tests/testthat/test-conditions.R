@@ -238,17 +238,13 @@ test_that("facade registration rejects non-string package names", {
 
 test_that("limma borrowing fails when no variance donor is usable", {
   fit <- list(coefficients = matrix(NA_real_, 2, 2), sigma = c(0, 0), df.residual = c(0, 0))
-  expect_error(compute_borrowed_variance_limma(fit), class = "prolfqua_error")
+  expect_error(.variance_borrowing()$borrow(.limma_donors(fit)), class = "prolfqua_error")
 })
 
 test_that("model borrowing fails when no fitted donor is usable", {
+  model_df <- data.frame(has_model_fit = TRUE, is_singular = TRUE, nr_coef_not_NA = 1, df.residual = 3, sigma = 1)
   expect_error(
-    compute_borrowed_variance(data.frame(
-      has_model_fit = TRUE,
-      is_singular = TRUE,
-      nr_coef_not_NA = 1,
-      df.residual = 3
-    )),
+    .variance_borrowing()$borrow(.model_donors(model_df, function(good) list())),
     class = "prolfqua_error"
   )
 })
@@ -488,11 +484,12 @@ test_that("borrowing a covariance from fits with different coefficients falls ba
     sigma = c(stats::sigma(full), stats::sigma(reduced)),
     linear_model = list(full, reduced)
   )
+  donors <- .model_donors(model_df, function(good) lapply(model_df$linear_model[good], stats::vcov))
   expect_warning(
-    borrowed <- compute_borrowed_variance(model_df, method = "vcov"),
+    borrowed <- .variance_borrowing("vcov")$borrow(donors),
     "Coefficient names of `vcov\\(\\)` differ"
   )
-  expect_identical(borrowed$method, "sigma")
+  expect_s3_class(borrowed, "BorrowSigma")
 })
 
 test_that("an lmer contrast row weighting a column the fit lacks is NA, the other rows are estimated", {

@@ -20,17 +20,41 @@ lw_partial_gaps <- function(n_proteins = 20, n_na = 2) {
   LFQData$new(data, sim$config)
 }
 
-# detection probability forced to `p` for every cell
+# detection probability forced to `p` for every cell of the "detection" curve
 local_detection_probability <- function(p, env = parent.frame()) {
-  real <- .detection_curve
-  local_mocked_bindings(
-    .detection_curve = function(...) {
-      cells <- real(...)
-      cells$p_missing <- p
-      .curve_weights(cells)
-    },
-    .env = env
+  forced <- R6::R6Class(
+    "DetectionForced",
+    inherit = DetectionLogistic,
+    public = list(
+      curve = function(cells, grid, lod) {
+        cells <- super$curve(cells, grid, lod)
+        cells$p_missing <- p
+        .curve_weights(cells)
+      }
+    )
   )
+  local_mocked_bindings(.detection_model = function(lod_weight) forced$new(), .env = env)
+}
+
+# P, value, LOD share and weights of every cell (`DetectionModel$cell_weights()`), one row per protein and sample;
+# `sd` changes the standard deviation of a typical observation of the proteins it names
+lw_cell_weights <- function(lfq, lod_weight, lod, sd = NULL) {
+  strategy <- strategy_lm(paste(lfq$response(), "~ group_"), weights = NULL)
+  fitted <- suppressMessages(.fit_observed(lfq, strategy, "lm", factors = lfq$relevant_factor_keys()))
+  cells <- fitted$cells
+  prediction <- c(fitted$observed$predict_cells(), list(sd = fitted$observed$sigma / sqrt(cells$typical_weight())))
+  changed <- cells$rowdata$protein_Id %in% names(sd)
+  prediction$sd[changed] <- sd[cells$rowdata$protein_Id[changed]]
+  weights <- .detection_model(lod_weight)$cell_weights(cells, prediction, .limit_of_detection(lfq, lod))
+  samples <- cells$annotation[[cells$sample_name]]
+  long <- tibble::tibble(
+    protein_Id = rep(cells$rowdata$protein_Id, each = length(samples)),
+    sampleName = rep(samples, nrow(cells$y))
+  )
+  for (column in c("p_missing", "value", "lod_share", "fit_weight", "information", "residual_weight")) {
+    long[[column]] <- as.vector(t(weights[[column]]))
+  }
+  long
 }
 
 # P and value of the cells, with the observed response and `n_observed` of the cell's group; `lose` takes the complete
@@ -39,15 +63,10 @@ lw_detection <- function(lose, lod_weight, lod = 14) {
   sim <- sim_lfq_data(n_proteins = 200, with_missing = FALSE, seed = 1)
   sim$data$abundance[lose(sim$data)] <- NA
   lfq <- LFQData$new(sim$data, sim$config)
-  model <- .build_model_core(lfq, strategy_lm(paste(lfq$response(), "~ group_")), lfq$feature_id(), "lm")
   cells <- lfq$data_long() |>
     dplyr::mutate(n_observed = sum(!is.na(.data$abundance)), .by = c("protein_Id", "group_")) |>
     dplyr::mutate(first_sample = .data$sampleName == sim$data$sampleName[1])
-  dplyr::inner_join(
-    .detection_probability(lfq, model$model_df, lod = lod, lod_weight = lod_weight, weights = NULL),
-    cells,
-    by = c("protein_Id", "sampleName")
-  )
+  dplyr::inner_join(lw_cell_weights(lfq, lod_weight, lod), cells, by = c("protein_Id", "sampleName"))
 }
 
 # P of the cells in groups with observations; cells of the first sample lost at random with `rate_first`, of the
@@ -118,9 +137,7 @@ test_that("tobit: a feature without residual variance gets its missing values fr
   sim$data$abundance[constant] <- 30
   sim$data$abundance[constant & !duplicated(sim$data[c("protein_Id", "group_")])] <- NA
   lfq <- LFQData$new(sim$data, sim$config)
-  model <- .build_model_core(lfq, strategy_lm(paste(lfq$response(), "~ group_")), lfq$feature_id(), "lm")
-  model$model_df$sigma[model$model_df$protein_Id == sim$data$protein_Id[1]] <- 0
-  cells <- .detection_probability(lfq, model$model_df, lod = 14, lod_weight = "tobit", weights = NULL)
+  cells <- lw_cell_weights(lfq, "tobit", lod = 14, sd = stats::setNames(0, sim$data$protein_Id[1]))
   expect_true(all(is.finite(cells$value)))
 })
 
@@ -277,7 +294,6 @@ test_that("refitted proteins keep the residual degrees of freedom of their obser
 
 test_that("the detection curve reads P per cell from the observed-data fit, with P = 1 for empty groups", {
   lfq <- protein_lfqdata_fixture(weight_missing = 0.5)
-  model <- .build_model_core(lfq, strategy_lm(paste(lfq$response(), "~ group_")), lfq$feature_id(), "lm")
   cells <- lfq$data_long() |>
     dplyr::mutate(
       group_mean = mean(.data$transformedIntensity, na.rm = TRUE),
@@ -286,15 +302,11 @@ test_that("the detection curve reads P per cell from the observed-data fit, with
     ) |>
     dplyr::select("protein_Id", "sampleName", "group_", "group_mean", "n_observed")
   by_protein <- dplyr::inner_join(
-    .detection_probability(lfq, model$model_df, lod = 20, lod_weight = "detection", weights = NULL),
+    lw_cell_weights(lfq, "detection", lod = 20),
     cells,
     by = c("protein_Id", "sampleName")
   )
-  by_sample <- dplyr::inner_join(
-    .detection_probability(lfq, model$model_df, lod = 20, lod_weight = "tobit", weights = NULL),
-    cells,
-    by = c("protein_Id", "sampleName")
-  )
+  by_sample <- dplyr::inner_join(lw_cell_weights(lfq, "tobit", lod = 20), cells, by = c("protein_Id", "sampleName"))
   empty <- by_protein$n_observed == 0
   expect_true(any(empty))
   expect_true(all(by_protein$p_missing[empty] == 1))

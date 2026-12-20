@@ -80,18 +80,21 @@ test_that("a protein whose lm fails keeps the error message of lm()", {
   expect_identical(failed(matrix_fit), failed(per_protein))
 })
 
-test_that("lm_impute on the matrix fit gives the contrasts of build_model_impute() in every mode", {
+test_that("lm_impute on the matrix fit gives the contrasts of build_model_impute() in the rescue modes", {
   lfq <- matrix_lm_input(weight_missing = 0.7)
   strategy <- strategy_lm(paste(lfq$response(), "~ group_"), weights = lfq$nr_children_col())
   contrasts <- matrix_lm_contrasts$one_factor
-  for (lod_weight in c("rescue", "rescue_empty", "detection", "detection_p0_sample", "tobit", "posterior")) {
+  for (lod_weight in c("rescue", "rescue_empty")) {
     for (borrow_method in c("sigma", "vcov")) {
       per_protein <- suppressWarnings(suppressMessages(
         build_model_impute(lfq, strategy, borrow_method = borrow_method, lod_weight = lod_weight)
       ))
-      matrix_fit <- suppressWarnings(suppressMessages(
-        .build_model_matrix_lm_impute(lfq, strategy, borrow_method = borrow_method, lod_weight = lod_weight)
-      ))
+      matrix_fit <- suppressWarnings(suppressMessages(.build_model_matrix_lm_impute(
+        lfq,
+        strategy,
+        borrowing = .variance_borrowing(borrow_method),
+        detection = .detection_model(lod_weight)
+      )))
       expect_same_table(
         suppressWarnings(ContrastsMatrixLM$new(matrix_fit, contrasts)$get_contrasts(all = TRUE)),
         suppressWarnings(Contrasts$new(per_protein, contrasts)$get_contrasts(all = TRUE))
@@ -104,6 +107,26 @@ test_that("lm_impute on the matrix fit gives the contrasts of build_model_impute
   }
 })
 
+test_that("the curve modes of lm_impute give the results of prolfqua 1.33.7", {
+  # fixtures/make_lm_impute_reference.R wrote the reference with 1.33.7, whose matrix fit gave the numbers of the
+  # per-protein lm fits
+  reference <- readRDS(test_path("fixtures", "lm_impute_reference.rds"))
+  lfq <- matrix_lm_input(weight_missing = 0.7)
+  for (configuration in names(reference)) {
+    mode <- strsplit(configuration, " ")[[1]]
+    facade <- suppressWarnings(suppressMessages(build_contrast_analysis(
+      lfq,
+      "~ group_",
+      matrix_lm_contrasts$one_factor,
+      method = list(name = "lm_impute", lod_weight = mode[1], borrow_method = mode[2])
+    )))
+    expected <- reference[[configuration]]
+    expect_same_table(suppressWarnings(facade$get_contrasts()), expected$contrasts)
+    expect_same_table(stats::coef(facade), expected$coef)
+    expect_same_table(suppressWarnings(stats::fitted(facade)), expected$fitted)
+  }
+})
+
 test_that("impute_from_model() fills the cells of the lm_impute matrix fit as those of build_model_impute()", {
   lfq <- matrix_lm_input(weight_missing = 0.7)
   strategy <- strategy_lm(paste(lfq$response(), "~ group_"), weights = lfq$nr_children_col())
@@ -111,4 +134,73 @@ test_that("impute_from_model() fills the cells of the lm_impute matrix fit as th
   matrix_fit <- suppressMessages(.build_model_matrix_lm_impute(lfq, strategy))
   filled <- function(model) suppressMessages(impute_from_model(model, lfq))$data_long()
   expect_same_table(filled(matrix_fit), filled(per_protein))
+})
+
+test_that("each lod_weight mode has its detection model", {
+  classes <- c(
+    rescue = "DetectionRescue",
+    rescue_empty = "DetectionRescueEmpty",
+    detection = "DetectionLogistic",
+    detection_p0_sample = "DetectionLogistic",
+    tobit = "DetectionTobit",
+    posterior = "DetectionPosterior"
+  )
+  for (mode in names(classes)) {
+    detection <- .detection_model(mode)
+    expect_s3_class(detection, classes[[mode]])
+    expect_s3_class(detection, "DetectionModel")
+    expect_type(detection$description, "character")
+  }
+  expect_true(.detection_model("rescue")$keeps_observed_contrasts)
+  expect_false(.detection_model("tobit")$keeps_observed_contrasts)
+  expect_error(.detection_model("median"), "should be one of")
+})
+
+test_that("the rescue modes enter the missing cells at the LOD, rescue_empty only those of empty levels", {
+  lfq <- matrix_lm_input(weight_missing = 0.7)
+  strategy <- strategy_lm(paste(lfq$response(), "~ group_"))
+  cells <- suppressMessages(.fit_observed(lfq, strategy, "lm"))$cells
+  lod <- LimitOfDetection$new(lod = 12, tau = 1, tier = "all")
+  missing <- is.na(cells$y)
+  every <- .detection_model("rescue")$cell_weights(cells, NULL, lod)
+  expect_identical(every$entered, missing)
+  expect_true(all(every$value == 12))
+  empty <- .detection_model("rescue_empty")$cell_weights(cells, NULL, lod)
+  observed_in_group <- cells$level_sums("group_", (!missing) * 1)
+  expect_identical(empty$entered, missing & observed_in_group == 0)
+  expect_true(any(every$entered & !empty$entered))
+})
+
+test_that("a fit set's replace() and combine() return a new fit set and leave the old one unchanged", {
+  lfq <- matrix_lm_input()
+  strategy <- strategy_lm(paste(lfq$response(), "~ group_"))
+  observed <- suppressMessages(.fit_observed(lfq, strategy, "lm"))$observed
+  fitted <- which(is.na(observed$error))[1:2]
+  sigma <- observed$sigma
+  replaced <- observed$replace(fitted, values = list(sigma = c(9, 9)))
+  expect_identical(observed$sigma, sigma)
+  expect_identical(replaced$sigma[fitted], c(9, 9))
+  combined <- observed$combine(replaced, seq_along(sigma) %in% fitted[1])
+  expect_identical(combined$sigma[fitted], c(9, sigma[fitted[2]]))
+  expect_identical(
+    combined$row(fitted[2])$design$coefficients[combined$row(fitted[2])$row, ],
+    observed$row(fitted[2])$design$coefficients[observed$row(fitted[2])$row, ]
+  )
+})
+
+test_that("the lm model labels its contrasts observed, the imputed model labels refits lod_imputed", {
+  lfq <- matrix_lm_input(weight_missing = 0.7)
+  strategy <- strategy_lm(paste(lfq$response(), "~ group_"))
+  plain <- suppressWarnings(suppressMessages(.build_model_matrix_lm(lfq, strategy)))
+  imputed <- suppressWarnings(suppressMessages(.build_model_matrix_lm_impute(lfq, strategy)))
+  expect_s3_class(imputed, "ModelMatrixLMImputed")
+  expect_s3_class(imputed, "ModelMatrixLM")
+  expect_false(any(plain$imputed_features()))
+  expect_true(any(imputed$imputed_features()))
+  contrasts <- matrix_lm_contrasts$one_factor
+  types <- function(model) {
+    unique(suppressWarnings(ContrastsMatrixLM$new(model, contrasts)$get_contrasts())$estimate_type)
+  }
+  expect_identical(types(plain), "observed")
+  expect_setequal(types(imputed), c("observed", "lod_imputed"))
 })

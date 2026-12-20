@@ -227,15 +227,36 @@ test_that("borrow_method vcov works", {
 })
 
 
-test_that("compute_borrowed_variance keeps fits missing a whole group as donors", {
+test_that("the borrowed variance keeps fits missing a whole group as donors", {
   bb <- sim_lfq_data(n_proteins = 10, with_missing = FALSE)
   first <- unique(bb$data$protein_Id)[1]
   bb$data$abundance[bb$data$protein_Id == first & bb$data$group_ == "A"] <- NA
   mod <- .build_model_strategy(bb$data, strategy_lm("abundance ~ group_"), feature_id = "protein_Id")
   md <- mod$model_df
   expect_false(md$is_singular[md$protein_Id == first])
-  borrowed <- compute_borrowed_variance(md, method = "sigma")
+  donors <- .model_donors(md, function(good) lapply(md$linear_model[good], stats::vcov))
+  expect_length(donors$sigma, nrow(md))
+  borrowed <- .variance_borrowing("sigma")$borrow(donors)
+  expect_s3_class(borrowed, "BorrowSigma")
   expect_equal(borrowed$sigma, stats::median(md$sigma))
+})
+
+test_that("the borrowed variance gives a borrower's covariance and residual df by its method", {
+  bb <- sim_lfq_data(n_proteins = 20, with_missing = FALSE, seed = 3)
+  md <- .build_model_strategy(bb$data, strategy_lm("abundance ~ group_"), feature_id = "protein_Id")$model_df
+  donors <- .model_donors(md, function(good) lapply(md$linear_model[good], stats::vcov))
+  fit <- md$linear_model[[1]]
+  coefficients <- names(stats::coefficients(fit))
+  by_sigma <- .variance_borrowing("sigma", "observed")$borrow(donors)
+  expect_equal(by_sigma$vcov(coefficients, .cov_unscaled(fit)), by_sigma$sigma^2 * .cov_unscaled(fit))
+  expect_equal(by_sigma$residual_df(c(0, 4)), c(1, 4))
+  by_vcov <- .variance_borrowing("vcov", "borrowed")$borrow(donors)
+  expect_s3_class(by_vcov, "BorrowVcov")
+  median_vcov <- apply(simplify2array(lapply(md$linear_model, stats::vcov)), c(1, 2), stats::median)
+  # the covariance of the borrower's coefficients, NA for a coefficient the donors lack
+  expect_equal(by_vcov$vcov(coefficients, stop("not evaluated")), median_vcov)
+  expect_true(all(is.na(by_vcov$vcov(c(coefficients[1], "other"), NULL)["other", ])))
+  expect_equal(by_vcov$residual_df(c(0, 4)), rep(stats::median(md$df.residual), 2))
 })
 
 
@@ -365,7 +386,7 @@ test_that("the record keeps the LOD and its spread of an imputing model", {
     args <- steps$args[[which(steps$call == "build_model")]]
     lod <- MissingHelpers$new(lfq)$get_lod()
     expect_equal(args$lod, lod)
-    expect_equal(args$lod_spread, .resolve_lod_spread(lod, lfq))
+    expect_equal(args$lod_spread, .limit_of_detection(lfq)$tau)
     expect_gt(args$lod_spread, 0)
   }
 })
@@ -473,42 +494,73 @@ test_that("rescue_empty enters the LOD only in groups without observations", {
   expect_false(any(fits$imputed[no_lod]))
 })
 
+# the refits of an lm_impute matrix model: per refit feature its index, design rows, responses, groups, entered rows,
+# weights and the covariance from the unknown level of its LOD rows
+matrix_refits <- function(model) {
+  fit <- model$fit
+  lapply(which(model$refit), function(i) {
+    at <- fit$row(i)
+    rows <- fit$mask[i, ]
+    names <- colnames(at$design$X)
+    list(
+      i = i,
+      x = at$design$X[rows, , drop = FALSE],
+      y = fit$y[i, rows],
+      group = model$cells$annotation$group_[rows],
+      entered = fit$entered[i, rows],
+      w = fit$w[i, rows],
+      lod_vcov = matrix(at$design$lod_cov[at$row, ], length(names), length(names), dimnames = list(names, names))
+    )
+  })
+}
+
+# tau of the feature squared times the outer product of the coefficients' shift per unit shift of the LOD shares
+expected_lod_vcov <- function(refit, share, feature_tau) {
+  root_weight <- sqrt(refit$w)
+  expected <- feature_tau^2 * tcrossprod(qr.coef(qr(root_weight * refit$x), root_weight * share))
+  dimnames(expected) <- list(colnames(refit$x), colnames(refit$x))
+  expected
+}
+
+# the residual standard deviation of a refit's observed values around their group means; NULL without residual df
+observed_group_sd <- function(refit) {
+  observed <- !refit$entered
+  df <- sum(observed) - dplyr::n_distinct(refit$group[observed])
+  y <- refit$y[observed]
+  if (df >= 1) sqrt(sum((y - stats::ave(y, refit$group[observed]))^2) / df)
+}
+
 test_that("the LOD rows of a refit protein are unknown by sqrt(tau * its own residual standard deviation)", {
   lfq <- sim_null_mnar(n_proteins = 300, seed = 2)
-  lod <- MissingHelpers$new(lfq)$get_lod()
-  tau <- .resolve_lod_spread(lod, lfq)
+  lod <- .limit_of_detection(lfq)
   for (lod_weight in c("rescue", "rescue_empty", "posterior")) {
     model <- muffle_warnings_matching(
-      suppressMessages(build_model_impute(
+      suppressMessages(.build_model_matrix_lm_impute(
         lfq,
         strategy_lm("abundance ~ group_", weights = NULL),
-        lod_weight = lod_weight
+        detection = .detection_model(lod_weight)
       )),
       "."
     )
-    model_df <- model$model_df
     own_sd <- fallback <- 0
-    for (i in which(vapply(model_df$linear_model, function(m) !is.null(attr(m, "lod_vcov")), logical(1)))) {
-      fit <- model_df$linear_model[[i]]
-      dat <- model_df$data[[i]]
-      missing <- attr(fit, "imputed_rows")
-      observed <- !missing
+    for (refit in matrix_refits(model)) {
       # the curve modes enter some missing values elsewhere than at the LOD
-      at_lod <- missing & dat$abundance == lod
+      at_lod <- refit$entered & refit$y == lod$lod
       if (!any(at_lod)) {
         next
       }
-      df <- sum(observed) - dplyr::n_distinct(dat$group_[observed])
-      y <- dat$abundance[observed]
-      sd_protein <- if (df >= 1) {
-        own_sd <- own_sd + 1
-        sqrt(sum((y - stats::ave(y, dat$group_[observed]))^2) / df)
-      } else {
+      sd_protein <- observed_group_sd(refit)
+      if (is.null(sd_protein)) {
         fallback <- fallback + 1
-        model_df$sigma[[i]]
+        sd_protein <- model$model_df$sigma[[refit$i]]
+      } else {
+        own_sd <- own_sd + 1
       }
-      lod_vcov <- attr(fit, "lod_vcov")
-      expect_equal(lod_vcov, tau * sd_protein * .lod_spread_vcov(fit, at_lod, 1, lod_vcov), label = lod_weight)
+      expect_equal(
+        refit$lod_vcov,
+        expected_lod_vcov(refit, at_lod, sqrt(lod$tau * sd_protein)),
+        label = lod_weight
+      )
     }
     # both cases occur: proteins with residual df of their own, and proteins that use the sigma of their refit
     expect_gt(own_sd, 10, label = lod_weight)
@@ -518,40 +570,33 @@ test_that("the LOD rows of a refit protein are unknown by sqrt(tau * its own res
 
 test_that("the detection modes enter a missing value between the LOD and its group's observed mean", {
   lfq <- sim_null_mnar(n_proteins = 300, seed = 2)
-  lod <- MissingHelpers$new(lfq)$get_lod()
-  tau <- .resolve_lod_spread(lod, lfq)
+  lod <- .limit_of_detection(lfq)
   for (lod_weight in c("detection", "detection_p0_sample")) {
     model <- muffle_warnings_matching(
-      suppressMessages(build_model_impute(
+      suppressMessages(.build_model_matrix_lm_impute(
         lfq,
         strategy_lm("abundance ~ group_", weights = NULL),
-        lod_weight = lod_weight
+        detection = .detection_model(lod_weight)
       )),
       "."
     )
-    model_df <- model$model_df
     partly <- empty <- 0
-    for (i in which(vapply(model_df$linear_model, function(m) !is.null(attr(m, "lod_vcov")), logical(1)))) {
-      fit <- model_df$linear_model[[i]]
-      dat <- model_df$data[[i]]
-      missing <- attr(fit, "imputed_rows")
+    for (refit in matrix_refits(model)) {
+      missing <- refit$entered
       if (!any(missing)) {
         next
       }
       observed <- !missing
-      n_group <- stats::ave(as.numeric(observed), dat$group_, FUN = sum)
-      sum_group <- stats::ave(ifelse(observed, dat$abundance, 0), dat$group_, FUN = sum)
+      n_group <- stats::ave(as.numeric(observed), refit$group, FUN = sum)
+      sum_group <- stats::ave(ifelse(observed, refit$y, 0), refit$group, FUN = sum)
       # (LOD + N * observed mean) / (N + 1), with N the observed values of the cell's group: the LOD in an empty group
-      expect_equal(dat$abundance[missing], ((lod + sum_group) / (n_group + 1))[missing], label = lod_weight)
+      expect_equal(refit$y[missing], ((lod$lod + sum_group) / (n_group + 1))[missing], label = lod_weight)
       partly <- partly + any(missing & n_group > 0)
       empty <- empty + any(missing & n_group == 0)
       # the LOD term covers the LOD's share 1 / (N + 1) of each entered value, with the protein's tau
-      df <- sum(observed) - dplyr::n_distinct(dat$group_[observed])
-      y <- dat$abundance[observed]
-      sd_protein <- if (df >= 1) sqrt(sum((y - stats::ave(y, dat$group_[observed]))^2) / df) else model_df$sigma[[i]]
-      lod_vcov <- attr(fit, "lod_vcov")
+      sd_protein <- observed_group_sd(refit) %||% model$model_df$sigma[[refit$i]]
       share <- ifelse(missing, 1 / (n_group + 1), 0)
-      expect_equal(lod_vcov, tau * sd_protein * .lod_spread_vcov(fit, share, 1, lod_vcov), label = lod_weight)
+      expect_equal(refit$lod_vcov, expected_lod_vcov(refit, share, sqrt(lod$tau * sd_protein)), label = lod_weight)
     }
     expect_gt(partly, 10, label = lod_weight)
     expect_gt(empty, 0, label = lod_weight)

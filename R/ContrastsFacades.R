@@ -618,10 +618,9 @@ ContrastsLMImputeFacade <- R6::R6Class(
       self$model <- .build_model_matrix_lm_impute(
         lfqdata,
         strat,
-        lod = lod,
-        borrow_method = borrow_method,
-        df_method = df_method,
-        lod_weight = lod_weight
+        lod = .limit_of_detection(lfqdata, lod),
+        borrowing = .variance_borrowing(borrow_method, df_method),
+        detection = .detection_model(lod_weight)
       )
       self$contrast <- ContrastsModerated$new(ContrastsMatrixLM$new(self$model, contrasts, model_name = "lm_impute"))
       self$.drop_na_diff <- TRUE
