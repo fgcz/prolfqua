@@ -86,7 +86,7 @@ test_that("ContrastsLMFacade initialises and returns correct structure", {
   fa <- ContrastsLMFacade$new(lfqdata, MODELSTR, CONTRASTS)
 
   expect_true(inherits(fa, "ContrastsLMFacade"))
-  expect_r6_class(fa$model, "Model")
+  expect_r6_class(fa$model, "ModelMatrixLM")
   expect_r6_class(fa$contrast, "ContrastsModerated")
   check_facade_interface(fa)
   expect_true(all(fa$get_contrasts()$model_name == "lm"))
@@ -173,7 +173,7 @@ test_that("ContrastsDEqMSFacade initialises and returns correct structure", {
   fa <- ContrastsDEqMSFacade$new(lfqdata, MODELSTR, CONTRASTS)
 
   expect_true(inherits(fa, "ContrastsDEqMSFacade"))
-  expect_r6_class(fa$model, "Model")
+  expect_r6_class(fa$model, "ModelMatrixLM")
   expect_r6_class(fa$contrast, "ContrastsModeratedDEqMS")
   expect_equal(fa$contrast$count_column, "nrPeptides")
   check_facade_interface(fa)

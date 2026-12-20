@@ -450,8 +450,8 @@ ContrastsLMFacade <- R6::R6Class(
     initialize = function(lfqdata, modelstr, contrasts, weights = lfqdata$nr_children_col()) {
       full_formula <- private$.setup(lfqdata, contrasts, "lm", modelstr)
       strat <- strategy_lm(full_formula, weights = weights)
-      self$model <- .build_model_strategy(lfqdata, strat)
-      self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "lm"))
+      self$model <- .build_model_matrix_lm(lfqdata, strat)
+      self$contrast <- ContrastsModerated$new(ContrastsMatrixLM$new(self$model, contrasts, model_name = "lm"))
       self$.drop_na_diff <- TRUE
     }
   )
@@ -615,7 +615,7 @@ ContrastsLMImputeFacade <- R6::R6Class(
       lod_weight <- match.arg(lod_weight)
       full_formula <- private$.setup(lfqdata, contrasts, "lm_impute", modelstr)
       strat <- strategy_lm(full_formula, weights = weights)
-      self$model <- build_model_impute(
+      self$model <- .build_model_matrix_lm_impute(
         lfqdata,
         strat,
         lod = lod,
@@ -623,7 +623,7 @@ ContrastsLMImputeFacade <- R6::R6Class(
         df_method = df_method,
         lod_weight = lod_weight
       )
-      self$contrast <- ContrastsModerated$new(Contrasts$new(self$model, contrasts, model_name = "lm_impute"))
+      self$contrast <- ContrastsModerated$new(ContrastsMatrixLM$new(self$model, contrasts, model_name = "lm_impute"))
       self$.drop_na_diff <- TRUE
     }
   )
@@ -783,8 +783,8 @@ ContrastsDEqMSFacade <- R6::R6Class(
     initialize = function(lfqdata, modelstr, contrasts, weights = lfqdata$nr_children_col()) {
       full_formula <- private$.setup(lfqdata, contrasts, "deqms", modelstr)
       strat <- strategy_lm(full_formula, weights = weights)
-      self$model <- .build_model_strategy(lfqdata, strat)
-      base_contrast <- Contrasts$new(self$model, contrasts, model_name = "deqms")
+      self$model <- .build_model_matrix_lm(lfqdata, strat)
+      base_contrast <- ContrastsMatrixLM$new(self$model, contrasts, model_name = "deqms")
       count_column <- lfqdata$nr_children_col()
       count_df <- lfqdata$data_long() |>
         dplyr::select(dplyr::all_of(c(base_contrast$feature_id, count_column)))

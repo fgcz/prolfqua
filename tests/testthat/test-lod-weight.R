@@ -22,10 +22,10 @@ lw_partial_gaps <- function(n_proteins = 20, n_na = 2) {
 
 # detection probability forced to `p` for every cell
 local_detection_probability <- function(p, env = parent.frame()) {
-  real <- .detection_probability
+  real <- .detection_curve
   local_mocked_bindings(
-    .detection_probability = function(lfqdata, model_df, lod, lod_weight, weights) {
-      cells <- real(lfqdata, model_df, lod, lod_weight, weights)
+    .detection_curve = function(...) {
+      cells <- real(...)
       cells$p_missing <- p
       .curve_weights(cells)
     },
@@ -339,16 +339,10 @@ test_that("with intensity-dependent dropout the curve modes bias the group means
   # mean of 17.2, near the observed 10% quantile; the default LOD (about 14.2, at the bottom of the observed values,
   # where real data loses them) lies 3 below them, and the detection modes would pull these group means down by 0.35.
   group_mean_bias <- function(mode) {
-    model_df <- dplyr::ungroup(lw_fit(lfq, lod_weight = mode, weights = NULL, lod = 16)$model$model_df)
-    model_df <- model_df[model_df$has_model_fit, ]
-    newdata <- data.frame(group_ = c("A", "B", "Ctrl"))
-    means <- dplyr::bind_rows(lapply(seq_len(nrow(model_df)), function(i) {
-      tibble::tibble(
-        protein_Id = model_df$protein_Id[i],
-        group_ = newdata$group_,
-        mean = unname(stats::predict(model_df$linear_model[[i]], newdata = newdata))
-      )
-    }))
+    model <- lw_fit(lfq, lod_weight = mode, weights = NULL, lod = 16)$model
+    fitted <- model$model_df$protein_Id[model$model_df$has_model_fit]
+    newdata <- tidyr::expand_grid(protein_Id = fitted, group_ = c("A", "B", "Ctrl"))
+    means <- dplyr::rename(.model_predict(model, newdata), mean = "prediction")
     estimated <- dplyr::inner_join(partial, means, by = c("protein_Id", "group_")) |>
       dplyr::inner_join(truth, by = c("protein_Id", "group_"))
     mean(estimated$mean - estimated$true)

@@ -284,7 +284,6 @@ build_model_impute <- function(
 #' @noRd
 .detection_probability <- function(lfqdata, model_df, lod, lod_weight, weights) {
   feature_id <- lfqdata$feature_id()
-  sample_name <- lfqdata$sample_name()
   response <- lfqdata$response()
   sample_template <- .sample_template(lfqdata)
   model_df <- dplyr::ungroup(model_df)
@@ -309,13 +308,30 @@ build_model_impute <- function(
       x[rows[known]] <- stats::predict(fit, newdata = dat[known, , drop = FALSE])
     }
   }
+  .detection_curve(lfqdata, completed, predictable, x, rep(observation_sd, each = n_samples), lod, lod_weight)
+}
+
+#' Weight and value of each missing response from the detection curve of all cells
+#' @param lfqdata [LFQData] at the modelled level
+#' @param completed one row per feature and sample (`.complete_cells()`), with the feature keys, the sample
+#'   annotation and the response
+#' @param predictable,x,sigma per cell: whether the observed-data fit predicts it, its value there (else the LOD) and
+#'   the standard deviation of a typical observation of its feature
+#' @param lod limit of detection
+#' @param lod_weight "detection", "detection_p0_sample", "tobit" or "posterior"
+#' @return as `.detection_probability()`
+#' @noRd
+.detection_curve <- function(lfqdata, completed, predictable, x, sigma, lod, lod_weight) {
+  feature_id <- lfqdata$feature_id()
+  sample_name <- lfqdata$sample_name()
+  response <- lfqdata$response()
   cells <- tibble::tibble(
     completed[feature_id],
     !!sample_name := completed[[sample_name]],
     missing = is.na(completed[[response]]),
     predictable = predictable,
     x = x,
-    sigma = rep(observation_sd, each = n_samples)
+    sigma = sigma
   )
   cells$value <- lod
   cells$lod_share <- 1
@@ -351,8 +367,9 @@ build_model_impute <- function(
   if (lod_weight == "tobit") {
     # a feature without a residual SD, or with none left (a constant response), has no truncated normal of its own
     usable <- function(s) is.finite(s) & s > 0
+    # each feature's standard deviation repeats once per sample, so the median over cells is that over features
     sigma <- predicted$sigma
-    sigma[!usable(sigma)] <- stats::median(observation_sd[usable(observation_sd)])
+    sigma[!usable(sigma)] <- stats::median(cells$sigma[usable(cells$sigma)])
     cells$value[cells$predictable] <- .tobit_value(fit, predicted, sigma)
     cells$lod_share[cells$predictable] <- 0
   } else {
@@ -763,27 +780,12 @@ impute_from_model <- function(model, lfqdata) {
       ")."
     )
   }
-  model_df <- dplyr::ungroup(model$model_df)
-  fits <- model_df$linear_model[model_df$has_model_fit]
-  is_lm <- vapply(fits, inherits, logical(1), what = "lm")
-  if (!all(is_lm)) {
-    abort_prolfqua(
-      "`impute_from_model()` needs lm fits, but model `",
-      model$model_name,
-      "` has fits of class `",
-      class(fits[[which(!is_lm)[1]]])[1],
-      "`."
-    )
-  }
+  fit_table <- .imputation_fits(model)
   response <- lfqdata$response()
   model_response <- deparse(model$model_strategy$formula[[2]])
   if (!identical(model_response, response)) {
     abort_prolfqua("Model response '", model_response, "' differs from lfqdata response '", response, "'.")
   }
-
-  fit_table <- model_df |>
-    dplyr::select(dplyr::all_of(c(feature_id, "linear_model", "has_model_fit"))) |>
-    dplyr::mutate(imputed = if ("imputed" %in% colnames(model_df)) model_df$imputed else FALSE)
 
   data <- lfqdata$data_long()
   sample_template <- .sample_template(lfqdata)
@@ -837,6 +839,67 @@ impute_from_model <- function(model, lfqdata) {
   result
 }
 
+#' The fit of each feature for `impute_from_model()`: feature keys, `linear_model`, `has_model_fit` and `imputed`
+#' @param model a model with lm fits
+#' @noRd
+.imputation_fits <- function(model) UseMethod(".imputation_fits")
+
+#' @export
+.imputation_fits.Model <- function(model) {
+  model_df <- dplyr::ungroup(model$model_df)
+  fits <- model_df$linear_model[model_df$has_model_fit]
+  is_lm <- vapply(fits, inherits, logical(1), what = "lm")
+  if (!all(is_lm)) {
+    abort_prolfqua(
+      "`impute_from_model()` needs lm fits, but model `",
+      model$model_name,
+      "` has fits of class `",
+      class(fits[[which(!is_lm)[1]]])[1],
+      "`."
+    )
+  }
+  model_df |>
+    dplyr::select(dplyr::all_of(c(model$feature_id, "linear_model", "has_model_fit"))) |>
+    dplyr::mutate(imputed = if ("imputed" %in% colnames(model_df)) model_df$imputed else FALSE)
+}
+
+#' @export
+.imputation_fits.ModelMatrixLM <- function(model) {
+  fits <- model$model_df
+  linear_model <- lapply(seq_len(nrow(fits)), function(i) {
+    if (!fits$has_model_fit[i]) {
+      return(model$fit$error[i])
+    }
+    at <- .fitset_row(model$fit, i)
+    structure(
+      list(coefficients = at$design$coefficients[at$row, ], xlevels = at$design$xlevels, terms = at$design$terms),
+      class = "matrix_lm_feature"
+    )
+  })
+  tibble::tibble(
+    fits[model$feature_id],
+    linear_model = linear_model,
+    has_model_fit = fits$has_model_fit,
+    imputed = fits[["imputed"]] %||% FALSE
+  )
+}
+
+#' Prediction of a feature's fit for the rows of `newdata`
+#' @noRd
+.feature_predict <- function(fit, newdata) UseMethod(".feature_predict")
+
+#' @export
+.feature_predict.default <- function(fit, newdata) stats::predict(fit, newdata = newdata)
+
+#' @export
+.feature_predict.matrix_lm_feature <- function(fit, newdata) {
+  frame <- stats::model.frame(fit$terms, newdata, na.action = stats::na.pass, xlev = fit$xlevels)
+  x <- stats::model.matrix(fit$terms, frame)
+  coefficients <- fit$coefficients[colnames(x)]
+  coefficients[is.na(coefficients)] <- 0
+  drop(x %*% coefficients)
+}
+
 #' Fill missing responses from an available fitted model
 #' @param rows all sample rows for one feature
 #' @param fit fitted model
@@ -856,7 +919,7 @@ impute_from_model <- function(model, lfqdata) {
     "none"
   }
   if (route %in% c("fitted", "lod_refit")) {
-    rows[[response]][missing] <- stats::predict(fit, newdata = rows[missing, ])
+    rows[[response]][missing] <- .feature_predict(fit, rows[missing, ])
   }
   rows$imputed <- missing & !is.na(rows[[response]])
   list(
@@ -1446,30 +1509,7 @@ impute_refit_singular <- function(
 #' @param model_strategy strategy with the model formula
 #' @noRd
 .record_model_fits <- function(log, model_df, feature_id, model_strategy) {
-  ids <- .key_ids(model_df, feature_id)
   fitted <- model_df$has_model_fit
-  errors <- trimws(vapply(model_df$linear_model, function(m) if (is.character(m)) m else NA_character_, ""))
-  for (reason in unique(errors[!fitted])) {
-    log$record("fit failed", ids[!fitted & errors == reason], reason)
-  }
-  warned <- tibble::tibble(
-    id = rep(ids, lengths(model_df$fit_warnings)),
-    warning = as.character(unlist(model_df$fit_warnings))
-  )
-  for (reason in unique(warned$warning)) {
-    log$record("fit warning", warned$id[warned$warning == reason], reason)
-  }
-  silent <- fitted & !is.na(model_df$converged) & !model_df$converged & lengths(model_df$fit_warnings) == 0L
-  log$record("fit not converged", ids[silent], "iteration limit reached without convergence")
-  singular <- fitted & !is.na(model_df$is_singular) & model_df$is_singular
-  log$record("fit singular", ids[singular], "coefficients not estimable or fewer than 2 residual df")
-  if ("imputed" %in% colnames(model_df)) {
-    log$record(
-      "features imputed",
-      ids[model_df$imputed],
-      "refit at the limit of detection: fit failed, singular or missing a group; missing responses imputed at the LOD"
-    )
-  }
   responses <- all.vars(model_strategy$formula[[2]])
   n_dropped <- vapply(
     model_df$data,
@@ -1480,6 +1520,49 @@ impute_refit_singular <- function(
     integer(1)
   )
   n_dropped[!fitted] <- 0L
+  .record_fit_events(
+    log,
+    ids = .key_ids(model_df, feature_id),
+    fitted = fitted,
+    errors = trimws(vapply(model_df$linear_model, function(m) if (is.character(m)) m else NA_character_, "")),
+    warnings = model_df$fit_warnings,
+    converged = model_df$converged,
+    is_singular = model_df$is_singular,
+    n_dropped = n_dropped,
+    imputed = model_df[["imputed"]]
+  )
+}
+
+#' Record per-feature fit outcomes: failed fits by error, warnings, fits not converged or singular, features refit
+#' at the limit of detection and responses dropped
+#' @param log Record of the model, its last step the fit
+#' @param ids feature IDs
+#' @param fitted whether each feature has a fit
+#' @param errors error text of each feature without a fit
+#' @param warnings list with the warnings of each feature
+#' @param converged,is_singular convergence and singularity of each fit
+#' @param n_dropped number of responses left out of each fit as NA
+#' @param imputed whether each feature was refit at the limit of detection, or NULL
+#' @noRd
+.record_fit_events <- function(log, ids, fitted, errors, warnings, converged, is_singular, n_dropped, imputed = NULL) {
+  for (reason in unique(errors[!fitted])) {
+    log$record("fit failed", ids[!fitted & errors == reason], reason)
+  }
+  warned <- tibble::tibble(id = rep(ids, lengths(warnings)), warning = as.character(unlist(warnings)))
+  for (reason in unique(warned$warning)) {
+    log$record("fit warning", warned$id[warned$warning == reason], reason)
+  }
+  silent <- fitted & !is.na(converged) & !converged & lengths(warnings) == 0L
+  log$record("fit not converged", ids[silent], "iteration limit reached without convergence")
+  singular <- fitted & !is.na(is_singular) & is_singular
+  log$record("fit singular", ids[singular], "coefficients not estimable or fewer than 2 residual df")
+  if (!is.null(imputed)) {
+    log$record(
+      "features imputed",
+      ids[imputed],
+      "refit at the limit of detection: fit failed, singular or missing a group; missing responses imputed at the LOD"
+    )
+  }
   log$record(
     "responses dropped",
     ids[n_dropped > 0],

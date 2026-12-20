@@ -183,7 +183,9 @@
 #' @export
 .fit_values.imputed_model <- function(fit, data) {
   values <- NextMethod()
-  values[!attr(fit, "imputed_rows")[values$row], , drop = FALSE]
+  # a fit that only borrows its variance has no entered rows
+  entered <- attr(fit, "imputed_rows") %||% rep(FALSE, nrow(data))
+  values[!entered[values$row], , drop = FALSE]
 }
 
 #' Successful feature fits without retained dplyr grouping

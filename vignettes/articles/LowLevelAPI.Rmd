@@ -73,10 +73,10 @@ head(mod_rlm$get_coefficients())
 
 `build_lfqdata()` treats configured predictors as categorical labels. It converts numeric predictors and ordered factors to character too, so ordered levels and numeric slopes are not retained by that route. It builds the configured identifiers and retains the analysis columns; other columns and their attributes are discarded. The names in `config$factors` are the predictor names used in the formula. Method keys, predictor names and contrast names are case sensitive.
 
-R normally uses treatment coding (`options("contrasts")`): an intercept for the reference group and one coefficient per other level. Character predictors are sorted, so here `group_A` is the reference. The design and the coefficients of the first protein:
+R normally uses treatment coding (`options("contrasts")`): an intercept for the reference group and one coefficient per other level. Character predictors are sorted, so here `group_A` is the reference. The design and the coefficients of the first protein, from its `lm` fit in `mod` (the facade fits the same model):
 
 ```{r design-one-factor}
-fit <- fa$model$model_df$linear_model[[1]]
+fit <- mod$model_df$linear_model[[1]]
 unique(model.matrix(fit))
 coef(fit)
 ```
@@ -87,7 +87,7 @@ A contrast string refers to group means, not to coefficients. `fa$contrast$get_l
 weights <- fa$contrast$get_linfct()
 weights
 drop(weights %*% coef(fit))
-dplyr::filter(fa$get_contrasts(), protein_Id == fa$model$model_df$protein_Id[1])[, c("contrast", "estimate")]
+dplyr::filter(fa$get_contrasts(), protein_Id == mod$model_df$protein_Id[1])[, c("contrast", "estimate")]
 ```
 
 If another level were the reference, the coefficients and the weights would change, but each contrast of group means would estimate the same difference.
@@ -108,7 +108,8 @@ contrasts2 <- c(
   interaction = "B_vs_A_at_Z - B_vs_A_at_X"
 )
 fa2 <- build_contrast_analysis(lfq2, "~ Treatment * Background", contrasts2, method = "lm")
-fit2 <- fa2$model$model_df$linear_model[[1]]
+mod2 <- build_model(lfq2, "~ Treatment * Background", method = "lm", weights = lfq2$nr_children_col())
+fit2 <- mod2$model_df$linear_model[[1]]
 unique(model.matrix(fit2))
 ```
 
@@ -116,7 +117,7 @@ unique(model.matrix(fit2))
 weights2 <- fa2$contrast$get_linfct()
 weights2[!startsWith(rownames(weights2), "avg_"), ]
 drop(weights2 %*% coef(fit2))[names(contrasts2)]
-dplyr::filter(fa2$get_contrasts(), protein_Id == fa2$model$model_df$protein_Id[1])[, c("contrast", "estimate")]
+dplyr::filter(fa2$get_contrasts(), protein_Id == mod2$model_df$protein_Id[1])[, c("contrast", "estimate")]
 ```
 
 The weights assume categorical predictors and the usual intercept-based coding; they do not give marginal means for continuous covariates or other contrast codings. When a protein lacks a factor combination, a contrast that needs a coefficient the protein cannot estimate is `NA` for that protein; `build_contrast_analysis()` rejects a group that is absent from the whole dataset.

@@ -57,7 +57,9 @@ test_that("imputed accessors use borrowed uncertainty and omit filled responses"
   lfq <- lfq$with_data(data[!(data$protein_Id == protein & data$group_ == "A"), ])
   facade <- facade_methods_fit("lm_impute", lfq)
   model <- facade$model
-  fit <- model$model_df$linear_model[[which(model$model_df$protein_Id == protein)]]
+  # the per-protein lm fits of build_model_impute() as reference
+  reference <- suppressMessages(build_model_impute(facade$.lfqdata, model$model_strategy))$model_df
+  fit <- reference$linear_model[[which(reference$protein_Id == protein)]]
   coefficients <- .model_coef(model)
   expect_equal(coefficients$std.error[coefficients$protein_Id == protein], unname(sqrt(diag(stats::vcov(fit)))))
   values <- .model_values(model, facade$.lfqdata)
@@ -153,8 +155,10 @@ test_that("coefficient and confidence-interval methods agree with each lm fit", 
   coefficients <- stats::coef(facade)
   intervals <- stats::confint(facade)
   counts <- stats::nobs(facade)
-  for (i in seq_len(nrow(facade$model$model_df))) {
-    row <- facade$model$model_df[i, ]
+  # the per-protein lm fits as reference
+  reference <- suppressMessages(.build_model_strategy(facade$.lfqdata, facade$model$model_strategy))$model_df
+  for (i in seq_len(nrow(reference))) {
+    row <- reference[i, ]
     fit <- row$linear_model[[1]]
     selected <- coefficients[coefficients$protein_Id == row$protein_Id, ]
     ci <- intervals[intervals$protein_Id == row$protein_Id, ]
@@ -194,8 +198,10 @@ test_that("fitted values and response residuals agree with each lm fit", {
   residuals <- stats::residuals(facade)
   expect_equal(values$fitted + residuals$residual, values$response)
   expect_named(values, c("protein_Id", "sampleName", "group_", "response", "fitted", "imputed"))
-  for (i in seq_len(nrow(facade$model$model_df))) {
-    row <- facade$model$model_df[i, ]
+  # the per-protein lm fits as reference
+  reference <- suppressMessages(.build_model_strategy(facade$.lfqdata, facade$model$model_strategy))$model_df
+  for (i in seq_len(nrow(reference))) {
+    row <- reference[i, ]
     expect_equal(values$fitted[values$protein_Id == row$protein_Id], unname(stats::fitted(row$linear_model[[1]])))
   }
 })
@@ -364,7 +370,8 @@ test_that("lmer_nested coefficients equal lme4::fixef() and the lmerTest coeffic
 test_that("analysis covariance matches each ordinary backend fit", {
   facade <- facade_methods_fit()
   covariance <- stats::vcov(facade)
-  fits <- .model_fits(facade$model)
+  # the per-protein lm fits as reference
+  fits <- .model_fits(suppressMessages(.build_model_strategy(facade$.lfqdata, facade$model$model_strategy)))
   for (i in seq_len(nrow(fits))) {
     actual <- covariance[covariance$protein_Id == fits$protein_Id[i], ]
     expected <- stats::vcov(fits$linear_model[[i]])
@@ -430,7 +437,8 @@ test_that("fitted lm cell means and intervals match prediction for one and two f
       formula <- "~ group_ * batch"
     }
     facade <- build_contrast_analysis(lfq, formula, c(A_vs_Ctrl = "group_A - group_Ctrl"))
-    fits <- .model_fits(facade$model)
+    # the per-protein lm fits as reference
+    fits <- .model_fits(suppressMessages(.build_model_strategy(facade$.lfqdata, facade$model$model_strategy)))
     selected <- fits$protein_Id[1:2]
     actual <- .model_group_means(facade$model, selected, level = 0.9)
     for (protein in selected) {

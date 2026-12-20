@@ -218,6 +218,42 @@
   result
 }
 
+#' Label the contrasts of a model with LOD refits
+#'
+#' Rescue/imputation state lives in a separate `estimate_type` column: rows refit from an LOD-imputed model (flagged
+#' by impute_refit_singular) get "lod_imputed", everything else "observed". Models of build_model_impute() also pass
+#' on `lod_weight_sum`, the weight their LOD rows received, `sigma_borrowed` and, per contrast, `lod.variance`, the
+#' part of the variance from the unknown level of the LOD rows.
+#' @param contrast_result contrast table with `from_refit` and `observed_sigma_borrowed`
+#' @param models fitted features with `imputed` and, if any, `lod_weight_sum` and `sigma_borrowed`
+#' @param feature_id feature key columns
+#' @return list with `contrast_result` and `estimate_type`
+#' @noRd
+.label_imputed_contrasts <- function(contrast_result, models, feature_id) {
+  imputed_lookup <- models |>
+    dplyr::select(dplyr::all_of(c(feature_id, "imputed")), dplyr::any_of(c("lod_weight_sum", "sigma_borrowed")))
+  contrast_result <- dplyr::left_join(contrast_result, imputed_lookup, by = feature_id, relationship = "many-to-one")
+  # rows of a rescued protein that its observed-data fit estimates come from that fit
+  from_refit <- contrast_result$from_refit %in% TRUE
+  estimate_type <- ifelse(contrast_result$imputed %in% TRUE & from_refit, "lod_imputed", "observed")
+  if ("sigma_borrowed" %in% colnames(contrast_result)) {
+    # contrasts of a fit that failed carry no observed_sigma_borrowed
+    observed_borrowed <- if (is.null(contrast_result$observed_sigma_borrowed)) {
+      FALSE
+    } else {
+      contrast_result$observed_sigma_borrowed %in% TRUE
+    }
+    contrast_result$sigma_borrowed <- (contrast_result$sigma_borrowed & from_refit) | observed_borrowed
+  }
+  if ("lod_weight_sum" %in% colnames(contrast_result)) {
+    contrast_result$lod_weight_sum[!from_refit] <- 0
+  }
+  contrast_result$imputed <- NULL
+  contrast_result$from_refit <- NULL
+  contrast_result$observed_sigma_borrowed <- NULL
+  list(contrast_result = contrast_result, estimate_type = estimate_type)
+}
+
 #' Select standard Wald contrast columns or retain all diagnostics
 #' @param contrast_result computed contrast table
 #' @param all retain all diagnostic columns
@@ -385,35 +421,9 @@ Contrasts <- R6::R6Class(
         # the part of the variance from the unknown level of the LOD rows.
         estimate_type <- "observed"
         if ("imputed" %in% colnames(self$models)) {
-          imputed_lookup <- self$models |>
-            dplyr::select(
-              dplyr::all_of(c(self$feature_id, "imputed")),
-              dplyr::any_of(c("lod_weight_sum", "sigma_borrowed"))
-            )
-          contrast_result <- dplyr::left_join(
-            contrast_result,
-            imputed_lookup,
-            by = self$feature_id,
-            relationship = "many-to-one"
-          )
-          # rows of a rescued protein that its observed-data fit estimates come from that fit
-          from_refit <- contrast_result$from_refit %in% TRUE
-          estimate_type <- ifelse(contrast_result$imputed %in% TRUE & from_refit, "lod_imputed", "observed")
-          if ("sigma_borrowed" %in% colnames(contrast_result)) {
-            # contrasts of a fit that failed carry no observed_sigma_borrowed
-            observed_borrowed <- if (is.null(contrast_result$observed_sigma_borrowed)) {
-              FALSE
-            } else {
-              contrast_result$observed_sigma_borrowed %in% TRUE
-            }
-            contrast_result$sigma_borrowed <- (contrast_result$sigma_borrowed & from_refit) | observed_borrowed
-          }
-          if ("lod_weight_sum" %in% colnames(contrast_result)) {
-            contrast_result$lod_weight_sum[!from_refit] <- 0
-          }
-          contrast_result$imputed <- NULL
-          contrast_result$from_refit <- NULL
-          contrast_result$observed_sigma_borrowed <- NULL
+          labelled <- .label_imputed_contrasts(contrast_result, self$models, self$feature_id)
+          contrast_result <- labelled$contrast_result
+          estimate_type <- labelled$estimate_type
         }
         self$contrast_result <- .stamp_model_identity(contrast_result, self$model_name, estimate_type)
       }

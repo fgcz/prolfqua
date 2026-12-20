@@ -76,8 +76,9 @@ test_that("a factor column keeps its level order, which sets the reference level
   lfq <- build_lfqdata(x$data, x$config)
   expect_identical(levels(lfq$data_long()$group_), c("Ctrl", "B", "A"))
   as_factor <- build_contrast_analysis(lfq, "~ group_", contrasts, "lm")
-  fit <- as_factor$model$model_df$linear_model[[1]]
-  expect_identical(names(stats::coef(fit)), c("(Intercept)", "group_B", "group_A"))
+  coefficients <- stats::coef(as_factor)
+  first <- coefficients[[1]] == coefficients[[1]][1]
+  expect_identical(coefficients$term[first], c("(Intercept)", "group_B", "group_A"))
   # the reference level changes the coefficients, not the contrasts
   expect_equal(as_factor$get_contrasts()$estimate, as_character$get_contrasts()$estimate, tolerance = 1e-10)
 

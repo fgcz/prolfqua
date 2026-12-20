@@ -452,27 +452,25 @@ test_that("rescue_empty enters the LOD only in groups without observations", {
     contrasts <- c(A_vs_Ctrl = "group_A - group_Ctrl")
     muffle_warnings_matching(suppressMessages(build_contrast_analysis(lfq, "~ group_", contrasts, method)), ".")
   }
-  every_cell <- build("rescue")$model$model_df
-  empty_only <- build("rescue_empty")$model$model_df
-  lod_groups_observed <- function(model_df) {
+  every_cell <- build("rescue")$model
+  empty_only <- build("rescue_empty")$model
+  lod_groups_observed <- function(model) {
+    groups <- model$cells$annotation$group_
     vapply(
-      which(model_df$lod_weight_sum > 0),
-      function(i) {
-        entered <- attr(model_df$linear_model[[i]], "imputed_rows")
-        groups <- model_df$data[[i]]$group_
-        any(groups[entered] %in% groups[!entered])
-      },
+      which(model$model_df$lod_weight_sum > 0),
+      function(i) any(groups[model$fit$entered[i, ]] %in% groups[!is.na(model$cells$y[i, ])]),
       logical(1)
     )
   }
   # the rescue enters the LOD also in groups with observations, rescue_empty never
   expect_true(any(lod_groups_observed(every_cell)))
   expect_false(any(lod_groups_observed(empty_only)))
-  expect_lt(sum(empty_only$lod_weight_sum), sum(every_cell$lod_weight_sum))
+  expect_lt(sum(empty_only$model_df$lod_weight_sum), sum(every_cell$model_df$lod_weight_sum))
   # proteins rescued only for too few residual df keep their observations and the borrowed sigma
-  no_lod <- empty_only$sigma_borrowed & empty_only$lod_weight_sum == 0
+  fits <- empty_only$model_df
+  no_lod <- fits$sigma_borrowed & fits$lod_weight_sum == 0
   expect_gt(sum(no_lod), 0)
-  expect_false(any(empty_only$imputed[no_lod]))
+  expect_false(any(fits$imputed[no_lod]))
 })
 
 test_that("the LOD rows of a refit protein are unknown by sqrt(tau * its own residual standard deviation)", {
@@ -557,5 +555,26 @@ test_that("the detection modes enter a missing value between the LOD and its gro
     }
     expect_gt(partly, 10, label = lod_weight)
     expect_gt(empty, 0, label = lod_weight)
+  }
+})
+
+test_that("the fitted values of a protein that borrows its variance are those of its observed values", {
+  sim <- sim_lfq_data(n_proteins = 30, weight_missing = 0.3, seed = 3)
+  lfq <- LFQData$new(sim$data, sim$config)
+  data <- lfq$data_long()
+  constant <- unique(data$protein_Id)[1]
+  # a constant response leaves the fit without residual variance, so it borrows the variance
+  data$abundance[data$protein_Id == constant] <- 20
+  lfq <- lfq$with_data(data)
+  strategy <- strategy_lm(paste(lfq$response(), "~ group_"))
+  n_observed <- sum(!is.na(data$abundance[data$protein_Id == constant]))
+  for (model in list(
+    suppressWarnings(suppressMessages(build_model_impute(lfq, strategy))),
+    suppressWarnings(suppressMessages(.build_model_matrix_lm_impute(lfq, strategy)))
+  )) {
+    expect_true(model$model_df$sigma_borrowed[model$model_df$protein_Id == constant])
+    values <- .model_values(model, lfq)
+    expect_equal(sum(values$protein_Id == constant), n_observed)
+    expect_equal(values$fitted[values$protein_Id == constant], rep(20, n_observed))
   }
 })

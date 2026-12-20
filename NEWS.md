@@ -1,3 +1,21 @@
+# prolfqua 1.33.7
+
+## Performance
+
+- `lm`, `deqms` and every `lm_impute` mode fit all proteins on the wide response matrix, as limma does, instead of building one `lm` object per protein. Each protein is still fitted on its own observed samples with `lm.wfit()` / `lm.fit()`, and its contrasts use its own covariance; the detection curves of the `lm_impute` modes are unchanged. At 4000 proteins in 12 samples, fit and `get_contrasts()` (fastest of 6 runs, 1.33.6 to 1.33.7): `lm` 1.37 to 0.18 s, `deqms` 1.45 to 0.21 s, `lm_impute` rescue 2.14 to 0.40 s, detection 4.43 to 0.94 s, tobit 4.38 to 0.84 s, posterior 5.28 to 1.81 s; `limma` takes 0.20 s. Contrast tables equal those of 1.33.6 within 1e-15 (identical on 46 of 54 benchmark tables), with the same rows and NAs, for these methods on one-factor, two-factor, paired, weighted and sparse designs.
+
+## Breaking changes
+
+- The model of the `lm`, `deqms` and `lm_impute` facades (`fa$model`) is a `ModelMatrixLM` instead of a `Model`: its `model_df` keeps one row per protein with the fit summaries but no `lm` objects (`linear_model`, `data` and `fit_warnings` are gone). `coef()`, `confint()`, `vcov()`, `nobs()`, `fitted()`, `residuals()`, `predict()` and `impute_from_model()` work on these analyses as before. `build_model()` and `build_model_impute()` still return per-protein `lm` fits.
+
+## Bug fixes
+
+- `fitted()` and `residuals()` of an `lm_impute` analysis failed with "invalid argument type" when a protein's response had no residual variance (e.g. a constant response), whose fit then borrows the variance; they now return its observed values.
+
+## Documentation
+
+- The low-level API article takes the per-protein `lm` fit it explains from `build_model()`.
+
 # prolfqua 1.33.6
 
 ## Performance
