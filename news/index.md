@@ -1,5 +1,33 @@
 # Changelog
 
+## prolfqua 1.33.8
+
+### Performance
+
+- `lm_impute` and `limma_impute` are faster, with identical results. The
+  limit of detection and its spread come from one pass over the data
+  instead of two, the detection curves and the value “between the LOD
+  and the observed mean of the group” are computed on the protein x
+  sample matrices, and one refit computes both its covariance and the
+  covariance of its LOD rows from one QR decomposition. At 4000 proteins
+  in 12 samples, fit and `get_contrasts()` (fastest of 6 runs, 1.33.7 to
+  1.33.8, both loaded from source): `lm_impute` rescue 0.42 to 0.25 s,
+  detection 1.04 to 0.65 s, tobit 0.95 to 0.76 s, posterior 1.86 to 1.50
+  s; `limma_impute` 0.55 to 0.37 s; `lm` and `deqms` unchanged.
+  Contrasts, coefficients, covariances, fitted values, predictions,
+  imputed data and record events are
+  [`identical()`](https://rdrr.io/r/base/identical.html) to those of
+  1.33.7 for `lm`, `deqms`, `lm_impute` (all six `lod_weight` modes,
+  both `borrow_method`s, both `df_method`s), `limma_impute` and
+  `rfit_impute`, on one-factor, two-factor, paired, weighted and sparse
+  designs.
+
+### Bug fixes
+
+- `limma_impute` accepted a `lod` of several values and recycled them
+  over the missing cells; it now refuses anything but one finite number
+  or NULL, as `lm_impute` does.
+
 ## prolfqua 1.33.7
 
 ### Performance

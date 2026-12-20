@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,19 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.33.8" id="prolfqua-1338">prolfqua 1.33.8<a class="anchor" aria-label="anchor" href="#prolfqua-1338"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-33-8">Performance<a class="anchor" aria-label="anchor" href="#performance-1-33-8"></a></h3>
+<ul><li>
+<code>lm_impute</code> and <code>limma_impute</code> are faster, with identical results. The limit of detection and its spread come from one pass over the data instead of two, the detection curves and the value “between the LOD and the observed mean of the group” are computed on the protein x sample matrices, and one refit computes both its covariance and the covariance of its LOD rows from one QR decomposition. At 4000 proteins in 12 samples, fit and <code>get_contrasts()</code> (fastest of 6 runs, 1.33.7 to 1.33.8, both loaded from source): <code>lm_impute</code> rescue 0.42 to 0.25 s, detection 1.04 to 0.65 s, tobit 0.95 to 0.76 s, posterior 1.86 to 1.50 s; <code>limma_impute</code> 0.55 to 0.37 s; <code>lm</code> and <code>deqms</code> unchanged. Contrasts, coefficients, covariances, fitted values, predictions, imputed data and record events are <code><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical()</a></code> to those of 1.33.7 for <code>lm</code>, <code>deqms</code>, <code>lm_impute</code> (all six <code>lod_weight</code> modes, both <code>borrow_method</code>s, both <code>df_method</code>s), <code>limma_impute</code> and <code>rfit_impute</code>, on one-factor, two-factor, paired, weighted and sparse designs.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-33-8">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-33-8"></a></h3>
+<ul><li>
+<code>limma_impute</code> accepted a <code>lod</code> of several values and recycled them over the missing cells; it now refuses anything but one finite number or NULL, as <code>lm_impute</code> does.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.33.7" id="prolfqua-1337">prolfqua 1.33.7<a class="anchor" aria-label="anchor" href="#prolfqua-1337"></a></h2>
 <div class="section level3">
