@@ -144,10 +144,11 @@ contrast names are case sensitive.
 R normally uses treatment coding (`options("contrasts")`): an intercept
 for the reference group and one coefficient per other level. Character
 predictors are sorted, so here `group_A` is the reference. The design
-and the coefficients of the first protein:
+and the coefficients of the first protein, from its `lm` fit in `mod`
+(the facade fits the same model):
 
 ``` r
-fit <- fa$model$model_df$linear_model[[1]]
+fit <- mod$model_df$linear_model[[1]]
 unique(model.matrix(fit))
 ```
 
@@ -189,7 +190,7 @@ drop(weights %*% coef(fit))
     ##  1.372319 -1.018651 21.308545 20.113060
 
 ``` r
-dplyr::filter(fa$get_contrasts(), protein_Id == fa$model$model_df$protein_Id[1])[, c("contrast", "estimate")]
+dplyr::filter(fa$get_contrasts(), protein_Id == mod$model_df$protein_Id[1])[, c("contrast", "estimate")]
 ```
 
     ## # A tibble: 2 × 2
@@ -227,7 +228,8 @@ contrasts2 <- c(
   interaction = "B_vs_A_at_Z - B_vs_A_at_X"
 )
 fa2 <- build_contrast_analysis(lfq2, "~ Treatment * Background", contrasts2, method = "lm")
-fit2 <- fa2$model$model_df$linear_model[[1]]
+mod2 <- build_model(lfq2, "~ Treatment * Background", method = "lm", weights = lfq2$nr_children_col())
+fit2 <- mod2$model_df$linear_model[[1]]
 unique(model.matrix(fit2))
 ```
 
@@ -256,7 +258,7 @@ drop(weights2 %*% coef(fit2))[names(contrasts2)]
     ##  -0.4088817  -2.1299824   1.3122189   3.4422013
 
 ``` r
-dplyr::filter(fa2$get_contrasts(), protein_Id == fa2$model$model_df$protein_Id[1])[, c("contrast", "estimate")]
+dplyr::filter(fa2$get_contrasts(), protein_Id == mod2$model_df$protein_Id[1])[, c("contrast", "estimate")]
 ```
 
     ## # A tibble: 4 × 2
@@ -324,7 +326,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.33.6
+    ## [1] prolfqua_1.33.7
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       

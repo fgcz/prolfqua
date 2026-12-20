@@ -231,7 +231,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.33.6  BiocStyle_2.40.0
+#> [1] prolfqua_1.33.7  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6        xfun_0.64           bslib_0.12.0       
@@ -256,7 +256,7 @@ sessionInfo()
 #> [58] ragg_1.6.0          hms_1.1.4           shiny_1.16.1       
 #> [61] evaluate_1.0.5      knitr_1.52          viridisLite_0.4.3  
 #> [64] rlang_1.3.0         Rcpp_1.1.2          xtable_1.8-8       
-#> [67] glue_1.8.1          BiocManager_1.30.27 jsonlite_2.0.0     
+#> [67] glue_1.8.1          BiocManager_1.30.28 jsonlite_2.0.0     
 #> [70] R6_2.6.1            systemfonts_1.3.6   fs_2.1.0
 ```
 

@@ -337,7 +337,7 @@ head(confint(analysis))
 #> 6 2kfAGV~3196 group_Ctrl     1.75      0.988     7   -0.589     4.08
 formula(analysis)
 #> medpolish ~ group_
-#> <environment: 0x5648d2bc6460>
+#> <environment: 0x55aa93b4b9e0>
 head(nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs
@@ -484,7 +484,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.33.6  BiocStyle_2.40.0
+#> [1] prolfqua_1.33.7  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.64              bslib_0.12.0          
@@ -513,7 +513,7 @@ sessionInfo()
 #> [70] nnet_7.3-21            otel_0.3.0             ragg_1.6.0            
 #> [73] hms_1.1.4              evaluate_1.0.5         knitr_1.52            
 #> [76] rbibutils_2.4.1        mgcv_1.9-4             rlang_1.3.0           
-#> [79] Rcpp_1.1.2             glue_1.8.1             BiocManager_1.30.27   
+#> [79] Rcpp_1.1.2             glue_1.8.1             BiocManager_1.30.28   
 #> [82] minqa_1.2.8            jsonlite_2.0.0         R6_2.6.1              
 #> [85] systemfonts_1.3.6      fs_2.1.0
 ```

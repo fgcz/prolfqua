@@ -408,7 +408,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.33.6  dplyr_1.2.1      BiocStyle_2.40.0
+    ## [1] prolfqua_1.33.7  dplyr_1.2.1      BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     farver_2.1.2         
@@ -427,7 +427,7 @@ sessionInfo()
     ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.6.0           
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
     ## [46] rjson_0.2.23          cachem_1.1.0          stringr_1.6.0        
-    ## [49] parallel_4.6.2        BiocManager_1.30.27   matrixStats_1.6.0    
+    ## [49] parallel_4.6.2        BiocManager_1.30.28   matrixStats_1.6.0    
     ## [52] vctrs_0.7.4           jsonlite_2.0.0        bookdown_0.48        
     ## [55] hms_1.1.4             IRanges_2.46.0        GetoptLong_1.1.1     
     ## [58] S4Vectors_0.50.3      ggrepel_0.9.8         clue_0.3-68          

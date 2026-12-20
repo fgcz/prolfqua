@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-19</h4>
+            <h4 data-toc-skip class="date">2026-12-20</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/LowLevelAPI.Rmd" class="external-link"><code>vignettes/articles/LowLevelAPI.Rmd</code></a></small>
       <div class="d-none name"><code>LowLevelAPI.Rmd</code></div>
@@ -198,9 +198,11 @@ sensitive.</p>
 <p>R normally uses treatment coding (<code>options("contrasts")</code>):
 an intercept for the reference group and one coefficient per other
 level. Character predictors are sorted, so here <code>group_A</code> is
-the reference. The design and the coefficients of the first protein:</p>
+the reference. The design and the coefficients of the first protein,
+from its <code>lm</code> fit in <code>mod</code> (the facade fits the
+same model):</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="va">fa</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">linear_model</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="va">mod</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">linear_model</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##    (Intercept) group_B group_Ctrl</span></span>
 <span><span class="co">## 1            1       0          0</span></span>
@@ -230,7 +232,7 @@ weights times the coefficients give the estimates in
 <pre><code><span><span class="co">##      AvsC      BvsC  avg_AvsC  avg_BvsC </span></span>
 <span><span class="co">##  1.372319 -1.018651 21.308545 20.113060</span></span></code></pre>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, <span class="va">protein_Id</span> <span class="op">==</span> <span class="va">fa</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contrast"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fa</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, <span class="va">protein_Id</span> <span class="op">==</span> <span class="va">mod</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contrast"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
 <span><span class="co">##   contrast estimate</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
@@ -263,7 +265,8 @@ of the B-vs-A difference between the two backgrounds.</p>
 <span>  interaction <span class="op">=</span> <span class="st">"B_vs_A_at_Z - B_vs_A_at_X"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fa2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_contrast_analysis.html">build_contrast_analysis</a></span><span class="op">(</span><span class="va">lfq2</span>, <span class="st">"~ Treatment * Background"</span>, <span class="va">contrasts2</span>, method <span class="op">=</span> <span class="st">"lm"</span><span class="op">)</span></span>
-<span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="va">fa2</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">linear_model</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/build_model.html">build_model</a></span><span class="op">(</span><span class="va">lfq2</span>, <span class="st">"~ Treatment * Background"</span>, method <span class="op">=</span> <span class="st">"lm"</span>, weights <span class="op">=</span> <span class="va">lfq2</span><span class="op">$</span><span class="fu">nr_children_col</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="va">mod2</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">linear_model</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##    (Intercept) TreatmentB BackgroundZ TreatmentB:BackgroundZ</span></span>
 <span><span class="co">## 1            1          0           0                      0</span></span>
@@ -283,7 +286,7 @@ of the B-vs-A difference between the two backgrounds.</p>
 <pre><code><span><span class="co">##      B_vs_A B_vs_A_at_X B_vs_A_at_Z interaction </span></span>
 <span><span class="co">##  -0.4088817  -2.1299824   1.3122189   3.4422013</span></span></code></pre>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fa2</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, <span class="va">protein_Id</span> <span class="op">==</span> <span class="va">fa2</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contrast"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fa2</span><span class="op">$</span><span class="fu">get_contrasts</span><span class="op">(</span><span class="op">)</span>, <span class="va">protein_Id</span> <span class="op">==</span> <span class="va">mod2</span><span class="op">$</span><span class="va">model_df</span><span class="op">$</span><span class="va">protein_Id</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"contrast"</span>, <span class="st">"estimate"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 4 × 2</span></span></span>
 <span><span class="co">##   contrast    estimate</span></span>
 <span><span class="co">##   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
@@ -344,7 +347,7 @@ example of <code>ContrastsFacadeBase</code> shows one.
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] prolfqua_1.33.6</span></span>
+<span><span class="co">## [1] prolfqua_1.33.7</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] utf8_1.2.6         sass_0.5.0         generics_0.1.4     tidyr_1.3.2       </span></span>

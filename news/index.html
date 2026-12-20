@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,27 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.33.7" id="prolfqua-1337">prolfqua 1.33.7<a class="anchor" aria-label="anchor" href="#prolfqua-1337"></a></h2>
+<div class="section level3">
+<h3 id="performance-1-33-7">Performance<a class="anchor" aria-label="anchor" href="#performance-1-33-7"></a></h3>
+<ul><li>
+<code>lm</code>, <code>deqms</code> and every <code>lm_impute</code> mode fit all proteins on the wide response matrix, as limma does, instead of building one <code>lm</code> object per protein. Each protein is still fitted on its own observed samples with <code><a href="https://rdrr.io/r/stats/lmfit.html" class="external-link">lm.wfit()</a></code> / <code><a href="https://rdrr.io/r/stats/lmfit.html" class="external-link">lm.fit()</a></code>, and its contrasts use its own covariance; the detection curves of the <code>lm_impute</code> modes are unchanged. At 4000 proteins in 12 samples, fit and <code>get_contrasts()</code> (fastest of 6 runs, 1.33.6 to 1.33.7): <code>lm</code> 1.37 to 0.18 s, <code>deqms</code> 1.45 to 0.21 s, <code>lm_impute</code> rescue 2.14 to 0.40 s, detection 4.43 to 0.94 s, tobit 4.38 to 0.84 s, posterior 5.28 to 1.81 s; <code>limma</code> takes 0.20 s. Contrast tables equal those of 1.33.6 within 1e-15 (identical on 46 of 54 benchmark tables), with the same rows and NAs, for these methods on one-factor, two-factor, paired, weighted and sparse designs.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="breaking-changes-1-33-7">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-33-7"></a></h3>
+<ul><li>The model of the <code>lm</code>, <code>deqms</code> and <code>lm_impute</code> facades (<code>fa$model</code>) is a <code>ModelMatrixLM</code> instead of a <code>Model</code>: its <code>model_df</code> keeps one row per protein with the fit summaries but no <code>lm</code> objects (<code>linear_model</code>, <code>data</code> and <code>fit_warnings</code> are gone). <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and <code><a href="../reference/impute_from_model.html">impute_from_model()</a></code> work on these analyses as before. <code><a href="../reference/build_model.html">build_model()</a></code> and <code>build_model_impute()</code> still return per-protein <code>lm</code> fits.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-33-7">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-33-7"></a></h3>
+<ul><li>
+<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> of an <code>lm_impute</code> analysis failed with “invalid argument type” when a protein’s response had no residual variance (e.g. a constant response), whose fit then borrows the variance; they now return its observed values.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-33-7">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-33-7"></a></h3>
+<ul><li>The low-level API article takes the per-protein <code>lm</code> fit it explains from <code><a href="../reference/build_model.html">build_model()</a></code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.33.6" id="prolfqua-1336">prolfqua 1.33.6<a class="anchor" aria-label="anchor" href="#prolfqua-1336"></a></h2>
 <div class="section level3">
