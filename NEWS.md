@@ -1,3 +1,10 @@
+# prolfqua 1.34.0
+
+## New features
+
+- `contrasts_difference()` tests the difference between the contrasts of child features and those of their parent, e.g. the change of a modification site not explained by its protein (differential PTM usage, "model first"). The standard error is that of two independent estimates; the degrees of freedom follow `df = "welch"` (Welch-Satterthwaite) or `df = "minimum"` (the smaller of the two, more conservative when the child's variance rests on few degrees of freedom). `variance` selects the moderated or the unmoderated standard errors. The result is a contrast object with the usual methods.
+- `correct_by_parent()` subtracts from each child value its parent's value in the same sample and adds back the sample's median parent value ("correct first"); any facade of `build_contrast_analysis()` then fits the corrected values.
+
 # prolfqua 1.33.8
 
 ## Performance
