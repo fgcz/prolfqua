@@ -67,7 +67,9 @@ Other modelling:
 [`INTERNAL_FUNCTIONS_BY_FAMILY`](https://fgcz.github.io/prolfqua/reference/INTERNAL_FUNCTIONS_BY_FAMILY.md),
 [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md),
 [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md),
+[`contrasts_difference()`](https://fgcz.github.io/prolfqua/reference/contrasts_difference.md),
 [`contrasts_table()`](https://fgcz.github.io/prolfqua/reference/contrasts_table.md),
+[`correct_by_parent()`](https://fgcz.github.io/prolfqua/reference/correct_by_parent.md),
 [`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md),
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
 [`merge_contrasts_results()`](https://fgcz.github.io/prolfqua/reference/merge_contrasts_results.md),
@@ -101,7 +103,7 @@ provenance(filled)
 #> # A tibble: 3 × 8
 #>   step_id          call              event       n ids   reason failure response
 #>   <chr>            <chr>             <chr>   <int> <lis> <chr>  <lgl>   <chr>   
-#> 1 e9b68c3abc407fd7 build_model       fit si…     2 <chr> coeff… FALSE   NA      
-#> 2 e9b68c3abc407fd7 build_model       respon…    89 <chr> NA re… FALSE   NA      
-#> 3 b33698648985bd28 impute_from_model featur…    18 <chr> missi… FALSE   abundan…
+#> 1 0fd41f50af8922cb build_model       fit si…     2 <chr> coeff… FALSE   NA      
+#> 2 0fd41f50af8922cb build_model       respon…    89 <chr> NA re… FALSE   NA      
+#> 3 c2e664d4053f4b0d impute_from_model featur…    18 <chr> missi… FALSE   abundan…
 ```

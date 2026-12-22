@@ -162,7 +162,9 @@ Other modelling:
 [`INTERNAL_FUNCTIONS_BY_FAMILY`](https://fgcz.github.io/prolfqua/reference/INTERNAL_FUNCTIONS_BY_FAMILY.md),
 [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md),
 [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md),
+[`contrasts_difference()`](https://fgcz.github.io/prolfqua/reference/contrasts_difference.md),
 [`contrasts_table()`](https://fgcz.github.io/prolfqua/reference/contrasts_table.md),
+[`correct_by_parent()`](https://fgcz.github.io/prolfqua/reference/correct_by_parent.md),
 [`impute_from_model()`](https://fgcz.github.io/prolfqua/reference/impute_from_model.md),
 [`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md),
 [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md),
@@ -243,7 +245,7 @@ head(stats::confint(analysis))
 #> 6 2kfAGV~7674 group_Ctrl     0.123     0.863     9    -1.83      2.07
 stats::formula(analysis)
 #> abundance ~ group_
-#> <environment: 0x5611ff0d0c60>
+#> <environment: 0x55a221dc2820>
 head(stats::nobs(analysis))
 #> # A tibble: 6 × 2
 #>   protein_Id   nobs

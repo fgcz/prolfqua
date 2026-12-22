@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.33.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.34.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,16 @@
       <small>Source: <a href="https://github.com/fgcz/prolfqua/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.34.0" id="prolfqua-1340">prolfqua 1.34.0<a class="anchor" aria-label="anchor" href="#prolfqua-1340"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-34-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-34-0"></a></h3>
+<ul><li>
+<code><a href="../reference/contrasts_difference.html">contrasts_difference()</a></code> tests the difference between the contrasts of child features and those of their parent, e.g. the change of a modification site not explained by its protein (differential PTM usage, “model first”). The standard error is that of two independent estimates; the degrees of freedom follow <code>df = "welch"</code> (Welch-Satterthwaite) or <code>df = "minimum"</code> (the smaller of the two, more conservative when the child’s variance rests on few degrees of freedom). <code>variance</code> selects the moderated or the unmoderated standard errors. The result is a contrast object with the usual methods.</li>
+<li>
+<code><a href="../reference/correct_by_parent.html">correct_by_parent()</a></code> subtracts from each child value its parent’s value in the same sample and adds back the sample’s median parent value (“correct first”); any facade of <code><a href="../reference/build_contrast_analysis.html">build_contrast_analysis()</a></code> then fits the corrected values.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.33.8" id="prolfqua-1338">prolfqua 1.33.8<a class="anchor" aria-label="anchor" href="#prolfqua-1338"></a></h2>
 <div class="section level3">

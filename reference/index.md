@@ -88,8 +88,12 @@ The steps behind the facades, for inspecting or changing one of them.
   : Build a contrast analysis using one of several statistical methods
 - [`build_model()`](https://fgcz.github.io/prolfqua/reference/build_model.md)
   : Build protein models from data
+- [`contrasts_difference()`](https://fgcz.github.io/prolfqua/reference/contrasts_difference.md)
+  : Test the difference between child and parent contrasts
 - [`contrasts_table()`](https://fgcz.github.io/prolfqua/reference/contrasts_table.md)
   : Contrast object from a ready-made contrast table
+- [`correct_by_parent()`](https://fgcz.github.io/prolfqua/reference/correct_by_parent.md)
+  : Correct child abundances by the abundance of their parent
 - [`impute_from_model()`](https://fgcz.github.io/prolfqua/reference/impute_from_model.md)
   : Fill missing responses with predictions from per-feature linear
   models
