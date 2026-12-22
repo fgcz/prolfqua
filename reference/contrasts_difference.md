@@ -5,7 +5,8 @@ the same contrast of its parent (e.g. the protein) and tests the
 difference of the two estimates, e.g. the change of a site not explained
 by its protein (differential PTM usage). The two estimates are treated
 as independent: the standard error of the difference is \\\sqrt{se_c^2 +
-se_p^2}\\. Its degrees of freedom are given by `df`:
+se_p^2}\\ and its degrees of freedom are Welch-Satterthwaite,
+\\(se_c^2 + se_p^2)^2 / (se_c^4/df_c + se_p^4/df_p)\\.
 
 ## Usage
 
@@ -14,7 +15,6 @@ contrasts_difference(
   child,
   parent,
   by,
-  df = c("welch", "minimum"),
   variance = c("moderated", "unmoderated")
 )
 ```
@@ -36,10 +36,6 @@ contrasts_difference(
   the child column where the names differ, e.g.
   `c(protein_Id = "protein_Id")`. The contrast is always matched.
 
-- df:
-
-  degrees-of-freedom rule, `"welch"` or `"minimum"`
-
 - variance:
 
   `"moderated"` or `"unmoderated"`
@@ -54,12 +50,6 @@ or `.parent`, and `get_missing()` lists the child features without a
 parent
 
 ## Details
-
-- `"welch"`: Welch-Satterthwaite, \\(se_c^2 + se_p^2)^2 / (se_c^4/df_c +
-  se_p^4/df_p)\\
-
-- `"minimum"`: the smaller of the two degrees of freedom; more
-  conservative when the child's variance rests on few degrees of freedom
 
 `variance = "moderated"` reads `std.error` and `df`, `"unmoderated"`
 reads `std.error.unmoderated` and `df.unmoderated`; with the latter a
@@ -121,6 +111,4 @@ head(usage$get_contrasts())
 #> 6 difference GNZuCt~2957 tIBsVsBl   A_vs_Ctrl          22.9    0         1.09 
 #> # ℹ 6 more variables: df <dbl>, statistic <dbl>, p.value <dbl>, FDR <dbl>,
 #> #   conf.low <dbl>, conf.high <dbl>
-minimum <- contrasts_difference(child, parent, by = "protein_Id", df = "minimum")
-stopifnot(all(minimum$get_contrasts()$df <= usage$get_contrasts()$df, na.rm = TRUE))
 ```
