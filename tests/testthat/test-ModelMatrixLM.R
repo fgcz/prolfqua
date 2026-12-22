@@ -121,9 +121,23 @@ test_that("the curve modes of lm_impute give the results of prolfqua 1.33.7", {
       method = list(name = "lm_impute", lod_weight = mode[1], borrow_method = mode[2])
     )))
     expected <- reference[[configuration]]
-    expect_same_table(suppressWarnings(facade$get_contrasts()), expected$contrasts)
-    expect_same_table(stats::coef(facade), expected$coef)
-    expect_same_table(suppressWarnings(stats::fitted(facade)), expected$fitted)
+    # the rows follow the session's collation of protein_Id; compare them in C order of their keys
+    in_key_order <- function(table, keys) {
+      table <- as.data.frame(table)
+      table[do.call(order, c(unname(table[keys]), method = "radix")), , drop = FALSE]
+    }
+    expect_same_table(
+      in_key_order(suppressWarnings(facade$get_contrasts()), c("protein_Id", "contrast")),
+      in_key_order(expected$contrasts, c("protein_Id", "contrast"))
+    )
+    expect_same_table(
+      in_key_order(stats::coef(facade), c("protein_Id", "term")),
+      in_key_order(expected$coef, c("protein_Id", "term"))
+    )
+    expect_same_table(
+      in_key_order(suppressWarnings(stats::fitted(facade)), c("protein_Id", "sampleName")),
+      in_key_order(expected$fitted, c("protein_Id", "sampleName"))
+    )
   }
 })
 
