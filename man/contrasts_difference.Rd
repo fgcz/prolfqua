@@ -8,7 +8,6 @@ contrasts_difference(
   child,
   parent,
   by,
-  df = c("welch", "minimum"),
   variance = c("moderated", "unmoderated")
 )
 }
@@ -18,8 +17,6 @@ and the standard error and degrees of freedom of \code{variance}}
 
 \item{by}{columns matching a child to its parent: a character vector, named by the child column where the names
 differ, e.g. \code{c(protein_Id = "protein_Id")}. The contrast is always matched.}
-
-\item{df}{degrees-of-freedom rule, \code{"welch"} or \code{"minimum"}}
 
 \item{variance}{\code{"moderated"} or \code{"unmoderated"}}
 }
@@ -32,16 +29,10 @@ child features without a parent
 Pairs each contrast of a child feature (e.g. a modification site) with the same contrast of its parent (e.g. the
 protein) and tests the difference of the two estimates, e.g. the change of a site not explained by its protein
 (differential PTM usage). The two estimates are treated as independent: the standard error of the difference is
-\eqn{\sqrt{se_c^2 + se_p^2}}{sqrt(se_c^2 + se_p^2)}. Its degrees of freedom are given by \code{df}:
+\eqn{\sqrt{se_c^2 + se_p^2}}{sqrt(se_c^2 + se_p^2)} and its degrees of freedom are Welch-Satterthwaite,
+\eqn{(se_c^2 + se_p^2)^2 / (se_c^4/df_c + se_p^4/df_p)}{(se_c^2 + se_p^2)^2 / (se_c^4 / df_c + se_p^4 / df_p)}.
 }
 \details{
-\itemize{
-\item \code{"welch"}: Welch-Satterthwaite, \eqn{(se_c^2 + se_p^2)^2 / (se_c^4/df_c + se_p^4/df_p)}{(se_c^2 + se_p^2)^2 /
-  (se_c^4 / df_c + se_p^4 / df_p)}
-\item \code{"minimum"}: the smaller of the two degrees of freedom; more conservative when the child's variance rests on few
-degrees of freedom
-}
-
 \code{variance = "moderated"} reads \code{std.error} and \code{df}, \code{"unmoderated"} reads \code{std.error.unmoderated} and
 \code{df.unmoderated}; with the latter a pair whose degrees of freedom are not finite and positive is not tested. FDR is
 Benjamini-Hochberg within each contrast.
@@ -56,8 +47,6 @@ child <- build_contrast_analysis(peptides, "~ group_", contrasts, method = "lm")
 parent <- build_contrast_analysis(proteins, "~ group_", contrasts, method = "lm")
 usage <- contrasts_difference(child, parent, by = "protein_Id")
 head(usage$get_contrasts())
-minimum <- contrasts_difference(child, parent, by = "protein_Id", df = "minimum")
-stopifnot(all(minimum$get_contrasts()$df <= usage$get_contrasts()$df, na.rm = TRUE))
 }
 \seealso{
 Other modelling:

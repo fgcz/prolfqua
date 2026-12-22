@@ -1,3 +1,9 @@
+# prolfqua 1.34.1
+
+## Breaking changes
+
+- `contrasts_difference()` loses its `df` argument: the degrees of freedom are always Welch-Satterthwaite. The `"minimum"` rule is removed; in simulations and on public data it lost most power with three replicates.
+
 # prolfqua 1.34.0
 
 ## New features

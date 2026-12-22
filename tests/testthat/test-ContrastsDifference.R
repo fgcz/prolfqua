@@ -35,20 +35,6 @@ test_that("the moderated variance reads std.error and df", {
   expect_equal(res$df, (0.2^2 + 0.25^2)^2 / (0.2^4 / 100 + 0.25^4 / 120))
 })
 
-test_that("the minimum rule takes the smaller degrees of freedom", {
-  x <- difference_tables(difference_row("P1", 2, 0.2, 100, 0.3, 4), difference_row("P1", 0.5, 0.25, 120, 0.4, 6))
-  res <- contrasts_difference(x$child, x$parent, by = "protein_Id", df = "minimum", variance = "unmoderated")
-  expect_equal(res$get_contrasts()$df, 4)
-  expect_equal(res$get_contrasts()$p.value, 2 * stats::pt(3, 4, lower.tail = FALSE))
-})
-
-test_that("the factory maps rule names to classes", {
-  expect_s3_class(.difference_df("welch"), "DifferenceDfWelch")
-  expect_s3_class(.difference_df("minimum"), "DifferenceDfMinimum")
-  expect_identical(.difference_df()$name, "welch")
-  expect_error(.difference_df("satterthwaite"))
-})
-
 test_that("unmoderated pairs without finite positive df are not tested and stay out of BH", {
   child <- rbind(
     difference_row("P1", 2, 0.2, 100, 0.3, 4),
@@ -147,11 +133,11 @@ test_that("the difference behaves as a contrast object and records its step", {
     rbind(difference_row("P1", 2, 0.2, 10, 0.3, 4), difference_row("P2", -1, 0.3, 10, 0.3, 4)),
     rbind(difference_row("P1", 0.5, 0.25, 12, 0.4, 6), difference_row("P2", 0.1, 0.25, 12, 0.4, 6))
   )
-  usage <- contrasts_difference(x$child, x$parent, by = "protein_Id", df = "minimum")
+  usage <- contrasts_difference(x$child, x$parent, by = "protein_Id")
   expect_s3_class(usage, "ContrastsInterface")
   expect_equal(nrow(usage$to_wide()), 2)
   expect_type(usage$get_plotter()$volcano(), "list")
   steps <- settings(usage)
   expect_equal(utils::tail(steps$call, 1), "ContrastsDifference")
-  expect_equal(utils::tail(steps$args, 1)[[1]]$df, "minimum")
+  expect_equal(utils::tail(steps$args, 1)[[1]]$variance, "moderated")
 })
