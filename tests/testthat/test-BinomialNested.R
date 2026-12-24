@@ -377,7 +377,7 @@ test_that("a zero intensity counts as not detected on untransformed data, as the
   withr::local_options(prolfqua.verbose = FALSE)
   sim <- sim_lfq_data(level = "peptide", n_proteins = 5, with_missing = FALSE, seed = 2)
   logged <- LFQData$new(sim$data, sim$config)
-  raw <- transform_response(logged, function(x) 2^x, transformed = FALSE)
+  raw <- transform_response(logged, "exp2", transformed = FALSE)
   data <- raw$data_long()
   data[[raw$response()]][1] <- 0
   raw <- LFQData$new(data, raw$get_config())

@@ -9,25 +9,27 @@ transform_response(lfqdata, fun, transformed = TRUE)
 \arguments{
 \item{lfqdata}{\link{LFQData} object with the data and its configuration}
 
-\item{fun}{function taking and returning a numeric vector, e.g. \code{log2}, \code{log}, \code{exp}, \code{sqrt}, \code{asinh}}
+\item{fun}{name of the function: \code{"log2"}, \code{"log"} (natural logarithm), \code{"exp"}, \code{"exp2"} (2^x, the inverse of
+\code{"log2"}), \code{"sqrt"} or \code{"asinh"}}
 
 \item{transformed}{whether the result counts as transformed (\code{lfqdata$is_transformed()}); \code{FALSE} for a
-back-transformation such as \code{exp}}
+back-transformation such as \code{"exp"}}
 }
 \value{
 a new \link{LFQData} with the transformed response
 }
 \description{
-Applies \code{fun} elementwise to the response and returns a new \link{LFQData} whose response is the new column
-\verb{<fun>_<response>}; \code{lfqdata} is not changed. Use it for transformations that are not a normalization, e.g. \code{log}
-and \code{exp} around an aggregation, or \code{sqrt} for counts. For normalization use \code{\link[=transform_lfqdata]{transform_lfqdata()}}.
+Applies the function named by \code{fun} elementwise to the response and returns a new \link{LFQData} whose response is the
+new column \verb{<fun>_<response>}; \code{lfqdata} is not changed. Use it for transformations that are not a normalization,
+e.g. \code{"log"} and \code{"exp"} around an aggregation, or \code{"sqrt"} for counts. For normalization use
+\code{\link[=transform_lfqdata]{transform_lfqdata()}}.
 }
 \examples{
 sim <- sim_lfq_data(n_proteins = 10)
 lfqdata <- LFQData$new(sim$data, sim$config)
-logged <- transform_response(lfqdata, log)
+logged <- transform_response(lfqdata, "log")
 logged$response()
-back <- transform_response(logged, exp, transformed = FALSE)
+back <- transform_response(logged, "exp", transformed = FALSE)
 stopifnot(isFALSE(back$is_transformed()))
 }
 \seealso{

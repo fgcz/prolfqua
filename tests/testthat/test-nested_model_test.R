@@ -38,6 +38,7 @@ test_that("lm vs lm without moderation gives the p-values of anova()", {
   expect_true(all(res$test == "F"))
   expect_equal(unique(res$df1), 1)
   expect_equal(res$FDR, p.adjust(res$p.value, method = "BH"))
+  expect_identical(last_step_args(res)$p.adjust, "BH")
   expect_false(dplyr::is_grouped_df(res))
 })
 

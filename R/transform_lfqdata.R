@@ -118,33 +118,46 @@ transform_lfqdata <- function(lfqdata, method = "robscale", reference = NULL, of
   LFQDataTransformer$new(lfqdata)$intensity_matrix(.func = vsn::justvsn)$lfq
 }
 
+#' The functions of transform_response(), by the name its argument `fun` takes
+#' @noRd
+.RESPONSE_FUNCTIONS <- list(
+  log2 = log2,
+  log = log,
+  exp = exp,
+  exp2 = function(x) 2^x,
+  sqrt = sqrt,
+  asinh = asinh
+)
+
 #' Apply a function to every response value of LFQData
 #'
-#' Applies `fun` elementwise to the response and returns a new [LFQData] whose response is the new column
-#' `<fun>_<response>`; `lfqdata` is not changed. Use it for transformations that are not a normalization, e.g. `log`
-#' and `exp` around an aggregation, or `sqrt` for counts. For normalization use [transform_lfqdata()].
+#' Applies the function named by `fun` elementwise to the response and returns a new [LFQData] whose response is the
+#' new column `<fun>_<response>`; `lfqdata` is not changed. Use it for transformations that are not a normalization,
+#' e.g. `"log"` and `"exp"` around an aggregation, or `"sqrt"` for counts. For normalization use
+#' [transform_lfqdata()].
 #'
 #' @param lfqdata [LFQData] object with the data and its configuration
-#' @param fun function taking and returning a numeric vector, e.g. `log2`, `log`, `exp`, `sqrt`, `asinh`
+#' @param fun name of the function: `"log2"`, `"log"` (natural logarithm), `"exp"`, `"exp2"` (2^x, the inverse of
+#'   `"log2"`), `"sqrt"` or `"asinh"`
 #' @param transformed whether the result counts as transformed (`lfqdata$is_transformed()`); `FALSE` for a
-#'   back-transformation such as `exp`
+#'   back-transformation such as `"exp"`
 #' @return a new [LFQData] with the transformed response
 #' @family LFQData
 #' @export
 #' @examples
 #' sim <- sim_lfq_data(n_proteins = 10)
 #' lfqdata <- LFQData$new(sim$data, sim$config)
-#' logged <- transform_response(lfqdata, log)
+#' logged <- transform_response(lfqdata, "log")
 #' logged$response()
-#' back <- transform_response(logged, exp, transformed = FALSE)
+#' back <- transform_response(logged, "exp", transformed = FALSE)
 #' stopifnot(isFALSE(back$is_transformed()))
 transform_response <- function(lfqdata, fun, transformed = TRUE) {
+  fun <- .arg_match_prolfqua(fun, names(.RESPONSE_FUNCTIONS), "fun")
   .assert_flag(transformed)
-  funcname <- deparse(substitute(fun))
   LFQDataTransformer$new(lfqdata)$intensity_array(
-    fun,
+    .RESPONSE_FUNCTIONS[[fun]],
     force = TRUE,
     transformed = transformed,
-    .funcname = funcname
+    .funcname = fun
   )$lfq
 }

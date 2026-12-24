@@ -263,7 +263,7 @@ test_that("estimate_intensity medpolish equals stats::medpolish on the pivoted f
 
 topn_raw_peptides <- function(seed = 1) {
   sim <- sim_lfq_data(level = "peptide", n_proteins = 10, with_missing = FALSE, seed = seed)
-  transform_response(LFQData$new(sim$data, sim$config), function(x) 2^x, transformed = FALSE)
+  transform_response(LFQData$new(sim$data, sim$config), "exp2", transformed = FALSE)
 }
 
 test_that("topN gives NA for a sample in which none of the top peptides is observed", {

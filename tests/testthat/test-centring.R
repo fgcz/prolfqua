@@ -122,7 +122,7 @@ test_that("transform_lfqdata(method = \"robscale_lowcv\") is the transformer's r
 test_that("robscale_lowcv rejects untransformed data, a bad fraction and data without complete features", {
   withr::local_options(prolfqua.verbose = FALSE)
   lfq <- detection_bias_fixture()
-  raw <- transform_response(lfq, function(x) 2^x, transformed = FALSE)
+  raw <- transform_response(lfq, "exp2", transformed = FALSE)
   expect_error(.lowcv_features(raw, 0.5), "log-transformed", class = "prolfqua_error_bad_argument")
   expect_error(.lowcv_features(lfq, 0), class = "prolfqua_error_bad_argument")
   expect_error(.lowcv_features(lfq, 1.5), class = "prolfqua_error_bad_argument")

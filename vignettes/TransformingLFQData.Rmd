@@ -17,7 +17,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
 
 # The active response
 
-`LFQData` holds the measurements and their configuration. Its `response()` method gives the name of the intensity column used by downstream operations. `transform_lfqdata()` normalizes the response and `transform_response()` applies any function to it; both return a new `LFQData` and leave their input unchanged.
+`LFQData` holds the measurements and their configuration. Its `response()` method gives the name of the intensity column used by downstream operations. `transform_lfqdata()` normalizes the response and `transform_response()` applies a function such as `sqrt` to it; both return a new `LFQData` and leave their input unchanged.
 
 This example uses protein-level data from three samples. The two standards, `StdA` and `StdB`, each have a constant amount across samples. Their measured signals are doubled in `S2` and halved in `S3` relative to `S1`.
 
@@ -57,7 +57,7 @@ The log2 transformation expects positive measured intensities and carries missin
 | `transform_lfqdata(lfq, "vsn")` | Fit a variance-stabilizing transformation to the raw intensity matrix (`vsn::justvsn()`). |
 | `transform_lfqdata(lfq, "center_to_reference", reference = subset)` | Subtract the median of reference features per sample (see below). |
 | `transform_lfqdata(lfq, "subtract_offsets", offsets = offsets)` | Subtract one given log2 offset per sample (see below). |
-| `transform_response(lfq, fun)` | Apply a function such as `asinh` or `sqrt` to every intensity. |
+| `transform_response(lfq, "asinh")` | Apply one function to every intensity: `"log2"`, `"log"`, `"exp"`, `"exp2"` ($2^x$), `"sqrt"` or `"asinh"`. |
 
 # Calibrate against internal standards
 

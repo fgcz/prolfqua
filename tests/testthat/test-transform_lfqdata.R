@@ -94,13 +94,42 @@ test_that("center_to_reference stops on samples without a finite reference value
   )
 })
 
-test_that("transform_response() applies a function to every response value", {
+test_that("transform_response() applies the named function to every response value", {
   lfq <- transform_sim()
-  logged <- transform_response(lfq, log)
+  values <- lfq$data_long()[[lfq$response()]]
+  functions <- list(log2 = log2, log = log, exp = exp, exp2 = function(x) 2^x, sqrt = sqrt, asinh = asinh)
+  for (fun in names(functions)) {
+    transformed <- transform_response(lfq, fun)
+    expect_identical(transformed$response(), paste0(fun, "_abundance"))
+    expect_identical(transformed$data_long()[[transformed$response()]], functions[[fun]](values), label = fun)
+  }
+  logged <- transform_response(lfq, "log")
   expect_equal(logged$data_long()[[logged$response()]], log(lfq$data_long()[[lfq$response()]]))
   expect_true(logged$is_transformed())
   expect_identical(logged$response(), "log_abundance")
-  back <- transform_response(logged, exp, transformed = FALSE)
+  back <- transform_response(logged, "exp", transformed = FALSE)
   expect_false(back$is_transformed())
   expect_equal(back$data_long()[[back$response()]], lfq$data_long()[[lfq$response()]])
+  back <- transform_response(transform_response(lfq, "log2"), "exp2", transformed = FALSE)
+  expect_equal(back$data_long()[[back$response()]], lfq$data_long()[[lfq$response()]])
+})
+
+test_that("transform_response() takes the name of a function, not a function", {
+  lfq <- transform_sim()
+  expect_error(transform_response(lfq, log), "one character string", class = "prolfqua_error_bad_argument")
+  expect_error(transform_response(lfq, "log10"), "\"asinh\"", class = "prolfqua_error_bad_argument")
+})
+
+test_that("transform_response() reads a zero as not detected in the log transforms", {
+  lfq <- transform_sim()
+  data <- lfq$data_long()
+  data[[lfq$response()]][1] <- 0
+  lfq <- lfq$with_data(data)
+  first <- function(fun) {
+    transformed <- transform_response(lfq, fun)
+    transformed$data_long()[[transformed$response()]][1]
+  }
+  expect_true(is.na(first("log")))
+  expect_true(is.na(first("log2")))
+  expect_identical(first("sqrt"), 0)
 })

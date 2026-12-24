@@ -267,7 +267,7 @@ test_that("vsn reads a zero intensity as not detected, as the log transforms do"
   skip_if_not_installed("vsn")
   withr::local_options(prolfqua.verbose = FALSE)
   sim <- sim_lfq_data(n_proteins = 100, with_missing = FALSE, seed = 1)
-  raw <- transform_response(LFQData$new(sim$data, sim$config), function(x) 2^x, transformed = FALSE)
+  raw <- transform_response(LFQData$new(sim$data, sim$config), "exp2", transformed = FALSE)
   data <- raw$data_long()
   data[[raw$response()]][1] <- 0
   raw <- LFQData$new(data, raw$get_config())

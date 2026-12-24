@@ -4,12 +4,7 @@
 \alias{nested_model_test}
 \title{Test nested models per feature}
 \usage{
-nested_model_test(
-  complete,
-  reduced = NULL,
-  moderate = TRUE,
-  p.adjust = adjust_p_values
-)
+nested_model_test(complete, reduced = NULL, moderate = TRUE)
 }
 \arguments{
 \item{complete, reduced}{models from \code{\link[=build_model]{build_model()}} with \code{method = "lm"} or \code{"lmer"}, fitted on the same data
@@ -19,12 +14,11 @@ same method, weights, controls and random effects: the test whether any fixed ef
 differs from zero. For a one-factor model this is the F-test of the factor.}
 
 \item{moderate}{moderate the residual variance of the F-test with \code{\link[limma:squeezeVar]{limma::squeezeVar()}}; ignored for the LRT}
-
-\item{p.adjust}{function adjusting the p-values, called as \code{p.adjust(result, column = "p.value", group_by_col = character(0))}}
 }
 \value{
 a tibble with one row per feature: the feature columns, \code{test} (\code{"F"}, \code{"LRT"} or \code{"LRT_boundary"}),
-\code{statistic}, \code{df1}, \code{df2} (\code{NA} for the LRT), \code{p.value} and \code{FDR}, of class \code{prolfqua_nested_test}. Its last
+\code{statistic}, \code{df1}, \code{df2} (\code{NA} for the LRT), \code{p.value} and \code{FDR} (Benjamini-Hochberg, over all tested
+features), of class \code{prolfqua_nested_test}. Its last
 step in \code{\link[=settings]{settings()}} lists the model names, the test and its reference distribution, whether models were
 refitted by ML, the moderation prior (\code{df.prior}, \code{var.prior}), the adjustment and the numbers of features
 tested and not tested; the steps before it are those of both models. \code{\link[=provenance]{provenance()}} lists the features not

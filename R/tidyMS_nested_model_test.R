@@ -37,10 +37,9 @@
 #'   same method, weights, controls and random effects: the test whether any fixed effect besides the intercept
 #'   differs from zero. For a one-factor model this is the F-test of the factor.
 #' @param moderate moderate the residual variance of the F-test with [limma::squeezeVar()]; ignored for the LRT
-#' @param p.adjust function adjusting the p-values, called as `p.adjust(result, column = "p.value", group_by_col =
-#'   character(0))`
 #' @return a tibble with one row per feature: the feature columns, `test` (`"F"`, `"LRT"` or `"LRT_boundary"`),
-#'   `statistic`, `df1`, `df2` (`NA` for the LRT), `p.value` and `FDR`, of class `prolfqua_nested_test`. Its last
+#'   `statistic`, `df1`, `df2` (`NA` for the LRT), `p.value` and `FDR` (Benjamini-Hochberg, over all tested
+#'   features), of class `prolfqua_nested_test`. Its last
 #'   step in [settings()] lists the model names, the test and its reference distribution, whether models were
 #'   refitted by ML, the moderation prior (`df.prior`, `var.prior`), the adjustment and the numbers of features
 #'   tested and not tested; the steps before it are those of both models. [provenance()] lists the features not
@@ -73,7 +72,7 @@
 #'   F-test or LRT per feature, and records the test and reference distribution in its settings.
 #' @family modelling
 #' @export
-nested_model_test <- function(complete, reduced = NULL, moderate = TRUE, p.adjust = adjust_p_values) {
+nested_model_test <- function(complete, reduced = NULL, moderate = TRUE) {
   if (is.null(reduced) && inherits(complete, "Model")) {
     reduced <- .intercept_model(complete)
   }
@@ -145,7 +144,7 @@ nested_model_test <- function(complete, reduced = NULL, moderate = TRUE, p.adjus
       failed[[reason]] <- ids[tested][!ok & errors == reason]
     }
   }
-  result <- p.adjust(result, column = "p.value", group_by_col = character(0))
+  result <- adjust_p_values(result, column = "p.value", group_by_col = character(0))
 
   record <- Record$new()
   args <- list(
@@ -160,7 +159,7 @@ nested_model_test <- function(complete, reduced = NULL, moderate = TRUE, p.adjus
     ),
     ml_refit = test != "F",
     moderation = moderation,
-    p.adjust = deparse(substitute(p.adjust)),
+    p.adjust = "BH",
     n_tested = sum(!is.na(result$p.value)),
     n_not_tested = sum(is.na(result$p.value)) + nrow(one_model)
   )
