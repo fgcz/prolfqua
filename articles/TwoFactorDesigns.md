@@ -697,7 +697,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.34.1  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    dplyr_1.2.1      prolfqua_1.35.0  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.64              bslib_0.12.0          
@@ -720,10 +720,10 @@ sessionInfo()
     ## [52] fastmap_1.2.0          grid_4.6.2             cli_3.6.6             
     ## [55] magrittr_2.0.5         utf8_1.2.6             broom_1.0.13          
     ## [58] withr_3.0.3            prettyunits_1.2.0      scales_1.4.0          
-    ## [61] backports_1.5.1        logistf_1.26.1         rmarkdown_2.32        
+    ## [61] backports_1.5.1        logistf_1.26.1         rmarkdown_2.33        
     ## [64] lme4_2.1-0             otel_0.3.0             nnet_7.3-21           
     ## [67] ragg_1.6.0             hms_1.1.4              evaluate_1.0.5        
-    ## [70] knitr_1.52             rbibutils_2.4.1        mgcv_1.9-4            
+    ## [70] knitr_1.53             rbibutils_2.4.1        mgcv_1.9-4            
     ## [73] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            
-    ## [76] BiocManager_1.30.28    minqa_1.2.8            jsonlite_2.0.0        
+    ## [76] BiocManager_1.30.28    minqa_1.2.8            jsonlite_2.1.0        
     ## [79] R6_2.6.1               systemfonts_1.3.6      fs_2.1.0

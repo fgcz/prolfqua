@@ -1,5 +1,18 @@
 # Changelog
 
+## prolfqua 1.35.0
+
+### Breaking changes
+
+- [`transform_response()`](https://fgcz.github.io/prolfqua/reference/transform_response.md)
+  takes the name of the function instead of the function: `"log2"`,
+  `"log"`, `"exp"`, `"exp2"` (2^x), `"sqrt"` or `"asinh"`,
+  e.g. `transform_response(lfqdata, "log")`. The new response column is
+  named as before, `log_<response>`.
+- [`nested_model_test()`](https://fgcz.github.io/prolfqua/reference/nested_model_test.md)
+  loses its `p.adjust` argument: the FDR is always Benjamini-Hochberg,
+  which was the default.
+
 ## prolfqua 1.34.1
 
 ### Breaking changes

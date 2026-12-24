@@ -272,8 +272,8 @@ sessionInfo()
     ##  [4] tidyr_1.3.2         stringi_1.8.9       digest_0.6.39      
     ##  [7] magrittr_2.0.5      evaluate_1.0.5      grid_4.6.2         
     ## [10] RColorBrewer_1.1-3  bookdown_0.48       fastmap_1.2.0      
-    ## [13] jsonlite_2.0.0      ggrepel_0.9.8       limma_3.68.5       
-    ## [16] prolfqua_1.34.1     BiocManager_1.30.28 purrr_1.3.0        
+    ## [13] jsonlite_2.1.0      ggrepel_0.9.8       limma_3.68.5       
+    ## [16] prolfqua_1.35.0     BiocManager_1.30.28 purrr_1.3.0        
     ## [19] scales_1.4.0        textshaping_1.1.0   jquerylib_0.1.4    
     ## [22] cli_3.6.6           rlang_1.3.0         withr_3.0.3        
     ## [25] cachem_1.1.0        yaml_2.3.12         otel_0.3.0         
@@ -285,8 +285,8 @@ sessionInfo()
     ## [43] bslib_0.12.0        gtable_0.3.6        glue_1.8.1         
     ## [46] Rcpp_1.1.2          statmod_1.5.3       systemfonts_1.3.6  
     ## [49] xfun_0.64           tibble_3.3.1        tidyselect_1.2.1   
-    ## [52] knitr_1.52          farver_2.1.2        htmltools_0.5.9    
-    ## [55] rmarkdown_2.32      labeling_0.4.3      compiler_4.6.2     
+    ## [52] knitr_1.53          farver_2.1.2        htmltools_0.5.9    
+    ## [55] rmarkdown_2.33      labeling_0.4.3      compiler_4.6.2     
     ## [58] S7_1.0.1
 
 ## References

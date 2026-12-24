@@ -543,24 +543,24 @@ sessionInfo()
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     dplyr_1.2.1          
     ##  [4] farver_2.1.2          S7_1.0.1              fastmap_1.2.0        
     ##  [7] promises_1.5.0        digest_0.6.39         mime_0.13            
-    ## [10] prolfqua_1.34.1       lifecycle_1.0.5       cluster_2.1.8.3      
+    ## [10] prolfqua_1.35.0       lifecycle_1.0.5       cluster_2.1.8.3      
     ## [13] statmod_1.5.3         magrittr_2.0.5        compiler_4.6.2       
     ## [16] rlang_1.3.0           sass_0.5.0            tools_4.6.2          
     ## [19] utf8_1.2.6            yaml_2.3.12           data.table_1.18.6.1  
-    ## [22] knitr_1.52            labeling_0.4.3        htmlwidgets_1.6.4    
+    ## [22] knitr_1.53            labeling_0.4.3        htmlwidgets_1.6.4    
     ## [25] RColorBrewer_1.1-3    KernSmooth_2.23-27    withr_3.0.3          
     ## [28] purrr_1.3.0           BiocGenerics_0.58.1   desc_1.4.3           
     ## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         
     ## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         
     ## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            
-    ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.6.0           
+    ## [40] rmarkdown_2.33        crayon_1.5.3          ragg_1.6.0           
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
     ## [46] rjson_0.2.23          cachem_1.1.0          stringr_1.6.0        
     ## [49] splines_4.6.2         parallel_4.6.2        BiocManager_1.30.28  
     ## [52] matrixStats_1.6.0     vctrs_0.7.4           Matrix_1.7-6         
-    ## [55] jsonlite_2.0.0        bookdown_0.48         IRanges_2.46.0       
+    ## [55] jsonlite_2.1.0        bookdown_0.48         IRanges_2.46.0       
     ## [58] GetoptLong_1.1.1      S4Vectors_0.50.3      ggrepel_0.9.8        
-    ## [61] clue_0.3-68           systemfonts_1.3.6     crosstalk_1.2.2      
+    ## [61] clue_0.3-69           systemfonts_1.3.6     crosstalk_1.2.2      
     ## [64] foreach_1.5.2         limma_3.68.5          plotly_4.12.1        
     ## [67] tidyr_1.3.2           jquerylib_0.1.4       glue_1.8.1           
     ## [70] pkgdown_2.2.1         codetools_0.2-20      shape_1.4.6.1        

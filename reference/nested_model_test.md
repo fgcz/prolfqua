@@ -12,12 +12,7 @@ model, the complete model is compared with its intercept-only model.
 ## Usage
 
 ``` r
-nested_model_test(
-  complete,
-  reduced = NULL,
-  moderate = TRUE,
-  p.adjust = adjust_p_values
-)
+nested_model_test(complete, reduced = NULL, moderate = TRUE)
 ```
 
 ## Arguments
@@ -39,17 +34,12 @@ nested_model_test(
   [`limma::squeezeVar()`](https://rdrr.io/pkg/limma/man/squeezeVar.html);
   ignored for the LRT
 
-- p.adjust:
-
-  function adjusting the p-values, called as
-  `p.adjust(result, column = "p.value", group_by_col = character(0))`
-
 ## Value
 
 a tibble with one row per feature: the feature columns, `test` (`"F"`,
 `"LRT"` or `"LRT_boundary"`), `statistic`, `df1`, `df2` (`NA` for the
-LRT), `p.value` and `FDR`, of class `prolfqua_nested_test`. Its last
-step in
+LRT), `p.value` and `FDR` (Benjamini-Hochberg, over all tested
+features), of class `prolfqua_nested_test`. Its last step in
 [`settings()`](https://fgcz.github.io/prolfqua/reference/settings.md)
 lists the model names, the test and its reference distribution, whether
 models were refitted by ML, the moderation prior (`df.prior`,

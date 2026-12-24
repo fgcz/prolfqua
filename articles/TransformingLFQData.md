@@ -8,8 +8,8 @@ downstream operations.
 [`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md)
 normalizes the response and
 [`transform_response()`](https://fgcz.github.io/prolfqua/reference/transform_response.md)
-applies any function to it; both return a new `LFQData` and leave their
-input unchanged.
+applies a function such as `sqrt` to it; both return a new `LFQData` and
+leave their input unchanged.
 
 This example uses protein-level data from three samples. The two
 standards, `StdA` and `StdB`, each have a constant amount across
@@ -66,7 +66,7 @@ operation that requires a particular scale.
 | `transform_lfqdata(lfq, "vsn")` | Fit a variance-stabilizing transformation to the raw intensity matrix ([`vsn::justvsn()`](https://rdrr.io/pkg/vsn/man/justvsn.html)). |
 | `transform_lfqdata(lfq, "center_to_reference", reference = subset)` | Subtract the median of reference features per sample (see below). |
 | `transform_lfqdata(lfq, "subtract_offsets", offsets = offsets)` | Subtract one given log2 offset per sample (see below). |
-| `transform_response(lfq, fun)` | Apply a function such as `asinh` or `sqrt` to every intensity. |
+| `transform_response(lfq, "asinh")` | Apply one function to every intensity: `"log2"`, `"log"`, `"exp"`, `"exp2"` ($`2^x`$), `"sqrt"` or `"asinh"`. |
 
 ## Calibrate against internal standards
 
@@ -288,14 +288,14 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] prolfqua_1.34.1  BiocStyle_2.40.0
+#> [1] prolfqua_1.35.0  BiocStyle_2.40.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] sass_0.5.0          utf8_1.2.6          generics_0.1.4     
 #>  [4] tidyr_1.3.2         stringi_1.8.9       hms_1.1.4          
 #>  [7] digest_0.6.39       magrittr_2.0.5      evaluate_1.0.5     
 #> [10] grid_4.6.2          RColorBrewer_1.1-3  bookdown_0.48      
-#> [13] fastmap_1.2.0       jsonlite_2.0.0      ggrepel_0.9.8      
+#> [13] fastmap_1.2.0       jsonlite_2.1.0      ggrepel_0.9.8      
 #> [16] progress_1.2.3      limma_3.68.5        BiocManager_1.30.28
 #> [19] purrr_1.3.0         scales_1.4.0        textshaping_1.1.0  
 #> [22] jquerylib_0.1.4     cli_3.6.6           crayon_1.5.3       
@@ -308,7 +308,7 @@ sessionInfo()
 #> [43] pkgdown_2.2.1       pillar_1.11.1       bslib_0.12.0       
 #> [46] gtable_0.3.6        glue_1.8.1          Rcpp_1.1.2         
 #> [49] statmod_1.5.3       systemfonts_1.3.6   xfun_0.64          
-#> [52] tibble_3.3.1        tidyselect_1.2.1    knitr_1.52         
-#> [55] farver_2.1.2        htmltools_0.5.9     rmarkdown_2.32     
+#> [52] tibble_3.3.1        tidyselect_1.2.1    knitr_1.53         
+#> [55] farver_2.1.2        htmltools_0.5.9     rmarkdown_2.33     
 #> [58] compiler_4.6.2      prettyunits_1.2.0   S7_1.0.1
 ```

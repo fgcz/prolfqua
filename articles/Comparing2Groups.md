@@ -408,7 +408,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] prolfqua_1.34.1  dplyr_1.2.1      BiocStyle_2.40.0
+    ## [1] prolfqua_1.35.0  dplyr_1.2.1      BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] tidyselect_1.2.1      viridisLite_0.4.3     farver_2.1.2         
@@ -417,20 +417,20 @@ sessionInfo()
     ## [10] cluster_2.1.8.3       statmod_1.5.3         magrittr_2.0.5       
     ## [13] compiler_4.6.2        progress_1.2.3        rlang_1.3.0          
     ## [16] sass_0.5.0            tools_4.6.2           utf8_1.2.6           
-    ## [19] yaml_2.3.12           data.table_1.18.6.1   knitr_1.52           
+    ## [19] yaml_2.3.12           data.table_1.18.6.1   knitr_1.53           
     ## [22] prettyunits_1.2.0     labeling_0.4.3        htmlwidgets_1.6.4    
     ## [25] RColorBrewer_1.1-3    KernSmooth_2.23-27    withr_3.0.3          
     ## [28] purrr_1.3.0           BiocGenerics_0.58.1   desc_1.4.3           
     ## [31] grid_4.6.2            stats4_4.6.2          xtable_1.8-8         
     ## [34] colorspace_2.1-4      ggplot2_4.0.5         scales_1.4.0         
     ## [37] iterators_1.0.14      MASS_7.3-66           cli_3.6.6            
-    ## [40] rmarkdown_2.32        crayon_1.5.3          ragg_1.6.0           
+    ## [40] rmarkdown_2.33        crayon_1.5.3          ragg_1.6.0           
     ## [43] generics_0.1.4        otel_0.3.0            httr_1.4.9           
     ## [46] rjson_0.2.23          cachem_1.1.0          stringr_1.6.0        
     ## [49] parallel_4.6.2        BiocManager_1.30.28   matrixStats_1.6.0    
-    ## [52] vctrs_0.7.4           jsonlite_2.0.0        bookdown_0.48        
+    ## [52] vctrs_0.7.4           jsonlite_2.1.0        bookdown_0.48        
     ## [55] hms_1.1.4             IRanges_2.46.0        GetoptLong_1.1.1     
-    ## [58] S4Vectors_0.50.3      ggrepel_0.9.8         clue_0.3-68          
+    ## [58] S4Vectors_0.50.3      ggrepel_0.9.8         clue_0.3-69          
     ## [61] systemfonts_1.3.6     crosstalk_1.2.2       foreach_1.5.2        
     ## [64] limma_3.68.5          plotly_4.12.1         tidyr_1.3.2          
     ## [67] jquerylib_0.1.4       glue_1.8.1            pkgdown_2.2.1        

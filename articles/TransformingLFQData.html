@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.34.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,9 +88,9 @@ University of Zurich<br><small class="dont-index">Source: <a href="https://githu
 <p><code>LFQData</code> holds the measurements and their configuration.
 Its <code>response()</code> method gives the name of the intensity
 column used by downstream operations. <code><a href="../reference/transform_lfqdata.html">transform_lfqdata()</a></code>
-normalizes the response and <code><a href="../reference/transform_response.html">transform_response()</a></code> applies
-any function to it; both return a new <code>LFQData</code> and leave
-their input unchanged.</p>
+normalizes the response and <code><a href="../reference/transform_response.html">transform_response()</a></code> applies a
+function such as <code>sqrt</code> to it; both return a new
+<code>LFQData</code> and leave their input unchanged.</p>
 <p>This example uses protein-level data from three samples. The two
 standards, <code>StdA</code> and <code>StdB</code>, each have a constant
 amount across samples. Their measured signals are doubled in
@@ -185,9 +185,11 @@ below).</td>
 <td>Subtract one given log2 offset per sample (see below).</td>
 </tr>
 <tr class="even">
-<td><code>transform_response(lfq, fun)</code></td>
-<td>Apply a function such as <code>asinh</code> or <code>sqrt</code> to
-every intensity.</td>
+<td><code>transform_response(lfq, "asinh")</code></td>
+<td>Apply one function to every intensity: <code>"log2"</code>,
+<code>"log"</code>, <code>"exp"</code>, <code>"exp2"</code>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>x</mi></msup><annotation encoding="application/x-tex">2^x</annotation></semantics></math>),
+<code>"sqrt"</code> or <code>"asinh"</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -450,14 +452,14 @@ and the KS distance is small.</p>
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] prolfqua_1.34.1  BiocStyle_2.40.0</span></span>
+<span><span class="co">#&gt; [1] prolfqua_1.35.0  BiocStyle_2.40.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] sass_0.5.0          utf8_1.2.6          generics_0.1.4     </span></span>
 <span><span class="co">#&gt;  [4] tidyr_1.3.2         stringi_1.8.9       hms_1.1.4          </span></span>
 <span><span class="co">#&gt;  [7] digest_0.6.39       magrittr_2.0.5      evaluate_1.0.5     </span></span>
 <span><span class="co">#&gt; [10] grid_4.6.2          RColorBrewer_1.1-3  bookdown_0.48      </span></span>
-<span><span class="co">#&gt; [13] fastmap_1.2.0       jsonlite_2.0.0      ggrepel_0.9.8      </span></span>
+<span><span class="co">#&gt; [13] fastmap_1.2.0       jsonlite_2.1.0      ggrepel_0.9.8      </span></span>
 <span><span class="co">#&gt; [16] progress_1.2.3      limma_3.68.5        BiocManager_1.30.28</span></span>
 <span><span class="co">#&gt; [19] purrr_1.3.0         scales_1.4.0        textshaping_1.1.0  </span></span>
 <span><span class="co">#&gt; [22] jquerylib_0.1.4     cli_3.6.6           crayon_1.5.3       </span></span>
@@ -470,8 +472,8 @@ and the KS distance is small.</p>
 <span><span class="co">#&gt; [43] pkgdown_2.2.1       pillar_1.11.1       bslib_0.12.0       </span></span>
 <span><span class="co">#&gt; [46] gtable_0.3.6        glue_1.8.1          Rcpp_1.1.2         </span></span>
 <span><span class="co">#&gt; [49] statmod_1.5.3       systemfonts_1.3.6   xfun_0.64          </span></span>
-<span><span class="co">#&gt; [52] tibble_3.3.1        tidyselect_1.2.1    knitr_1.52         </span></span>
-<span><span class="co">#&gt; [55] farver_2.1.2        htmltools_0.5.9     rmarkdown_2.32     </span></span>
+<span><span class="co">#&gt; [52] tibble_3.3.1        tidyselect_1.2.1    knitr_1.53         </span></span>
+<span><span class="co">#&gt; [55] farver_2.1.2        htmltools_0.5.9     rmarkdown_2.33     </span></span>
 <span><span class="co">#&gt; [58] compiler_4.6.2      prettyunits_1.2.0   S7_1.0.1</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

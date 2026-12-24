@@ -208,7 +208,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5    prolfqua_1.34.1  BiocStyle_2.40.0
+    ## [1] ggplot2_4.0.5    prolfqua_1.35.0  BiocStyle_2.40.0
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         
@@ -221,7 +221,7 @@ sessionInfo()
     ## [22] lifecycle_1.0.5       compiler_4.6.2        farver_2.1.2         
     ## [25] stringr_1.6.0         textshaping_1.1.0     progress_1.2.3       
     ## [28] statmod_1.5.3         codetools_0.2-20      ComplexHeatmap_2.28.0
-    ## [31] clue_0.3-68           htmltools_0.5.9       sass_0.5.0           
+    ## [31] clue_0.3-69           htmltools_0.5.9       sass_0.5.0           
     ## [34] yaml_2.3.12           pillar_1.11.1         pkgdown_2.2.1        
     ## [37] crayon_1.5.3          jquerylib_0.1.4       tidyr_1.3.2          
     ## [40] MASS_7.3-66           cachem_1.1.0          limma_3.68.5         
@@ -230,11 +230,11 @@ sessionInfo()
     ## [49] purrr_1.3.0           bookdown_0.48         labeling_0.4.3       
     ## [52] fastmap_1.2.0         grid_4.6.2            colorspace_2.1-4     
     ## [55] cli_3.6.6             magrittr_2.0.5        withr_3.0.3          
-    ## [58] prettyunits_1.2.0     scales_1.4.0          rmarkdown_2.32       
+    ## [58] prettyunits_1.2.0     scales_1.4.0          rmarkdown_2.33       
     ## [61] matrixStats_1.6.0     otel_0.3.0            gridExtra_2.3.1      
     ## [64] ragg_1.6.0            png_0.1-9             GetoptLong_1.1.1     
-    ## [67] hms_1.1.4             evaluate_1.0.5        knitr_1.52           
+    ## [67] hms_1.1.4             evaluate_1.0.5        knitr_1.53           
     ## [70] IRanges_2.46.0        doParallel_1.0.17     rlang_1.3.0          
     ## [73] Rcpp_1.1.2            glue_1.8.1            BiocManager_1.30.28  
-    ## [76] BiocGenerics_0.58.1   jsonlite_2.0.0        R6_2.6.1             
+    ## [76] BiocGenerics_0.58.1   jsonlite_2.1.0        R6_2.6.1             
     ## [79] systemfonts_1.3.6     fs_2.1.0
