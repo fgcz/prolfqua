@@ -45,7 +45,8 @@
 #'   \describe{
 #'     \item{\code{weights}}{\code{lm}, \code{lm_impute}, \code{limma}, \code{limma_impute}, \code{limma_voom},
 #'       \code{limma_voom_impute}, \code{deqms}: column with per-observation weights, default
-#'       \code{lfqdata$nr_children_col()}; \code{NULL} for unweighted fits}
+#'       \code{lfqdata$nr_children_col()}; \code{NULL} for unweighted fits. The fits leave out a value with weight 0
+#'       or without weight; the \code{_impute} methods model it as a missing value}
 #'     \item{\code{trend}, \code{robust}}{limma and limpa methods: passed to the empirical Bayes moderation,
 #'       \code{\link[limma]{eBayes}}; default \code{FALSE}}
 #'     \item{\code{span}, \code{plot}}{voom, \code{deqms_voom} and limpa methods: lowess span of the mean-variance

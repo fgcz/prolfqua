@@ -271,6 +271,9 @@ strategy_limma <- function(modelstr, model_name = "limma", trend = FALSE, robust
   df_method = "observed"
 ) {
   .assert_model_input(lfqdata)
+  if (impute) {
+    lfqdata <- .unweighted_as_missing(lfqdata, strategy$weights)
+  }
   setup <- .lfqdata_to_elist(lfqdata, strategy$formula)
   weights <- .resolve_weights(lfqdata, strategy, setup$annotation)
   # limma's warnings go to the model's provenance; proteins with NA coefficients are recorded there as singular

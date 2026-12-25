@@ -189,6 +189,46 @@ test_that("the weighted modes do not change when every observation weight is mul
   }
 })
 
+test_that("a response with weight 0 or without weight is modelled as missing by every imputing method", {
+  sim <- sim_lfq_data(n_proteins = 60, weight_missing = 0.3, seed = 7)
+  weight <- sim$config$nr_children
+  proteins <- unique(sim$data$protein_Id)
+  cells <- function(protein, group) which(sim$data$protein_Id == protein & sim$data$group_ == group)
+  # protein 1: no value in B, one weight 0 in A; protein 2: the same with a missing weight; protein 3: only weights
+  # of 0 in B, as limpa gives a group without peptides
+  data <- sim$data
+  data$abundance[data$protein_Id %in% proteins[1:3]] <- 20 + seq_len(sum(data$protein_Id %in% proteins[1:3])) %% 5
+  data$abundance[c(cells(proteins[1], "B"), cells(proteins[2], "B"))] <- NA
+  unweighted <- c(cells(proteins[1], "A")[1], cells(proteins[2], "A")[1], cells(proteins[3], "B"))
+  data[[weight]][unweighted] <- c(0, NA, rep(0, length(unweighted) - 2))
+  without <- data
+  without$abundance[unweighted] <- NA
+  without[[weight]][unweighted] <- 1
+
+  contrasts <- function(data, method) {
+    lfq <- LFQData$new(data, sim$config)
+    fit <- suppressWarnings(suppressMessages(build_contrast_analysis(lfq, "~ group_", LW_CONTRASTS, method = method)))
+    as.data.frame(suppressMessages(fit$get_contrasts()))
+  }
+  modes <- lapply(names(.DETECTION_MODELS), function(mode) list(name = "lm_impute", lod_weight = mode))
+  for (method in c(modes, "limma_impute", "limma_voom_impute")) {
+    result <- contrasts(data, method)
+    expect_equal(result, contrasts(without, method), info = toString(method))
+    affected <- result[result$protein_Id %in% proteins[1:3], ]
+    expect_equal(nrow(affected), 6, info = toString(method))
+    expect_false(anyNA(affected$p.value), info = toString(method))
+  }
+})
+
+test_that("responses modelled as missing because of their weight are recorded", {
+  sim <- sim_lfq_data(n_proteins = 20, with_missing = FALSE, seed = 7)
+  row <- which(sim$data$protein_Id == unique(sim$data$protein_Id)[5])[1]
+  sim$data[[sim$config$nr_children]][row] <- 0
+  events <- provenance(lw_fit(LFQData$new(sim$data, sim$config)))
+  dropped <- events[events$event == "responses dropped" & grepl("^weight 0", events$reason), ]
+  expect_equal(unlist(dropped$ids), sim$data$protein_Id[row])
+})
+
 test_that("posterior: values lost at random leave the estimates and standard errors of the observed-data lm", {
   # the gaps fall on the first sample of each group, whatever the intensity, and no group is empty
   lfq <- lw_partial_gaps(n_proteins = 200)

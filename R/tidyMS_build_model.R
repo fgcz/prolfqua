@@ -181,6 +181,7 @@ build_model_impute <- function(
     )
   }
   lod_weight <- match.arg(lod_weight)
+  lfqdata <- .unweighted_as_missing(lfqdata, model_strategy$weights)
   lod <- .limit_of_detection(lfqdata, lod)
   borrowing <- .variance_borrowing(borrow_method, df_method, on_misalign)
   model <- .build_model_core(lfqdata, model_strategy, lfqdata$feature_id(), model_name)

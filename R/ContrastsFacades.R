@@ -615,10 +615,11 @@ ContrastsLMImputeFacade <- R6::R6Class(
       lod_weight <- match.arg(lod_weight)
       full_formula <- private$.setup(lfqdata, contrasts, "lm_impute", modelstr)
       strat <- strategy_lm(full_formula, weights = weights)
+      modelled <- .unweighted_as_missing(lfqdata, weights)
       self$model <- .build_model_matrix_lm_impute(
-        lfqdata,
+        modelled,
         strat,
-        lod = .limit_of_detection(lfqdata, lod),
+        lod = .limit_of_detection(modelled, lod),
         borrowing = .variance_borrowing(borrow_method, df_method),
         detection = .detection_model(lod_weight)
       )

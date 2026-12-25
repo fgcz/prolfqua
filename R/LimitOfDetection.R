@@ -56,6 +56,37 @@ LimitOfDetection <- R6::R6Class(
   )
 }
 
+#' The LFQData an imputing model is fitted on: responses with weight 0 or without weight are missing
+#'
+#' A weight is the number of peptides behind a response, so a response with weight 0 is not an observation, e.g. the
+#' value limpa's aggregation gives a protein in a sample without any of its peptides. The fits leave such a response
+#' out. Were it not missing as well, its group would look observed and get no value at the LOD, the LOD would be
+#' estimated from it, and the weight of a typical observation of its feature, a harmonic mean, would be 0 or NA.
+#' @param lfqdata [LFQData]
+#' @param weights name of the observation weight column; with NULL or a weight matrix the data stay as they are
+#' @return `lfqdata`, or a new [LFQData] whose record lists the features that lost responses
+#' @noRd
+.unweighted_as_missing <- function(lfqdata, weights) {
+  if (!is.character(weights)) {
+    return(lfqdata)
+  }
+  data <- lfqdata$data_long()
+  response <- lfqdata$response()
+  unweighted <- !is.na(data[[response]]) & (is.na(data[[weights]]) | data[[weights]] == 0)
+  if (!any(unweighted)) {
+    return(lfqdata)
+  }
+  data[[response]][unweighted] <- NA
+  result <- lfqdata$with_data(data)
+  result$get_record()$record(
+    "responses dropped",
+    .key_ids(data[unweighted, , drop = FALSE], lfqdata$feature_id()),
+    "weight 0 or missing, modelled as missing responses",
+    response = response
+  )
+  result
+}
+
 #' The groups seen least often are the nearest the data comes to its detection limit
 #'
 #' Their observed values are collected, groups seen once first, then twice, and so on, until at least `min_values`
