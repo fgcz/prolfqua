@@ -1,5 +1,9 @@
 # prolfqua 1.35.1
 
+## New features
+
+- `facade_schema()` describes the named method settings accepted by `build_contrast_analysis()` as JSON Schema, including choices and defaults for each method.
+
 ## Bug fixes
 
 - `lm_impute`, `limma_impute` and `limma_voom_impute` treat a value with weight 0 or without weight as missing. Before, `lm_impute` lost the contrasts of a protein with such a value and an empty group, and `limma_impute` and `limma_voom_impute` stopped with "missing value where TRUE/FALSE needed". This happened with proteins aggregated by limpa, which reports 0 peptides for the values it imputes: on 1500 simulated proteins, `lm_impute` now returns 2994 of 2998 contrasts instead of 2952. Results without such weights are unchanged.
