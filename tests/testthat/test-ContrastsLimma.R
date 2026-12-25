@@ -618,26 +618,22 @@ test_that("limma_impute flags LOD-rescued proteins via estimate_type", {
   lfqdata <- lfqdata$rename_response("transformedIntensity")
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
-  # Plain limma: no imputed_proteins, model_name is the facade key, all observed.
+  # Plain limma: no refit protein, model_name is the facade key, all observed.
   fa_plain <- ContrastsLimmaFacade$new(lfqdata, "~ group_", contrasts)
   res_plain <- fa_plain$get_contrasts()
   expect_setequal(unique(res_plain$model_name), "limma")
   expect_setequal(unique(res_plain$estimate_type), "observed")
-  expect_length(fa_plain$model$imputed_proteins, 0)
+  expect_false(any(fa_plain$model$imputed))
 
   # limma_impute: model_name is the facade key; refit proteins are flagged
   # in estimate_type as "lod_imputed".
   fa_imp <- ContrastsLimmaImputeFacade$new(lfqdata, "~ group_", contrasts)
-  expect_gt(length(fa_imp$model$imputed_proteins), 0)
+  expect_true(any(fa_imp$model$imputed))
   res_imp <- fa_imp$get_contrasts()
   expect_setequal(unique(res_imp$model_name), "limma_impute")
   expect_setequal(unique(res_imp$estimate_type), c("observed", "lod_imputed"))
-  # Refit count should match imputed_proteins (one row per contrast,
-  # and we asked for one contrast).
-  expect_equal(
-    sum(res_imp$estimate_type == "lod_imputed"),
-    length(fa_imp$model$imputed_proteins)
-  )
+  # one row per refit protein, and we asked for one contrast
+  expect_equal(sum(res_imp$estimate_type == "lod_imputed"), sum(fa_imp$model$imputed))
 })
 
 
@@ -648,7 +644,7 @@ test_that("limma_voom_impute also flags LOD-rescued proteins", {
   contrasts <- c("A_vs_Ctrl" = "group_A - group_Ctrl")
 
   fa <- ContrastsLimmaVoomImputeFacade$new(lfqdata, "~ group_", contrasts)
-  expect_gt(length(fa$model$imputed_proteins), 0)
+  expect_true(any(fa$model$imputed))
   res <- fa$get_contrasts()
   expect_setequal(unique(res$model_name), "limma_voom_impute")
   expect_true("lod_imputed" %in% res$estimate_type)
@@ -672,7 +668,7 @@ test_that("limma_voom_impute returns an ordinary fit when no rows fail", {
   )
 
   expect_s3_class(model, "ModelLimma")
-  expect_length(model$imputed_proteins, 0)
+  expect_false(any(model$imputed))
   expect_false(anyNA(model$fit$coefficients))
 })
 
@@ -693,12 +689,9 @@ test_that("limma_voom_impute supports borrowed residual degrees of freedom", {
     strategy,
     df_method = "borrowed"
   )
-  imputed_rows <- model$rowdata$protein_Id %in%
-    model$imputed_proteins
-
-  expect_true(any(imputed_rows))
+  expect_true(any(model$imputed))
   expect_length(
-    unique(model$fit$df.residual[imputed_rows]),
+    unique(model$fit$df.residual[model$imputed]),
     1
   )
 })
@@ -963,4 +956,140 @@ test_that(".batched_linfct_sd equals the per-protein QR and flags a protein with
   res <- .batched_linfct_sd(weights, design, linfct)
   expect_equal(res$full_rank, c(TRUE, FALSE))
   expect_equal(res$sd[1, ], .linfct_unscaled_sd(linfct, qr(design * sqrt(weights[1, ]))))
+})
+
+# 60 proteins, some without a whole group
+limma_impute_fixture <- function() {
+  sim <- sim_lfq_data(n_proteins = 60, weight_missing = 0.4, seed = 3)
+  LFQData$new(sim$data, sim$config)
+}
+
+limma_contrast_table <- function(lfq, method, contrasts = c(A_vs_Ctrl = "group_A - group_Ctrl")) {
+  suppressMessages(build_contrast_analysis(lfq, "~ group_", contrasts, method))
+}
+
+test_that("the imputing limma methods refit single features when two columns identify a feature", {
+  lfq <- limma_impute_fixture()
+  # the same values as sites of proteins: four sites share a protein
+  data <- lfq$data_long()
+  feature <- match(data$protein_Id, unique(data$protein_Id)) - 1
+  data$site <- paste0("s", feature %% 4)
+  data$protein_Id <- sprintf("P%02d", feature %/% 4)
+  config <- lfq$get_config()$clone(deep = TRUE)
+  config$hierarchy <- list(protein_Id = "protein_Id", site = "site")
+  config$hierarchy_depth <- 2
+  sites <- LFQData$new(data, config)
+  original <- unique(lfq$data_long()$protein_Id)
+  for (method in c("limma_impute", "limma_voom_impute")) {
+    one_key <- limma_contrast_table(lfq, method)$get_contrasts()
+    two_keys <- limma_contrast_table(sites, method)$get_contrasts()
+    same <- match(
+      4 * as.integer(sub("P", "", two_keys$protein_Id)) + as.integer(sub("s", "", two_keys$site)) + 1,
+      match(one_key$protein_Id, original)
+    )
+    expect_true("lod_imputed" %in% two_keys$estimate_type)
+    columns <- c("estimate_type", "estimate", "std.error", "df", "p.value")
+    expect_equal(lapply(two_keys[columns], unname), lapply(one_key[same, columns], unname))
+  }
+})
+
+test_that("a weight column that is no configured value column weights each observation", {
+  lfq <- limma_impute_fixture()
+  data <- lfq$data_long()
+  data$my_weight <- withr::with_seed(1, sample(c(1, 2, 4, 7, 9), nrow(data), TRUE))
+  config <- lfq$get_config()$clone(deep = TRUE)
+  config$nr_children <- "my_weight"
+  for (method in c("limma", "limma_voom", "limma_impute", "limma_voom_impute")) {
+    method <- list(name = method, weights = "my_weight")
+    expect_equal(
+      limma_contrast_table(lfq$with_data(data), method)$get_contrasts(),
+      limma_contrast_table(LFQData$new(data, config), method)$get_contrasts()
+    )
+  }
+})
+
+test_that("the imputing limma methods leave out contrasts that no observed value enters", {
+  lfq <- limma_impute_fixture()
+  data <- lfq$data_long()
+  proteins <- unique(data$protein_Id)
+  data$abundance[data$protein_Id == proteins[1]] <- NA
+  data$abundance[data$protein_Id == proteins[2] & data$group_ != "Ctrl"] <- NA
+  contrasts <- c(A_vs_B = "group_A - group_B", A_vs_Ctrl = "group_A - group_Ctrl")
+  for (method in c("limma_impute", "limma_voom_impute")) {
+    for (weights in list(NULL, "nr_peptides")) {
+      if (!is.null(weights)) {
+        weights <- lfq$nr_children_col()
+      }
+      fa <- limma_contrast_table(lfq$with_data(data), list(name = method, weights = weights), contrasts)
+      res <- fa$get_contrasts()
+      expect_false(proteins[1] %in% res$protein_Id)
+      expect_equal(res$contrast[res$protein_Id == proteins[2]], "A_vs_Ctrl")
+      missing <- fa$get_missing()
+      expect_setequal(missing$contrast[missing$protein_Id == proteins[1]], names(contrasts))
+      expect_equal(missing$contrast[missing$protein_Id == proteins[2]], "A_vs_B")
+    }
+  }
+})
+
+test_that("proteins without residual variance stay out of the voom trend and lend no variance", {
+  lfq <- limma_impute_fixture()
+  data <- lfq$data_long()
+  level <- 15 + match(data$protein_Id, unique(data$protein_Id)) / 7 + 0.3 * (data$group_ == "A")
+  noiseless <- data
+  noiseless$abundance <- level
+  expect_warning(
+    res <- limma_contrast_table(lfq$with_data(noiseless), "limma_voom")$get_contrasts(),
+    class = "prolfqua_zero_variance"
+  )
+  expect_equal(unname(res$estimate), rep(0.3, nrow(res)))
+  expect_true(all(is.na(res$p.value)))
+
+  # half of the proteins noiseless: the others get the results they get without them
+  proteins <- unique(data$protein_Id)
+  half <- data$protein_Id %in% proteins[1:30]
+  data$abundance[half] <- level[half]
+  for (method in c("limma_voom", "limma_voom_impute", "limma_impute")) {
+    method <- list(name = method)
+    if (method$name != "limma_voom") {
+      method$lod <- 14
+    }
+    with_noiseless <- limma_contrast_table(lfq$with_data(data), method)
+    alone <- limma_contrast_table(lfq$with_data(data[!half, ]), method)
+    # the residual standard deviations, for refit proteins the borrowed one
+    sigma <- stats::setNames(with_noiseless$model$fit$sigma, with_noiseless$model$rowdata$protein_Id)
+    expect_equal(unname(sigma[alone$model$rowdata$protein_Id]), unname(alone$model$fit$sigma))
+    expect_warning(res <- with_noiseless$get_contrasts(), class = "prolfqua_zero_variance")
+    others <- res[!res$protein_Id %in% proteins[1:30] & res$estimate_type == "observed", ]
+    reference <- alone$get_contrasts()
+    columns <- c("protein_Id", "estimate", "std.error", "p.value")
+    reference <- reference[reference$estimate_type == "observed", columns]
+    expect_equal(lapply(others[columns], unname), lapply(reference, unname))
+  }
+})
+
+test_that("a protein without any observation stays out of the variance trend", {
+  lfq <- limma_impute_fixture()
+  data <- lfq$data_long()
+  empty <- data$protein_Id == unique(data$protein_Id)[3]
+  data$abundance[empty] <- NA
+  for (name in c("limma", "limma_voom", "limma_impute", "limma_voom_impute")) {
+    method <- list(name = name, trend = TRUE)
+    if (endsWith(name, "impute")) {
+      method$lod <- 14
+    }
+    with_empty <- limma_contrast_table(lfq$with_data(data), method)
+    alone <- limma_contrast_table(lfq$with_data(data[!empty, ]), method)
+    # tau, the spread of the values near the LOD, counts all proteins; compare the proteins without refit
+    observed <- function(fa) {
+      res <- fa$get_contrasts()
+      lapply(res[res$estimate_type == "observed", c("protein_Id", "estimate", "std.error", "df", "p.value")], unname)
+    }
+    expect_equal(observed(with_empty), observed(alone))
+    for (accessor in list(.model_coef, .model_vcov)) {
+      table <- accessor(with_empty$model)
+      expect_equal(as.data.frame(table[!is.na(table[[ncol(table)]]), ]), as.data.frame(accessor(alone$model)))
+    }
+    protein <- alone$model$rowdata$protein_Id[1]
+    expect_equal(.model_group_means(with_empty$model, protein), .model_group_means(alone$model, protein))
+  }
 })

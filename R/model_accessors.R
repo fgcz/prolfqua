@@ -246,7 +246,7 @@
 #' @export
 .model_coef.ModelLimma <- function(model, n = Inf) {
   # Moderation must use all features even when only a coefficient preview is requested.
-  fit <- limma::eBayes(model$fit, trend = model$trend, robust = model$robust)
+  fit <- .moderate_limma_fit(model$fit, trend = model$trend, robust = model$robust)
   rows <- seq_len(min(n, nrow(fit$coefficients)))
   result <- lapply(seq_len(min(n, ncol(fit$coefficients))), function(j) {
     dplyr::bind_cols(
@@ -304,7 +304,7 @@
 #' @noRd
 #' @export
 .model_vcov.ModelLimma <- function(model) {
-  fit <- limma::eBayes(model$fit, trend = model$trend, robust = model$robust)
+  fit <- .moderate_limma_fit(model$fit, trend = model$trend, robust = model$robust)
   # the coefficients coef() reports: a protein with an empty group has aliased (NA) ones, the others are estimated
   rows <- which(rowSums(is.finite(fit$coefficients)) > 0L)
   result <- lapply(rows, function(i) {
@@ -387,7 +387,7 @@
   if (!is.null(model$fit$EList)) {
     return(unname(rowSums(!model$observed) > 0))
   }
-  model$rowdata[[model$feature_id[1]]] %in% model$imputed_proteins
+  model$imputed
 }
 
 #' @rdname dot-model_fit_status
@@ -550,7 +550,7 @@
   linear <- .linfct_from_model(model$dummy_model)$linfct_interactions
   # each protein's means and unscaled standard deviations from its own observed, weighted rows, as for the contrasts
   exact <- .limma_protein_contrasts(model, linear)
-  fit <- limma::eBayes(model$fit, trend = model$trend, robust = model$robust)
+  fit <- .moderate_limma_fit(model$fit, trend = model$trend, robust = model$robust)
   selected <- model$rowdata[[model$feature_id[1]]] %in% features & rowSums(!is.finite(model$fit$coefficients)) == 0L
   quantile <- stats::qt((1 + level) / 2, fit$df.total[selected])
   result <- lapply(seq_len(nrow(linear)), function(i) {

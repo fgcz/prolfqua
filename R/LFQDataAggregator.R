@@ -456,6 +456,10 @@ AggregateLimpa <- R6::R6Class(
           dpc = self$dpc_result,
           verbose = FALSE
         )
+        if (!anyDuplicated(protein_ids)) {
+          # with one peptide per protein dpcQuant calls dpcQuantByRow, which uses integer IDs
+          rownames(elist$E) <- protein_ids
+        }
       }
 
       res <- .elist_to_lfqdata(elist, wide, self$lfq$get_config(), self$impute_only)

@@ -133,6 +133,8 @@ BorrowSigma <- R6::R6Class(
 )
 
 #' The borrower takes the element-wise median covariance of the donors, on its own coefficients
+#'
+#' A borrower with a coefficient the donors lack has no donor covariance for it and borrows sigma instead.
 #' @noRd
 BorrowVcov <- R6::R6Class(
   "BorrowVcov",
@@ -147,23 +149,18 @@ BorrowVcov <- R6::R6Class(
       super$initialize(sigma, df, residual_df)
       self$covariance <- covariance
     },
-    #' @description the donors' covariance on the borrower's coefficients (NA for those the donors lack), scale 1
+    #' @description the donors' covariance on the borrower's coefficients, scale 1; for a borrower with a coefficient
+    #'   the donors lack, its unscaled covariance and the borrowed sigma squared
     #' @param coefficients names of its coefficients
-    #' @param cov_unscaled not used
+    #' @param cov_unscaled its unscaled covariance; evaluated only when the donors lack a coefficient
     cov_scale = function(coefficients, cov_unscaled) {
-      list(cov = .on_coefficients(self$covariance, coefficients), scale = 1)
+      if (!all(coefficients %in% rownames(self$covariance))) {
+        return(list(cov = cov_unscaled, scale = self$sigma^2))
+      }
+      list(cov = self$covariance[coefficients, coefficients, drop = FALSE], scale = 1)
     }
   )
 )
-
-#' A covariance matrix on the coefficients `names`: the entries `vcov` names, NA for the others
-#' @noRd
-.on_coefficients <- function(vcov, names) {
-  full <- matrix(NA_real_, length(names), length(names), dimnames = list(names, names))
-  shared <- intersect(names, rownames(vcov))
-  full[shared, shared] <- vcov[shared, shared]
-  full
-}
 
 #' The donors of an lm or rfit model table: every successful, non-singular fit with more than one residual df
 #'
@@ -177,10 +174,10 @@ BorrowVcov <- R6::R6Class(
   list(sigma = model_df$sigma[good], df = model_df$df.residual[good], vcov = function() vcov(good))
 }
 
-#' The donors of a limma fit: proteins with all coefficients estimated, a positive finite sigma and more than one
-#' residual df
+#' The donors of a limma fit: proteins with all coefficients estimated, residual variance and more than one residual df
 #'
-#' Unlike `.model_donors()`, fits missing a group (NA coefficients in limma) and fits with sigma 0 lend nothing.
+#' Unlike `.model_donors()`, fits missing a group (NA coefficients in limma) and fits without residual variance lend
+#' nothing.
 #' @param fit MArrayLM object from \code{\link[limma]{lmFit}}
 #' @return donors for `VarianceBorrowing$borrow()` with the "sigma" method
 #' @noRd
@@ -188,7 +185,7 @@ BorrowVcov <- R6::R6Class(
   good <- which(
     rowSums(is.na(fit$coefficients)) == 0 &
       is.finite(fit$sigma) &
-      fit$sigma > 0 &
+      !.zero_residual_variance(fit$sigma, fit$Amean) &
       is.finite(fit$df.residual) &
       fit$df.residual > 1
   )

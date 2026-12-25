@@ -90,7 +90,9 @@ ModelMatrixLMImputed <- R6::R6Class(
   observed <- fitted$observed
   observed_df <- .matrix_lm_model_df(cells$rowdata, observed)
   typical <- cells$typical_weight()
-  prediction <- c(observed$predict_cells(), list(sd = observed$sigma / sqrt(typical)))
+  # the residual standard deviation of a constant response is rounding noise, not 0
+  zero <- strategy$zero_residual_variance(observed$sigma, observed$fitted_mean)
+  prediction <- c(observed$predict_cells(), list(sd = replace(observed$sigma, zero, 0) / sqrt(typical)))
   weights <- detection$cell_weights(cells, prediction, lod)
   refits <- .matrix_refit(cells, observed, observed_df, strategy, typical, weights, detection, borrowing, lod)
   models <- .matrix_impute_models(observed, observed_df, refits, strategy, borrowing)

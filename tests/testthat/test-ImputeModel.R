@@ -253,9 +253,9 @@ test_that("the borrowed variance gives a borrower's covariance and residual df b
   by_vcov <- .variance_borrowing("vcov", "borrowed")$borrow(donors)
   expect_s3_class(by_vcov, "BorrowVcov")
   median_vcov <- apply(simplify2array(lapply(md$linear_model, stats::vcov)), c(1, 2), stats::median)
-  # the covariance of the borrower's coefficients, NA for a coefficient the donors lack
+  # the covariance of the borrower's coefficients; with a coefficient the donors lack, its own at the borrowed sigma
   expect_equal(by_vcov$vcov(coefficients, stop("not evaluated")), median_vcov)
-  expect_true(all(is.na(by_vcov$vcov(c(coefficients[1], "other"), NULL)["other", ])))
+  expect_equal(by_vcov$vcov(c(coefficients[1], "other"), diag(2)), by_vcov$sigma^2 * diag(2))
   expect_equal(by_vcov$residual_df(c(0, 4)), rep(stats::median(md$df.residual), 2))
 })
 

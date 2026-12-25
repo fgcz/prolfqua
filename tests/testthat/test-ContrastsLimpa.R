@@ -304,3 +304,34 @@ test_that("the record of a limpa aggregation lists no DPC slope: limpa uses its 
   # dpc.slope reaches limpa only when no DPC is given; it was recorded although it had no effect
   expect_false("dpc_slope" %in% names(args))
 })
+
+test_that("AggregateLimpa takes data with one peptide per protein", {
+  skip_if_not_installed("limpa")
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 30, seed = 4)
+  lfq <- transform_lfqdata(LFQData$new(sim$data, sim$config), "robscale")
+  data <- lfq$data_long()
+  first_peptide <- dplyr::slice_head(dplyr::distinct(data, protein_Id, peptide_Id), n = 1, by = protein_Id)
+  one_each <- lfq$with_data(dplyr::semi_join(data, first_peptide, by = c("protein_Id", "peptide_Id")))
+  proteins <- suppressMessages(one_each$get_aggregator("limpa")$aggregate())
+  # with one peptide per protein the protein values are the completed peptide values
+  peptides <- one_each$get_aggregator("limpa", impute_only = TRUE)$aggregate()
+  keys <- c("protein_Id", "sampleName")
+  merged <- dplyr::inner_join(
+    dplyr::select(proteins$data_long(), dplyr::all_of(c(keys, "limpa", "limpa_se"))),
+    dplyr::select(peptides$data_long(), dplyr::all_of(c(keys, "limpa", "limpa_se"))),
+    by = keys
+  )
+  expect_equal(nrow(merged), nrow(first_peptide) * dplyr::n_distinct(data$sampleName))
+  expect_equal(merged$limpa.x, merged$limpa.y)
+  expect_equal(merged$limpa_se.x, merged$limpa_se.y)
+})
+
+test_that("an aggregation of completed peptides does not keep the name of their standard errors", {
+  skip_if_not_installed("limpa")
+  sim <- sim_lfq_data(level = "peptide", n_proteins = 30, seed = 4)
+  completed <- LFQData$new(sim$data, sim$config)$get_aggregator("limpa", impute_only = TRUE)$aggregate()
+  proteins <- completed$get_aggregator("medpolish")$aggregate()
+  expect_length(proteins$get_config()$opt_se, 0)
+  res <- build_contrast_analysis(proteins, "~ group_", c(A_vs_Ctrl = "group_A - group_Ctrl"), "limpa")$get_contrasts()
+  expect_equal(nrow(res), dplyr::n_distinct(proteins$data_long()$protein_Id))
+})

@@ -237,7 +237,7 @@ test_that("facade registration rejects non-string package names", {
 })
 
 test_that("limma borrowing fails when no variance donor is usable", {
-  fit <- list(coefficients = matrix(NA_real_, 2, 2), sigma = c(0, 0), df.residual = c(0, 0))
+  fit <- list(coefficients = matrix(NA_real_, 2, 2), sigma = c(0, 0), df.residual = c(0, 0), Amean = c(20, 20))
   expect_error(.variance_borrowing()$borrow(.limma_donors(fit)), class = "prolfqua_error")
 })
 

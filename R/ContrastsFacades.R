@@ -38,7 +38,8 @@
 #'
 #' Every name in a contrast is an earlier contrast or a group: a factor key followed by a level (`group_A`), or
 #' interactions of those (`` `group_A:time_T0` ``). Groups must have samples with a measured response, and every
-#' contrast must put a non-zero weight on at least one group.
+#' contrast must put a non-zero weight on at least one group. The names of the contrasts are unique, and none is that
+#' of another contrast's average abundance, `avg_` followed by its name.
 #' @param lfqdata [LFQData] object with the data and its configuration
 #' @param contrasts named character vector of contrast expressions
 #' @noRd
@@ -53,6 +54,17 @@
     function(key) paste0(key, unique(data[[key]][observed]))
   ))
   contrast_names <- names(contrasts)
+  clashing <- union(
+    contrast_names[duplicated(contrast_names)],
+    intersect(contrast_names, paste0("avg_", contrast_names))
+  )
+  if (length(clashing) > 0) {
+    abort_bad_argument(
+      "contrasts",
+      "have unique names, none of them `avg_` followed by the name of another contrast",
+      not = toString(paste0("`", clashing, "`"))
+    )
+  }
   exprs <- lapply(seq_along(contrasts), function(i) {
     tryCatch(
       str2lang(contrasts[[i]]),

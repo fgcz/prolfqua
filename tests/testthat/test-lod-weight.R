@@ -411,3 +411,38 @@ test_that("with intensity-dependent dropout the curve modes bias the group means
   expect_lt(abs(group_mean_bias("tobit")), rescue * 0.8)
   expect_lt(abs(group_mean_bias("posterior")), rescue / 2)
 })
+
+test_that("a refit with a coefficient the donors lack borrows sigma, not an incomplete covariance", {
+  sim <- sim_lfq_data(n_proteins = 40, weight_missing = 0, seed = 5)
+  data <- sim$data
+  proteins <- unique(data$protein_Id)
+  replicate <- stats::ave(seq_len(nrow(data)), data$protein_Id, data$group_, FUN = seq_along)
+  # the donors lack group B; the others have it, with at most one residual degree of freedom
+  donor <- data$protein_Id %in% proteins[1:30]
+  one_df <- data$protein_Id %in% proteins[36:40] & data$group_ == "Ctrl"
+  data$abundance[(donor & data$group_ == "B") | (!donor & replicate > ifelse(one_df, 2, 1))] <- NA
+  lfq <- LFQData$new(data, sim$config)
+  borrowed_sigma <- lw_fit(lfq, borrow_method = "sigma")$get_contrasts()
+  borrowed_vcov <- lw_fit(lfq, borrow_method = "vcov")$get_contrasts()
+  own <- borrowed_sigma$protein_Id %in% proteins[31:40]
+  expect_equal(borrowed_vcov[own, ], borrowed_sigma[own, ])
+})
+
+test_that("the residual standard deviation of a constant response is 0 for the detection models, not rounding noise", {
+  lfq <- lw_partial_gaps()
+  data <- lfq$data_long()
+  constant <- data$protein_Id == unique(data$protein_Id)[1] & !is.na(data$abundance)
+  sigma_of <- function(value) {
+    data$abundance[constant] <- value
+    sd <- NULL
+    local_mocked_bindings(.curve_cells = function(grid, prediction, lod) {
+      sd <<- prediction$sd
+      rlang::abort("stop", class = "seen")
+    })
+    tryCatch(lw_fit(lfq$with_data(data), lod_weight = "tobit"), seen = identity)
+    min(sd, na.rm = TRUE)
+  }
+  for (value in c(19.1, 20, 21.3, 23.7)) {
+    expect_identical(sigma_of(value), 0)
+  }
+})

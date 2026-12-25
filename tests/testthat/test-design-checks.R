@@ -65,3 +65,24 @@ test_that("an interaction cell without samples is rejected; a complete two-facto
   )
   expect_no_error(build_contrast_analysis(empty_cell, "~ Treatment + Background", contrasts, "lm"))
 })
+
+test_that("contrast names are unique and none is the average abundance of another contrast", {
+  sim <- sim_lfq_data(n_proteins = 10, seed = 1)
+  lfq <- LFQData$new(sim$data, sim$config)
+  rejected <- list(
+    c(x = "group_A - group_Ctrl", x = "group_B - group_Ctrl"),
+    c(x = "group_A - group_Ctrl", avg_x = "group_B - group_Ctrl")
+  )
+  for (contrasts in rejected) {
+    for (method in c("limma", "lm", "lm_impute")) {
+      expect_error(
+        build_contrast_analysis(lfq, "~ group_", contrasts, method),
+        "unique names",
+        class = "prolfqua_error"
+      )
+    }
+  }
+  expect_no_error(suppressMessages(
+    build_contrast_analysis(lfq, "~ group_", c(avg_x = "group_A - group_Ctrl", y = "group_B - group_Ctrl"), "limma")
+  ))
+})

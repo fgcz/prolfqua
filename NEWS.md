@@ -1,3 +1,18 @@
+# prolfqua 1.35.2
+
+## Bug fixes
+
+- `limma_impute` and `limma_voom_impute` with features identified by two columns, e.g. protein and site: one refitted site marked all sites of its protein as `lod_imputed` and took their degrees of freedom, which changed the moderated values of all features. Now only the refitted site is marked.
+- `limma`, `limma_voom` and their imputing versions use a weight column that is not a value column of the configuration for each observation. Before, the first weight of each sample was used for all proteins.
+- `limma_impute` and `limma_voom_impute` no longer estimate a contrast that no observed value enters, e.g. two groups without observations or a protein never observed; `get_missing()` lists it, as for `lm_impute`. Before, it had difference 0 and p-value 1 and counted in the FDR.
+- `limma_voom` and `limma_voom_impute`: proteins without residual variance (constant response) stay out of the variance trend. Before, their rounding noise entered it, and data in which no protein had residual variance got p-values near 0 instead of `NA`.
+- `trend = TRUE` in the limma methods works on data with a protein that has no observation. Before, limma stopped with "prior.weights contain NA values".
+- `lm_impute` with `lod_weight = "tobit"`, `limma_impute` and `limma_voom_impute` recognize a protein with a constant response also when rounding leaves it a residual standard deviation of about 1e-15; it no longer enters the medians these methods borrow.
+- `lm_impute` with `borrow_method = "vcov"`: a protein with a coefficient that none of the lending proteins has borrows sigma. Before, the variance of that coefficient was left out and the standard error was too small.
+- The aggregator `"limpa"` takes data in which every protein has one peptide; before, it stopped.
+- An aggregation of peptides completed by limpa (`impute_only = TRUE`) no longer keeps the name of their standard error column, with which the method `limpa` stopped.
+- Contrasts with the same name, or with the name `avg_x` next to a contrast `x`, are rejected before fitting. Before, `limma` returned a wrong `avg_abundance` for `x`, and `lm` stopped with an unclear error.
+
 # prolfqua 1.35.1
 
 ## New features
@@ -27,6 +42,10 @@
 
 - `contrasts_difference()` tests the difference between the contrasts of child features and those of their parent, e.g. the change of a modification site not explained by its protein (differential PTM usage, "model first"). The standard error is that of two independent estimates; the degrees of freedom follow `df = "welch"` (Welch-Satterthwaite) or `df = "minimum"` (the smaller of the two, more conservative when the child's variance rests on few degrees of freedom). `variance` selects the moderated or the unmoderated standard errors. The result is a contrast object with the usual methods.
 - `correct_by_parent()` subtracts from each child value its parent's value in the same sample and adds back the sample's median parent value ("correct first"); any facade of `build_contrast_analysis()` then fits the corrected values.
+
+## Documentation
+
+- The `lm_impute` article (`LMImputeModels`) goes from known to new: it opens with the problem and one line per mode, then the observed-data fit, the LOD, `"rescue"`, the refit, the detection curve, per-sample curves, the Tobit value and the posterior, and ends with the mode table as a summary. "The detection curve" shows the share of missing values per protein and group, one sample in bins, and the per-sample `"tobit"` curves; the detection value and the threshold $t_j$ are defined where they are first used. Notation lists every symbol, and symbols that meant two things are renamed: the LOD sensitivity $\mathbf u_i$, the posterior's censoring probability $\omega_{ij}$ and sharpness $\kappa_i$, and one count $n_{ig}$ for the observed values of a group.
 
 # prolfqua 1.33.8
 

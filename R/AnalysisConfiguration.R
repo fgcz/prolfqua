@@ -255,12 +255,13 @@ list_to_analysis_configuration <- function(dd) {
 #' @param config AnalysisConfiguration
 #' @param work_intensity work intensity column
 #' @param hierarchy new reduced hierarchy
-#' @return AnalysisConfiguration with reduced hierarchy
+#' @return AnalysisConfiguration with reduced hierarchy, without the standard errors of the former response
 #' @noRd
 .make_reduced_hierarchy_config <- function(config, work_intensity, hierarchy) {
   new_config <- config$clone(deep = TRUE)
   new_config$hierarchy <- hierarchy
   new_config$work_intensity <- work_intensity
+  new_config$opt_se <- character()
   new_config
 }
 
