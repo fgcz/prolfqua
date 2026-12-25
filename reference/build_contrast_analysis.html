@@ -19,7 +19,7 @@ columns and can be compared or combined."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -178,7 +178,8 @@ details are in <code>srr/benchmark-runtime.R</code> in the source repository.</p
 <dl><dt><code>weights</code></dt>
 <dd><p><code>lm</code>, <code>lm_impute</code>, <code>limma</code>, <code>limma_impute</code>, <code>limma_voom</code>,
 <code>limma_voom_impute</code>, <code>deqms</code>: column with per-observation weights, default
-<code>lfqdata$nr_children_col()</code>; <code>NULL</code> for unweighted fits</p></dd>
+<code>lfqdata$nr_children_col()</code>; <code>NULL</code> for unweighted fits. The fits leave out a value with weight 0
+or without weight; the <code>_impute</code> methods model it as a missing value</p></dd>
 
 <dt><code>trend</code>, <code>robust</code></dt>
 <dd><p>limma and limpa methods: passed to the empirical Bayes moderation,

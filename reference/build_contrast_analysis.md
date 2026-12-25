@@ -120,7 +120,9 @@ Reproduction code and environment details are in
 
   `lm`, `lm_impute`, `limma`, `limma_impute`, `limma_voom`,
   `limma_voom_impute`, `deqms`: column with per-observation weights,
-  default `lfqdata$nr_children_col()`; `NULL` for unweighted fits
+  default `lfqdata$nr_children_col()`; `NULL` for unweighted fits. The
+  fits leave out a value with weight 0 or without weight; the `_impute`
+  methods model it as a missing value
 
 - `trend`, `robust`:
 

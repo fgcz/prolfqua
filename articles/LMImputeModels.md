@@ -538,6 +538,19 @@ history](https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.ht
 shows for each change how the true positives and the false discovery
 proportion at an FDR of 5%, 10% and 25% moved.
 
+### 1.35.1: values with weight 0 or without weight
+
+Every `lm_impute` mode, `limma_impute`, `limma_voom_impute`; only data
+with such weights, e.g. proteins aggregated by limpa, whose imputed
+values have weight 0 (no peptides).
+
+- Before: a value $`y_{ij}`$ with $`w_{ij} = 0`$ counted as observed: it
+  entered the LOD, its group did not count as empty, and the weight of a
+  typical observation $`1 / \operatorname{mean}_j(1 / w_{ij})`$ of
+  protein $`i`$ was 0, so its missing values entered with weight 0
+- Now: $`y_{ij}`$ with $`w_{ij} = 0`$ or without weight is a missing
+  value, in the LOD, the detection curve and the refit
+
 ### 1.33.3: median polish without peptides seen in one sample
 
 Every method on protein abundances that prolfqua aggregates from

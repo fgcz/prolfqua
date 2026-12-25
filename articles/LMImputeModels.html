@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -935,6 +935,32 @@ not run (<code>"rescue_empty"</code>, 1.29.0) and changes to output that
 is not scored are left out. The prolfquabenchmark article <a href="https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html" class="external-link">Score
 history</a> shows for each change how the true positives and the false
 discovery proportion at an FDR of 5%, 10% and 25% moved.</p>
+<div class="section level3">
+<h3 id="change-1-35-1">1.35.1: values with weight 0 or without weight<a class="anchor" aria-label="anchor" href="#change-1-35-1"></a>
+</h3>
+<p>Every <code>lm_impute</code> mode, <code>limma_impute</code>,
+<code>limma_voom_impute</code>; only data with such weights,
+e.g. proteins aggregated by limpa, whose imputed values have weight 0
+(no peptides).</p>
+<ul>
+<li>Before: a value
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">y_{ij}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_{ij} = 0</annotation></semantics></math>
+counted as observed: it entered the LOD, its group did not count as
+empty, and the weight of a typical observation
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mrow><mi>mean</mi><mo>⁡</mo></mrow><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 / \operatorname{mean}_j(1 / w_{ij})</annotation></semantics></math>
+of protein
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+was 0, so its missing values entered with weight 0</li>
+<li>Now:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">y_{ij}</annotation></semantics></math>
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">w_{ij} = 0</annotation></semantics></math>
+or without weight is a missing value, in the LOD, the detection curve
+and the refit</li>
+</ul>
+</div>
 <div class="section level3">
 <h3 id="change-1-33-3">1.33.3: median polish without peptides seen in one sample<a class="anchor" aria-label="anchor" href="#change-1-33-3"></a>
 </h3>
