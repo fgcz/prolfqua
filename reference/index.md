@@ -20,6 +20,8 @@ is a facade class.
   [`residuals(`*`<ContrastsFacadeBase>`*`)`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md)
   [`plot(`*`<ContrastsFacadeBase>`*`)`](https://fgcz.github.io/prolfqua/reference/prolfqua_analysis_methods.md)
   : Inspect a fitted prolfqua analysis
+- [`facade_schema()`](https://fgcz.github.io/prolfqua/reference/facade_schema.md)
+  : JSON Schema for a contrast method
 - [`list_facades()`](https://fgcz.github.io/prolfqua/reference/list_facades.md)
   : List currently registered contrast facades
 - [`lookup_facade()`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md)

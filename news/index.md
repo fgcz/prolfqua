@@ -2,6 +2,13 @@
 
 ## prolfqua 1.35.1
 
+### New features
+
+- [`facade_schema()`](https://fgcz.github.io/prolfqua/reference/facade_schema.md)
+  describes the named method settings accepted by
+  [`build_contrast_analysis()`](https://fgcz.github.io/prolfqua/reference/build_contrast_analysis.md)
+  as JSON Schema, including choices and defaults for each method.
+
 ### Bug fixes
 
 - `lm_impute`, `limma_impute` and `limma_voom_impute` treat a value with
