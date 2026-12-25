@@ -22,6 +22,7 @@ reference:
     contents:
       - build_contrast_analysis
       - prolfqua_analysis_methods
+      - facade_schema
       - list_facades
       - lookup_facade
       - register_facade
