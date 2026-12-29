@@ -80,7 +80,10 @@ the same dispatch path as the built-in facades.</p>
 <span>  package <span class="op">=</span> <span class="st">"prolfqua"</span>,</span>
 <span>  needs_saint_annotation <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  needs_log <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  label <span class="op">=</span> <span class="va">name</span>,</span>
+<span>  description <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  standard_contrasts <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -125,6 +128,19 @@ or counts.</p></dd>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>additional fields stored on the registry entry, available
 to consumers via <code><a href="lookup_facade.html">lookup_facade</a></code>.</p></dd>
+
+
+<dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
+<dd><p>Human-readable method name. Defaults to its identifier.</p></dd>
+
+
+<dt id="arg-description">description<a class="anchor" aria-label="anchor" href="#arg-description"></a></dt>
+<dd><p>Short explanation of the method for interactive clients.</p></dd>
+
+
+<dt id="arg-standard-contrasts">standard_contrasts<a class="anchor" aria-label="anchor" href="#arg-standard-contrasts"></a></dt>
+<dd><p>Whether the method returns standard differential-expression contrasts
+with estimate, p-value and FDR columns.</p></dd>
 
 </dl></div>
     <div class="section level2">

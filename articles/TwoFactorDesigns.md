@@ -160,9 +160,9 @@ results_protein_2f <- bind_rows(
     ## Warning: moderated_p_deqms_long: condition messages in 3/3 groups.
     ## contrast=T_C_gv_WT (pseudoinverse used at 1; neighborhood radius 1; reciprocal
     ## condition number 5.0323e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;
-    ## neighborhood radius 1; reciprocal condition number 6.1387e-18);
+    ## neighborhood radius 1; reciprocal condition number 5.2128e-17);
     ## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal
-    ## condition number 9.2452e-18)
+    ## condition number 5.2128e-17)
 
 ``` r
 results_protein_2f |>
@@ -307,9 +307,9 @@ missing_all_2f <- dplyr::bind_rows(
     ## Warning: moderated_p_deqms_long: condition messages in 3/3 groups.
     ## contrast=T_C_gv_WT (pseudoinverse used at 1; neighborhood radius 1; reciprocal
     ## condition number 5.0323e-17); contrast=T_C_gv_KO (pseudoinverse used at 1;
-    ## neighborhood radius 1; reciprocal condition number 6.1387e-18);
+    ## neighborhood radius 1; reciprocal condition number 5.2128e-17);
     ## contrast=WT_KO_comp (pseudoinverse used at 1; neighborhood radius 1; reciprocal
-    ## condition number 9.2452e-18)
+    ## condition number 5.2128e-17)
 
 ``` r
 missing_all_2f |>
@@ -653,7 +653,7 @@ compared <- dplyr::inner_join(interaction_effect, interaction_contrast, by = "pr
 max(abs(compared$p.value.x - compared$p.value.y))
 ```
 
-    ## [1] 6.117329e-14
+    ## [1] 6.095124e-14
 
 ## Remarks
 

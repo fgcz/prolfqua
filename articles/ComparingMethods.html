@@ -1000,7 +1000,7 @@ intensities:</p>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">method</span>, values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">effect</span>, <span class="va">p.value</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">limma_conflicts</span> <span class="op">&lt;-</span> <span class="va">limma_comparison</span><span class="op">$</span><span class="fu">conflicts</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Without weights, prolfqua’s <code>limma</code> reproduces plain
-limma: the largest difference is 1e-14 in the effect and 4e-14 in the
+limma: the largest difference is 1e-14 in the effect and 3e-14 in the
 p-value, and neither estimates the 2 pairs of proteins without
 observations in a group (plain limma warns about them and returns NA).
 By default prolfqua weights each protein intensity by the number of

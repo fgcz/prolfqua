@@ -586,7 +586,7 @@ limma_conflicts <- limma_comparison$conflicts()
 ```
 
 Without weights, prolfqua’s `limma` reproduces plain limma: the largest
-difference is 1e-14 in the effect and 4e-14 in the p-value, and neither
+difference is 1e-14 in the effect and 3e-14 in the p-value, and neither
 estimates the 2 pairs of proteins without observations in a group (plain
 limma warns about them and returns NA). By default prolfqua weights each
 protein intensity by the number of peptides behind it (`nr_children`);

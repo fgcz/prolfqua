@@ -4,6 +4,10 @@
 
 ### New features
 
+- Modelling facades now publish display names, descriptions and whether
+  they provide standard differential-expression contrasts. Extensions
+  can supply this information when registering a method.
+
 - [`list_normalization_methods()`](https://fgcz.github.io/prolfqua/reference/list_normalization_methods.md)
   lists the names accepted by
   [`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md).

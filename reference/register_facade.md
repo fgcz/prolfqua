@@ -18,7 +18,10 @@ register_facade(
   package = "prolfqua",
   needs_saint_annotation = FALSE,
   needs_log = TRUE,
-  ...
+  ...,
+  label = name,
+  description = "",
+  standard_contrasts = TRUE
 )
 ```
 
@@ -63,6 +66,19 @@ register_facade(
   additional fields stored on the registry entry, available to consumers
   via
   [`lookup_facade`](https://fgcz.github.io/prolfqua/reference/lookup_facade.md).
+
+- label:
+
+  Human-readable method name. Defaults to its identifier.
+
+- description:
+
+  Short explanation of the method for interactive clients.
+
+- standard_contrasts:
+
+  Whether the method returns standard differential-expression contrasts
+  with estimate, p-value and FDR columns.
 
 ## Value
 
