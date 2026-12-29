@@ -2,6 +2,8 @@
 
 ## New features
 
+- Modelling facades now publish display names, descriptions and whether they provide standard differential-expression contrasts. Extensions can supply this information when registering a method.
+
 - `list_normalization_methods()` lists the names accepted by `transform_lfqdata()`. Loading prolfquanormalization adds TIC, median, PQN, RLR, RlrMA and LoessF. The default remains `robscale`.
 
 ## Bug fixes

@@ -11,7 +11,10 @@ register_facade(
   package = "prolfqua",
   needs_saint_annotation = FALSE,
   needs_log = TRUE,
-  ...
+  ...,
+  label = name,
+  description = "",
+  standard_contrasts = TRUE
 )
 }
 \arguments{
@@ -39,6 +42,13 @@ or counts.}
 
 \item{...}{additional fields stored on the registry entry, available
 to consumers via \code{\link{lookup_facade}}.}
+
+\item{label}{Human-readable method name. Defaults to its identifier.}
+
+\item{description}{Short explanation of the method for interactive clients.}
+
+\item{standard_contrasts}{Whether the method returns standard differential-expression contrasts
+with estimate, p-value and FDR columns.}
 }
 \value{
 The registered entry (invisibly).

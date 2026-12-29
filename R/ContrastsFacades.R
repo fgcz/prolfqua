@@ -861,26 +861,129 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
 #' @noRd
 .builtin_facade_entries <- function() {
   list(
-    lm = list(class = "ContrastsLMFacade", needs = "aggregated"),
-    lm_impute = list(class = "ContrastsLMImputeFacade", needs = "aggregated"),
-    limma = list(class = "ContrastsLimmaFacade", needs = "aggregated"),
-    limma_impute = list(class = "ContrastsLimmaImputeFacade", needs = "aggregated"),
-    limma_voom = list(class = "ContrastsLimmaVoomFacade", needs = "aggregated"),
-    limma_voom_impute = list(class = "ContrastsLimmaVoomImputeFacade", needs = "aggregated"),
-    limpa = list(class = "ContrastsLimpaFacade", needs = "aggregated"),
-    limpa_nested = list(class = "ContrastsLimpaNestedFacade", needs = "nested"),
-    rlm = list(class = "ContrastsRLMFacade", needs = "aggregated"),
-    rfit = list(class = "ContrastsRfitFacade", needs = "aggregated"),
-    rfit_impute = list(class = "ContrastsRfitImputeFacade", needs = "aggregated"),
-    deqms = list(class = "ContrastsDEqMSFacade", needs = "aggregated"),
-    deqms_voom = list(class = "ContrastsDEqMSVoomFacade", needs = "aggregated"),
-    binomial_nested = list(class = "ContrastsBinomialNestedFacade", needs = "nested", needs_log = FALSE),
-    binomial_firth_nested = list(class = "ContrastsBinomialFirthNestedFacade", needs = "nested", needs_log = FALSE),
-    hurdle_nested = list(class = "ContrastsHurdleNestedFacade", needs = "nested"),
-    firth = list(class = "ContrastsFirthFacade", needs = "aggregated", needs_log = FALSE),
-    lmer_nested = list(class = "ContrastsLmerNestedFacade", needs = "nested"),
-    ropeca_nested = list(class = "ContrastsROPECANestedFacade", needs = "nested"),
-    ropecaV2_nested = list(class = "ContrastsROPECAV2NestedFacade", needs = "nested")
+    lm = list(
+      label = "Linear model",
+      description = "Fit each feature separately and moderate the residual variances.",
+      class = "ContrastsLMFacade",
+      needs = "aggregated"
+    ),
+    lm_impute = list(
+      label = "Linear model with imputation",
+      description = "Estimate missing groups at the detection limit and borrow variance for incomplete fits.",
+      class = "ContrastsLMImputeFacade",
+      needs = "aggregated"
+    ),
+    limma = list(
+      label = "limma",
+      description = "Fit linear models across features with empirical Bayes moderation.",
+      class = "ContrastsLimmaFacade",
+      needs = "aggregated"
+    ),
+    limma_impute = list(
+      label = "limma with imputation",
+      description = "Use detection-limit estimates for missing groups in a moderated limma fit.",
+      class = "ContrastsLimmaImputeFacade",
+      needs = "aggregated"
+    ),
+    limma_voom = list(
+      label = "limma with precision weights",
+      description = "Estimate precision weights from the mean-variance trend before fitting limma.",
+      class = "ContrastsLimmaVoomFacade",
+      needs = "aggregated"
+    ),
+    limma_voom_impute = list(
+      label = "Weighted limma with imputation",
+      description = "Combine mean-variance weights with detection-limit estimates for missing groups.",
+      class = "ContrastsLimmaVoomImputeFacade",
+      needs = "aggregated"
+    ),
+    limpa = list(
+      label = "limpa",
+      description = "Fit a detection probability curve to account for missing intensities.",
+      class = "ContrastsLimpaFacade",
+      needs = "aggregated"
+    ),
+    limpa_nested = list(
+      label = "limpa from peptides",
+      description = "Use peptide detection probabilities to estimate protein abundances and contrasts.",
+      class = "ContrastsLimpaNestedFacade",
+      needs = "nested"
+    ),
+    rlm = list(
+      label = "Robust linear model",
+      description = "Reduce the influence of outlying observations in each linear fit.",
+      class = "ContrastsRLMFacade",
+      needs = "aggregated"
+    ),
+    rfit = list(
+      label = "Rank regression",
+      description = "Estimate effects by rank-based regression.",
+      class = "ContrastsRfitFacade",
+      needs = "aggregated"
+    ),
+    rfit_impute = list(
+      label = "Rank regression with imputation",
+      description = "Combine rank regression with detection-limit estimates for missing groups.",
+      class = "ContrastsRfitImputeFacade",
+      needs = "aggregated"
+    ),
+    deqms = list(
+      label = "DEqMS",
+      description = "Moderate residual variances using the number of contributing measurements.",
+      class = "ContrastsDEqMSFacade",
+      needs = "aggregated"
+    ),
+    deqms_voom = list(
+      label = "Weighted DEqMS",
+      description = "Combine mean-variance precision weights with count-dependent moderation.",
+      class = "ContrastsDEqMSVoomFacade",
+      needs = "aggregated"
+    ),
+    binomial_nested = list(
+      label = "Binomial detection",
+      description = "Compare peptide detection counts between groups for each protein.",
+      class = "ContrastsBinomialNestedFacade",
+      needs = "nested",
+      needs_log = FALSE
+    ),
+    binomial_firth_nested = list(
+      label = "Firth binomial detection",
+      description = "Compare peptide detection counts with bias-reduced logistic regression.",
+      class = "ContrastsBinomialFirthNestedFacade",
+      needs = "nested",
+      needs_log = FALSE
+    ),
+    hurdle_nested = list(
+      label = "Hurdle model",
+      description = "Combine peptide detection and intensity evidence for protein differences.",
+      class = "ContrastsHurdleNestedFacade",
+      needs = "nested"
+    ),
+    firth = list(
+      label = "Firth logistic regression",
+      description = "Compare detection across groups with bias-reduced logistic regression.",
+      class = "ContrastsFirthFacade",
+      needs = "aggregated",
+      needs_log = FALSE
+    ),
+    lmer_nested = list(
+      label = "Linear mixed model",
+      description = "Model peptide and sample effects when estimating protein contrasts.",
+      class = "ContrastsLmerNestedFacade",
+      needs = "nested"
+    ),
+    ropeca_nested = list(
+      label = "ROPECA",
+      description = "Combine peptide-level evidence into protein-level contrasts.",
+      class = "ContrastsROPECANestedFacade",
+      needs = "nested"
+    ),
+    ropecaV2_nested = list(
+      label = "ROPECA v2",
+      description = "Combine peptide contrasts using the second ROPECA procedure.",
+      class = "ContrastsROPECAV2NestedFacade",
+      needs = "nested"
+    )
   )
 }
 
@@ -891,6 +994,7 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
   for (nm in names(entries)) {
     entry <- entries[[nm]]
     entry$package <- "prolfqua"
+    entry$standard_contrasts <- TRUE
     entry$needs_saint_annotation <- FALSE
     entry$needs_log <- entry$needs_log %||% TRUE
     assign(nm, entry, envir = .facade_registry_env)
@@ -923,6 +1027,10 @@ ContrastsDEqMSVoomFacade <- R6::R6Class(
 #' @param needs_log \code{TRUE} (default) if the method models intensities and needs a log-transformed
 #'   response; [build_contrast_analysis()] then stops on untransformed data. \code{FALSE} for methods on detection
 #'   or counts.
+#' @param label Human-readable method name. Defaults to its identifier.
+#' @param description Short explanation of the method for interactive clients.
+#' @param standard_contrasts Whether the method returns standard differential-expression contrasts
+#'   with estimate, p-value and FDR columns.
 #' @param ... additional fields stored on the registry entry, available
 #'   to consumers via \code{\link{lookup_facade}}.
 #' @return The registered entry (invisibly).
@@ -941,29 +1049,27 @@ register_facade <- function(
   package = "prolfqua",
   needs_saint_annotation = FALSE,
   needs_log = TRUE,
-  ...
+  ...,
+  label = name,
+  description = "",
+  standard_contrasts = TRUE
 ) {
-  is_string <- function(x) is.character(x) && length(x) == 1 && !is.na(x)
-  if (!(is_string(name) && nzchar(name))) {
-    abort_bad_argument("name", "be one non-empty string")
-  }
-  if (name %in% names(.builtin_facade_entries())) {
-    abort_bad_argument("name", "not be the name of a built-in method", not = name)
-  }
-  if (!(is_string(class) && nzchar(class))) {
+  .validate_facade_identity(name, needs)
+  if (!(.is_facade_string(class) && nzchar(class))) {
     abort_bad_argument("class", "be one non-empty string")
   }
-  if (!is_string(needs)) {
-    abort_bad_argument("needs", "be one character string")
-  }
-  if (!is_string(package)) {
+  if (!.is_facade_string(package)) {
     abort_bad_argument("package", "be one string")
   }
-  if (!needs %in% c("aggregated", "nested")) {
-    abort_bad_argument("needs", 'be "aggregated" or "nested"', not = needs)
-  }
   .assert_flag(needs_log)
+  .assert_flag(standard_contrasts)
+  if (!.is_facade_string(label) || !nzchar(label) || !.is_facade_string(description)) {
+    abort_bad_argument("label", "have a nonempty label and a string description")
+  }
   entry <- list(
+    label = label,
+    description = description,
+    standard_contrasts = standard_contrasts,
     class = class,
     needs = needs,
     package = package,
@@ -974,6 +1080,23 @@ register_facade <- function(
   assign(name, entry, envir = .facade_registry_env)
   invisible(entry)
 }
+
+.validate_facade_identity <- function(name, needs) {
+  if (!(.is_facade_string(name) && nzchar(name))) {
+    abort_bad_argument("name", "be one non-empty string")
+  }
+  if (name %in% names(.builtin_facade_entries())) {
+    abort_bad_argument("name", "not be the name of a built-in method", not = name)
+  }
+  if (!.is_facade_string(needs)) {
+    abort_bad_argument("needs", "be one character string")
+  }
+  if (!needs %in% c("aggregated", "nested")) {
+    abort_bad_argument("needs", 'be "aggregated" or "nested"', not = needs)
+  }
+}
+
+.is_facade_string <- function(x) is.character(x) && length(x) == 1 && !is.na(x)
 
 #' Look up a contrast facade by short name
 #'

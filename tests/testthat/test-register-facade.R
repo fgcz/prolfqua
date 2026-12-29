@@ -14,6 +14,28 @@ test_that("lookup_facade returns NULL for unknown names", {
   expect_null(lookup_facade(NA_character_))
 })
 
+test_that("facade descriptions belong to the registered implementation", {
+  for (entry in FACADE_REGISTRY) {
+    expect_true(is.character(entry$label) && nzchar(entry$label))
+    expect_true(is.character(entry$description) && nzchar(entry$description))
+    expect_true(entry$standard_contrasts)
+  }
+  on.exit(remove_facade("paired_child"), add = TRUE)
+  register_facade(
+    "paired_child",
+    "ContrastsROPECANestedFacade",
+    "nested",
+    label = "Child model",
+    description = "Compare parents.",
+    standard_contrasts = FALSE
+  )
+  entry <- list_facades()$paired_child
+  expect_identical(entry$label, "Child model")
+  expect_identical(entry$description, "Compare parents.")
+  expect_false(entry$standard_contrasts)
+  expect_identical(facade_schema("paired_child")$properties$name$const, "paired_child")
+})
+
 test_that("register_facade adds an entry that lookup_facade finds", {
   on.exit(remove_facade("test_fake"), add = TRUE)
   invisible(register_facade(
