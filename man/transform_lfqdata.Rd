@@ -14,8 +14,10 @@ transform_lfqdata(
 \arguments{
 \item{lfqdata}{\link{LFQData} object with the data and its configuration}
 
-\item{method}{one of \code{"robscale"} (default), \code{"robscale_lowcv"}, \code{"vsn"}, \code{"log2"}, \code{"none"},
-\code{"center_to_reference"}, \code{"subtract_offsets"}}
+\item{method}{A string from \code{\link[=list_normalization_methods]{list_normalization_methods()}}. Defaults to \code{"robscale"}.
+Loading prolfquanormalization adds matrix normalization methods. Its raw-scale
+methods require untransformed input. Its log2 methods accept raw or logged
+intensities. The returned response is on the log2 scale in either case.}
 
 \item{reference}{\link{LFQData} subset of \code{lfqdata} (same transformation state), e.g. from \code{lfqdata$get_subset()};
 required for \code{"center_to_reference"}, optional for \code{"robscale"}}

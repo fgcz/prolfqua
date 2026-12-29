@@ -37,8 +37,10 @@
 #'   test-centring.R.
 #'
 #' @param lfqdata [LFQData] object with the data and its configuration
-#' @param method one of `"robscale"` (default), `"robscale_lowcv"`, `"vsn"`, `"log2"`, `"none"`,
-#'   `"center_to_reference"`, `"subtract_offsets"`
+#' @param method A string from [list_normalization_methods()]. Defaults to `"robscale"`.
+#'   Loading prolfquanormalization adds matrix normalization methods. Its raw-scale
+#'   methods require untransformed input. Its log2 methods accept raw or logged
+#'   intensities. The returned response is on the log2 scale in either case.
 #' @param reference [LFQData] subset of `lfqdata` (same transformation state), e.g. from `lfqdata$get_subset()`;
 #'   required for `"center_to_reference"`, optional for `"robscale"`
 #' @param offsets named numeric vector with one finite log2 offset per sample, named by the sample IDs; required for
@@ -59,11 +61,8 @@
 #' offsets[1] <- 1
 #' shifted <- transform_lfqdata(lfqdata, "subtract_offsets", offsets = offsets)
 transform_lfqdata <- function(lfqdata, method = "robscale", reference = NULL, offsets = NULL) {
-  method <- .arg_match_prolfqua(
-    method,
-    c("robscale", "robscale_lowcv", "vsn", "log2", "none", "center_to_reference", "subtract_offsets"),
-    "method"
-  )
+  methods <- .normalization_methods()
+  method <- .arg_match_prolfqua(method, names(methods), "method")
   if (method == "center_to_reference" && is.null(reference)) {
     abort_bad_argument("reference", "be an LFQData subset for `method = \"center_to_reference\"`")
   }
@@ -100,7 +99,8 @@ transform_lfqdata <- function(lfqdata, method = "robscale", reference = NULL, of
     center_to_reference = log2_unless_transformed(lfqdata)$center_to_reference(
       log2_unless_transformed(reference)$lfq
     )$lfq,
-    subtract_offsets = log2_unless_transformed(lfqdata)$subtract_sample_offsets(offsets)$lfq
+    subtract_offsets = log2_unless_transformed(lfqdata)$subtract_sample_offsets(offsets)$lfq,
+    .normalize_matrix_method(lfqdata, method, methods[[method]])
   )
 }
 

@@ -1,5 +1,9 @@
 # prolfqua 1.35.2
 
+## New features
+
+- `list_normalization_methods()` lists the names accepted by `transform_lfqdata()`. Loading prolfquanormalization adds TIC, median, PQN, RLR, RlrMA and LoessF. The default remains `robscale`.
+
 ## Bug fixes
 
 - `limma_impute` and `limma_voom_impute` with features identified by two columns, e.g. protein and site: one refitted site marked all sites of its protein as `lod_imputed` and took their degrees of freedom, which changed the moderated values of all features. Now only the refitted site is marked.
