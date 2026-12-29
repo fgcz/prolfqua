@@ -9,7 +9,7 @@ the normalized column; lfqdata is not changed."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,8 +78,10 @@ the normalized column; <code>lfqdata</code> is not changed.</p>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p>one of <code>"robscale"</code> (default), <code>"robscale_lowcv"</code>, <code>"vsn"</code>, <code>"log2"</code>, <code>"none"</code>,
-<code>"center_to_reference"</code>, <code>"subtract_offsets"</code></p></dd>
+<dd><p>A string from <code><a href="list_normalization_methods.html">list_normalization_methods()</a></code>. Defaults to <code>"robscale"</code>.
+Loading prolfquanormalization adds matrix normalization methods. Its raw-scale
+methods require untransformed input. Its log2 methods accept raw or logged
+intensities. The returned response is on the log2 scale in either case.</p></dd>
 
 
 <dt id="arg-reference">reference<a class="anchor" aria-label="anchor" href="#arg-reference"></a></dt>

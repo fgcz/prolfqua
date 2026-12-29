@@ -46,6 +46,8 @@ LFQData and the objects returned by its get\_ methods.
   LFQData R6 class
 - [`lfqdata_to_summarized_experiment()`](https://fgcz.github.io/prolfqua/reference/lfqdata_to_summarized_experiment.md)
   : Convert an LFQData object to a SummarizedExperiment
+- [`list_normalization_methods()`](https://fgcz.github.io/prolfqua/reference/list_normalization_methods.md)
+  : List the method names accepted by transform_lfqdata()
 - [`plot(`*`<LFQData>`*`)`](https://fgcz.github.io/prolfqua/reference/plot.LFQData.md)
   : Plot an LFQData object
 - [`transform_lfqdata()`](https://fgcz.github.io/prolfqua/reference/transform_lfqdata.md)

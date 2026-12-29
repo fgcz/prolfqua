@@ -182,7 +182,7 @@ comparison$coverage() |>
 |:---|---:|
 | (none) | 102 |
 | lmer_nested | 56 |
-| lm, rlm, rfit, limma, limma_voom, deqms, deqms_voom, lm_impute, rfit_impute, lmer_nested, ropeca_nested, ropecaV2_nested, hurdle_nested | 1 |
+| lm, rlm, rfit, limma, limma_voom, deqms, deqms_voom, lm_impute, limma_impute, limma_voom_impute, rfit_impute, lmer_nested, ropeca_nested, ropecaV2_nested, hurdle_nested | 1 |
 | lm, rlm, rfit, limma, limma_voom, deqms, deqms_voom, rfit_impute, lmer_nested, ropeca_nested, ropecaV2_nested | 1 |
 
 Protein and contrast pairs, by the methods that do not estimate them.
@@ -508,8 +508,6 @@ intensity_aligned |>
 | K5kb92~4717 | A_vs_Ctrl | hurdle_nested | lod_imputed | -0.429 | 0.675 | 0.950 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | limpa | observed | 0.000 | 1.000 | 1.000 | not significant |
 | K5kb92~4717 | B_vs_Ctrl | limpa_nested | observed | 0.000 | 1.000 | 1.000 | not significant |
-| K5kb92~4717 | B_vs_Ctrl | limma_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
-| K5kb92~4717 | B_vs_Ctrl | limma_voom_impute | lod_imputed | 0.000 | 1.000 | 1.000 | not significant |
 
 Estimates of the pairs lm cannot estimate. estimate_type lod_imputed:
 the missing group set to the limit of detection.
@@ -588,7 +586,7 @@ limma_conflicts <- limma_comparison$conflicts()
 ```
 
 Without weights, prolfqua’s `limma` reproduces plain limma: the largest
-difference is 1e-14 in the effect and 3e-14 in the p-value, and neither
+difference is 1e-14 in the effect and 4e-14 in the p-value, and neither
 estimates the 2 pairs of proteins without observations in a group (plain
 limma warns about them and returns NA). By default prolfqua weights each
 protein intensity by the number of peptides behind it (`nr_children`);
@@ -649,7 +647,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.35.1
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.35.2
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.64              bslib_0.12.0          

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-25</h4>
+            <h4 data-toc-skip class="date">2026-12-29</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/ComparingMethods.Rmd" class="external-link"><code>vignettes/articles/ComparingMethods.Rmd</code></a></small>
       <div class="d-none name"><code>ComparingMethods.Rmd</code></div>
@@ -338,8 +338,8 @@ estimate them. The table names the methods missing from each set.</p>
 <caption>Protein and contrast pairs, by the methods that do not estimate
 them.</caption>
 <colgroup>
-<col width="95%">
-<col width="4%">
+<col width="96%">
+<col width="3%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">not_estimated_by</th>
@@ -356,8 +356,8 @@ them.</caption>
 </tr>
 <tr class="odd">
 <td align="left">lm, rlm, rfit, limma, limma_voom, deqms, deqms_voom,
-lm_impute, rfit_impute, lmer_nested, ropeca_nested, ropecaV2_nested,
-hurdle_nested</td>
+lm_impute, limma_impute, limma_voom_impute, rfit_impute, lmer_nested,
+ropeca_nested, ropecaV2_nested, hurdle_nested</td>
 <td align="right">1</td>
 </tr>
 <tr class="even">
@@ -920,26 +920,6 @@ lod_imputed: the missing group set to the limit of detection.</caption>
 <td align="right">1.000</td>
 <td align="left">not significant</td>
 </tr>
-<tr class="odd">
-<td align="left">K5kb92~4717</td>
-<td align="left">B_vs_Ctrl</td>
-<td align="left">limma_impute</td>
-<td align="left">lod_imputed</td>
-<td align="right">0.000</td>
-<td align="right">1.000</td>
-<td align="right">1.000</td>
-<td align="left">not significant</td>
-</tr>
-<tr class="even">
-<td align="left">K5kb92~4717</td>
-<td align="left">B_vs_Ctrl</td>
-<td align="left">limma_voom_impute</td>
-<td align="left">lod_imputed</td>
-<td align="right">0.000</td>
-<td align="right">1.000</td>
-<td align="right">1.000</td>
-<td align="left">not significant</td>
-</tr>
 </tbody>
 </table>
 </div>
@@ -1020,7 +1000,7 @@ intensities:</p>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_wider.html" class="external-link">pivot_wider</a></span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">method</span>, values_from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">effect</span>, <span class="va">p.value</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">limma_conflicts</span> <span class="op">&lt;-</span> <span class="va">limma_comparison</span><span class="op">$</span><span class="fu">conflicts</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Without weights, prolfqua’s <code>limma</code> reproduces plain
-limma: the largest difference is 1e-14 in the effect and 3e-14 in the
+limma: the largest difference is 1e-14 in the effect and 4e-14 in the
 p-value, and neither estimates the 2 pairs of proteins without
 observations in a group (plain limma warns about them and returns NA).
 By default prolfqua weights each protein intensity by the number of
@@ -1079,7 +1059,7 @@ per contrast, by the components that estimated them:</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.35.1</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.35.2</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.64              bslib_0.12.0          </span></span>

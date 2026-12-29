@@ -25,8 +25,12 @@ transform_lfqdata(
 
 - method:
 
-  one of `"robscale"` (default), `"robscale_lowcv"`, `"vsn"`, `"log2"`,
-  `"none"`, `"center_to_reference"`, `"subtract_offsets"`
+  A string from
+  [`list_normalization_methods()`](https://fgcz.github.io/prolfqua/reference/list_normalization_methods.md).
+  Defaults to `"robscale"`. Loading prolfquanormalization adds matrix
+  normalization methods. Its raw-scale methods require untransformed
+  input. Its log2 methods accept raw or logged intensities. The returned
+  response is on the log2 scale in either case.
 
 - reference:
 
