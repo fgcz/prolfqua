@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,7 @@
                         <h4 data-toc-skip class="author">Witold E.
 Wolski</h4>
             
-            <h4 data-toc-skip class="date">2026-12-29</h4>
+            <h4 data-toc-skip class="date">2026-12-31</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/fgcz/prolfqua/blob/main/vignettes/articles/ComparingMethods.Rmd" class="external-link"><code>vignettes/articles/ComparingMethods.Rmd</code></a></small>
       <div class="d-none name"><code>ComparingMethods.Rmd</code></div>
@@ -470,7 +470,7 @@ every sample has no difference in detection to test.</p>
 <span>  effect_and_p_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">$</span><span class="fu">pairs</span><span class="op">(</span><span class="st">"binomial_firth_nested"</span>, columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"effect"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##             effect effect_and_p_value </span></span>
-<span><span class="co">##                160                158</span></span></code></pre>
+<span><span class="co">##                160                160</span></span></code></pre>
 <p>The pairs that several methods share are the intersection of their
 <code>$pairs()</code>. The detection models estimate log odds of
 detection; the other methods estimate log2 fold changes of intensity.
@@ -1059,7 +1059,7 @@ per contrast, by the components that estimated them:</p>
 <span><span class="co">## [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## other attached packages:</span></span>
-<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.35.2</span></span>
+<span><span class="co">## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.35.3</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## loaded via a namespace (and not attached):</span></span>
 <span><span class="co">##  [1] gtable_0.3.6           xfun_0.64              bslib_0.12.0          </span></span>

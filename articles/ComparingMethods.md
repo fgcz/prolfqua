@@ -261,7 +261,7 @@ c(
 ```
 
     ##             effect effect_and_p_value 
-    ##                160                158
+    ##                160                160
 
 The pairs that several methods share are the intersection of their
 `$pairs()`. The detection models estimate log odds of detection; the
@@ -647,7 +647,7 @@ sessionInfo()
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## other attached packages:
-    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.35.2
+    ## [1] ggplot2_4.0.5   dplyr_1.2.1     prolfqua_1.35.3
     ## 
     ## loaded via a namespace (and not attached):
     ##  [1] gtable_0.3.6           xfun_0.64              bslib_0.12.0          

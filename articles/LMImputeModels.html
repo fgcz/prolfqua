@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">prolfqua</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.35.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -1290,6 +1290,38 @@ not run (<code>"rescue_empty"</code>, 1.29.0) and changes to output that
 is not scored are left out. The prolfquabenchmark article <a href="https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.html" class="external-link">Score
 history</a> shows for each change how the true positives and the false
 discovery proportion at an FDR of 5%, 10% and 25% moved.</p>
+<div class="section level3">
+<h3 id="change-1-35-3">1.35.3: detection tests with a dispersion of 0<a class="anchor" aria-label="anchor" href="#change-1-35-3"></a>
+</h3>
+<p><code>binomial_nested</code>, <code>binomial_firth_nested</code>,
+<code>hurdle_nested</code>; proteins with the same number of detected
+peptides in all samples of each group, whose Pearson dispersion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\hat\phi_i</annotation></semantics></math>
+is 0 up to rounding.</p>
+<ul>
+<li>Before: the moderated standard error of contrast
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐜</mi><annotation encoding="application/x-tex">\mathbf c</annotation></semantics></math>
+was
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mover><mi>Var</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msup><mi>𝐜</mi><mi>⊤</mi></msup><msub><mover><mi>𝛃</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mover><mi>ϕ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mi>/</mi><msub><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\widehat{\operatorname{Var}}(\mathbf c^\top \hat{\boldsymbol\beta}_i) \, \tilde\phi_i / \hat\phi_i}</annotation></semantics></math>
+with the posterior dispersion
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>ϕ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tilde\phi_i \ge 1</annotation></semantics></math>.
+With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\hat\phi_i</annotation></semantics></math>
+exactly 0 this is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>0</mn></mrow><annotation encoding="application/x-tex">0/0</annotation></semantics></math>:
+no standard error, p-value or FDR, and <code>hurdle_nested</code> used
+the intensity p-value alone</li>
+<li>Now:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><msub><mover><mi>ϕ</mi><mo accent="true">̃</mo></mover><mi>i</mi></msub><mspace width="0.167em"></mspace><msup><mi>𝐜</mi><mi>⊤</mi></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>𝐗</mi><mi>⊤</mi></msup><msub><mi>𝐖</mi><mi>i</mi></msub><mi>𝐗</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>𝐜</mi></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\tilde\phi_i \, \mathbf c^\top (\mathbf X^\top \mathbf W_i \mathbf X)^{-1} \mathbf c}</annotation></semantics></math>
+with the weights
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐖</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf W_i</annotation></semantics></math>
+of the binomial fit, the same value for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\hat\phi_i &gt; 0</annotation></semantics></math>
+and defined for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\hat\phi_i = 0</annotation></semantics></math>
+</li>
+</ul>
+</div>
 <div class="section level3">
 <h3 id="change-1-35-2">1.35.2: refits, weights and constant responses in the limma
 methods<a class="anchor" aria-label="anchor" href="#change-1-35-2"></a>

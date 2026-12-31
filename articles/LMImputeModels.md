@@ -754,6 +754,22 @@ history](https://prolfqua.github.io/prolfquabenchmark/vignettes/Score_history.ht
 shows for each change how the true positives and the false discovery
 proportion at an FDR of 5%, 10% and 25% moved.
 
+### 1.35.3: detection tests with a dispersion of 0
+
+`binomial_nested`, `binomial_firth_nested`, `hurdle_nested`; proteins
+with the same number of detected peptides in all samples of each group,
+whose Pearson dispersion $`\hat\phi_i`$ is 0 up to rounding.
+
+- Before: the moderated standard error of contrast $`\mathbf c`$ was
+  $`\sqrt{\widehat{\operatorname{Var}}(\mathbf c^\top \hat{\boldsymbol\beta}_i) \, \tilde\phi_i / \hat\phi_i}`$
+  with the posterior dispersion $`\tilde\phi_i \ge 1`$. With
+  $`\hat\phi_i`$ exactly 0 this is $`0/0`$: no standard error, p-value
+  or FDR, and `hurdle_nested` used the intensity p-value alone
+- Now:
+  $`\sqrt{\tilde\phi_i \, \mathbf c^\top (\mathbf X^\top \mathbf W_i \mathbf X)^{-1} \mathbf c}`$
+  with the weights $`\mathbf W_i`$ of the binomial fit, the same value
+  for $`\hat\phi_i > 0`$ and defined for $`\hat\phi_i = 0`$
+
 ### 1.35.2: refits, weights and constant responses in the limma methods
 
 `limma`, `limma_voom`, `limma_impute`, `limma_voom_impute`; `lm_impute`

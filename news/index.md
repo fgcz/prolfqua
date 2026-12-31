@@ -1,5 +1,21 @@
 # Changelog
 
+## prolfqua 1.35.3
+
+### Bug fixes
+
+- `binomial_nested` and `binomial_firth_nested` test every protein whose
+  samples have the same number of detected peptides within each group.
+  Before, rounding left the fitted dispersion of some of them at exactly
+  0, and they got no standard error, p-value or FDR. A protein with
+  every peptide detected in every sample now always has p-value 1, and a
+  protein with a constant difference between the groups gets its
+  p-value. The FDR of the other proteins can change, because more tests
+  are counted.
+- `hurdle_nested` uses the detection p-value of such a protein, unless
+  every peptide is detected in every sample. Before, a missing one left
+  the protein with its intensity p-value alone.
+
 ## prolfqua 1.35.2
 
 ### New features
