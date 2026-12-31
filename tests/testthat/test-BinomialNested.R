@@ -388,3 +388,80 @@ test_that("a zero intensity counts as not detected on untransformed data, as the
   logged <- LFQData$new(data, logged$get_config())
   expect_identical(.encode_bin_resp(logged)$bin_resp[1], 1L)
 })
+
+test_that("moderated_p_limma takes the standard error at dispersion one from variance.unscaled", {
+  contrast_df <- data.frame(
+    sigma = c(0, 0.25, 1.60, 1.80, 0.9),
+    df = rep(6, 5),
+    estimate = c(0.8, -0.6, 0.2, 1.2, -0.9),
+    variance.unscaled = c(0.5, 0.4, 0.3, 0.6, 0.2)
+  )
+  contrast_df$std.error <- contrast_df$sigma * sqrt(contrast_df$variance.unscaled)
+
+  for (variance_floor in list(NULL, 1)) {
+    result <- suppressMessages(.moderated_p_limma(contrast_df, variance_floor = variance_floor))
+    rescaled <- suppressMessages(
+      .moderated_p_limma(dplyr::select(contrast_df, -"variance.unscaled"), variance_floor = variance_floor)
+    )
+    expect_equal(result$moderated.std.error, sqrt(contrast_df$variance.unscaled * result$moderated.var.post))
+    expect_true(all(is.finite(result$moderated.p.value)))
+    expect_equal(result$moderated.p.value[-1], rescaled$moderated.p.value[-1])
+  }
+})
+
+test_that("binomial detection tests are defined when the dispersion is exactly zero", {
+  withr::local_options(prolfqua.verbose = FALSE)
+  # peptides, detected per sample in A, detected per sample in B; identical within the groups, so the Pearson
+  # dispersion is exactly zero or rounding noise, depending on the platform
+  patterns <- list(
+    all_3 = c(3, 3, 3),
+    all_4 = c(4, 4, 4),
+    eight = c(8, 2, 7),
+    eleven = c(11, 3, 9),
+    twelve = c(12, 10, 4)
+  )
+  samples <- data.frame(sampleName = paste0("s", 1:12), group_ = rep(c("A", "B"), each = 6))
+  data <- purrr::imap(patterns, function(n, protein) {
+    tidyr::expand_grid(protein_Id = protein, peptide = seq_len(n[1]), samples) |>
+      dplyr::mutate(
+        peptide_Id = paste0(protein, "_", .data$peptide),
+        abundance = dplyr::if_else(.data$peptide <= dplyr::if_else(.data$group_ == "A", n[2], n[3]), 20, NA)
+      )
+  }) |>
+    purrr::list_rbind()
+  config <- AnalysisConfiguration$new()
+  config$file_name <- "sampleName"
+  config$factors <- list(group_ = "group_")
+  config$hierarchy <- list(protein_Id = "protein_Id", peptide_Id = "peptide_Id")
+  config$hierarchy_depth <- 1
+  config$set_response("abundance")
+  config$is_response_transformed <- TRUE
+  lfqdata <- suppressWarnings(build_lfqdata(data, config))
+
+  strategies <- list(
+    binomial_nested = strategy_binomial("~ group_"),
+    binomial_firth_nested = strategy_binomial_firth("~ group_")
+  )
+  for (method in names(strategies)) {
+    facade <- build_contrast_analysis(lfqdata, "~ group_", c(B_vs_A = "group_B - group_A"), method = method)
+    result <- suppressWarnings(facade$get_contrasts())
+    result <- result[match(names(patterns), result$protein_Id), ]
+
+    expected <- vapply(
+      patterns,
+      function(n) {
+        dat <- data.frame(group_ = factor(samples$group_), detected = rep(n[2:3], each = 6))
+        dat$undetected <- n[1] - dat$detected
+        fit <- strategies[[method]]$model_fun(dat)
+        sqrt(stats::vcov(fit, dispersion = 1)["group_B", "group_B"])
+      },
+      numeric(1)
+    )
+    expect_equal(result$std.error, unname(expected), info = method)
+    expect_equal(result$p.value, 2 * stats::pnorm(-abs(result$estimate / unname(expected))), info = method)
+    expect_equal(result$p.value[1:2], c(1, 1), info = method)
+    expect_true(all(result$p.value[3:5] < 1e-3), info = method)
+    expect_equal(result$FDR, stats::p.adjust(result$p.value, "BH"), info = method)
+    expect_false("variance.unscaled" %in% colnames(result))
+  }
+})

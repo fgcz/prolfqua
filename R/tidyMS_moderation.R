@@ -2,7 +2,8 @@
 
 #' Moderate p-values - limma approach
 #' @param contrast_df contrast table with the columns `sigma`, the residual degrees of freedom and the estimate, and
-#'   optionally `lod.variance`, a part of the variance that is not moderated
+#'   optionally `lod.variance`, a part of the variance that is not moderated, and `variance.unscaled`, the variance
+#'   of the contrast at residual variance one, for models whose residual variance can be exactly zero
 #' @param df name of the residual degrees-of-freedom column
 #' @param estimate name of the effect-estimate column
 #' @param robust passed to [limma::squeezeVar()]: estimate the prior robustly
@@ -54,11 +55,15 @@
   squeezed_var <- setNames(squeezed_var, paste0("moderated.", names(squeezed_var)))
   # the variance from the unknown level of LOD rows (`lod.variance`) is not a residual variance: it is not moderated
   lod_variance <- if ("lod.variance" %in% colnames(contrast_df)) contrast_df$lod.variance else 0
-  contrast_df <- dplyr::bind_cols(contrast_df, squeezed_var) |>
+  contrast_df <- dplyr::bind_cols(contrast_df, squeezed_var)
+  moderated_variance <- if ("variance.unscaled" %in% colnames(contrast_df)) {
+    contrast_df$variance.unscaled * contrast_df$moderated.var.post
+  } else {
+    (contrast_df$std.error^2 - lod_variance) * contrast_df$moderated.var.post / contrast_df$sigma^2
+  }
+  contrast_df <- contrast_df |>
     dplyr::mutate(
-      moderated.std.error = sqrt(
-        (.data$std.error^2 - lod_variance) * .data$moderated.var.post / .data$sigma^2 + lod_variance
-      ),
+      moderated.std.error = sqrt(moderated_variance + lod_variance),
       moderated.statistic = .data[[estimate]] / .data$moderated.std.error,
       moderated.df.total = .data[[df]] + .data$moderated.df.prior,
       moderated.p.value = 2 * pt(abs(.data$moderated.statistic), df = .data$moderated.df.total, lower.tail = FALSE)
@@ -148,7 +153,7 @@
           "moderated.df.prior",
           "moderated.var.prior"
         ),
-        -dplyr::any_of(c("df.moderation", "lod.variance", "sigma_borrowed"))
+        -dplyr::any_of(c("df.moderation", "lod.variance", "sigma_borrowed", "variance.unscaled"))
       )
     result <- result |>
       dplyr::mutate(sigma = sqrt(moderated.var.post), .keep = "unused")

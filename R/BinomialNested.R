@@ -87,6 +87,21 @@ StrategyBinomial <- R6::R6Class(
       self$prior_count <- prior_count
     },
 
+    #' @description Compute contrasts from the fitted model, with \code{variance.unscaled}, their variance at
+    #'   dispersion one. The moderation scales it by the posterior dispersion; dividing the estimated dispersion out
+    #'   of \code{std.error} is 0 / 0 for a fit with zero dispersion.
+    #' @param m fitted model
+    #' @param linfct contrast weights on its coefficients
+    #' @param ... \code{confint}, the confidence level (default 0.95)
+    contrast_fun = function(m, linfct, ...) {
+      result <- .compute_estimable_contrast(m, linfct, ...)
+      cov_unscaled <- stats::vcov(m, dispersion = 1)
+      in_model <- intersect(colnames(linfct), colnames(cov_unscaled))
+      variance <- .contrast_variance(linfct[, in_model, drop = FALSE], cov_unscaled[in_model, in_model, drop = FALSE])
+      result$variance.unscaled <- ifelse(is.na(result$estimate), NA_real_, variance)
+      result
+    },
+
     #' @description Never flags: a zero Pearson dispersion (identical detection pattern within groups) is bounded
     #'   below by the binomial variance (\code{binomial_bound}), which keeps the test defined
     #' @param sigma Pearson residual scales
